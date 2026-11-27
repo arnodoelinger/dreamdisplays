@@ -60,6 +60,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 /*import com.dreamdisplays.platform.client.net.compat.CompatPayloads
 import com.dreamdisplays.platform.client.net.compat.CustomPacketPayload*/
 import org.slf4j.LoggerFactory
+import java.lang.reflect.Method
 import java.lang.reflect.Proxy
 
 class Client : ClientModInitializer, Mod {
@@ -339,10 +340,15 @@ class Client : ClientModInitializer, Mod {
         /*return mc.gameRenderer.getMainCamera()*/
     }
 
-    private fun worldPoseStack(context: Any): PoseStack =
-        runCatching { context.javaClass.getMethod("matrixStack") }
-            .getOrElse { context.javaClass.getMethod("matrices") }
-            .invoke(context) as PoseStack
+    private var worldPoseStackMethod: Method? = null
+
+    private fun worldPoseStack(context: Any): PoseStack {
+        val method = worldPoseStackMethod?.takeIf { it.declaringClass.isAssignableFrom(context.javaClass) }
+            ?: runCatching { context.javaClass.getMethod("matrixStack") }
+                .getOrElse { context.javaClass.getMethod("matrices") }
+                .also { worldPoseStackMethod = it }
+        return method.invoke(context) as PoseStack
+    }
 
     private companion object {
         private val logger = LoggerFactory.getLogger(javaClass)
