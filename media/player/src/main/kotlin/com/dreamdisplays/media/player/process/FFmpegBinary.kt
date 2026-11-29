@@ -112,7 +112,15 @@ object FFmpegBinary {
         return when {
             OsInfo.isWindows -> if (OsInfo.isArm) null else Platform("windows-x64", btbn("win64", "zip"), "ffmpeg.exe", "/bin/ffmpeg.exe")
             OsInfo.isMac -> if (OsInfo.isArm) {
-                Platform("macos-aarch64", ["https://www.osxexperts.net/ffmpeg91arm.zip"], "ffmpeg", "ffmpeg")
+                Platform(
+                    "macos-aarch64",
+                    [
+                        "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip",
+                        "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffmpeg.zip",
+                    ],
+                    "ffmpeg",
+                    "ffmpeg",
+                )
             } else {
                 Platform("macos-x64", ["https://evermeet.cx/ffmpeg/ffmpeg-9.0.2.zip"], "ffmpeg", "ffmpeg")
             }
