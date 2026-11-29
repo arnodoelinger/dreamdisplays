@@ -1,5 +1,6 @@
 package com.dreamdisplays.api.server
 
+import com.dreamdisplays.api.display.transform.DisplayTransforms
 import com.dreamdisplays.api.internal.ServerBackend
 import com.dreamdisplays.api.internal.ServerHolder
 import java.lang.reflect.Proxy
@@ -18,6 +19,7 @@ class ServerEventsTest {
 
     private val backend = object : ServerBackend {
         override val displays: ServerDisplays get() = error("unused")
+        override val transforms: DisplayTransforms get() = error("unused")
         override fun on(listener: Consumer<ServerDisplayEvent>): AutoCloseable {
             listeners += listener
             return AutoCloseable { listeners -= listener }
@@ -65,5 +67,18 @@ class ServerEventsTest {
         val create = DisplayVeto.Create(display, null)
         vetoListeners.toList().forEach { it.accept(create) }
         assertEquals(null, create.denial)
+    }
+
+    @Test
+    fun `the automatic cleanup reaches only cleanup listeners, not delete listeners`() {
+        ServerHolder.attach(backend)
+        DreamDisplaysServer.vetoes.on<DisplayVeto.Delete> { it.deny("delete listener") }
+        DreamDisplaysServer.vetoes.on<DisplayVeto.Cleanup> { it.deny("keep it") }
+
+        val cleanup = DisplayVeto.Cleanup(display)
+        vetoListeners.toList().forEach { it.accept(cleanup) }
+
+        assertEquals("keep it", cleanup.denial)
+        assertEquals(null, cleanup.actor)
     }
 }

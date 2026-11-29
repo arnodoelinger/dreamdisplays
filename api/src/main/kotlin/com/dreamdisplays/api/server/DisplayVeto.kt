@@ -60,6 +60,19 @@ sealed class DisplayVeto {
         val display: ServerDisplay,
         override val actor: UUID?,
     ) : DisplayVeto()
+
+    /**
+     * `Dream Displays` itself is about to remove [display] because none of its stored blocks
+     * is a display surface any more. For example, because they are carried by a structure that
+     * is not loaded.
+     *
+     * Deny to keep it.
+     */
+    class Cleanup(
+        val display: ServerDisplay,
+    ) : DisplayVeto() {
+        override val actor: UUID? get() = null
+    }
 }
 
 /**

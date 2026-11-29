@@ -3,6 +3,8 @@ package com.dreamdisplays.api
 import com.dreamdisplays.api.display.event.Events
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.placement.DisplayPlacements
+import com.dreamdisplays.api.display.placement.LegacyPlacements
+import com.dreamdisplays.api.display.transform.DisplayTransforms
 import com.dreamdisplays.api.internal.ApiBackend
 import com.dreamdisplays.api.internal.ApiHolder
 import com.dreamdisplays.api.media.search.MediaSearchService
@@ -35,13 +37,16 @@ object DreamDisplays {
     @JvmStatic
     val isAvailable: Boolean get() = ApiHolder.current != null
 
-    /** Runs [action] as soon as the API is available: right away if it already is, otherwise once it loads. */
+    /**
+     * Runs [action] as soon as the API is available: right away if it already is,
+     * otherwise once it loads.
+     */
     @JvmStatic
     fun onReady(action: Runnable): Unit = ApiHolder.whenReady { action.run() }
 
     /**
-     * Registers an addon: an instance of a class annotated with `@Addon` (and optionally implementing
-     * [AddonLifecycle]).
+     * Registers an addon: an instance of a class annotated with `@Addon` (and optionally
+     * implementing [AddonLifecycle]).
      *
      * It is enabled when the API is ready and disabled when `Dream Displays` shuts down.
      */
@@ -52,7 +57,10 @@ object DreamDisplays {
     @JvmStatic
     fun display(id: DisplayId): Display? = backend.display(id)
 
-    /** The display with the given id text (a UUID), or `null` when it does not exist or the text is not a UUID. */
+    /**
+     * The display with the given id text (a UUID), or `null` when it does not exist or
+     * the text is not a UUID.
+     */
     @JvmStatic
     fun display(id: String): Display? = runCatching { DisplayId.from(id) }.getOrNull()?.let(::display)
 
@@ -64,16 +72,32 @@ object DreamDisplays {
     @JvmStatic
     val events: Events get() = backend.events
 
-    /** Starts a session that owns everything you subscribe to; close it (or use try-with-resources) when done. */
+    /**
+     * Starts a session that owns everything you subscribe to; close it
+     * (or use try-with-resources) when done.
+     */
     @JvmStatic
     fun session(name: String): Session = backend.session(name)
 
     /** Runs [block] inside a session and closes it afterwards. */
     inline fun <T> session(name: String, block: Session.() -> T): T = session(name).use(block)
 
-    /** Tell `Dream Displays` where a display really is when it moves. */
+    /**
+     * Tell `Dream Displays` where displays really are when something carries them away from
+     * their stored blocks.
+     */
     @JvmStatic
-    val placements: DisplayPlacements get() = backend.placements
+    val transforms: DisplayTransforms get() = backend.transforms
+
+    /**
+     * Tell `Dream Displays` where a display really is when it moves.
+     *
+     * *Deprecated. Use [transforms].*
+     */
+    @Deprecated("Use transforms.", ReplaceWith("transforms"))
+    @Suppress("DEPRECATION")
+    @JvmStatic
+    val placements: DisplayPlacements get() = LegacyPlacements(backend.transforms)
 
     /** Limits for how many displays play at once. */
     @JvmStatic

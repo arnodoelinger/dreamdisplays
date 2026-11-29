@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package com.dreamdisplays.api.display
 
 import com.dreamdisplays.api.display.geometry.DisplayGeometry

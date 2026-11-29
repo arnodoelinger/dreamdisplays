@@ -23,7 +23,10 @@ interface Displays : Iterable<Display> {
     /** Number of displays in this view right now. */
     val size: Int
 
-    /** Keeps only displays within [radius] blocks of the point. */
+    /**
+     * Keeps only displays within [radius] blocks of the point, measured to their nearest block where
+     * they really are.
+     */
     fun near(x: Double, y: Double, z: Double, radius: Double): Displays
 
     /** Keeps only displays that match [predicate]. */

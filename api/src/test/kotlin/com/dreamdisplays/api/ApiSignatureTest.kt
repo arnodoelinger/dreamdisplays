@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package com.dreamdisplays.api
 
 import com.dreamdisplays.api.addon.AddonContext
@@ -5,11 +7,18 @@ import com.dreamdisplays.api.addon.AddonLifecycle
 import com.dreamdisplays.api.display.data.DisplayCustomData
 import com.dreamdisplays.api.display.data.DisplayCustomDataLimits
 import com.dreamdisplays.api.display.data.MutableDisplayCustomData
+import com.dreamdisplays.api.display.geometry.DisplayBox
 import com.dreamdisplays.api.display.geometry.DisplayGeometry
+import com.dreamdisplays.api.display.geometry.DisplayTransform
+import com.dreamdisplays.api.display.geometry.Vector3
 import com.dreamdisplays.api.display.placement.DisplayPlacement
 import com.dreamdisplays.api.display.placement.DisplayPlacementProvider
 import com.dreamdisplays.api.display.placement.DisplayPlacements
 import com.dreamdisplays.api.display.placement.PlacementTransform
+import com.dreamdisplays.api.display.transform.DisplayTransformProvider
+import com.dreamdisplays.api.display.transform.DisplayTransforms
+import com.dreamdisplays.api.display.transform.StoredDisplay
+import com.dreamdisplays.api.server.DisplayVeto
 import com.dreamdisplays.api.server.DreamDisplaysServer
 import com.dreamdisplays.api.server.ServerDisplay
 import com.dreamdisplays.api.server.ServerDisplayEvent
@@ -31,6 +40,13 @@ class ApiSignatureTest {
         DisplayPlacementProvider::class.java,
         DisplayPlacements::class.java,
         PlacementTransform::class.java,
+        DisplayBox::class.java,
+        DisplayTransform::class.java,
+        Vector3::class.java,
+        StoredDisplay::class.java,
+        DisplayTransformProvider::class.java,
+        DisplayTransforms::class.java,
+        DisplayVeto.Cleanup::class.java,
         DisplayCustomData::class.java,
         MutableDisplayCustomData::class.java,
         DisplayCustomDataLimits::class.java,

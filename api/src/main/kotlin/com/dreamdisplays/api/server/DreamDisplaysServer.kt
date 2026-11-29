@@ -1,5 +1,6 @@
 package com.dreamdisplays.api.server
 
+import com.dreamdisplays.api.display.transform.DisplayTransforms
 import com.dreamdisplays.api.internal.ServerBackend
 import com.dreamdisplays.api.internal.ServerHolder
 import java.util.UUID
@@ -35,6 +36,13 @@ object DreamDisplaysServer {
     val displays: ServerDisplays get() = backend.displays
 
     /**
+     * Tell the server where displays really are when something carries them away from their stored blocks,
+     * so the right players see them.
+     */
+    @JvmStatic
+    val transforms: DisplayTransforms get() = backend.transforms
+
+    /**
      * Runs [action] as soon as the API is available: right away if it already is,
      * otherwise once it loads.
      */
@@ -47,7 +55,7 @@ object DreamDisplaysServer {
 
     /**
      * Requests that listeners may refuse before they happen: video changes, creating and
-     * removing displays.
+     * removing displays, and the automatic cleanup of displays whose blocks are gone.
      */
     @JvmStatic
     val vetoes: DisplayVetoes get() = BackendVetoes

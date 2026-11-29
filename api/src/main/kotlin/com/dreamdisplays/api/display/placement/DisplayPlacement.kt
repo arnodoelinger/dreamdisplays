@@ -1,22 +1,36 @@
+@file:Suppress("DEPRECATION")
+
 package com.dreamdisplays.api.display.placement
 
 import com.dreamdisplays.api.Experimental
+import com.dreamdisplays.api.display.geometry.DisplayTransform
 import com.dreamdisplays.api.display.model.property.DisplayId
+import com.dreamdisplays.api.display.transform.DisplayTransformProvider
+import com.dreamdisplays.api.display.transform.DisplayTransforms
 
 /**
  * A point or vector in 3D space.
  *
+ * *Deprecated. Use [com.dreamdisplays.api.display.geometry.Vector3].*
+ *
  * @since 1.10.x
  */
 @Experimental
+@Deprecated(
+    "Use Vector3.",
+    ReplaceWith("Vector3", "com.dreamdisplays.api.display.geometry.Vector3"),
+)
 data class Vec3(val x: Double, val y: Double, val z: Double)
 
 /**
  * How a display's own block space maps into the world at one moment.
  *
+ * *Deprecated. Use [DisplayTransform].*
+ *
  * @since 1.10.x
  */
 @Experimental
+@Deprecated("Use DisplayTransform.")
 class PlacementTransform @JvmOverloads constructor(
     val anchorX: Int, val anchorY: Int, val anchorZ: Int,
     val originX: Double, val originY: Double, val originZ: Double,
@@ -41,6 +55,12 @@ class PlacementTransform @JvmOverloads constructor(
         return Vec3(anchorX + r.x / scaleX, anchorY + r.y / scaleY, anchorZ + r.z / scaleZ)
     }
 
+    /** The same mapping as a [DisplayTransform]. */
+    fun toDisplayTransform(): DisplayTransform = DisplayTransform(
+        anchorX.toDouble(), anchorY.toDouble(), anchorZ.toDouble(), originX, originY, originZ,
+        rotationX, rotationY, rotationZ, rotationW, scaleX, scaleY, scaleZ,
+    )
+
     private fun rotateBy(x: Double, y: Double, z: Double, qx: Double, qy: Double, qz: Double, qw: Double): Vec3 {
         val tx = 2 * (qy * z - qz * y)
         val ty = 2 * (qz * x - qx * z)
@@ -56,9 +76,12 @@ class PlacementTransform @JvmOverloads constructor(
 /**
  * Says where one display really is right now.
  *
+ * *Deprecated. Return a [DisplayTransform].*
+ *
  * @since 1.10.x
  */
 @Experimental
+@Deprecated("Return a DisplayTransform.")
 fun interface DisplayPlacement {
     /**
      * The transform at [partialTick] (0..1 between game ticks).
@@ -69,12 +92,15 @@ fun interface DisplayPlacement {
 }
 
 /**
- * Supplies placements. Asked for every display, often (every frame), so look the display up in a map and answer `null`
- * when it is not yours.
+ * Supplies placements. Asked for every display, often (every frame), so look the display up in a map
+ * and answer `null` when it is not yours.
+ *
+ * *Deprecated. Use [DisplayTransformProvider].*
  *
  * @since 1.10.x
  */
 @Experimental
+@Deprecated("Use DisplayTransformProvider.")
 fun interface DisplayPlacementProvider {
     /** The placement of [displayId], or `null` when the display sits at its stored coordinates. */
     fun placementOf(displayId: DisplayId): DisplayPlacement?
@@ -83,10 +109,24 @@ fun interface DisplayPlacementProvider {
 /**
  * Where [DisplayPlacementProvider]s are registered.
  *
+ * *Deprecated. Use [DisplayTransforms].*
+ *
  * @since 1.10.x
  */
 @Experimental
+@Deprecated("Use DisplayTransforms.")
 interface DisplayPlacements {
     /** Registers [provider]; close the handle (or end the session that owns it) to remove it. */
     fun register(provider: DisplayPlacementProvider): AutoCloseable
+}
+
+/** Serves the old placement providers through [DisplayTransforms]. */
+@OptIn(Experimental::class)
+internal class LegacyPlacements(private val transforms: DisplayTransforms) : DisplayPlacements {
+    override fun register(provider: DisplayPlacementProvider): AutoCloseable =
+        transforms.register(
+            DisplayTransformProvider { display, partialTick ->
+                provider.placementOf(display.id)?.transform(partialTick)?.toDisplayTransform()
+            },
+        )
 }

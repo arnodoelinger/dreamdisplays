@@ -5,6 +5,8 @@ import com.dreamdisplays.api.DisplayBudget
 import com.dreamdisplays.api.Displays
 import com.dreamdisplays.api.display.event.Events
 import com.dreamdisplays.api.display.placement.DisplayPlacements
+import com.dreamdisplays.api.display.placement.LegacyPlacements
+import com.dreamdisplays.api.display.transform.DisplayTransforms
 import com.dreamdisplays.api.Session
 
 import com.dreamdisplays.api.display.model.property.DisplayId
@@ -35,8 +37,17 @@ interface ApiBackend {
     /** Starts a session that owns everything you subscribe to; close it when you are done. */
     fun session(name: String): Session
 
-    /** Where displays that are not at their stored coordinates are described. */
-    val placements: DisplayPlacements
+    /** Where addons say where displays really are when they are carried away from their stored blocks. */
+    val transforms: DisplayTransforms
+
+    /**
+     * Where displays that are not at their stored coordinates are described.
+     *
+     * *Deprecated. Use [transforms].*
+     */
+    @Deprecated("Use transforms.", ReplaceWith("transforms"))
+    @Suppress("DEPRECATION")
+    val placements: DisplayPlacements get() = LegacyPlacements(transforms)
 
     /** Limits for how many displays play at once. */
     val budget: DisplayBudget

@@ -27,6 +27,30 @@ enum class DisplayFacing(val byte: Byte) {
     /** Facing down (−Y); display lies flat on the ceiling, visible from below. */
     DOWN(5);
 
+    /** X of the unit vector this facing points along. */
+    val stepX: Int
+        get() = when (this) {
+            EAST -> 1
+            WEST -> -1
+            else -> 0
+        }
+
+    /** Y of the unit vector this facing points along. */
+    val stepY: Int
+        get() = when (this) {
+            UP -> 1
+            DOWN -> -1
+            else -> 0
+        }
+
+    /** Z of the unit vector this facing points along. */
+    val stepZ: Int
+        get() = when (this) {
+            SOUTH -> 1
+            NORTH -> -1
+            else -> 0
+        }
+
     /** The facing 180 degrees from this one. */
     val opposite: DisplayFacing
         get() = when (this) {

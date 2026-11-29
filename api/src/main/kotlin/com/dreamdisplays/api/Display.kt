@@ -3,6 +3,9 @@ package com.dreamdisplays.api
 import com.dreamdisplays.api.display.event.DisplayEvent
 import com.dreamdisplays.api.display.event.DisplayEvents
 import com.dreamdisplays.api.display.data.DisplayCustomData
+import com.dreamdisplays.api.display.geometry.DisplayBox
+import com.dreamdisplays.api.display.geometry.DisplayPose
+import com.dreamdisplays.api.display.geometry.DisplayTransform
 import com.dreamdisplays.api.display.model.DisplayInfo
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.model.property.DisplayState
@@ -49,6 +52,24 @@ interface Display {
 
     /** Data addons keep on this display. */
     val customData: DisplayCustomData
+
+    /** The blocks the display occupies, as stored, or `null` when it no longer exists. */
+    val box: DisplayBox?
+
+    /** Where the display really is. */
+    val transform: DisplayTransform
+
+    /** [transform] at [partialTick] (`0..1` between game ticks), for things drawn along with a moving display. */
+    fun transformAt(partialTick: Float): DisplayTransform
+
+    /** The display's center and axes where it really is, or `null` when it no longer exists. */
+    val pose: DisplayPose?
+
+    /**
+     * Distance from the world point ([x], [y], [z]) to the display where it really is;
+     * infinite once it is gone.
+     */
+    fun distanceTo(x: Double, y: Double, z: Double): Double
 
     /**
      * The video link, or `null` when none is set.
