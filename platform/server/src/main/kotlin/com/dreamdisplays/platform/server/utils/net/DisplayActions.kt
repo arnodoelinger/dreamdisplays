@@ -42,11 +42,10 @@ import java.util.*
 object DisplayActions {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val setVideoThrottle = ActionThrottle()
-    private const val SET_VIDEO_COOLDOWN_MS = 250L
-
-    private fun String.sanitizedForLog(maxLength: Int = 200): String = take(maxLength).filter { !it.isISOControl() }
-
     private val requestSyncThrottle = ActionThrottle()
+    private val outdatedNoticeThrottle = ActionThrottle()
+
+    private const val SET_VIDEO_COOLDOWN_MS = 250L
     private const val REQUEST_SYNC_COOLDOWN_MS = 250L
 
     /** Handles a client-requested deletion, enforcing owner-or-permission check and physical proximity. */
@@ -208,6 +207,7 @@ object DisplayActions {
 
     /** Tells a v1-only client that its Dream Displays is too old for this server. */
     fun notifyOutdatedClient(player: Player) {
+        if (!outdatedNoticeThrottle.tryAcquire(player.uniqueId, 60_000L)) return
         logger.info("${player.name} joined with an outdated Dream Displays (protocol v1); asked to update.")
         ServerMessage.OUTDATED_CLIENT.sendTo(player)
     }
@@ -245,6 +245,8 @@ object DisplayActions {
             }
         }
     }
+
+    private fun String.sanitizedForLog(maxLength: Int = 200): String = take(maxLength).filter { !it.isISOControl() }
 
     private fun sendDisplayBatch(player: Player, displays: List<PaperDisplayData>) {
         displays.forEach { display ->

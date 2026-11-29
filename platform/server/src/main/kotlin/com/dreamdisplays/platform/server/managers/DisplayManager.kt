@@ -60,7 +60,10 @@ import java.util.function.Consumer
 object DisplayManager {
     private val displays: MutableMap<UUID, DisplayData> = ConcurrentHashMap()
     private val reportThrottle = ReportThrottle()
+    private val reportPlayerThrottle = ActionThrottle()
     private val proximityIndex = DisplayProximityIndex()
+
+    private const val REPORT_PLAYER_COOLDOWN_MS = 10_000L
 
     /** Returns the display registered under [id], or null if none exists. */
     @JvmStatic
@@ -301,8 +304,11 @@ object DisplayManager {
     @JvmStatic
     fun report(id: UUID, player: Player) {
         val displayData = displays[id] as? PaperDisplayData ?: return
+        if (!isPlayerInRange(player, displayData)) return
 
-        if (reportThrottle.isThrottled(id, player.uniqueId, config.settings.reportCooldown)) {
+        if (reportThrottle.isThrottled(id, player.uniqueId, config.settings.reportCooldown) ||
+            !reportPlayerThrottle.tryAcquire(player.uniqueId, REPORT_PLAYER_COOLDOWN_MS)
+        ) {
             ServerMessage.REPORT_TOO_QUICKLY.sendTo(player)
             return
         }
@@ -451,8 +457,11 @@ object DisplayManager {
      */
     fun report(id: UUID, player: ServerPlayer, server: MinecraftServer) {
         val displayData = displays[id] as? VanillaDisplayData ?: return
+        if (!isPlayerInRange(player, displayData)) return
         val cfg = VanillaServerState.config
-        if (reportThrottle.isThrottled(id, player.uuid, cfg.settings.reportCooldown)) {
+        if (reportThrottle.isThrottled(id, player.uuid, cfg.settings.reportCooldown) ||
+            !reportPlayerThrottle.tryAcquire(player.uuid, REPORT_PLAYER_COOLDOWN_MS)
+        ) {
             ServerMessage.REPORT_TOO_QUICKLY.sendTo(player)
             return
         }

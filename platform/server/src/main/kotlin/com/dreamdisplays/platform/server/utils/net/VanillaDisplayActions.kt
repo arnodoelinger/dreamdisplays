@@ -41,12 +41,15 @@ import org.slf4j.LoggerFactory
 object VanillaDisplayActions {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val setVideoThrottle = ActionThrottle()
-    private const val SET_VIDEO_COOLDOWN_MS = 250L
     private val requestSyncThrottle = ActionThrottle()
+    private val outdatedNoticeThrottle = ActionThrottle()
+
+    private const val SET_VIDEO_COOLDOWN_MS = 250L
     private const val REQUEST_SYNC_COOLDOWN_MS = 250L
 
     /** Tells a v1-only client that its Dream Displays is too old for this server. */
     fun notifyOutdatedClient(player: ServerPlayer) {
+        if (!outdatedNoticeThrottle.tryAcquire(player.uuid, 60_000L)) return
         logger.info("${player.name.string} joined with an outdated Dream Displays (protocol v1); asked to update.")
         ServerMessage.OUTDATED_CLIENT.sendTo(player)
     }
