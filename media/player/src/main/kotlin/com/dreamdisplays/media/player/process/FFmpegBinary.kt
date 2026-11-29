@@ -13,7 +13,9 @@ import java.util.concurrent.TimeUnit
 object FFmpegBinary {
     private val logger = LoggerFactory.getLogger(javaClass)
     private const val CACHE_ROOT = "./dreamdisplays/ffmpeg"
-    private const val BTBN_BASE = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest"
+    private const val BTBN_RELEASES = "https://github.com/BtbN/FFmpeg-Builds/releases/download"
+    private const val BTBN_PINNED_TAG = "autobuild-2026-11-21-12-37"
+    private const val BTBN_PINNED_BUILD = "n9.0.2-61-gd59078794d"
 
     private const val FFMPEG_VERSION = "9.0"
 
@@ -56,18 +58,20 @@ object FFmpegBinary {
             logger.info("Using binary: ${binary.absolutePath}.")
             return binary.absolutePath
         }
-        return runCatching {
-            SourceLoader.downloadAndExtract(p.url, cacheDir.toPath(), "FFmpeg") { name ->
-                p.binaryName.takeIf { name.endsWith(p.entrySuffix) }
-            }
-            if (!binary.isFile || binary.length() == 0L) throw IOException("Extracted binary is missing or empty.")
-            SourceLoader.makeExecutable(binary.toPath())
-            deleteStaleBuilds(p.key)
-            binary.absolutePath
-        }.getOrElse { e ->
-            logger.error("Download failed, falling back to system ffmpeg", e)
-            findSystemFfmpeg()
+        for (url in p.urls) {
+            val downloaded = runCatching {
+                SourceLoader.downloadAndExtract(url, cacheDir.toPath(), "FFmpeg") { name ->
+                    p.binaryName.takeIf { name.endsWith(p.entrySuffix) && "__MACOSX" !in name }
+                }
+                if (!binary.isFile || binary.length() == 0L) throw IOException("Extracted binary is missing or empty.")
+                SourceLoader.makeExecutable(binary.toPath())
+                deleteStaleBuilds(p.key)
+                binary.absolutePath
+            }.onFailure { e -> logger.warn("Download from $url failed", e) }.getOrNull()
+            if (downloaded != null) return downloaded
         }
+        logger.error("All FFmpeg downloads failed, falling back to system ffmpeg.")
+        return findSystemFfmpeg()
     }
 
     private fun deleteStaleBuilds(platformKey: String) {
@@ -98,18 +102,24 @@ object FFmpegBinary {
     }
 
     private fun detectPlatform(): Platform? {
-        val btbn = { arch: String, ext: String -> "$BTBN_BASE/ffmpeg-n$FFMPEG_VERSION-latest-$arch-gpl-$FFMPEG_VERSION.$ext" }
+        val btbn = { arch: String, ext: String ->
+            [
+                "$BTBN_RELEASES/$BTBN_PINNED_TAG/ffmpeg-$BTBN_PINNED_BUILD-$arch-gpl-$FFMPEG_VERSION.$ext",
+                "$BTBN_RELEASES/latest/ffmpeg-n9.1-latest-$arch-gpl-9.1.$ext",
+                "$BTBN_RELEASES/latest/ffmpeg-master-latest-$arch-gpl.$ext",
+            ]
+        }
         return when {
             OsInfo.isWindows -> if (OsInfo.isArm) null else Platform("windows-x64", btbn("win64", "zip"), "ffmpeg.exe", "/bin/ffmpeg.exe")
             OsInfo.isMac -> if (OsInfo.isArm) {
-                Platform("macos-aarch64", "https://www.osxexperts.net/ffmpeg9arm.zip", "ffmpeg", "ffmpeg")
+                Platform("macos-aarch64", ["https://www.osxexperts.net/ffmpeg91arm.zip"], "ffmpeg", "ffmpeg")
             } else {
-                Platform("macos-x64", "https://evermeet.cx/ffmpeg/ffmpeg-9.0.2.zip", "ffmpeg", "ffmpeg")
+                Platform("macos-x64", ["https://evermeet.cx/ffmpeg/ffmpeg-9.0.2.zip"], "ffmpeg", "ffmpeg")
             }
             OsInfo.isArm -> Platform("linux-aarch64", btbn("linuxarm64", "tar.xz"), "ffmpeg", "/bin/ffmpeg")
             else -> Platform("linux-x64", btbn("linux64", "tar.xz"), "ffmpeg", "/bin/ffmpeg")
         }
     }
 
-    private class Platform(val key: String, val url: String, val binaryName: String, val entrySuffix: String)
+    private class Platform(val key: String, val urls: List<String>, val binaryName: String, val entrySuffix: String)
 }
