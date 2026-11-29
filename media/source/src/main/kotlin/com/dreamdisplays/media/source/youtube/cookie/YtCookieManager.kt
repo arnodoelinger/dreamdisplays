@@ -9,10 +9,12 @@ import kotlinx.coroutines.launch
 import kotlinx.io.IOException
 import org.slf4j.LoggerFactory
 import java.io.RandomAccessFile
+import java.net.URI
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.TimeUnit
 
 /**
@@ -40,6 +42,9 @@ class YtCookieManager {
 
     @Volatile
     private var unavailableThisSession = false
+
+    @Volatile
+    private var masterSanitized = false
     private val refreshInProgress = atomic(false)
 
     /** True when the user explicitly disabled browser cookies in the config. */
@@ -57,17 +62,22 @@ class YtCookieManager {
      * cookies.txt (copied to a temp file so concurrent processes don't clobber each other); falls
      * back to `--cookies-from-browser`. Returns the temp copy to delete after the process exits.
      */
-    fun appendArgs(args: MutableList<String>): Path? {
+    fun appendArgs(args: MutableList<String>, url: String): Path? {
         val proxy = ResolverConfig.ytdlpProxy.trim()
         if (proxy.isNotEmpty()) {
             args.add("--proxy")
             args.add(proxy)
         }
         if (disabledByConfig()) return null
+        if (!isYouTubeUrl(url)) return null
 
         val master = cookieFile
         if (!Files.exists(master) && !unavailableThisSession) ensureMaterialized(master)
         if (Files.exists(master)) {
+            if (!masterSanitized) {
+                restrictToYouTube(master)
+                masterSanitized = true
+            }
             val tempCopy = runCatching {
                 val target = Files.createTempFile(YtDlpBinary.bundledDir, "cookies-", ".txt")
                 Files.copy(master, target, StandardCopyOption.REPLACE_EXISTING)
@@ -182,14 +192,15 @@ class YtCookieManager {
         runCatching { drainer.join(500) }
 
         if (!Files.exists(master)) return null
+        restrictToYouTube(master)
+        masterSanitized = true
         val lines = Files.readAllLines(master, StandardCharsets.UTF_8)
         val sb = StringBuilder()
         for (line in lines) {
             if (line.startsWith("#") || line.isBlank()) continue
             val parts = line.split("\t")
             if (parts.size < 7) continue
-            val domain = parts[0]
-            if ("youtube" !in domain && "google" !in domain) continue
+            if (!isYouTubeCookieDomain(parts[0])) continue
             if (sb.isNotEmpty()) sb.append("; ")
             sb.append(parts[5]).append("=").append(parts[6])
         }
@@ -253,34 +264,74 @@ class YtCookieManager {
             Files.createDirectories(testFile.parent)
             Files.deleteIfExists(testFile)
 
-            val pb = ProcessBuilder(
-                binary,
-                "--cookies-from-browser", browser,
-                "--cookies", testFile.toString(),
-                "--dump-user-agent", "--quiet", "--no-warnings",
-            )
-            pb.redirectErrorStream(true)
-            val p = pb.start()
-            runCatching { p.outputStream.close() }
-            val drainer = Processes.drainAsync(p.inputStream)
-            if (!p.waitFor(10, TimeUnit.SECONDS)) {
-                Processes.destroyTree(p)
+            try {
+                val pb = ProcessBuilder(
+                    binary,
+                    "--cookies-from-browser", browser,
+                    "--cookies", testFile.toString(),
+                    "--dump-user-agent", "--quiet", "--no-warnings",
+                )
+                pb.redirectErrorStream(true)
+                val p = pb.start()
+                runCatching { p.outputStream.close() }
+                val drainer = Processes.drainAsync(p.inputStream)
+                if (!p.waitFor(10, TimeUnit.SECONDS)) {
+                    Processes.destroyTree(p)
+                    runCatching { drainer.join(500) }
+                    return false
+                }
                 runCatching { drainer.join(500) }
-                return false
+                if (!Files.exists(testFile)) {
+                    return p.exitValue() == 0
+                }
+                val lines = Files.readAllLines(testFile, StandardCharsets.UTF_8)
+                lines.any { !it.startsWith("#") && it.count { c -> c == '\t' } >= 6 }
+            } finally {
+                runCatching { Files.deleteIfExists(testFile) }
             }
-            runCatching { drainer.join(500) }
-            if (!Files.exists(testFile)) {
-                return p.exitValue() == 0
-            }
-            val lines = Files.readAllLines(testFile, StandardCharsets.UTF_8)
-            Files.deleteIfExists(testFile)
-            lines.any { !it.startsWith("#") && it.count { c -> c == '\t' } >= 6 }
         }.getOrDefault(false)
+    }
+
+    private fun restrictToYouTube(file: Path) {
+        runCatching {
+            val kept = Files.readAllLines(file, StandardCharsets.UTF_8).filter { line ->
+                if (line.isBlank()) return@filter true
+                val cookieLine = line.removePrefix("#HttpOnly_")
+                if (cookieLine.startsWith("#")) return@filter true
+                isYouTubeCookieDomain(cookieLine.substringBefore('\t'))
+            }
+            Files.write(file, kept, StandardCharsets.UTF_8)
+            restrictPermissions(file)
+        }.onFailure { e ->
+            logger.warn("Could not restrict the exported cookie file, deleting it: ${e.message}.")
+            runCatching { Files.deleteIfExists(file) }
+        }
+    }
+
+    private fun restrictPermissions(file: Path) {
+        runCatching {
+            Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------"))
+        }
     }
 
     companion object {
         private const val COOKIE_REFRESH_MS: Long = 2L * 60L * 60L * 1_000L
         private const val BROWSER_RETRY_MS: Long = 60L * 60L * 1_000L
+
+        private val YOUTUBE_HOSTS = ["youtube.com", "youtu.be", "youtube-nocookie.com"]
+        private val COOKIE_DOMAINS = ["youtube.com", "google.com"]
+
+        internal fun isYouTubeUrl(url: String): Boolean {
+            val host = runCatching { URI(url.trim()).host }.getOrNull() ?: return false
+            return matchesDomain(host, YOUTUBE_HOSTS)
+        }
+
+        internal fun isYouTubeCookieDomain(domain: String): Boolean = matchesDomain(domain, COOKIE_DOMAINS)
+
+        private fun matchesDomain(host: String, domains: List<String>): Boolean {
+            val h = host.trim().trimStart('.').lowercase()
+            return domains.any { h == it || h.endsWith(".$it") }
+        }
 
         private val EXPORT_LOCK_FILE: Path =
             Path.of(System.getProperty("java.io.tmpdir"), "dreamdisplays-yt-cookies.lock")

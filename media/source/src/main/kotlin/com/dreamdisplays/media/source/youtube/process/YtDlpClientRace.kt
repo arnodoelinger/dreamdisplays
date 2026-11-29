@@ -127,7 +127,7 @@ class YtDlpClientRace(private val cookies: YtCookieManager) {
         val cmd = ArrayList<String>()
         cmd.addAll(YtDlpBinary.resolveCommand())
         cmd.addAll(YtDlpJsRuntime.args())
-        val tempCookies = cookies.appendArgs(cmd)
+        val tempCookies = cookies.appendArgs(cmd, videoUrl)
 
         val hasCookieArg = cmd.any { it == "--cookies" || it == "--cookies-from-browser" }
         if (!hasCookieArg && client != null) {

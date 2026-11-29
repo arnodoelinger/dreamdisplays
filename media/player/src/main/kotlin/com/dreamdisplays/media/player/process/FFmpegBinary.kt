@@ -13,9 +13,9 @@ import java.util.concurrent.TimeUnit
 object FFmpegBinary {
     private val logger = LoggerFactory.getLogger(javaClass)
     private const val CACHE_ROOT = "./dreamdisplays/ffmpeg"
-    private const val BTBN_RELEASES = "https://github.com/BtbN/FFmpeg-Builds/releases/download"
-    private const val BTBN_PINNED_TAG = "autobuild-2026-11-21-12-37"
-    private const val BTBN_PINNED_BUILD = "n9.0.2-61-gd59078794d"
+    internal const val BTBN_RELEASES = "https://github.com/BtbN/FFmpeg-Builds/releases/download"
+    internal const val BTBN_PINNED_TAG = "autobuild-2026-11-21-12-37"
+    internal const val BTBN_PINNED_BUILD = "n9.0.2-61-gd59078794d"
 
     private const val FFMPEG_VERSION = "9.0"
 
@@ -58,9 +58,9 @@ object FFmpegBinary {
             logger.info("Using binary: ${binary.absolutePath}.")
             return binary.absolutePath
         }
-        for (url in p.urls) {
+        for ((url, sha256) in p.downloads) {
             val downloaded = runCatching {
-                SourceLoader.downloadAndExtract(url, cacheDir.toPath(), "FFmpeg") { name ->
+                SourceLoader.downloadAndExtract(url, cacheDir.toPath(), "FFmpeg", sha256) { name ->
                     p.binaryName.takeIf { name.endsWith(p.entrySuffix) && "__MACOSX" !in name }
                 }
                 if (!binary.isFile || binary.length() == 0L) throw IOException("Extracted binary is missing or empty.")
@@ -102,32 +102,61 @@ object FFmpegBinary {
     }
 
     private fun detectPlatform(): Platform? {
-        val btbn = { arch: String, ext: String ->
+        val btbn = { arch: String, ext: String, sha256: String ->
             [
-                "$BTBN_RELEASES/$BTBN_PINNED_TAG/ffmpeg-$BTBN_PINNED_BUILD-$arch-gpl-$FFMPEG_VERSION.$ext",
-                "$BTBN_RELEASES/latest/ffmpeg-n9.1-latest-$arch-gpl-9.1.$ext",
-                "$BTBN_RELEASES/latest/ffmpeg-master-latest-$arch-gpl.$ext",
+                "$BTBN_RELEASES/$BTBN_PINNED_TAG/ffmpeg-$BTBN_PINNED_BUILD-$arch-gpl-$FFMPEG_VERSION.$ext" to sha256,
+                "$BTBN_RELEASES/latest/ffmpeg-n9.1-latest-$arch-gpl-9.1.$ext" to null,
+                "$BTBN_RELEASES/latest/ffmpeg-master-latest-$arch-gpl.$ext" to null,
             ]
         }
         return when {
-            OsInfo.isWindows -> if (OsInfo.isArm) null else Platform("windows-x64", btbn("win64", "zip"), "ffmpeg.exe", "/bin/ffmpeg.exe")
+            OsInfo.isWindows -> if (OsInfo.isArm) null else Platform(
+                "windows-x64",
+                btbn("win64", "zip", "af402c660610929e7bb795013372aef22da756f10b3c0c785aa62fabd328e237"),
+                "ffmpeg.exe",
+                "/bin/ffmpeg.exe",
+            )
             OsInfo.isMac -> if (OsInfo.isArm) {
                 Platform(
                     "macos-aarch64",
                     [
-                        "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip",
-                        "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffmpeg.zip",
+                        "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip" to
+                                "1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1",
+                        "https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffmpeg.zip" to null,
                     ],
                     "ffmpeg",
                     "ffmpeg",
                 )
             } else {
-                Platform("macos-x64", ["https://evermeet.cx/ffmpeg/ffmpeg-9.0.2.zip"], "ffmpeg", "ffmpeg")
+                Platform(
+                    "macos-x64",
+                    [
+                        "https://evermeet.cx/ffmpeg/ffmpeg-9.0.2.zip" to
+                                "4acc0be580f9b2788029eb7bd4d645ff87968911b0a62aeeb3940d42d54558d5",
+                    ],
+                    "ffmpeg",
+                    "ffmpeg",
+                )
             }
-            OsInfo.isArm -> Platform("linux-aarch64", btbn("linuxarm64", "tar.xz"), "ffmpeg", "/bin/ffmpeg")
-            else -> Platform("linux-x64", btbn("linux64", "tar.xz"), "ffmpeg", "/bin/ffmpeg")
+            OsInfo.isArm -> Platform(
+                "linux-aarch64",
+                btbn("linuxarm64", "tar.xz", "beed6cce0226be087e78c691c15ec91e48f78ab2ca6aca0a017365ad9b19eb92"),
+                "ffmpeg",
+                "/bin/ffmpeg",
+            )
+            else -> Platform(
+                "linux-x64",
+                btbn("linux64", "tar.xz", "010499a8a9855e477b1a0ebfa9602832526ec80eb306b58213a2b6cda7149607"),
+                "ffmpeg",
+                "/bin/ffmpeg",
+            )
         }
     }
 
-    private class Platform(val key: String, val urls: List<String>, val binaryName: String, val entrySuffix: String)
+    private class Platform(
+        val key: String,
+        val downloads: List<Pair<String, String?>>,
+        val binaryName: String,
+        val entrySuffix: String,
+    )
 }
