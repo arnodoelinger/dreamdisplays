@@ -5,11 +5,17 @@ import com.dreamdisplays.api.Display
 import com.dreamdisplays.api.DisplayLifecycle
 import com.dreamdisplays.api.display.data.DisplayCustomData
 import com.dreamdisplays.api.display.data.MapCustomData
+import com.dreamdisplays.api.display.geometry.DisplayBox
+import com.dreamdisplays.api.display.geometry.DisplayPose
+import com.dreamdisplays.api.display.geometry.DisplayTransform
 import com.dreamdisplays.api.display.event.DisplayEvent
 import com.dreamdisplays.api.display.event.DisplayEvents
 import com.dreamdisplays.api.display.model.DisplayInfo
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.model.property.DisplayState
+import com.dreamdisplays.api.display.transform.StoredDisplay
+import com.dreamdisplays.core.display.DisplaySpace
+import com.dreamdisplays.core.display.toBox
 import com.dreamdisplays.core.services.DisplayService
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.api.playback.model.PlaybackMode
@@ -27,12 +33,22 @@ internal class LiveDisplay(
     private val displayService: DisplayService,
     private val playbackService: PlaybackService,
     private val owner: DefaultSession? = null,
+    private val space: DisplaySpace = DisplaySpace.EMPTY,
 ) : Display {
     override val info: DisplayInfo? get() = displayService.getDisplay(id)
     override val isAlive: Boolean get() = info != null
     override val state: DisplayState get() = info?.state ?: DisplayState.Idle
     override val isPlaying: Boolean get() = state is DisplayState.Playing
     override val customData: DisplayCustomData = MapCustomData { info?.customData ?: emptyMap() }
+    override val box: DisplayBox? get() = stored()?.box ?: info?.bounds?.toBox()
+    override val transform: DisplayTransform get() = transformAt(1f)
+    override val pose: DisplayPose? get() = box?.pose(transform)
+
+    override fun transformAt(partialTick: Float): DisplayTransform =
+        stored()?.let { space.transformOf(it, partialTick) } ?: DisplayTransform.IDENTITY
+
+    override fun distanceTo(x: Double, y: Double, z: Double): Double =
+        box?.distanceTo(x, y, z, transform) ?: Double.POSITIVE_INFINITY
 
     override var url: String?
         get() = info?.url
@@ -79,15 +95,17 @@ internal class LiveDisplay(
     @Suppress("OVERRIDE_DEPRECATION")
     override fun watch(configure: Consumer<DisplayLifecycle>): AutoCloseable = events.lifecycle(configure)
 
+    override fun equals(other: Any?): Boolean = other is LiveDisplay && other.id == id
+    override fun hashCode(): Int = id.hashCode()
+    override fun toString(): String = "Display($id)"
+
     private inline fun command(action: () -> Unit): CommandResult {
         if (!isAlive) return CommandResult.STALE
         action()
         return CommandResult.OK
     }
 
-    override fun equals(other: Any?): Boolean = other is LiveDisplay && other.id == id
-    override fun hashCode(): Int = id.hashCode()
-    override fun toString(): String = "Display($id)"
+    private fun stored(): StoredDisplay? = if (isAlive) space.stored(id) else null
 }
 
 internal class LifecycleHandlers : DisplayLifecycle {
@@ -109,7 +127,10 @@ internal class LifecycleHandlers : DisplayLifecycle {
     override fun onDataChanged(action: Consumer<Set<String>>) { dataChanged += action }
     override fun onRemoved(action: Runnable) { removed += action }
 
-    /** Routes [event] to handlers; state handlers fire only when the kind of state changes, not on every tick. */
+    /**
+     * Routes [event] to handlers; state handlers fire only when the kind of state changes,
+     * not on every tick.
+     */
     fun dispatch(event: DisplayEvent) {
         when (event) {
             is DisplayEvent.StateChanged -> {

@@ -5,6 +5,7 @@ import com.dreamdisplays.api.Displays
 import com.dreamdisplays.api.Session
 import com.dreamdisplays.api.display.event.Events
 import com.dreamdisplays.api.display.model.property.DisplayId
+import com.dreamdisplays.core.display.DisplaySpace
 import com.dreamdisplays.core.services.DisplayService
 import com.dreamdisplays.core.services.PlaybackService
 
@@ -13,6 +14,7 @@ internal class DefaultSession(
     override val name: String,
     private val displayService: DisplayService,
     private val playbackService: PlaybackService,
+    private val space: DisplaySpace = DisplaySpace.EMPTY,
 ) : Session {
     private val owned = ArrayDeque<AutoCloseable>()
 
@@ -22,11 +24,11 @@ internal class DefaultSession(
 
     override val events: Events = DefaultEvents(displayService, this, null)
 
-    override val displays: Displays get() = DefaultDisplays(displayService, playbackService, this)
+    override val displays: Displays get() = DefaultDisplays(displayService, playbackService, this, space = space)
 
     override fun display(id: DisplayId): Display? {
         check(!isClosed) { "Session \"$name\" is closed." }
-        return displayService.getDisplay(id)?.let { LiveDisplay(id, displayService, playbackService, this) }
+        return displayService.getDisplay(id)?.let { LiveDisplay(id, displayService, playbackService, this, space) }
     }
 
     @Synchronized

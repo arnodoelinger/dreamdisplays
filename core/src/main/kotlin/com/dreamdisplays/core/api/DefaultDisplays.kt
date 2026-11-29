@@ -4,6 +4,8 @@ import com.dreamdisplays.api.Display
 import com.dreamdisplays.api.Displays
 import com.dreamdisplays.api.display.event.DisplayEvent
 import com.dreamdisplays.api.display.model.DisplayInfo
+import com.dreamdisplays.core.display.DisplaySpace
+import com.dreamdisplays.core.display.toBox
 import com.dreamdisplays.core.services.DisplayService
 import com.dreamdisplays.core.services.PlaybackService
 import java.util.concurrent.ConcurrentHashMap
@@ -16,20 +18,14 @@ internal class DefaultDisplays(
     private val playbackService: PlaybackService,
     private val owner: DefaultSession?,
     private val filters: List<(DisplayInfo) -> Boolean> = [],
+    private val space: DisplaySpace = DisplaySpace.EMPTY,
 ) : Displays {
     override val size: Int get() = infos().size
 
     override fun iterator(): Iterator<Display> = infos().map(::wrap).iterator()
 
-    override fun near(x: Double, y: Double, z: Double, radius: Double): Displays {
-        val limit = radius * radius
-        return narrowed { info ->
-            val dx = info.bounds.x - x
-            val dy = info.bounds.y - y
-            val dz = info.bounds.z - z
-            dx * dx + dy * dy + dz * dz <= limit
-        }
-    }
+    override fun near(x: Double, y: Double, z: Double, radius: Double): Displays =
+        narrowed { info -> distance(info, x, y, z) <= radius }
 
     override fun filter(predicate: Predicate<Display>): Displays = narrowed { predicate.test(wrap(it)) }
 
@@ -58,7 +54,12 @@ internal class DefaultDisplays(
     private fun infos(): List<DisplayInfo> = displayService.listDisplays().filter { info -> filters.all { it(info) } }
 
     private fun narrowed(predicate: (DisplayInfo) -> Boolean): Displays =
-        DefaultDisplays(displayService, playbackService, owner, filters + predicate)
+        DefaultDisplays(displayService, playbackService, owner, filters + predicate, space)
 
-    private fun wrap(info: DisplayInfo): Display = LiveDisplay(info.id, displayService, playbackService, owner)
+    private fun wrap(info: DisplayInfo): Display = LiveDisplay(info.id, displayService, playbackService, owner, space)
+
+    private fun distance(info: DisplayInfo, x: Double, y: Double, z: Double): Double {
+        val stored = space.stored(info.id) ?: return info.bounds.toBox().distanceTo(x, y, z)
+        return stored.box.distanceTo(x, y, z, space.transformOf(stored))
+    }
 }
