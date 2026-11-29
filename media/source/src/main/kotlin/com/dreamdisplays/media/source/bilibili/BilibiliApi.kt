@@ -79,6 +79,9 @@ object BilibiliApi {
         }
     }
 
+    internal fun pickCdnUrl(candidates: List<String>): String? =
+        candidates.distinct().withIndex().minByOrNull { (i, url) -> cdnRank(url) * 1000 + i }?.value
+
     private fun stripHighlightTags(title: String): String = title.replace(Regex("</?em[^>]*>"), "")
 
     private fun normalizeThumbnailUrl(pic: String?): String? = when {
@@ -267,7 +270,7 @@ object BilibiliApi {
         // Regular VODs key this "durl"; bangumi's `video_info` keys the same shape "durls".
         val durl = (playurlData.array("durl") ?: playurlData.array("durls"))
             ?.firstOrNull()?.asJsonObjectOrNull() ?: return []
-        val durlUrl = durl.optString("url") ?: return []
+        val durlUrl = pickCdnUrl(listOfNotNull(durl.optString("url")) + stringArray(durl, "backup_url")) ?: return []
         return [
             MediaStream(
                 url = durlUrl, type = MediaStreamType.VIDEO_AUDIO,
@@ -287,11 +290,12 @@ object BilibiliApi {
                 val codecList = format.array("codec")?.mapNotNull { it.asJsonObjectOrNull() } ?: continue
                 for (codec in codecList) {
                     val baseUrl = codec.optString("base_url") ?: continue
-                    val urlInfo = codec.array("url_info")?.firstOrNull()?.asJsonObjectOrNull() ?: continue
-                    val host = urlInfo.optString("host") ?: continue
-                    val extra = urlInfo.optString("extra").orEmpty()
+                    val candidates = codec.array("url_info")?.mapNotNull { it.asJsonObjectOrNull() }
+                        ?.mapNotNull { info -> info.optString("host")?.let { "$it$baseUrl${info.optString("extra").orEmpty()}" } }
+                        .orEmpty()
+                    val url = pickCdnUrl(candidates) ?: continue
                     streams += MediaStream(
-                        url = "$host$baseUrl$extra", type = MediaStreamType.VIDEO_AUDIO,
+                        url = url, type = MediaStreamType.VIDEO_AUDIO,
                         codec = codec.optString("codec_name"), width = null, height = null, fps = null,
                         bitrate = codec.optInt("current_qn"), audioTrackName = null, audioTrackLang = null,
                     )
@@ -301,10 +305,25 @@ object BilibiliApi {
         return streams
     }
 
-    private fun dashUrl(rep: JsonObject): String? =
-        rep.optString("baseUrl") ?: rep.optString("base_url")
-            ?: rep.array("backupUrl")?.firstOrNull()?.let { (it as? JsonPrimitive)?.content }
-            ?: rep.array("backup_url")?.firstOrNull()?.let { (it as? JsonPrimitive)?.content }
+    private fun dashUrl(rep: JsonObject): String? = pickCdnUrl(
+        listOfNotNull(rep.optString("baseUrl") ?: rep.optString("base_url")) +
+            stringArray(rep, "backupUrl") + stringArray(rep, "backup_url"),
+    )
+
+    private fun stringArray(obj: JsonObject, key: String): List<String> =
+        obj.array(key)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty()
+
+    private fun cdnRank(url: String): Int {
+        val authority = url.substringAfter("://").substringBefore('/')
+        val host = authority.substringBefore(':').lowercase()
+        val pcdn = ".mcdn." in host || host.endsWith(".szbdyd.com") || host.endsWith(".bilivideo.cn") ||
+            host.firstOrNull()?.isDigit() == true || ':' in authority
+        return when {
+            pcdn -> 2
+            host.startsWith("upos-") -> 0
+            else -> 1
+        }
+    }
 
     private fun wbiKeys(): WbiKeys? {
         wbiCache?.let { if (Clock.System.now() - it.fetchedAt < WBI_TTL) return it }
@@ -332,12 +351,6 @@ object BilibiliApi {
     private fun plainQuery(params: Map<String, String>): String =
         params.entries.joinToString("&") { (k, v) -> "$k=${urlEncode(v)}" }
 
-    /**
-     * Builds a WBI-signed query string for [params]: adds `wts` (unix seconds), sorts keys, strips
-     * `!'()*` from values, appends the mixin key, and MD5-hashes the result into `w_rid`. Falls back
-     * to a plain (unsigned) query when the WBI keys are unavailable — some endpoints still answer,
-     * just at reduced quality.
-     */
     private fun signedQuery(params: Map<String, String>): String {
         val wts = Clock.System.now().epochSeconds.toString()
         val all = (params + ("wts" to wts)).toSortedMap()
