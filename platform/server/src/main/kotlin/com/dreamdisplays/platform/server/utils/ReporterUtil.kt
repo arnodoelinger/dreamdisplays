@@ -17,6 +17,7 @@ import kotlin.time.Clock
  */
 object ReporterUtil {
     private const val EMBED_COLOR = 0x2F3136
+    private const val FIELD_MAX = 1024
     private const val EMBED_TITLE = "# 🛡️ New report"
 
     /**
@@ -77,7 +78,7 @@ object ReporterUtil {
     }
 
     private fun createField(name: String, value: String?, inline: Boolean = false) =
-        WebhookField(name, value ?: "N/A", inline)
+        WebhookField(name, value?.let { if (it.length > FIELD_MAX) it.take(FIELD_MAX - 3) + "..." else it } ?: "N/A", inline)
 
     private fun sendWebhookRequest(webhookUrl: String, payload: String) {
         val response = DreamHttpClient.execute(

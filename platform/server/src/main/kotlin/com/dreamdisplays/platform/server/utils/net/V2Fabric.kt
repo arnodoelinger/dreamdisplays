@@ -57,7 +57,7 @@ object FabricV2Networking {
                     PacketRegistry.decode(payload.bytes, PacketDirection.CLIENT_TO_SERVER) ?: return@runCatching,
                 )
             }.onFailure { e ->
-                logger.warn("Failed to handle v2 packet", e)
+                PacketFailureLog.report(context.player().uuid, context.player().name.string, e)
             }
         }
         //?} else
@@ -67,7 +67,7 @@ object FabricV2Networking {
                 runCatching {
                     dispatch(player, server, PacketRegistry.decode(bytes, PacketDirection.CLIENT_TO_SERVER) ?: return@runCatching)
                 }.onFailure { e ->
-                    logger.warn("Failed to handle v2 packet.", e)
+                    PacketFailureLog.report(player.uuid, player.name.string, e)
                 }
             }
         }*/

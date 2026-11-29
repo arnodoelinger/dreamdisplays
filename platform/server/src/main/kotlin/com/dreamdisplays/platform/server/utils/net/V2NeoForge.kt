@@ -53,7 +53,10 @@ object NeoForgeV2Networking {
                         RegionUtil.playerServer(player),
                         PacketRegistry.decode(payload.bytes, PacketDirection.CLIENT_TO_SERVER) ?: return@runCatching,
                     )
-                }.onFailure { e -> logger.warn("Failed to handle v2 packet", e) }
+                }.onFailure { e ->
+                    val sender = context.player()
+                    PacketFailureLog.report(sender.uuid, sender.name.string, e)
+                }
             },
             clientHandler { payload, _ -> Initializer.onV2Packet(payload.bytes) },
         )
@@ -67,7 +70,10 @@ object NeoForgeV2Networking {
                         RegionUtil.playerServer(player),
                         PacketRegistry.decode(payload.bytes, PacketDirection.CLIENT_TO_SERVER) ?: return@runCatching,
                     )
-                }.onFailure { e -> logger.warn("Failed to handle v2 packet", e) }
+                }.onFailure { e ->
+                    val sender = context.player()
+                    PacketFailureLog.report(sender.uuid, sender.name.string, e)
+                }
             } else if (isClientDist) {
                 Initializer.onV2Packet(payload.bytes)
             }
