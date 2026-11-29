@@ -69,8 +69,11 @@ class DreamDisplaysBungeecord : Plugin(), Listener {
     @EventHandler
     fun onPluginMessage(event: PluginMessageEvent) {
         if (event.tag != PROXY_CHANNEL) return
-        val sender = event.sender as? Server ?: return
         event.isCancelled = true
+        val sender = event.sender as? Server ?: run {
+            logger.warning("Dropped a forged \"$PROXY_CHANNEL\" message sent by ${event.sender}.")
+            return
+        }
 
         val packet = runCatching { ProxyPacketRegistry.decode(event.data) }.getOrNull() ?: return
         val serverName = sender.info.name

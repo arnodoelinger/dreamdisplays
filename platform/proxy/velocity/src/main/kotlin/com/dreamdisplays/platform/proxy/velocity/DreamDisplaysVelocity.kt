@@ -84,8 +84,11 @@ class DreamDisplaysVelocity @Inject constructor(
     @Subscribe
     fun onPluginMessage(event: PluginMessageEvent) {
         if (event.identifier != channel) return
-        val source = event.source as? ServerConnection ?: return
         event.result = PluginMessageEvent.ForwardResult.handled()
+        val source = event.source as? ServerConnection ?: run {
+            logger.warn("Dropped a forged \"{}\" message sent by player {}.", PROXY_CHANNEL, event.source)
+            return
+        }
 
         val packet = runCatching { ProxyPacketRegistry.decode(event.data) }.getOrNull() ?: return
         val serverName = source.serverInfo.name
