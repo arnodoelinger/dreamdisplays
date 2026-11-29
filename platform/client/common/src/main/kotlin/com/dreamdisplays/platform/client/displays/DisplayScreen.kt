@@ -41,7 +41,9 @@ import com.dreamdisplays.platform.client.displays.DisplayScreen.Companion.ENV_PR
 import com.dreamdisplays.platform.client.managers.ClientPacketManager
 import com.dreamdisplays.platform.client.managers.ClientStateManager
 import com.dreamdisplays.platform.client.managers.DisplayPopoutManager
-import com.dreamdisplays.api.display.geometry.DisplayGeometry
+import com.dreamdisplays.api.display.geometry.DisplayBox
+import com.dreamdisplays.api.display.model.property.DisplayId
+import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.platform.client.render.*
 import com.dreamdisplays.platform.client.storage.ClientSettingsStore
 import com.dreamdisplays.platform.client.ui.DisplayMenu
@@ -430,6 +432,9 @@ class DisplayScreen(
     @Volatile
     private var waitingSinceNanos = 0L
 
+    @Transient
+    private var storedCache: StoredDisplay? = null
+
     private fun stillWaitingForInitialTimeline(): Boolean {
         if (waitingForInitialTimeline && waitingSinceNanos != 0L &&
             System.nanoTime() - waitingSinceNanos > WAITING_FOR_TIMELINE_TIMEOUT_NANOS
@@ -482,6 +487,25 @@ class DisplayScreen(
 
     /** Anchor block position of the display (cached). */
     val pos: BlockPos; get() = blockPos ?: BlockPos(x, y, z).also { blockPos = it }
+
+    /** This display as stored, for transform providers; rebuilt when its blocks change. */
+    val stored: StoredDisplay
+        get() {
+            val w = width.coerceAtLeast(1)
+            val h = height.coerceAtLeast(1)
+            val d = depth.coerceAtLeast(1)
+            storedCache?.let { cached ->
+                val b = cached.box
+                if (b.minX == x && b.minY == y && b.minZ == z && b.width == w && b.height == h && b.depth == d &&
+                    b.facing == facing
+                ) return cached
+            }
+            return StoredDisplay(DisplayId(uuid), dimensionKey, DisplayBox(x, y, z, w, h, facing, d))
+                .also { storedCache = it }
+        }
+
+    /** The blocks this display occupies, as stored. */
+    val box: DisplayBox get() = stored.box
 
     // Resume position, not the raw clock: while a replay -> live bridge is mid-flight this reports the live
     // edge instead of the replay playhead, so unloading then (rapid leave / return) never regresses the
@@ -760,15 +784,15 @@ class DisplayScreen(
         mediaPlayer?.setQuality(VideoQuality.Fixed(effectiveQuality().targetHeight ?: DEFAULT_QUALITY))
     }
 
-    /** Returns true if [pos] falls within the screen's block bounding box. */
-    fun isInScreen(pos: BlockPos): Boolean =
-        PlacedDisplays.contains(uuid, width, height, depth, facing, pos)
-            ?: DisplayGeometry.isInBounds(pos.x, pos.y, pos.z, x, y, z, width, height, facing, depth)
+    /**
+     * @return `true` if the block [pos] is one of the screen's blocks. Blocks are compared where they are stored, also
+     * for a display an addon has moved: block hits on a moved structure name its stored blocks.
+     */
+    fun isInScreen(pos: BlockPos): Boolean = box.contains(pos.x, pos.y, pos.z)
 
-    /** Returns the shortest Euclidean distance from [pos] to any block in the screen's bounding box. */
+    /** @return the shortest Euclidean distance from [pos] to the screen's blocks, where they really are. */
     fun getDistanceToScreen(pos: BlockPos): Double =
-        PlacedDisplays.distance(uuid, width, height, depth, facing, pos)
-            ?: DisplayGeometry.distanceTo(pos.x, pos.y, pos.z, x, y, z, width, height, facing, depth)
+        if (virtual) box.distanceTo(pos.x, pos.y, pos.z) else PlacedDisplays.distance(stored, pos)
 
     private var cachedPlane: SourcePlane? = null
     private var planeX = 0
@@ -781,7 +805,7 @@ class DisplayScreen(
 
     private fun sourcePlane(): SourcePlane {
         // A display an addon has moved cannot use the cache: its plane changes every tick.
-        PlacedDisplays.sourcePlane(uuid, width, height, depth, facing)?.let { return it }
+        PlacedDisplays.screenTransform(this, PlacedDisplays.partialTick())?.let { return PlacedDisplays.sourcePlane(this, it) }
         val cached = cachedPlane
         if (cached != null && planeX == x && planeY == y && planeZ == z && planeWidth == width &&
             planeHeight == height && planeDepth == depth && planeFacing == facing
@@ -793,7 +817,7 @@ class DisplayScreen(
     }
 
     private fun toSourcePlane(): SourcePlane {
-        val pose = DisplayGeometry.pose(x, y, z, width, height, facing, depth)
+        val pose = box.pose()
         return SourcePlane(
             pose.centerX, pose.centerY, pose.centerZ,
             pose.normalX, pose.normalY, pose.normalZ,
@@ -824,8 +848,7 @@ class DisplayScreen(
 
     /** World-space bounding sphere of the display's blocks as center x / y / z and radius, refreshed per call. */
     internal fun boundingSphere(): DoubleArray {
-        if (PlacedDisplays.boundingSphere(uuid, width, height, depth, facing, sphereScratch)) return sphereScratch
-        DisplayGeometry.boundingSphere(x, y, z, width, height, facing, depth, sphereScratch)
+        PlacedDisplays.boundingSphere(this, sphereScratch)
         return sphereScratch
     }
 
@@ -1190,7 +1213,7 @@ class DisplayScreen(
         }
         val listener = ListenerPoseTracker.currentPose(Minecraft.getInstance())
         // A display an addon has moved holds its blocks in local space, so the sound is traced there.
-        val local = PlacedDisplays.localProbe(uuid, width, height, depth, facing, listener)
+        val local = PlacedDisplays.localProbe(this, listener)
         val probePlane = local?.plane ?: plane
         val probeListener = local?.listener ?: listener
         val reverb = cachedReverb?.takeIf { reverbProbeCountdown > 0 }
@@ -1215,11 +1238,21 @@ class DisplayScreen(
 
     companion object {
         private val logger = LoggerFactory.getLogger(javaClass)
+
+        private val ERROR_RETRY_COOLDOWN = 15.seconds
+        private val QUALITY_LADDER = intArrayOf(2160, 1440, 1080, 720, 480, 360, 240, 144)
+        private val DISTANCE_STEP_THRESHOLDS = floatArrayOf(0.66f, 0.75f)
+
         private const val ENV_PROBE_INTERVAL_TICKS = 2
         private const val REVERB_PROBE_INTERVAL_TICKS = 40
         private const val NEAR_PROBE_DISTANCE = 16.0
         private const val MID_PROBE_DISTANCE = 48.0
-        private val ERROR_RETRY_COOLDOWN = 15.seconds
+        private const val DEFAULT_QUALITY = 1080
+        private const val DISTANCE_STEP_HYSTERESIS = 0.05f
+        private const val RESTORE_SEEK_TOLERANCE_NS = 250_000_000L
+        private const val APPEAR_FADE_NANOS = 260_000_000L
+        private const val WAITING_FOR_TIMELINE_TIMEOUT_NANOS = 5_000_000_000L
+        private const val MAX_SERVER_DEFAULT_VOLUME = 1.0f
 
         /** Initial per-display volume for newly seen displays. */
         internal fun defaultVolume(): Float {
@@ -1227,16 +1260,6 @@ class DisplayScreen(
             if (serverDefault >= 0f) return serverDefault.coerceIn(0f, MAX_SERVER_DEFAULT_VOLUME) // No to bad servers
             return ClientStateManager.config.newDisplayVolume.toFloat().coerceIn(0f, 1f)
         }
-
-        private const val DEFAULT_QUALITY = 1080
-        private val QUALITY_LADDER = intArrayOf(2160, 1440, 1080, 720, 480, 360, 240, 144)
-        private val DISTANCE_STEP_THRESHOLDS = floatArrayOf(0.66f, 0.75f)
-        private const val DISTANCE_STEP_HYSTERESIS = 0.05f
-
-        private const val RESTORE_SEEK_TOLERANCE_NS = 250_000_000L
-        private const val APPEAR_FADE_NANOS = 260_000_000L
-        private const val WAITING_FOR_TIMELINE_TIMEOUT_NANOS = 5_000_000_000L
-        private const val MAX_SERVER_DEFAULT_VOLUME = 1.0f
 
         /**
          * How far displays stay alive, in blocks: the client's chunk render distance, capped by the

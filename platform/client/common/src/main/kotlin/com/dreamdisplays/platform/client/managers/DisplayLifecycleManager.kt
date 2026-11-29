@@ -13,9 +13,12 @@ import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.managers.DisplayLifecycleManager.MAX_DISPLAY_BLOCKS
-import com.dreamdisplays.api.display.geometry.DisplayGeometry
+import com.dreamdisplays.api.display.geometry.DisplayBox
+import com.dreamdisplays.api.display.model.property.DisplayId
+import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.platform.client.displays.PlacedDisplays
 import com.dreamdisplays.platform.client.displays.acceptedCustomData
+import com.dreamdisplays.platform.client.displays.toStoredDisplay
 import com.dreamdisplays.platform.client.storage.ClientSettingsStore
 import com.dreamdisplays.util.FacingUtil
 import net.minecraft.client.Minecraft
@@ -209,16 +212,15 @@ object DisplayLifecycleManager {
     }
 
     private fun distanceToData(data: DisplayData, playerPos: BlockPos) =
-        distanceToScreen(data.uuid, data.x, data.y, data.z, data.width, data.height, data.facing, playerPos, data.depth)
+        PlacedDisplays.distance(data.toStoredDisplay(), playerPos)
 
     private fun distanceToScreen(
         id: UUID, x: Int, y: Int, z: Int, width: Int, height: Int, facing: DisplayFacing, playerPos: BlockPos,
         depth: Int = 1,
-    ): Double =
-        PlacedDisplays.distance(id, width, height, depth, facing, playerPos)
-            ?: DisplayGeometry.distanceTo(
-                playerPos.x, playerPos.y, playerPos.z, x, y, z, width, height, facing, depth.coerceAtLeast(1),
-            )
+    ): Double {
+        val box = DisplayBox(x, y, z, width.coerceAtLeast(1), height.coerceAtLeast(1), facing, depth.coerceAtLeast(1))
+        return PlacedDisplays.distance(StoredDisplay(DisplayId(id), currentDimensionKey(), box), playerPos)
+    }
 
     private fun isValidDisplaySize(width: Int, height: Int, depth: Int = 1): Boolean =
         width in 1..MAX_DISPLAY_BLOCKS && height in 1..MAX_DISPLAY_BLOCKS && depth in 1..MAX_DISPLAY_BLOCKS

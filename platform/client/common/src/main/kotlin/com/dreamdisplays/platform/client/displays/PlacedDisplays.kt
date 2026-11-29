@@ -1,29 +1,30 @@
 package com.dreamdisplays.platform.client.displays
 
-import com.dreamdisplays.api.display.geometry.DisplayGeometry
+import com.dreamdisplays.api.display.geometry.DisplayBox
+import com.dreamdisplays.api.display.geometry.DisplayTransform
 import com.dreamdisplays.api.display.model.property.DisplayFacing
 import com.dreamdisplays.api.display.model.property.DisplayId
-import com.dreamdisplays.api.display.placement.DisplayPlacement
-import com.dreamdisplays.api.display.placement.PlacementTransform
+import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.api.media.audio.ListenerPose
 import com.dreamdisplays.api.media.audio.SourcePlane
-import com.dreamdisplays.core.display.PlacementHub
+import com.dreamdisplays.core.display.TransformHub
+import com.dreamdisplays.shared.storage.DisplayData
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
-import java.util.UUID
+import kotlin.math.abs
 
-/**
- * Everything the client does differently for a display that an addon has put somewhere other than its stored
- * coordinates.
- *
- * @see [DisplayPlacement]
- */
+/** Everything the client does differently for a display that an addon has carried away from its stored blocks. */
 internal object PlacedDisplays {
-    /** The addon-supplied placement of [uuid], or `null` when it sits at its stored coordinates. */
-    fun placementOf(uuid: UUID): DisplayPlacement? =
-        if (PlacementHub.isEmpty) null else PlacementHub.placementOf(DisplayId(uuid))
+    /** The client's transform providers, registered through `DreamDisplays.transforms`. */
+    val hub: TransformHub = TransformHub()
 
-    /** Game-tick fraction for interpolating moving placements. */
+    /** A plane and listener in the display's stored space, where its blocks are, for tracing sound through them. */
+    class LocalProbe(val plane: SourcePlane, val listener: ListenerPose)
+
+    /** A moved display hit by [pick], [distance] blocks along the ray. */
+    class Pick(val screen: DisplayScreen, val distance: Double)
+
+    /** Game-tick fraction for interpolating moving displays. */
     fun partialTick(): Float {
         val mc = Minecraft.getInstance()
         //? if >=1.21.11 {
@@ -39,90 +40,94 @@ internal object PlacedDisplays {
         */
     }
 
-    private fun localOrigin(transform: PlacementTransform) = BlockPos(transform.anchorX, transform.anchorY, transform.anchorZ)
+    /** Where [stored] is at [partialTick], or `null` when it sits at its stored blocks. */
+    fun transformOf(stored: StoredDisplay, partialTick: Float = 1f): DisplayTransform? =
+        if (hub.isEmpty) null else hub.transformOf(stored, partialTick)
 
-    /** The block that holds the display's blocks' minimum corner: the placement's anchor, or [stored] when unplaced. */
-    fun blockOrigin(uuid: UUID, stored: BlockPos): BlockPos {
-        val placement = placementOf(uuid) ?: return stored
-        return localOrigin(placement.transform(1f))
+    /**
+     * Where [screen] is at [partialTick], or `null` when it sits at its stored blocks;
+     * virtual displays never move.
+     */
+    fun screenTransform(screen: DisplayScreen, partialTick: Float = 1f): DisplayTransform? =
+        if (hub.isEmpty || screen.virtual) null else hub.transformOf(screen.stored, partialTick)
+
+    /** Distance from the player block [pos] to [stored]: in whole blocks when unmoved, from the block center when moved. */
+    fun distance(stored: StoredDisplay, pos: BlockPos): Double {
+        val transform = transformOf(stored) ?: return stored.box.distanceTo(pos.x, pos.y, pos.z)
+        return stored.box.distanceTo(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5, transform)
     }
 
-    /** Distance from the player block [pos] to the display, or `null` when the display is not placed. */
-    fun distance(
-        uuid: UUID, width: Int, height: Int, depth: Int, facing: DisplayFacing, pos: BlockPos,
-    ): Double? {
-        val placement = placementOf(uuid) ?: return null
-        val t = placement.transform(1f)
-        val local = t.toLocal(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5)
-        return DisplayGeometry.distanceTo(
-            local.x, local.y, local.z, t.anchorX, t.anchorY, t.anchorZ, width, height, facing, depth.coerceAtLeast(1),
-        )
+    /** Writes the world-space bounding sphere of [screen] into [out]. */
+    fun boundingSphere(screen: DisplayScreen, out: DoubleArray) {
+        val transform = screenTransform(screen, partialTick())
+        if (transform == null) screen.box.boundingSphere(out) else screen.box.boundingSphere(out, transform)
     }
 
-    /** Whether the player block [pos] is inside the display, or `null` when the display is not placed. */
-    fun contains(
-        uuid: UUID, width: Int, height: Int, depth: Int, facing: DisplayFacing, pos: BlockPos,
-    ): Boolean? {
-        val placement = placementOf(uuid) ?: return null
-        val t = placement.transform(1f)
-        val local = t.toLocal(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5)
-        return DisplayGeometry.isInBounds(
-            local.x, local.y, local.z, t.anchorX, t.anchorY, t.anchorZ, width, height, facing, depth.coerceAtLeast(1),
-        )
-    }
-
-    /** Writes the world-space bounding sphere of a placed display into [out]; `false` when it is not placed. */
-    fun boundingSphere(
-        uuid: UUID, width: Int, height: Int, depth: Int, facing: DisplayFacing, out: DoubleArray,
-    ): Boolean {
-        val placement = placementOf(uuid) ?: return false
-        val t = placement.transform(partialTick())
-        DisplayGeometry.boundingSphere(t.anchorX, t.anchorY, t.anchorZ, width, height, facing, depth, out)
-        val center = t.toWorld(out[0], out[1], out[2])
-        out[0] = center.x
-        out[1] = center.y
-        out[2] = center.z
-        out[3] *= maxOf(t.scaleX, t.scaleY, t.scaleZ)
-        return true
-    }
-
-    /** The sound source in world space for a placed display, or `null` when it is not placed. */
-    fun sourcePlane(
-        uuid: UUID, width: Int, height: Int, depth: Int, facing: DisplayFacing,
-    ): SourcePlane? {
-        val placement = placementOf(uuid) ?: return null
-        val t = placement.transform(partialTick())
-        val local = DisplayGeometry.pose(t.anchorX, t.anchorY, t.anchorZ, width, height, facing, depth)
-        val center = t.toWorld(local.centerX, local.centerY, local.centerZ)
-        val normal = t.rotate(local.normalX, local.normalY, local.normalZ)
-        val u = t.rotate(local.uAxisX, local.uAxisY, local.uAxisZ)
-        val v = t.rotate(local.vAxisX, local.vAxisY, local.vAxisZ)
+    /** The sound source in world space for [screen] moved by [transform]. */
+    fun sourcePlane(screen: DisplayScreen, transform: DisplayTransform): SourcePlane {
+        val box = screen.box
+        val pose = box.pose(transform)
         return SourcePlane(
-            center.x, center.y, center.z, normal.x, normal.y, normal.z, u.x, u.y, u.z, v.x, v.y, v.z,
-            width.toDouble(), height.toDouble(),
+            pose.centerX, pose.centerY, pose.centerZ, pose.normalX, pose.normalY, pose.normalZ,
+            pose.uAxisX, pose.uAxisY, pose.uAxisZ, pose.vAxisX, pose.vAxisY, pose.vAxisZ,
+            box.width * abs(widthScale(box.facing, transform)), box.height * abs(heightScale(box.facing, transform)),
         )
     }
 
-    /** A plane and listener in the display's local space, where its blocks are, for tracing sound through them. */
-    class LocalProbe(val plane: SourcePlane, val listener: ListenerPose)
-
-    /** The acoustic probe inputs in local space for a placed display, or `null` when it is not placed. */
-    fun localProbe(
-        uuid: UUID, width: Int, height: Int, depth: Int, facing: DisplayFacing, listener: ListenerPose,
-    ): LocalProbe? {
-        val placement = placementOf(uuid) ?: return null
-        val t = placement.transform(partialTick())
-        val local = DisplayGeometry.pose(t.anchorX, t.anchorY, t.anchorZ, width, height, facing, depth)
-        val ear = t.toLocal(listener.x, listener.y, listener.z)
-        val forward = t.inverseRotate(listener.forwardX, listener.forwardY, listener.forwardZ)
-        val up = t.inverseRotate(listener.upX, listener.upY, listener.upZ)
+    /** The acoustic probe inputs in stored space for a moved [screen], or `null` when it is not moved. */
+    fun localProbe(screen: DisplayScreen, listener: ListenerPose): LocalProbe? {
+        val transform = screenTransform(screen, partialTick()) ?: return null
+        val box = screen.box
+        val local = box.pose()
+        val ear = transform.toLocal(listener.x, listener.y, listener.z)
+        val forward = transform.inverseRotate(listener.forwardX, listener.forwardY, listener.forwardZ)
+        val up = transform.inverseRotate(listener.upX, listener.upY, listener.upZ)
         return LocalProbe(
             SourcePlane(
                 local.centerX, local.centerY, local.centerZ, local.normalX, local.normalY, local.normalZ,
                 local.uAxisX, local.uAxisY, local.uAxisZ, local.vAxisX, local.vAxisY, local.vAxisZ,
-                width.toDouble(), height.toDouble(),
+                box.width.toDouble(), box.height.toDouble(),
             ),
             ListenerPose(ear.x, ear.y, ear.z, forward.x, forward.y, forward.z, up.x, up.y, up.z),
         )
     }
+
+    /**
+     * The nearest moved display whose front face the ray from the eye along the unit [look][lookX] direction meets
+     * within [reach] blocks, or `null`. Unmoved displays are picked through their blocks instead.
+     */
+    fun pick(
+        eyeX: Double, eyeY: Double, eyeZ: Double, lookX: Double, lookY: Double, lookZ: Double, reach: Double,
+    ): Pick? {
+        if (hub.isEmpty) return null
+        var best: DisplayScreen? = null
+        var bestDistance = reach
+        for (screen in DisplayRegistry.getScreens()) {
+            if (screen.isDormant) continue
+            val transform = screenTransform(screen) ?: continue
+            val distance = screen.box.raycast(eyeX, eyeY, eyeZ, lookX, lookY, lookZ, transform)
+            if (distance in 0.0..bestDistance) {
+                best = screen
+                bestDistance = distance
+            }
+        }
+        return best?.let { Pick(it, bestDistance) }
+    }
+
+    private fun widthScale(facing: DisplayFacing, transform: DisplayTransform): Double = when (facing) {
+        DisplayFacing.EAST, DisplayFacing.WEST -> transform.scaleZ
+        else -> transform.scaleX
+    }
+
+    private fun heightScale(facing: DisplayFacing, transform: DisplayTransform): Double = when (facing) {
+        DisplayFacing.UP, DisplayFacing.DOWN -> transform.scaleZ
+        else -> transform.scaleY
+    }
 }
+
+/** This cached display as stored, for transform providers and distance checks before it is loaded. */
+internal fun DisplayData.toStoredDisplay(): StoredDisplay = StoredDisplay(
+    DisplayId(uuid),
+    dimensionKey,
+    DisplayBox(x, y, z, width.coerceAtLeast(1), height.coerceAtLeast(1), facing, depth.coerceAtLeast(1)),
+)

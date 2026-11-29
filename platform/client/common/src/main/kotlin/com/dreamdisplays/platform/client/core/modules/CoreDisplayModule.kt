@@ -12,6 +12,8 @@ import com.dreamdisplays.core.runtime.register
 import com.dreamdisplays.core.services.WatchPartyPort
 import com.dreamdisplays.core.services.DefaultDisplayService
 import com.dreamdisplays.core.services.DefaultDisplaySystem
+import com.dreamdisplays.core.display.StoredDisplayLookup
+import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.MinecraftDisplayCommands
 
 /** Installs the client-side display system and its public [DisplayService]. */
@@ -29,5 +31,6 @@ object CoreDisplayModule : DreamDisplaysModule {
         services.register<PlaybackPort>(displaySystem)
         services.register<WatchPartyPort>(displaySystem)
         services.register(DisplayServices.DISPLAY, displayService)
+        services.register(DisplayServices.STORED_DISPLAYS, StoredDisplayLookup { DisplayRegistry.storedDisplay(it.uuid) })
     }
 }

@@ -2,6 +2,7 @@ package com.dreamdisplays.platform.client.displays
 
 import com.dreamdisplays.api.display.event.DisplayEvent
 import com.dreamdisplays.api.display.model.property.DisplayId
+import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.core.services.DisplaySystem
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.core.services.keys.AudioAcousticsServices
@@ -28,6 +29,12 @@ object DisplayRegistry {
 
     /** Returns a snapshot of all currently registered screens. */
     fun getScreens(): Collection<DisplayScreen> = screens.values
+
+    /**
+     * The display with [uuid] as stored, loaded or cached for later,
+     * or `null` when the client does not know it.
+     */
+    fun storedDisplay(uuid: UUID): StoredDisplay? = screens[uuid]?.stored ?: unloadedScreens[uuid]?.toStoredDisplay()
 
     /** Snapshot of screens currently parked fully warm, used by the adaptive warm-park budget. */
     fun dormantScreens(): List<DisplayScreen> = screens.values.filter { it.isDormant }

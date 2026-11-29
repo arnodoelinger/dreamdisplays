@@ -62,10 +62,11 @@ object ScreenRenderer {
 
             stack.pushPose()
 
-            val placement = PlacedDisplays.placementOf(displayScreen.uuid)
-            if (placement != null) {
-                val t = placement.transform(PlacedDisplays.partialTick())
-                stack.translate(t.originX - cameraPos.x, t.originY - cameraPos.y, t.originZ - cameraPos.z)
+            val t = PlacedDisplays.screenTransform(displayScreen, PlacedDisplays.partialTick())
+            if (t != null) {
+                val box = displayScreen.box
+                val origin = t.toWorld(box.minX.toDouble(), box.minY.toDouble(), box.minZ.toDouble())
+                stack.translate(origin.x - cameraPos.x, origin.y - cameraPos.y, origin.z - cameraPos.z)
                 DisplayPoseStack.rotate(
                     stack, Quaternionf(t.rotationX.toFloat(), t.rotationY.toFloat(), t.rotationZ.toFloat(), t.rotationW.toFloat()),
                 )

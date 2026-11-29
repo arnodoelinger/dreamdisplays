@@ -8,6 +8,7 @@ import com.dreamdisplays.core.addon.AddonManager
 import com.dreamdisplays.core.addon.ClientAddonBinder
 import com.dreamdisplays.core.runtime.DefaultApiBackend
 import com.dreamdisplays.core.runtime.DefaultRuntime
+import com.dreamdisplays.platform.client.displays.PlacedDisplays
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -52,7 +53,7 @@ class DefaultClientApplication(override val context: ClientContext) : ClientAppl
                 throw it
             }
         started = true
-        val backend = DefaultApiBackend(services, ClientDisplayBudget, addons)
+        val backend = DefaultApiBackend(services, ClientDisplayBudget, addons, PlacedDisplays.hub)
         ApiHolder.attach(backend)
         addons.start()
         emit(ClientLifecycleEvent.Ready)
