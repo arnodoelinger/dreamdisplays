@@ -1,3 +1,62 @@
+# 1.10.11 Release
+
+## Highlights
+
+- Fixed the "FFmpeg binary not available" error on fresh installs
+- `Bilibili` videos now more stable
+- API: improvements to display transforms and display boxes
+- Minor improvements and fixes
+
+## Client
+
+### Features
+
+- API: added `DreamDisplays.transforms`: an addon says where a display really is
+- API: added `DisplayBox` (the blocks of a display) and `DisplayTransform`
+- API: added `Display.box`, `Display.transform`, `Display.pose` and `Display.distanceTo(...)`
+- API: `DreamDisplays.placements`, `PlacementTransform` and `DisplayGeometry` are deprecated in favor of
+  `DreamDisplays.transforms`, `DisplayTransform` and `DisplayBox`
+
+### Improvements
+
+- `Apple Silicon` Macs now get an `FFmpeg` build with HTTPS support
+- Better error message when `Windows Smart App Control` blocks `FFmpeg`
+- Downloaded `FFmpeg` and `Deno` builds are now verified before use
+- Browser cookies (when enabled) are now only used for `YouTube`
+- API: `DreamDisplays.displays.near(...)` now measures to a display's nearest block where it really is
+
+### Fixes
+
+- Fixed the "FFmpeg binary not available" error on fresh installs
+- Fixed `Bilibili` videos failing to play when resolved to unstable nodes
+- Fixed the in-process `FFmpeg` libraries failing to download on `Windows` and `Linux`
+- Fixed clicks missing displays that an addon has moved
+
+## Server
+
+### Features
+
+- API: added `DreamDisplaysServer.transforms`: displays an addon has moved are sent to the players near where they
+  really are
+- API: added `ServerDisplay.box`, `transform`, `pose`, `distanceTo(...)` and `moveTo(world, box)`, and
+  `ServerDisplays.create(owner, world, box)`
+- API: added `DisplayVeto.Cleanup`: plugins can keep a display that would be removed because its blocks are gone
+- API: `ServerDisplay.moveTo(...)`, `ServerDisplays.create(...)`, and `ServerDisplay.x`, `y` and `z`, are deprecated
+  in favor of the `DisplayBox`
+
+### Improvements
+
+- API: `DreamDisplaysServer.displays.near(...)` now measures to a display's nearest block where it really is,
+  not to its center
+- Reports now require being near the display and are rate-limited per player
+- Outdated-client notices are rate-limited, so a client can no longer flood the server log
+- Malformed packets from a client no longer flood the server log
+
+### Fixes
+
+- Fixed how the proxy plugin handles plugin messages on `Velocity` and `BungeeCord` networks
+- Fixed reports failing to send for displays with very long video links
+
 # 1.10.10 Release
 
 ## Highlights
