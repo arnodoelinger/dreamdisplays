@@ -395,7 +395,7 @@ internal class PlaybackSessionManager(
             phase.set(Phase.Active)
         } catch (e: IOException) {
             logger.error("$debugLabel Failed to start FFmpeg", e)
-            events.onError(DreamMediaException.Decode("Failed to start FFmpeg: ${e.message}", e))
+            events.onError(launchError(e))
         }
     }
 
@@ -1090,6 +1090,20 @@ internal class PlaybackSessionManager(
             active = null
             ch.nativePipe?.release()
             renderExecutor.execute { ch.pipe.cleanup() }
+        }
+    }
+
+    private fun launchError(e: IOException): DreamMediaException {
+        val msg = e.message.orEmpty()
+        return when {
+            "error=4551" in msg -> DreamMediaException.Decode(
+                "FFmpeg was blocked by Windows Smart App Control. Turn it off in Windows Security to play videos",
+                e, isFatal = true,
+            )
+            "error=1260" in msg -> DreamMediaException.Decode(
+                "FFmpeg was blocked by a Windows security policy (AppLocker)", e, isFatal = true,
+            )
+            else -> DreamMediaException.Decode("Failed to start FFmpeg: $msg", e)
         }
     }
 }
