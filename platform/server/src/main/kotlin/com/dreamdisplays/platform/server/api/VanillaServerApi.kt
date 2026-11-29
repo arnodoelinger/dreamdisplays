@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.server.api
 
 import com.dreamdisplays.api.CommandResult
+import com.dreamdisplays.api.display.geometry.DisplayBox
 import com.dreamdisplays.api.display.model.property.DisplayFacing
 import com.dreamdisplays.api.display.model.property.DisplayRotation
 import com.dreamdisplays.api.server.ServerDisplay
@@ -33,9 +34,6 @@ internal class VanillaServerDisplay(
 ) : ServerDisplayBase(vanilla, backend) {
     override val isAlive: Boolean get() = DisplayManager.getDisplayData(vanilla.id) != null
     override val world: String get() = vanilla.worldKey
-    override val x: Double get() = (vanilla.box.minX + vanilla.box.maxX) / 2
-    override val y: Double get() = (vanilla.box.minY + vanilla.box.maxY) / 2
-    override val z: Double get() = (vanilla.box.minZ + vanilla.box.maxZ) / 2
 
     override fun customMediaSettings(): CustomMediaPolicy.Settings = VanillaServerState.config.settings.customMediaPolicy
 
@@ -84,22 +82,13 @@ internal class VanillaServerDisplays(
     override fun all(): List<VanillaDisplayData> = DisplayManager.getDisplays().filterIsInstance<VanillaDisplayData>()
     override fun wrap(data: VanillaDisplayData): ServerDisplay = VanillaServerApi.wrap(data)
     override fun worldOf(data: VanillaDisplayData): String = data.worldKey
-    override fun centerOf(data: VanillaDisplayData) = Triple(
-        (data.box.minX + data.box.maxX) / 2, (data.box.minY + data.box.maxY) / 2, (data.box.minZ + data.box.maxZ) / 2,
-    )
     override fun withFilters(filters: List<(VanillaDisplayData) -> Boolean>): ServerDisplays = VanillaServerDisplays(filters)
 
-    override fun create(
-        owner: UUID,
-        world: String,
-        x1: Int, y1: Int, z1: Int,
-        x2: Int, y2: Int, z2: Int,
-        facing: DisplayFacing,
-    ): ServerDisplay? {
+    override fun create(owner: UUID, world: String, box: DisplayBox): ServerDisplay? {
         val server = VanillaServerState.server ?: return null
         if (RegionUtil.getLevelByKey(server, world) == null) return null
-        val direction = facing.toDirection()
-        val region = RegionUtil.calculateRegion(BlockPos(x1, y1, z1), BlockPos(x2, y2, z2))
+        val direction = box.facing.toDirection()
+        val region = RegionUtil.calculateRegion(BlockPos(box.minX, box.minY, box.minZ), BlockPos(box.maxX, box.maxY, box.maxZ))
         val box = AABB(
             region.minX.toDouble(), region.minY.toDouble(), region.minZ.toDouble(),
             (region.maxX + 1).toDouble(), (region.maxY + 1).toDouble(), (region.maxZ + 1).toDouble(),

@@ -173,16 +173,21 @@ object DisplayManager {
     fun isPlayerInRange(player: Player, display: PaperDisplayData): Boolean = player.isInRange(display)
 
     @PaperOnly
-    private fun Location.isInRange(display: PaperDisplayData): Boolean =
-        isInRangeImpl(
+    private fun Location.isInRange(display: PaperDisplayData): Boolean {
+        val maxRender = (minOf(
+            world?.viewDistance ?: Bukkit.getViewDistance(),
+            world?.simulationDistance ?: Bukkit.getSimulationDistance(),
+        ) * 16).toDouble()
+        ServerApiHost.current?.transformOf(display.stored)?.let { transform ->
+            return display.displayBox.distanceTo(blockX + 0.5, blockY + 0.5, blockZ + 0.5, transform) <= maxRender
+        }
+        return isInRangeImpl(
             blockX, blockY, blockZ,
             display.box.minX.toInt(), display.box.minY.toInt(), display.box.minZ.toInt(),
             display.box.maxX.toInt(), display.box.maxY.toInt(), display.box.maxZ.toInt(),
-            (minOf(
-                world?.viewDistance ?: Bukkit.getViewDistance(),
-                world?.simulationDistance ?: Bukkit.getSimulationDistance(),
-            ) * 16).toDouble(),
+            maxRender,
         )
+    }
 
     @PaperOnly
     private fun Player.isInRange(display: PaperDisplayData): Boolean {
@@ -370,7 +375,7 @@ object DisplayManager {
                     }
                 }
             }
-            if (!hasBaseMaterial) invalidDisplays.add(display)
+            if (!hasBaseMaterial && ServerApiHost.current?.askCleanup(display) == null) invalidDisplays.add(display)
         }
 
         val removed = removeDisplays(invalidDisplays) { display ->
@@ -417,13 +422,19 @@ object DisplayManager {
     fun isPlayerInRange(player: ServerPlayer, display: VanillaDisplayData): Boolean =
         RegionUtil.getPlayerLevelKey(player) == display.worldKey && player.blockPosition().isInRange(display)
 
-    private fun BlockPos.isInRange(display: VanillaDisplayData): Boolean =
-        isInRangeImpl(
+    private fun BlockPos.isInRange(display: VanillaDisplayData): Boolean {
+        val maxRender =
+            (VanillaServerState.server?.playerList?.let { minOf(it.viewDistance, it.simulationDistance) } ?: 10) * 16.0
+        ServerApiHost.current?.transformOf(display.stored)?.let { transform ->
+            return display.displayBox.distanceTo(x + 0.5, y + 0.5, z + 0.5, transform) <= maxRender
+        }
+        return isInRangeImpl(
             x, y, z,
             display.minX, display.minY, display.minZ,
             display.maxX, display.maxY, display.maxZ,
-            (VanillaServerState.server?.playerList?.let { minOf(it.viewDistance, it.simulationDistance) } ?: 10) * 16.0,
+            maxRender,
         )
+    }
 
     /** Sends a `DisplayInfo` packet describing [display] to the given [players]. */
     fun sendUpdate(display: VanillaDisplayData, players: List<ServerPlayer>) {
@@ -519,7 +530,7 @@ object DisplayManager {
                     }
                 }
             }
-            if (!hasBaseMaterial) invalidDisplays.add(display)
+            if (!hasBaseMaterial && ServerApiHost.current?.askCleanup(display) == null) invalidDisplays.add(display)
         }
 
         val removed = removeDisplays(invalidDisplays) { display ->

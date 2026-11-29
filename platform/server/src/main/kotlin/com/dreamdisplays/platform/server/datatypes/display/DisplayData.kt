@@ -1,6 +1,8 @@
 package com.dreamdisplays.platform.server.datatypes.display
 
+import com.dreamdisplays.api.display.geometry.DisplayBox
 import com.dreamdisplays.api.display.model.property.DisplayRotation
+import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
@@ -17,6 +19,8 @@ interface DisplayData {
     val height: Int
     val depth: Int get() = 1
     val conforming: Boolean get() = false
+    val displayBox: DisplayBox
+    val stored: StoredDisplay
     val rotation: DisplayRotation
     val virtual: Boolean
     var url: String

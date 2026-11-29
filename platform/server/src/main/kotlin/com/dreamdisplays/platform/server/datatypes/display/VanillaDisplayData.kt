@@ -1,6 +1,10 @@
 package com.dreamdisplays.platform.server.datatypes.display
 
+import com.dreamdisplays.api.display.geometry.DisplayBox
+import com.dreamdisplays.api.display.model.property.DisplayFacing
+import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.model.property.DisplayRotation
+import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.platform.server.utils.RegionUtil
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -12,53 +16,32 @@ import java.util.*
  */
 class VanillaDisplayData(
     override val id: UUID,
-
     override val ownerId: UUID,
 
-    /** Unique identifier for the world the display is in. */
     worldKey: String,
-
-    /** One corner of the display area. */
     pos1: BlockPos,
-
-    /** Opposite corner of the display area. */
     pos2: BlockPos,
-
-    /** Width of the display in blocks. */
     width: Int,
-
-    /** Height of the display in blocks. */
     height: Int,
-
-    /** Direction the display is facing. Default is `NORTH`. */
     facing: Direction,
 
     override val rotation: DisplayRotation = DisplayRotation.NONE,
 
-    /** True for the synthetic display backing a URL-only fullscreen broadcast. */
     virtual: Boolean = false,
 
     override val conforming: Boolean = false,
 ) : BaseDisplayData(virtual) {
-    /** Unique identifier for the world the display is in. */
     var worldKey: String = worldKey; private set
-
-    /** One corner of the display area. */
     var pos1: BlockPos = pos1; private set
-
-    /** Opposite corner of the display area. */
     var pos2: BlockPos = pos2; private set
 
     override var width: Int = width; private set
-
     override var height: Int = height; private set
 
-    /** Direction the display is facing. */
     var facing: Direction = facing; private set
 
     private var region = RegionUtil.calculateRegion(pos1, pos2)
 
-    /** Region. */
     var minX = region.minX; private set
     var minY = region.minY; private set
     var minZ = region.minZ; private set
@@ -73,9 +56,10 @@ class VanillaDisplayData(
             else -> maxY - minY + 1
         }.coerceAtLeast(1)
 
-    /** Bounding box of the display area, calculated from the two corner positions. */
-    var box: AABB = boxOf()
-        private set
+    var box: AABB = boxOf(); private set
+
+    override var stored: StoredDisplay = storedOf(); private set
+    override val displayBox: DisplayBox get() = stored.box
 
     /** Moves and resizes the display to the area between [pos1] and [pos2] in [worldKey] facing [facing]. */
     fun relocate(worldKey: String, pos1: BlockPos, pos2: BlockPos, facing: Direction, width: Int, height: Int) {
@@ -93,7 +77,13 @@ class VanillaDisplayData(
         maxY = region.maxY
         maxZ = region.maxZ
         box = boxOf()
+        stored = storedOf()
     }
+
+    private fun storedOf() = StoredDisplay(
+        DisplayId(id), worldKey,
+        DisplayBox.between(minX, minY, minZ, maxX, maxY, maxZ, DisplayFacing.valueOf(facing.name)),
+    )
 
     private fun boxOf() = AABB(
         minX.toDouble(), minY.toDouble(), minZ.toDouble(),

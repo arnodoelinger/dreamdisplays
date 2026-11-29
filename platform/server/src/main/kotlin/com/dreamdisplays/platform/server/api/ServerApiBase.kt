@@ -4,7 +4,11 @@ import com.dreamdisplays.api.CommandResult
 import com.dreamdisplays.api.addon.AddonSide
 import com.dreamdisplays.api.display.data.DisplayCustomDataLimits
 import com.dreamdisplays.api.display.data.MutableDisplayCustomData
+import com.dreamdisplays.api.display.geometry.DisplayBox
+import com.dreamdisplays.api.display.geometry.DisplayTransform
 import com.dreamdisplays.api.display.model.property.DisplayFacing
+import com.dreamdisplays.api.display.transform.DisplayTransforms
+import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.api.internal.ServerBackend
 import com.dreamdisplays.api.internal.ServerHolder
 import com.dreamdisplays.api.playback.model.DisplayAccess
@@ -16,6 +20,7 @@ import com.dreamdisplays.api.server.ServerEvents
 import com.dreamdisplays.api.server.ServerDisplays
 import com.dreamdisplays.core.addon.AddonManager
 import com.dreamdisplays.core.addon.ServerAddonBinder
+import com.dreamdisplays.core.display.TransformHub
 import com.dreamdisplays.platform.server.datatypes.display.DisplayData
 import com.dreamdisplays.platform.server.playback.TimelineManager
 import com.dreamdisplays.platform.server.utils.net.CustomMediaGate
@@ -46,8 +51,14 @@ abstract class BaseServerBackend : ServerBackend {
     private val listeners = CopyOnWriteArrayList<Consumer<ServerDisplayEvent>>()
     private val vetoListeners = CopyOnWriteArrayList<Consumer<DisplayVeto>>()
     private val addons = AddonManager(AddonSide.SERVER, [ServerAddonBinder { listener -> on(listener) }])
+    private val transformHub = TransformHub()
+
+    override val transforms: DisplayTransforms get() = transformHub
 
     internal abstract fun wrap(data: DisplayData): ServerDisplay
+
+    internal fun transformOf(display: StoredDisplay): DisplayTransform? =
+        if (transformHub.isEmpty) null else transformHub.transformOf(display, 1f)
 
     override fun on(listener: Consumer<ServerDisplayEvent>): AutoCloseable {
         listeners += listener
@@ -78,6 +89,9 @@ abstract class BaseServerBackend : ServerBackend {
     /** Asks listeners whether [actor] may remove [data]. `null` means allowed, otherwise the reason. */
     internal fun askDelete(data: DisplayData, actor: UUID?): String? =
         ask(data) { DisplayVeto.Delete(wrap(data), actor) }
+
+    internal fun askCleanup(data: DisplayData): String? =
+        ask(data) { DisplayVeto.Cleanup(wrap(data)) }
 
     private inline fun ask(data: DisplayData, veto: () -> DisplayVeto): String? {
         if (vetoListeners.isEmpty() || data.virtual) return null
@@ -133,6 +147,8 @@ abstract class ServerDisplayBase internal constructor(
 ) : ServerDisplay {
     override val id: UUID get() = data.id
     override val ownerId: UUID get() = data.ownerId
+    override val box: DisplayBox get() = data.displayBox
+    override val transform: DisplayTransform get() = backend.transformOf(data.stored) ?: DisplayTransform.IDENTITY
     override val width: Int get() = data.width
     override val height: Int get() = data.height
     override val name: String? get() = data.name
@@ -182,17 +198,12 @@ abstract class ServerDisplayBase internal constructor(
         return CommandResult.OK
     }
 
-    override fun moveTo(
-        world: String, x1: Int, y1: Int, z1: Int, x2: Int, y2: Int, z2: Int, facing: DisplayFacing,
-    ): CommandResult {
+    override fun moveTo(world: String, box: DisplayBox): CommandResult {
         if (!isAlive) return CommandResult.STALE
-        val result = doMove(world, x1, y1, z1, x2, y2, z2, facing)
+        val result = doMove(world, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, box.facing)
         if (result == CommandResult.OK) backend.moved(data)
         return result
     }
-
-    override fun moveTo(x1: Int, y1: Int, z1: Int, x2: Int, y2: Int, z2: Int, facing: DisplayFacing): CommandResult =
-        moveTo(world, x1, y1, z1, x2, y2, z2, facing)
 
     override val events: ServerEvents = object : ServerEvents {
         override fun <T : ServerDisplayEvent> on(type: Class<T>, listener: Consumer<T>): AutoCloseable {
@@ -260,8 +271,6 @@ abstract class ServerDisplaysBase<D : DisplayData> internal constructor(
 
     protected abstract fun worldOf(data: D): String
 
-    protected abstract fun centerOf(data: D): Triple<Double, Double, Double>
-
     protected abstract fun withFilters(filters: List<(D) -> Boolean>): ServerDisplays
 
     private fun matching(): List<D> = all().filter { d -> !d.virtual && filters.all { it(d) } }
@@ -276,17 +285,12 @@ abstract class ServerDisplaysBase<D : DisplayData> internal constructor(
 
     override fun ownedBy(owner: UUID): ServerDisplays = withFilters(filters + { d -> d.ownerId == owner })
 
-    override fun near(world: String, x: Double, y: Double, z: Double, radius: Double): ServerDisplays {
-        val limit = radius * radius
-        return withFilters(
-            filters + { d ->
-                val (cx, cy, cz) = centerOf(d)
-                val dx = cx - x
-                val dy = cy - y
-                val dz = cz - z
-                worldOf(d) == world && dx * dx + dy * dy + dz * dz <= limit
-            },
-        )
+    override fun near(world: String, x: Double, y: Double, z: Double, radius: Double): ServerDisplays =
+        withFilters(filters + { d -> worldOf(d) == world && distanceOf(d, x, y, z) <= radius })
+
+    private fun distanceOf(data: D, x: Double, y: Double, z: Double): Double {
+        val transform = ServerApiHost.current?.transformOf(data.stored) ?: DisplayTransform.IDENTITY
+        return data.displayBox.distanceTo(x, y, z, transform)
     }
 
     override fun filter(predicate: Predicate<ServerDisplay>): ServerDisplays =
