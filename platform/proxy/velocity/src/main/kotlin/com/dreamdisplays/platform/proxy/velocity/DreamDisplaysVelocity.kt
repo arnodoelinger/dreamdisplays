@@ -16,6 +16,7 @@ import com.dreamdisplays.core.protocol.proxy.packets.PlayerLeftNetwork
 import com.dreamdisplays.core.protocol.proxy.packets.PlayerReady
 import com.dreamdisplays.core.protocol.proxy.packets.PlayerTransferring
 import com.dreamdisplays.core.protocol.proxy.packets.ProxyPacket
+import com.dreamdisplays.core.protocol.proxy.ProxyPacketDirection
 import com.dreamdisplays.core.protocol.proxy.ProxyPacketRegistry
 import com.dreamdisplays.core.protocol.proxy.packets.ProxyWelcome
 import com.dreamdisplays.core.protocol.proxy.packets.ReplayForPlayer
@@ -23,6 +24,7 @@ import com.dreamdisplays.core.protocol.proxy.packets.ResolveDisplayToken
 import com.dreamdisplays.core.protocol.proxy.packets.StartNetworkFullscreen
 import com.dreamdisplays.core.protocol.proxy.packets.StartNetworkWatchParty
 import com.dreamdisplays.core.protocol.proxy.packets.StopNetworkFullscreen
+import com.dreamdisplays.platform.proxy.ForgedMessageWarnings
 import com.dreamdisplays.platform.proxy.NetworkBackendRegistry
 import com.dreamdisplays.platform.proxy.NetworkDisplayIndex
 import com.dreamdisplays.platform.proxy.NetworkFullscreenManager
@@ -86,11 +88,13 @@ class DreamDisplaysVelocity @Inject constructor(
         if (event.identifier != channel) return
         event.result = PluginMessageEvent.ForwardResult.handled()
         val source = event.source as? ServerConnection ?: run {
-            logger.warn("Dropped a forged \"{}\" message sent by player {}.", PROXY_CHANNEL, event.source)
+            if (ForgedMessageWarnings.shouldWarn(event.source.toString())) {
+                logger.warn("Dropped a forged \"{}\" message sent by player {}.", PROXY_CHANNEL, event.source)
+            }
             return
         }
 
-        val packet = runCatching { ProxyPacketRegistry.decode(event.data) }.getOrNull() ?: return
+        val packet = runCatching { ProxyPacketRegistry.decode(event.data, ProxyPacketDirection.BACKEND_TO_PROXY) }.getOrNull() ?: return
         val serverName = source.serverInfo.name
         when (packet) {
             is BackendHello -> {
