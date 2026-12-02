@@ -14,29 +14,18 @@ class ServerAddonBinder(private val events: (Consumer<ServerDisplayEvent>) -> Au
     private val logger = LoggerFactory.getLogger(ServerAddonBinder::class.java)
 
     override fun bind(addon: Any, context: AddonContext) {
-        val created = findAnnotated(addon, OnDisplayCreated::class.java)
-        val removed = findAnnotated(addon, OnDisplayRemoved::class.java)
-        val urlChanged = findAnnotated(addon, OnUrlChanged::class.java)
-        created.forEach { it.requireParameters("OnDisplayCreated", ServerDisplay::class.java) }
-        removed.forEach { it.requireParameters("OnDisplayRemoved", ServerDisplay::class.java) }
-        urlChanged.forEach { it.requireParameters("OnUrlChanged", ServerDisplay::class.java, String::class.java) }
+        val created = findAnnotated(addon, OnDisplayCreated::class.java, ServerDisplay::class.java)
+        val removed = findAnnotated(addon, OnDisplayRemoved::class.java, ServerDisplay::class.java)
+        val urlChanged = findAnnotated(addon, OnUrlChanged::class.java, ServerDisplay::class.java, String::class.java)
         if (created.isEmpty() && removed.isEmpty() && urlChanged.isEmpty()) return
 
         context.own(events(Consumer { event ->
             when (event) {
-                is ServerDisplayEvent.Created -> created.forEach { safely(it) { it.call(event.display) } }
-                is ServerDisplayEvent.Removed -> removed.forEach { safely(it) { it.call(event.display) } }
-                is ServerDisplayEvent.UrlChanged -> urlChanged.forEach { safely(it) { it.call(event.display, event.url) } }
+                is ServerDisplayEvent.Created -> created.forEach { it.callSafely(logger, event.display) }
+                is ServerDisplayEvent.Removed -> removed.forEach { it.callSafely(logger, event.display) }
+                is ServerDisplayEvent.UrlChanged -> urlChanged.forEach { it.callSafely(logger, event.display, event.url) }
                 is ServerDisplayEvent.Moved, is ServerDisplayEvent.DataChanged -> Unit
             }
         }))
-    }
-
-    private fun safely(method: AddonMethod, block: () -> Unit) {
-        try {
-            block()
-        } catch (t: Throwable) {
-            logger.error("Addon handler {} threw.", method.description, t)
-        }
     }
 }
