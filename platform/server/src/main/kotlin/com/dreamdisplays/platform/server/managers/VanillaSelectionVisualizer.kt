@@ -3,7 +3,7 @@ package com.dreamdisplays.platform.server.managers
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.datatypes.selection.VanillaSelectionData
-import com.dreamdisplays.platform.server.utils.OutlineGeometry
+import com.dreamdisplays.core.server.utils.OutlineGeometry
 import com.dreamdisplays.platform.server.utils.RegionUtil
 import net.minecraft.core.particles.DustParticleOptions
 import net.minecraft.core.particles.ParticleOptions

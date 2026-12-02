@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.server.utils.net
 
-import com.dreamdisplays.platform.server.managers.ActionThrottle
+import com.dreamdisplays.core.server.managers.ActionThrottle
 import org.slf4j.LoggerFactory
 import java.util.UUID
 

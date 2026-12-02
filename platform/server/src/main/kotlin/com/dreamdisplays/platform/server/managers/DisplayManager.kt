@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.server.managers
 
+import com.dreamdisplays.core.server.managers.ActionThrottle
+
 import com.dreamdisplays.core.protocol.common.packets.DreamPacket
 import com.dreamdisplays.platform.server.PaperServer.Companion.config
 import com.dreamdisplays.platform.server.PaperServer.Companion.getInstance

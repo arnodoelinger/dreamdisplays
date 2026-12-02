@@ -7,9 +7,9 @@ import com.dreamdisplays.shared.policy.MediaUrlPolicy
 import com.dreamdisplays.platform.server.datatypes.display.DisplayData
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
 import com.dreamdisplays.platform.server.datatypes.display.VanillaDisplayData
-import com.dreamdisplays.platform.server.storage.CustomDataCodec
+import com.dreamdisplays.core.server.storage.CustomDataCodec
 import com.dreamdisplays.platform.server.storage.IsolatedSqliteDataSource
-import com.dreamdisplays.platform.server.storage.StorageBackend
+import com.dreamdisplays.core.server.storage.StorageBackend
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.DIRECTION_TO_ORDINAL
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.ORDINAL_TO_DIRECTION
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.packFacing

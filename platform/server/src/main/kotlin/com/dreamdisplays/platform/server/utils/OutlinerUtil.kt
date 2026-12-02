@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.server.utils
 
+import com.dreamdisplays.core.server.utils.OutlineGeometry
+
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import org.bukkit.Color
 import org.bukkit.Location

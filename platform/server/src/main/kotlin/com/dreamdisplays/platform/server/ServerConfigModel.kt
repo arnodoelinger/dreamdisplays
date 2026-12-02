@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.server
 
-import com.dreamdisplays.platform.server.storage.StorageBackend
+import com.dreamdisplays.core.server.storage.StorageBackend
 import com.dreamdisplays.shared.playback.FullscreenMode
 import com.dreamdisplays.shared.policy.CustomMediaPolicy
 import com.dreamdisplays.util.asJsonObjectOrNull

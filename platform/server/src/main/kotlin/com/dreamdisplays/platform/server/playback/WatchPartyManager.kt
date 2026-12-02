@@ -8,7 +8,7 @@ import com.dreamdisplays.api.playback.model.WatchPartySessionState.*
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
 import com.dreamdisplays.core.protocol.common.packets.WatchPartyState
 import com.dreamdisplays.platform.server.datatypes.display.DisplayData
-import com.dreamdisplays.platform.server.managers.ActionThrottle
+import com.dreamdisplays.core.server.managers.ActionThrottle
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.proxy.TransferTracker
 import java.util.*

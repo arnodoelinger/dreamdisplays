@@ -23,7 +23,7 @@ import com.dreamdisplays.core.addon.ServerAddonBinder
 import com.dreamdisplays.core.display.TransformHub
 import com.dreamdisplays.platform.server.datatypes.display.DisplayData
 import com.dreamdisplays.platform.server.playback.TimelineManager
-import com.dreamdisplays.platform.server.utils.net.CustomMediaGate
+import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 import com.dreamdisplays.shared.policy.CustomMediaPolicy
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
 import org.slf4j.LoggerFactory
