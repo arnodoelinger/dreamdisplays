@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.caffeine)
     api(project(":api"))
     api(project(":shared"))
     api(project(":util"))
