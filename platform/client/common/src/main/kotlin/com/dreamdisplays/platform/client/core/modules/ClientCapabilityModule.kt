@@ -4,7 +4,8 @@ import com.dreamdisplays.platform.client.core.ClientServices
 
 import com.dreamdisplays.core.runtime.DreamDisplaysModule
 import com.dreamdisplays.core.runtime.ModuleContext
-import com.dreamdisplays.platform.client.capabilities.DefaultCapabilityNegotiationService
+import com.dreamdisplays.core.capabilities.DefaultCapabilityNegotiationService
+import com.dreamdisplays.platform.client.capabilities.ProtocolCapabilityTransport
 import com.dreamdisplays.platform.client.capabilities.MinecraftClientCapabilityDetector
 
 /** Installs local capability detection and server capability negotiation services. */
@@ -15,6 +16,6 @@ object ClientCapabilityModule : DreamDisplaysModule {
         val detector = MinecraftClientCapabilityDetector
         val services = context.services
         services.register(ClientServices.CAPABILITY_DETECTOR, detector)
-        services.register(ClientServices.CAPABILITIES, DefaultCapabilityNegotiationService(detector))
+        services.register(ClientServices.CAPABILITIES, DefaultCapabilityNegotiationService(detector, ProtocolCapabilityTransport))
     }
 }

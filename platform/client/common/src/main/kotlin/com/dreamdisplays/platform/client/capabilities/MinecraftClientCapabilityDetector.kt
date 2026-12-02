@@ -25,6 +25,8 @@ private const val PROBING = "probing"
 object MinecraftClientCapabilityDetector : ClientCapabilityDetector {
     override val maxTextureSize: Int = 8192
 
+    override val probesFinished: Boolean get() = NativeMedia.probesFinished
+
     override val supportsPopout: Boolean get() = VideoPopoutWindow.isAvailable
 
     override val supportsHardwareDecode: Boolean get() = HwAccelBackend.detectDefault() != HwAccelBackend.NONE

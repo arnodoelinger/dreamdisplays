@@ -8,6 +8,7 @@ interface ClientCapabilityDetector {
     val supportsPopout: Boolean
     val supportsHardwareDecode: Boolean
     val maxTextureSize: Int
+    val probesFinished: Boolean
     val supportedCodecs: List<SupportedCodec>
 
     /** @return the detected capabilities as a [ClientHello]. */
