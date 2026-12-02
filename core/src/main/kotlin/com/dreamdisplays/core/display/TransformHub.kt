@@ -1,18 +1,14 @@
 package com.dreamdisplays.core.display
 
-import com.dreamdisplays.api.display.geometry.DisplayBox
 import com.dreamdisplays.api.display.geometry.DisplayTransform
-import com.dreamdisplays.api.display.model.property.DisplayBounds
-import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.transform.DisplayTransformProvider
 import com.dreamdisplays.api.display.transform.DisplayTransforms
 import com.dreamdisplays.api.display.transform.StoredDisplay
 import org.slf4j.LoggerFactory
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
-import kotlin.math.floor
 
-/** Holds the [DisplayTransformProvider]s of one side (the client and the server each have their own). */
+/** Holds the [DisplayTransformProvider]s of one side. */
 class TransformHub : DisplayTransforms {
     private val providers = CopyOnWriteArrayList<DisplayTransformProvider>()
     private val reported = ConcurrentHashMap.newKeySet<DisplayTransformProvider>()
@@ -54,29 +50,3 @@ class TransformHub : DisplayTransforms {
         private val logger = LoggerFactory.getLogger(TransformHub::class.java)
     }
 }
-
-/** Finds displays as one side stores them, so their transforms can be asked for. */
-fun interface StoredDisplayLookup {
-    /** The display with [id] as stored, or `null` when this side does not know it. */
-    fun storedDisplay(id: DisplayId): StoredDisplay?
-}
-
-/** Stored displays plus the transforms registered for them: where displays really are on one side. */
-class DisplaySpace(private val lookup: StoredDisplayLookup?, val transforms: TransformHub) {
-    /** The display with [id] as stored, or `null` when it is not known. */
-    fun stored(id: DisplayId): StoredDisplay? = lookup?.storedDisplay(id)
-
-    /** Where [display] is at [partialTick]; [DisplayTransform.IDENTITY] when no provider moves it. */
-    fun transformOf(display: StoredDisplay, partialTick: Float = 1f): DisplayTransform =
-        transforms.transformOf(display, partialTick) ?: DisplayTransform.IDENTITY
-
-    companion object {
-        val EMPTY: DisplaySpace = DisplaySpace(null, TransformHub())
-    }
-}
-
-/** The blocks these bounds describe, for snapshots that have no exact box (one block deep). */
-fun DisplayBounds.toBox(): DisplayBox = DisplayBox(
-    floor(x).toInt(), floor(y).toInt(), floor(z).toInt(),
-    width.coerceAtLeast(1), height.coerceAtLeast(1), facing,
-)
