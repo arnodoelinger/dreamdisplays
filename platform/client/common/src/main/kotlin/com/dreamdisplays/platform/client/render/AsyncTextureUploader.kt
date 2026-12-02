@@ -61,10 +61,6 @@ class AsyncTextureUploader(private val stateCache: Boolean) : TextureUploaderSer
         }.getOrDefault(false)
     }
 
-    override val supportsAsync: Boolean = true
-
-    override val maxTextureSize: Int = 8192
-
     override fun upload(frame: DecodedVideoFrame): TextureHandle {
         if (managedTexId == -1) {
             managedTexId = GL11.glGenTextures()
