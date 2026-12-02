@@ -1,12 +1,8 @@
-package com.dreamdisplays.platform.client.input
+package com.dreamdisplays.core.input
 
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * Default [KeyBindingRegistry]: an id-keyed map of the mod's logical input bindings. Pollers
- * (e.g. the tick handler) look bindings up by id instead of hardcoding `GLFW` codes, so a binding
- * can be redefined in one place.
- */
+/** Default [KeyBindingRegistry]. */
 class DefaultKeyBindingRegistry : KeyBindingRegistry {
     private val bindings = ConcurrentHashMap<String, KeyBinding>()
 

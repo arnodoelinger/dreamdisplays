@@ -1,7 +1,12 @@
 package com.dreamdisplays.platform.client.input
 
-import com.dreamdisplays.platform.client.core.ClientServices
+import com.dreamdisplays.core.input.InputHandler
+import com.dreamdisplays.core.input.DisplayInteraction
+import com.dreamdisplays.core.input.InputAction
+import com.dreamdisplays.core.input.KeyBindingRegistry
+import com.dreamdisplays.core.input.KeyBinding
 
+import com.dreamdisplays.platform.client.core.ClientServices
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.ui.DisplayMenu

@@ -1,12 +1,8 @@
-package com.dreamdisplays.platform.client.input
+package com.dreamdisplays.core.input
 
 import java.util.concurrent.CopyOnWriteArrayList
 
-/**
- * [InputHandler] chain: dispatches each [InputAction] to registered handlers in descending
- * [InputHandler.priority] order until one consumes it. Registered in the service registry as the
- * single [InputHandler] entry point for raw input.
- */
+/** [InputHandler] chain. */
 class CompositeInputHandler : InputHandler {
     private val handlers = CopyOnWriteArrayList<InputHandler>()
 

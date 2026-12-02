@@ -9,9 +9,9 @@ import com.dreamdisplays.core.playback.PlaybackPort
 import com.dreamdisplays.core.watchparty.WatchPartyPort
 import com.dreamdisplays.platform.client.capabilities.CapabilityNegotiationService
 import com.dreamdisplays.platform.client.capabilities.ClientCapabilityDetector
-import com.dreamdisplays.platform.client.input.DisplayInteractionService
-import com.dreamdisplays.platform.client.input.InputHandler
-import com.dreamdisplays.platform.client.input.KeyBindingRegistry
+import com.dreamdisplays.core.input.DisplayInteractionService
+import com.dreamdisplays.core.input.InputHandler
+import com.dreamdisplays.core.input.KeyBindingRegistry
 import com.dreamdisplays.platform.client.overlay.CrosshairPolicy
 import com.dreamdisplays.platform.client.overlay.OverlayManager
 import com.dreamdisplays.platform.client.popout.PopoutManager

@@ -1,5 +1,8 @@
 package com.dreamdisplays.platform.client.core.modules
 
+import com.dreamdisplays.core.input.CompositeInputHandler
+import com.dreamdisplays.core.input.DefaultKeyBindingRegistry
+
 import com.dreamdisplays.platform.client.core.ClientServices
 
 import com.dreamdisplays.core.runtime.DreamDisplaysModule

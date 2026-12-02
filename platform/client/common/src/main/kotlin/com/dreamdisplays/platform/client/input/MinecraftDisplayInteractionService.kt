@@ -1,10 +1,13 @@
 package com.dreamdisplays.platform.client.input
 
+import com.dreamdisplays.core.input.DisplayInteractionService
+import com.dreamdisplays.core.input.DisplayInteraction
+import com.dreamdisplays.core.input.RaycastResult
+
 import com.dreamdisplays.api.display.model.property.DisplayFacing
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.PlacedDisplays
-import com.dreamdisplays.platform.client.managers.ClientTickManager
 import com.dreamdisplays.platform.client.utils.RayCastingUtil
 import net.minecraft.client.Minecraft
 import net.minecraft.core.Direction
