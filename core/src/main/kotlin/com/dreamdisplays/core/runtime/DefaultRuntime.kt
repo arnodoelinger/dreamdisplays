@@ -10,14 +10,14 @@ class DefaultRuntime(
     @Volatile
     private var started = false
 
-    override val services: ServiceRegistry; get() = context.services
-    override val registeredModuleIds: Set<String>; get() = modules.keys.toSet()
-    override val installedModuleIds: Set<String>; get() = installed.toSet()
+    override val services: ServiceRegistry get() = context.services
+    override val registeredModuleIds: Set<String> get() = modules.keys.toSet()
+    override val installedModuleIds: Set<String> get() = installed.toSet()
 
     @Synchronized
     override fun registerModule(module: DreamDisplaysModule) {
-        require(module.id.isNotBlank()) { "Module id must not be blank." }
-        require(module.id !in modules) { "Module '${module.id}' is already registered." }
+        require(module.id.isNotBlank()) { "Module ID must not be blank." }
+        require(module.id !in modules) { "Module \"${module.id}\" is already registered." }
         modules[module.id] = module
         if (started) install(module)
     }
@@ -47,7 +47,7 @@ class DefaultRuntime(
         }
         for (dependencyId in module.dependencies) {
             val dependency = checkNotNull(modules[dependencyId]) {
-                "Module '${module.id}' depends on unregistered module '$dependencyId'."
+                "Module \"${module.id}\" depends on unregistered module \"$dependencyId\"."
             }
             install(dependency, chain + module.id)
         }

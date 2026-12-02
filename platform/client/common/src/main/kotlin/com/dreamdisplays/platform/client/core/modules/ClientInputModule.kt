@@ -1,8 +1,9 @@
 package com.dreamdisplays.platform.client.core.modules
 
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.core.runtime.DreamDisplaysModule
 import com.dreamdisplays.core.runtime.ModuleContext
-import com.dreamdisplays.core.runtime.register
 import com.dreamdisplays.platform.client.input.*
 
 /** Installs display interaction, key binding, and input dispatch services. */
@@ -13,11 +14,11 @@ object ClientInputModule : DreamDisplaysModule {
 
     override fun install(context: ModuleContext) {
         val services = context.services
-        services.register<DisplayInteractionService>(MinecraftDisplayInteractionService)
-        services.register<KeyBindingRegistry>(
+        services.register(ClientServices.DISPLAY_INTERACTION, MinecraftDisplayInteractionService)
+        services.register(ClientServices.KEY_BINDINGS, 
             DefaultKeyBindingRegistry().apply { register(DisplayMenuInputHandler.OPEN_MENU_BINDING) },
         )
-        services.register<InputHandler>(
+        services.register(ClientServices.INPUT_HANDLER, 
             CompositeInputHandler().apply { register(DisplayMenuInputHandler()) },
         )
     }

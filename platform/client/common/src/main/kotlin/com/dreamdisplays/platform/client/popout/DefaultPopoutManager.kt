@@ -1,9 +1,10 @@
 package com.dreamdisplays.platform.client.popout
 
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.media.sink.VideoFrameSink
 import com.dreamdisplays.shared.playback.FullscreenMode
-import com.dreamdisplays.core.runtime.getOrNull
 import com.dreamdisplays.core.protocol.common.packets.PipPin
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.core.DreamServices
@@ -55,7 +56,7 @@ class DefaultPopoutManager : PopoutManager {
 
     override fun closeAll() {
         DisplayRegistry.getScreens().forEach { it.deactivatePopout() }
-        DreamServices.registry.getOrNull<OverlayManager>()?.closeAll()
+        DreamServices.registry.getOrNull(ClientServices.OVERLAYS)?.closeAll()
     }
 
     override fun isWindowOpen(displayId: DisplayId): Boolean {
@@ -64,7 +65,7 @@ class DefaultPopoutManager : PopoutManager {
     }
 
     override fun isPipOpen(displayId: DisplayId): Boolean =
-        DreamServices.registry.getOrNull<OverlayManager>()?.getOverlay(displayId) != null
+        DreamServices.registry.getOrNull(ClientServices.OVERLAYS)?.getOverlay(displayId) != null
 
     override fun getPopoutSink(displayId: DisplayId): VideoFrameSink? = null
 

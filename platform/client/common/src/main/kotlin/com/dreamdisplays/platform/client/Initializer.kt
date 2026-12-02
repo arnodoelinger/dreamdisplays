@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.client
 
-import com.dreamdisplays.core.runtime.getOrNull
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.core.protocol.common.packets.DreamPacket
 import com.dreamdisplays.platform.client.core.ClientApplication
 import com.dreamdisplays.platform.client.core.ClientLifecycleEvent
@@ -58,7 +59,7 @@ object Initializer {
         ClientStateManager.connectedServerId = serverId
         DisplayRegistry.loadScreensForServer(serverId)
         NewPipeResolver.warmConnection()
-        DreamServices.registry.getOrNull<ClientApplication>()
+        DreamServices.registry.getOrNull(ClientServices.APPLICATION)
             ?.emit(ClientLifecycleEvent.ServerJoined(serverId))
     }
 
@@ -83,7 +84,7 @@ object Initializer {
         ProtocolRouter.reset()
         ClientPacketManager.reset()
         if (serverId != null) {
-            DreamServices.registry.getOrNull<ClientApplication>()
+            DreamServices.registry.getOrNull(ClientServices.APPLICATION)
                 ?.emit(ClientLifecycleEvent.ServerLeft(serverId))
         }
     }
@@ -120,7 +121,7 @@ object Initializer {
         FullscreenOverlayManager.renderAll(mc, graphics, partialTick)
         val window = mc.window
         val mouse = mc.mouseHandler
-        DreamServices.registry.getOrNull<OverlayManager>()
+        DreamServices.registry.getOrNull(ClientServices.OVERLAYS)
             ?.renderAll(
                 MinecraftOverlayRenderContext(
                     mc,

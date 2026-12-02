@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.core.modules
 
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.core.services.DisplayService
 import com.dreamdisplays.core.services.DisplayLookup
 import com.dreamdisplays.core.services.DisplayMutationPort
@@ -8,7 +10,6 @@ import com.dreamdisplays.core.services.keys.DisplayServices
 import com.dreamdisplays.core.services.PlaybackPort
 import com.dreamdisplays.core.runtime.DreamDisplaysModule
 import com.dreamdisplays.core.runtime.ModuleContext
-import com.dreamdisplays.core.runtime.register
 import com.dreamdisplays.core.services.WatchPartyPort
 import com.dreamdisplays.core.services.DefaultDisplayService
 import com.dreamdisplays.core.services.DefaultDisplaySystem
@@ -25,11 +26,11 @@ object CoreDisplayModule : DreamDisplaysModule {
         val displayService = DefaultDisplayService(displaySystem, displaySystem)
         val services = context.services
 
-        services.register<DisplaySystem>(displaySystem)
-        services.register<DisplayLookup>(displaySystem)
-        services.register<DisplayMutationPort>(displaySystem)
-        services.register<PlaybackPort>(displaySystem)
-        services.register<WatchPartyPort>(displaySystem)
+        services.register(ClientServices.DISPLAY_SYSTEM, displaySystem)
+        services.register(ClientServices.DISPLAY_LOOKUP, displaySystem)
+        services.register(ClientServices.DISPLAY_MUTATION, displaySystem)
+        services.register(ClientServices.PLAYBACK_PORT, displaySystem)
+        services.register(ClientServices.WATCH_PARTY_PORT, displaySystem)
         services.register(DisplayServices.DISPLAY, displayService)
         services.register(DisplayServices.STORED_DISPLAYS, StoredDisplayLookup { DisplayRegistry.storedDisplay(it.uuid) })
     }

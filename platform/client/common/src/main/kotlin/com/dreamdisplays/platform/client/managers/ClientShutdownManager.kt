@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.client.managers
 
-import com.dreamdisplays.core.runtime.getOrNull
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.platform.client.Focuser
 import com.dreamdisplays.platform.client.core.ClientApplication
 import com.dreamdisplays.platform.client.core.DreamServices
@@ -13,7 +14,7 @@ import com.dreamdisplays.util.DreamCoroutines
 object ClientShutdownManager {
     /** Stops the application, saves and unloads screens, shuts down coroutines, and interrupts the focuser. */
     fun stop() {
-        DreamServices.registry.getOrNull<ClientApplication>()?.stop()
+        DreamServices.registry.getOrNull(ClientServices.APPLICATION)?.stop()
         DisplayRegistry.saveAllScreens()
         ClientStartupManager.stop()
         DreamCoroutines.shutdown()

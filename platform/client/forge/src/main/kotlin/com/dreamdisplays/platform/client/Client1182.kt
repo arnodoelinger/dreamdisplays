@@ -1,7 +1,8 @@
 //? if <1.19 {
 package com.dreamdisplays.platform.client
 
-import com.dreamdisplays.core.runtime.getOrNull
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.core.services.keys.PlatformServices
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
@@ -119,7 +120,7 @@ object Client : Mod {
     fun onRenderOverlay(event: RenderGameOverlayEvent.PreLayer) {
         val overlay = event.overlay
         if (overlay === ForgeIngameGui.CROSSHAIR_ELEMENT) {
-            val suppress = DreamServices.registry.getOrNull<CrosshairPolicy>()
+            val suppress = DreamServices.registry.getOrNull(ClientServices.CROSSHAIR)
                 ?.shouldSuppressCrosshair()
                 ?: ClientStateManager.isOnScreen
             if (suppress) event.isCanceled = true
@@ -147,7 +148,7 @@ object Client : Mod {
         ) {
             FullscreenOverlayManager.renderAll(mc, graphics, event.partialTicks)
         }
-        val overlays = DreamServices.registry.getOrNull<OverlayManager>() ?: return
+        val overlays = DreamServices.registry.getOrNull(ClientServices.OVERLAYS) ?: return
         if (overlays.isEmpty) return
         overlays.renderAll(
             MinecraftOverlayRenderContext(

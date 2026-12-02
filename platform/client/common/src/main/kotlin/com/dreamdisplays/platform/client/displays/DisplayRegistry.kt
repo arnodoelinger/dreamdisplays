@@ -1,12 +1,13 @@
 package com.dreamdisplays.platform.client.displays
 
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.api.display.event.DisplayEvent
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.core.services.DisplaySystem
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.core.services.keys.AudioAcousticsServices
-import com.dreamdisplays.core.runtime.getOrNull
 import com.dreamdisplays.shared.storage.DisplayData
 import com.dreamdisplays.core.services.DisplayStorage
 import com.dreamdisplays.platform.client.core.DreamServices
@@ -25,7 +26,7 @@ object DisplayRegistry {
     val unloadedScreens = ConcurrentHashMap<UUID, DisplayData>()
 
     private val eventListeners = CopyOnWriteArrayList<(DisplayEvent) -> Unit>()
-    private val displaySystem: DisplaySystem? get() = DreamServices.registry.getOrNull<DisplaySystem>()
+    private val displaySystem: DisplaySystem? get() = DreamServices.registry.getOrNull(ClientServices.DISPLAY_SYSTEM)
 
     /** Returns a snapshot of all currently registered screens. */
     fun getScreens(): Collection<DisplayScreen> = screens.values

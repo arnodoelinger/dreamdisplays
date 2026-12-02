@@ -1,8 +1,9 @@
 package com.dreamdisplays.platform.client.managers
 
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.api.media.model.FramePixelFormat
 import com.dreamdisplays.shared.playback.FullscreenMode
-import com.dreamdisplays.core.runtime.getOrNull
 import com.dreamdisplays.media.player.MediaPlayer
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayScreen
@@ -206,6 +207,6 @@ class DisplayPopoutManager(
     }
 
     private fun emit(event: PopoutEvent) {
-        DreamServices.registry.getOrNull<PopoutManager>()?.emit(event)
+        DreamServices.registry.getOrNull(ClientServices.POPOUTS)?.emit(event)
     }
 }

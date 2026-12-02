@@ -14,16 +14,17 @@ class DefaultDreamDisplaysRuntimeTest {
     private data class TestServiceImpl(override val name: String) : TestService
 
     @Test
-    fun serviceRegistrySupportsClassAndExplicitKeys() {
+    fun serviceRegistrySupportsMultipleKeysPerContract() {
         val registry = DefaultServiceRegistry()
         val defaultService = TestServiceImpl("default")
         val alternateService = TestServiceImpl("alternate")
+        val defaultKey = serviceKey<TestService>("test:default")
         val alternateKey = serviceKey<TestService>("test:alternate")
 
-        registry.register<TestService>(defaultService)
+        registry.register(defaultKey, defaultService)
         registry.register(alternateKey, alternateService)
 
-        assertSame(defaultService, registry.get<TestService>())
+        assertSame(defaultService, registry.get(defaultKey))
         assertSame(alternateService, registry.get(alternateKey))
     }
 

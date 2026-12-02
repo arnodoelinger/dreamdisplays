@@ -1,36 +1,30 @@
-package com.dreamdisplays.core.runtime
+package com.dreamdisplays.core.api
 
 import com.dreamdisplays.api.Display
 import com.dreamdisplays.api.DisplayBudget
 import com.dreamdisplays.api.Displays
-import com.dreamdisplays.api.internal.ApiBackend
 import com.dreamdisplays.api.Session
+import com.dreamdisplays.api.display.event.Events
 import com.dreamdisplays.api.display.model.property.DisplayId
-import com.dreamdisplays.core.services.DisplayService
+import com.dreamdisplays.api.display.transform.DisplayTransforms
+import com.dreamdisplays.api.internal.ApiBackend
 import com.dreamdisplays.api.media.search.MediaSearchService
 import com.dreamdisplays.api.media.source.MediaResolverRegistry
 import com.dreamdisplays.api.platform.identity.Platform
-import com.dreamdisplays.core.services.PlaybackService
 import com.dreamdisplays.api.watchparty.WatchPartyService
-import com.dreamdisplays.api.display.transform.DisplayTransforms
 import com.dreamdisplays.core.addon.AddonManager
 import com.dreamdisplays.core.display.DisplaySpace
 import com.dreamdisplays.core.display.TransformHub
-import com.dreamdisplays.api.display.event.Events
-import com.dreamdisplays.core.api.DefaultDisplays
-import com.dreamdisplays.core.api.DefaultEvents
-import com.dreamdisplays.core.api.DefaultSession
-import com.dreamdisplays.core.api.LiveDisplay
+import com.dreamdisplays.core.runtime.ServiceRegistry
+import com.dreamdisplays.core.services.DisplayService
+import com.dreamdisplays.core.services.PlaybackService
 import com.dreamdisplays.core.services.keys.DisplayServices
 import com.dreamdisplays.core.services.keys.MediaServices
 import com.dreamdisplays.core.services.keys.PlatformServices
 import com.dreamdisplays.core.services.keys.PlaybackServices
 import com.dreamdisplays.core.services.keys.WatchPartyServices
 
-/**
- * Public [ApiBackend] backed by the internal [ServiceRegistry]; [budget] comes from the platform and [transformHub]
- * is the client's own transform registry.
- */
+/** Public [ApiBackend] backed by the internal [ServiceRegistry]. */
 class DefaultApiBackend(
     private val registry: ServiceRegistry,
     override val budget: DisplayBudget,

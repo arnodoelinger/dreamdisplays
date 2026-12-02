@@ -1,8 +1,9 @@
 package com.dreamdisplays.platform.client.core.modules
 
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.core.runtime.DreamDisplaysModule
 import com.dreamdisplays.core.runtime.ModuleContext
-import com.dreamdisplays.core.runtime.register
 import com.dreamdisplays.platform.client.managers.ClientStateManager
 import com.dreamdisplays.platform.client.overlay.CrosshairPolicy
 import com.dreamdisplays.platform.client.overlay.OverlayManager
@@ -17,10 +18,10 @@ object ClientOverlayModule : DreamDisplaysModule {
 
     override fun install(context: ModuleContext) {
         val services = context.services
-        services.register<OverlayManager>(PipOverlayManager)
-        services.register<CrosshairPolicy>(CrosshairPolicy {
+        services.register(ClientServices.OVERLAYS, PipOverlayManager)
+        services.register(ClientServices.CROSSHAIR, CrosshairPolicy {
             ClientStateManager.isOnScreen || FullscreenOverlayManager.isImmersiveActive
         })
-        services.register<PopoutManager>(DefaultPopoutManager())
+        services.register(ClientServices.POPOUTS, DefaultPopoutManager())
     }
 }

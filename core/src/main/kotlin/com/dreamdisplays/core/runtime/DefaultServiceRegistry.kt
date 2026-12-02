@@ -2,7 +2,7 @@ package com.dreamdisplays.core.runtime
 
 import java.util.concurrent.ConcurrentHashMap
 
-/** Service. */
+/** Thread-safe [ServiceRegistry] backed by a concurrent map. */
 class DefaultServiceRegistry : ServiceRegistry {
     private val instances = ConcurrentHashMap<ServiceKey<*>, Any>()
 
@@ -16,7 +16,3 @@ class DefaultServiceRegistry : ServiceRegistry {
     override fun <T : Any> getOrNull(key: ServiceKey<T>): T? =
         instances[key]?.let(key.type::cast)
 }
-
-class DefaultModuleContext(
-    override val services: ServiceRegistry,
-) : ModuleContext

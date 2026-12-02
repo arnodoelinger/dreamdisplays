@@ -1,10 +1,10 @@
 package com.dreamdisplays.platform.client.core.modules
 
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.core.services.keys.MediaServices
-import com.dreamdisplays.api.media.stream.StreamSelector
 import com.dreamdisplays.core.runtime.DreamDisplaysModule
 import com.dreamdisplays.core.runtime.ModuleContext
-import com.dreamdisplays.core.runtime.register
 import com.dreamdisplays.media.source.DefaultMediaResolverProvider
 import com.dreamdisplays.media.source.DefaultMediaResolverRegistry
 import com.dreamdisplays.media.source.DefaultStreamSelector
@@ -30,6 +30,6 @@ object MediaResolverModule : DreamDisplaysModule {
         val services = context.services
         services.register(MediaServices.RESOLVER_REGISTRY, resolverChain)
         services.register(MediaServices.SEARCH, YtDlpSearchService())
-        services.register<StreamSelector>(DefaultStreamSelector())
+        services.register(ClientServices.STREAM_SELECTOR, DefaultStreamSelector())
     }
 }

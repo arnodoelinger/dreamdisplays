@@ -1,8 +1,9 @@
 package com.dreamdisplays.platform.client.managers
 
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.core.services.keys.AudioAcousticsServices
-import com.dreamdisplays.core.runtime.getOrNull
 import com.dreamdisplays.platform.client.audio.ListenerPoseTracker
 import com.dreamdisplays.platform.client.capabilities.CapabilityNegotiationService
 import com.dreamdisplays.platform.client.core.ClientApplication
@@ -40,7 +41,7 @@ object ClientTickManager {
     /** Main per-tick update: level changes, hover, render-distance (un)loading, and the menu shortcut. */
     fun tick(minecraft: Minecraft) {
         tickCount++
-        DreamServices.registry.getOrNull<ClientApplication>()
+        DreamServices.registry.getOrNull(ClientServices.APPLICATION)
             ?.emit(ClientLifecycleEvent.Tick(tickCount))
 
         FullscreenOverlayManager.onClientTick(minecraft)
@@ -73,7 +74,7 @@ object ClientTickManager {
             if (wasInMultiplayer && leftForGood) {
                 wasInMultiplayer = false
                 DisplayRegistry.unloadAll()
-                DreamServices.registry.getOrNull<OverlayManager>()?.closeAll()
+                DreamServices.registry.getOrNull(ClientServices.OVERLAYS)?.closeAll()
                 FullscreenOverlayManager.closeAll()
                 hoveredDisplayScreen = null
                 lastLevel = null
@@ -86,7 +87,7 @@ object ClientTickManager {
 
         // Display under the crosshair, resolved through the DisplayInteractionService contract
         // (replaces the inline RayCastingUtil + isInScreen mapping this manager used to duplicate).
-        val hoveredId = DreamServices.registry.getOrNull<DisplayInteractionService>()
+        val hoveredId = DreamServices.registry.getOrNull(ClientServices.DISPLAY_INTERACTION)
             ?.getCurrentTarget()?.displayId?.uuid
         notifyHoverChange(hoveredId)
         hoveredDisplayScreen = null
@@ -155,12 +156,12 @@ object ClientTickManager {
         if (MinecraftScreenUtil.currentScreen(minecraft) != null) {
             wasPressed = MouseButtons.hardwareRightDown()
         } else {
-            val menuButton = DreamServices.registry.getOrNull<KeyBindingRegistry>()
+            val menuButton = DreamServices.registry.getOrNull(ClientServices.KEY_BINDINGS)
                 ?.findById(DisplayMenuInputHandler.OPEN_MENU_BINDING_ID)?.defaultKey
                 ?: DisplayMenuInputHandler.OPEN_MENU_BINDING.defaultKey
             val pressed = MouseButtons.hardwareRightDown()
             if (pressed && !wasPressed) {
-                DreamServices.registry.getOrNull<InputHandler>()?.handle(
+                DreamServices.registry.getOrNull(ClientServices.INPUT_HANDLER)?.handle(
                     InputAction.MouseClicked(minecraft.mouseHandler.xpos(), minecraft.mouseHandler.ypos(), menuButton)
                 )
             }
@@ -189,13 +190,13 @@ object ClientTickManager {
 
     private fun notifyHoverChange(hoveredId: UUID?) {
         if (hoveredId == lastHoveredId) return
-        val service = DreamServices.registry.getOrNull<DisplayInteractionService>()
+        val service = DreamServices.registry.getOrNull(ClientServices.DISPLAY_INTERACTION)
         lastHoveredId?.let { service?.emit(DisplayInteraction.LookedAway(DisplayId(it))) }
         hoveredId?.let { service?.emit(DisplayInteraction.Looked(DisplayId(it))) }
         lastHoveredId = hoveredId
     }
 
     private fun checkVersionAndSendPacket() {
-        DreamServices.registry.getOrNull<CapabilityNegotiationService>()?.advertise()
+        DreamServices.registry.getOrNull(ClientServices.CAPABILITIES)?.advertise()
     }
 }

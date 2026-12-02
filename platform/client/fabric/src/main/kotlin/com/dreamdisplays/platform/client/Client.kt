@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client
 
+import com.dreamdisplays.platform.client.core.ClientServices
+
 //? if >=1.21.11 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 //?} else
@@ -40,7 +42,6 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback
 import net.minecraft.world.InteractionResult
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 //? if <1.19.4 {
-import com.dreamdisplays.core.runtime.getOrNull
 import com.dreamdisplays.platform.client.input.MouseButtons
 import com.dreamdisplays.platform.client.overlay.OverlayManager
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
@@ -221,7 +222,7 @@ class Client : ClientModInitializer, Mod {
                 ) {
                     FullscreenOverlayManager.renderAll(mc, graphics, tickDelta)
                 }
-                val overlays = DreamServices.registry.getOrNull<OverlayManager>() ?: return@register
+                val overlays = DreamServices.registry.getOrNull(ClientServices.OVERLAYS) ?: return@register
                 if (overlays.isEmpty) return@register
                 overlays.renderAll(
                     MinecraftOverlayRenderContext(mc, graphics, mouseX, mouseY, MouseButtons.hardwareLeftDown(), tickDelta)

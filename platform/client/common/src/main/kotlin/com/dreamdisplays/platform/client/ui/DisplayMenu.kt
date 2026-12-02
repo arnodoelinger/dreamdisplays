@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.ui
 
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.platform.client.utils.literalText
 import com.dreamdisplays.platform.client.utils.translatableText
 //? if >=1.21.11 {
@@ -18,7 +20,6 @@ import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.core.services.keys.PlaybackServices
-import com.dreamdisplays.core.runtime.get
 import com.dreamdisplays.core.services.keys.WatchPartyServices
 import com.dreamdisplays.media.source.youtube.cache.VideoMetadataCache
 import com.dreamdisplays.media.source.youtube.cache.VideoTitleCache
@@ -55,7 +56,7 @@ class DisplayMenu private constructor(
 ) : UiScreenBase(ClientMessage.UI_TITLE.component()) {
 
     private val modLabel = ModTitleLabel()
-    private val popout = DreamServices.registry.get<PopoutManager>()
+    private val popout = DreamServices.registry.get(ClientServices.POPOUTS)
     private val dropdown = PopoutDropdown(
         onWindow = { popout.openWindow(DisplayId(displayScreen.uuid)) },
         onPip = { popout.openPip(DisplayId(displayScreen.uuid)) },

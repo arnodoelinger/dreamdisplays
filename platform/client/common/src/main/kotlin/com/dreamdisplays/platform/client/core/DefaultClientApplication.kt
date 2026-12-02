@@ -6,7 +6,7 @@ import com.dreamdisplays.api.internal.ApiHolder
 import com.dreamdisplays.api.addon.AddonSide
 import com.dreamdisplays.core.addon.AddonManager
 import com.dreamdisplays.core.addon.ClientAddonBinder
-import com.dreamdisplays.core.runtime.DefaultApiBackend
+import com.dreamdisplays.core.api.DefaultApiBackend
 import com.dreamdisplays.core.runtime.DefaultRuntime
 import com.dreamdisplays.platform.client.displays.PlacedDisplays
 import java.util.concurrent.CopyOnWriteArrayList

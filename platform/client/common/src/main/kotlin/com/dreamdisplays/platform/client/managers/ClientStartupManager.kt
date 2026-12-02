@@ -1,8 +1,9 @@
 package com.dreamdisplays.platform.client.managers
 
+import com.dreamdisplays.platform.client.core.ClientServices
+
 import com.dreamdisplays.core.services.keys.PlatformServices
 import com.dreamdisplays.core.runtime.DreamDisplaysModule
-import com.dreamdisplays.core.runtime.register
 import com.dreamdisplays.media.player.nativebridge.NativeMedia
 import com.dreamdisplays.media.player.process.FFmpegBinary
 import com.dreamdisplays.media.source.youtube.cache.FormatDiskCache
@@ -57,7 +58,7 @@ object ClientStartupManager {
 
         val platform = DreamServices.registry.get(PlatformServices.PLATFORM)
         val application = DefaultClientApplication(DefaultClientContext(platform))
-        DreamServices.registry.register<ClientApplication>(application)
+        DreamServices.registry.register(ClientServices.APPLICATION, application)
         defaultModules.forEach(application::registerModule)
         application.start()
 
