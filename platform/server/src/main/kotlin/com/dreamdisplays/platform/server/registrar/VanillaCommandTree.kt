@@ -7,6 +7,7 @@ import com.dreamdisplays.platform.server.commands.brigadier.answeredByServer
 import com.dreamdisplays.platform.server.commands.brigadier.argument
 import com.dreamdisplays.platform.server.commands.brigadier.executesCommand
 import com.dreamdisplays.platform.server.commands.brigadier.literal
+import com.dreamdisplays.core.server.commands.ListFilter
 import com.dreamdisplays.platform.server.commands.subcommands.*
 import com.dreamdisplays.platform.server.commands.suggest.DisplaySuggestions
 import com.dreamdisplays.platform.server.commands.suggest.Suggestion

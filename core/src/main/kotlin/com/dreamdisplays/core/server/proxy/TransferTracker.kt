@@ -1,4 +1,4 @@
-package com.dreamdisplays.platform.server.proxy
+package com.dreamdisplays.core.server.proxy
 
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap

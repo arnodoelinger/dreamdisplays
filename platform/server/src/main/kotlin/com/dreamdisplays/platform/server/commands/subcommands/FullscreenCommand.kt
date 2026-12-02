@@ -17,7 +17,7 @@ import com.dreamdisplays.platform.server.playback.FullscreenBroadcastManager
 import com.dreamdisplays.platform.server.playback.FullscreenRadiusTarget
 import com.dreamdisplays.platform.server.playback.FullscreenSessionInfo
 import com.dreamdisplays.platform.server.proxy.ProxyBridge
-import com.dreamdisplays.platform.server.proxy.ProxyNetwork
+import com.dreamdisplays.core.server.proxy.ProxyNetwork
 import com.dreamdisplays.platform.server.proxy.VanillaProxyBridge
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.platform.server.utils.ServerMessage

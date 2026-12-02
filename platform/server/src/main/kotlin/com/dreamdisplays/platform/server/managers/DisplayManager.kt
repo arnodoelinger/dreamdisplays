@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.server.managers
 
+import com.dreamdisplays.core.server.managers.ReportThrottle
+import com.dreamdisplays.core.server.managers.DisplayProximityIndex
 import com.dreamdisplays.core.server.managers.ActionThrottle
 
 import com.dreamdisplays.core.protocol.common.packets.DreamPacket
@@ -33,7 +35,7 @@ import com.dreamdisplays.platform.server.utils.WorldGuardRegions
 import com.dreamdisplays.platform.server.utils.ReporterUtil
 import com.dreamdisplays.platform.server.utils.net.PacketUtil
 import com.dreamdisplays.platform.server.utils.net.PaperV2Networking
-import com.dreamdisplays.platform.server.utils.net.V2PlayerTracker
+import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.platform.server.utils.net.VanillaPacketUtil
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import kotlinx.coroutines.launch

@@ -9,7 +9,7 @@ import com.dreamdisplays.platform.server.meta.Scheduler
 import com.dreamdisplays.platform.server.utils.PlatformUtil
 import com.dreamdisplays.platform.server.utils.WorldGuardRegions
 import com.dreamdisplays.platform.server.utils.net.PaperV2Networking
-import com.dreamdisplays.platform.server.utils.net.V2PlayerTracker
+import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import org.jspecify.annotations.NullMarked
 import java.util.*

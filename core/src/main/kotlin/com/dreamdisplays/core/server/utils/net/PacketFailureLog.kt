@@ -1,11 +1,11 @@
-package com.dreamdisplays.platform.server.utils.net
+package com.dreamdisplays.core.server.utils.net
 
 import com.dreamdisplays.core.server.managers.ActionThrottle
 import org.slf4j.LoggerFactory
 import java.util.UUID
 
 /** Logs packets a client sent that could not be decoded or handled. */
-internal object PacketFailureLog {
+object PacketFailureLog {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val throttle = ActionThrottle()
     private const val WARN_INTERVAL_MS = 60_000L

@@ -12,13 +12,13 @@ class WarmParkPolicy(
     val demoteAfterNanos: Long get() = tuning.demoteAfterMs * 1_000_000L
     val ttlNanos: Long get() = tuning.ttlMs * 1_000_000L
 
-    val ramBudgetBytes: Long by lazy {
+    private val ramBudgetBytes: Long by lazy {
         val ram = memory.systemRamBytes
         if (ram > 0L) max(tuning.fullWarmRamBytes, ram / 20L)
         else tuning.fullWarmRamBytes * tuning.defaultWarmLimit
     }
 
-    val vramBudgetBytes: Long by lazy {
+    private val vramBudgetBytes: Long by lazy {
         val vram = memory.dedicatedVramBytes
         if (vram > 0L) max(tuning.fullWarmVramBytes, vram / 10L)
         else Long.MAX_VALUE

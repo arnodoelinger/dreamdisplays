@@ -1,4 +1,4 @@
-package com.dreamdisplays.platform.server.managers
+package com.dreamdisplays.core.server.managers
 
 import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine
@@ -6,12 +6,8 @@ import com.github.benmanes.caffeine.cache.Expiry
 import java.util.*
 import java.util.concurrent.TimeUnit
 
-/**
- * Per-display and per-reporter cooldown tracking for [DisplayManager]'s webhook reports. The
- * per-reporter limit stops an attacker from amplifying the webhook by spreading reports across
- * many displays.
- */
-internal class ReportThrottle {
+/** Cooldown gate for client-triggered display report. */
+class ReportThrottle {
     private data class ReportCooldown(val durationNanos: Long)
 
     private val expiry = object : Expiry<UUID, ReportCooldown> {
@@ -46,9 +42,8 @@ internal class ReportThrottle {
     private val lock = Any()
 
     /**
-     * Checks whether a report from [reporterId] about display [id] should be rate-limited. Drops
-     * the request when either the per-display or the per-reporter cooldown is still active.
-     * Records both cooldown markers only when the report may proceed.
+     * @return `true` if [id] or [reporterId] is currently throttled, otherwise records the report
+     * and returns `false`.
      */
     fun isThrottled(id: UUID, reporterId: UUID, cooldownMs: Long): Boolean {
         val durationNanos = TimeUnit.MILLISECONDS.toNanos(cooldownMs).coerceAtLeast(0L)
@@ -66,7 +61,6 @@ internal class ReportThrottle {
     }
 
     private companion object {
-        /** Maximum number of entries in the report cooldown caches. */
         const val REPORT_RATE_LIMIT_MAX_SIZE = 20_000L
     }
 }

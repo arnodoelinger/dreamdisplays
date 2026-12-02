@@ -10,7 +10,7 @@ import com.dreamdisplays.core.protocol.common.packets.WatchPartyState
 import com.dreamdisplays.platform.server.datatypes.display.DisplayData
 import com.dreamdisplays.core.server.managers.ActionThrottle
 import com.dreamdisplays.platform.server.managers.DisplayManager
-import com.dreamdisplays.platform.server.proxy.TransferTracker
+import com.dreamdisplays.core.server.proxy.TransferTracker
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 

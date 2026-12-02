@@ -1,13 +1,13 @@
-package com.dreamdisplays.platform.server.utils.net
+package com.dreamdisplays.core.server.utils.net
 
 import com.dreamdisplays.core.protocol.common.packets.ClientHello
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Tracks which connected players negotiated protocol v2 (by sending a [ClientHello]). Players
- * absent from the map stay on the frozen v1 protocol. Platform-neutral; both the Paper and the
- * Fabric flavor share it.
+ * Tracks which connected players negotiated protocol v2.
+ *
+ * Players absent from the map stay on the frozen v1 protocol.
  */
 object V2PlayerTracker {
     private val players = ConcurrentHashMap<UUID, ClientHello>()
@@ -17,7 +17,7 @@ object V2PlayerTracker {
         players[uuid] = hello
     }
 
-    /** True if [uuid] completed the v2 hello; such players receive v2 packets only. */
+    /** `true` if [uuid] completed the v2 hello; such players receive v2 packets only. */
     fun isV2(uuid: UUID): Boolean = players.containsKey(uuid)
 
     /** The capabilities [uuid] advertised, or null for v1 peers. */

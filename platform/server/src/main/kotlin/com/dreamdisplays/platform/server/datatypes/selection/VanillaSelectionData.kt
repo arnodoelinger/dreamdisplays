@@ -1,5 +1,8 @@
 package com.dreamdisplays.platform.server.datatypes.selection
 
+import com.dreamdisplays.core.server.selection.SelectionData
+import com.dreamdisplays.core.server.selection.BaseSelectionData
+import com.dreamdisplays.core.server.selection.Cardinal
 import com.dreamdisplays.api.display.model.property.DisplayRotation
 import com.dreamdisplays.platform.server.datatypes.display.VanillaDisplayData
 import com.dreamdisplays.platform.server.utils.RegionUtil

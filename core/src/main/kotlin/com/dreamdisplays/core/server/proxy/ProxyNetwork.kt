@@ -1,10 +1,10 @@
-package com.dreamdisplays.platform.server.proxy
+package com.dreamdisplays.core.server.proxy
 
 import com.dreamdisplays.core.protocol.proxy.packets.NetworkSessionInfo
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Backend-side view of the proxy network, filled in by [ProxyBridge] when a
+ * Backend-side view of the proxy network, filled in by ProxyBridge when a
  * [com.dreamdisplays.core.protocol.proxy.packets.ProxyWelcome] / `NetworkSessionList` arrives. Platform-neutral.
  */
 object ProxyNetwork {
@@ -15,13 +15,13 @@ object ProxyNetwork {
     /** Every backend name currently known to the proxy, refreshed on each `ProxyWelcome`. */
     fun serverNames(): Set<String> = names.get()
 
-    /** Called by [ProxyBridge] on receiving a `ProxyWelcome`. */
+    /** Called by ProxyBridge on receiving a `ProxyWelcome`. */
     fun update(yourServerName: String, allServerNames: List<String>) {
         ownName.set(yourServerName)
         names.set(allServerNames.toSet())
     }
 
-    /** Called by [ProxyBridge] on receiving a `NetworkSessionList`. */
+    /** Called by ProxyBridge on receiving a `NetworkSessionList`. */
     fun updateSessions(sessions: List<NetworkSessionInfo>) {
         lastSessions.set(sessions)
     }

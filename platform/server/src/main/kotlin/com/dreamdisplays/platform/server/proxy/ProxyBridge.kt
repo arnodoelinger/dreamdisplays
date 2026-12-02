@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.server.proxy
 
+import com.dreamdisplays.core.server.proxy.ProxyNetwork
+import com.dreamdisplays.core.server.proxy.TransferTracker
 import com.dreamdisplays.core.server.proxy.ProxyClock
 
 import com.dreamdisplays.shared.playback.FullscreenMode

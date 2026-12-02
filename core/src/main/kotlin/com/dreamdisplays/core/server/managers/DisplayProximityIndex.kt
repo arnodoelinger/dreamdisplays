@@ -1,14 +1,10 @@
-package com.dreamdisplays.platform.server.managers
+package com.dreamdisplays.core.server.managers
 
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * Caches which players are near which displays for `Folia`, whose global region coordinators
- * cannot read entity locations directly. Populated per-player by each player's own entity
- * scheduler task, then read back by the global coordinator in [DisplayManager].
- */
-internal class DisplayProximityIndex {
+/** Display proximity index, tracking which players are near which displays. */
+class DisplayProximityIndex {
     private val nearbyPlayersByDisplay: MutableMap<UUID, MutableSet<UUID>> = ConcurrentHashMap()
     private val nearbyDisplaysByPlayer: MutableMap<UUID, Set<UUID>> = ConcurrentHashMap()
 

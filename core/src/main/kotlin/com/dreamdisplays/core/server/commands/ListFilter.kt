@@ -1,9 +1,9 @@
-package com.dreamdisplays.platform.server.commands.subcommands
+package com.dreamdisplays.core.server.commands
 
 import java.util.*
 
-/** Filter keywords accepted by `/display list`. */
-internal enum class ListFilter(val token: String) {
+/** Filter display list. */
+enum class ListFilter(val token: String) {
     MINE("mine"),
     WORLD("world"),
     OWNER("owner"),
