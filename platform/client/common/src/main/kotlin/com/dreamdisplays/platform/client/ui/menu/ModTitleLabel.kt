@@ -8,7 +8,6 @@ import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.util.GeneralUtil
 import com.dreamdisplays.util.UpdateCheck
 import net.minecraft.client.Minecraft
-import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import java.awt.Desktop
 import java.net.URI

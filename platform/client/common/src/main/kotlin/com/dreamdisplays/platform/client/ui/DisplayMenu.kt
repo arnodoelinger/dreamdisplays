@@ -1,11 +1,11 @@
 package com.dreamdisplays.platform.client.ui
 
-import com.dreamdisplays.platform.client.storage.ClientStores
-
 import com.dreamdisplays.core.popout.WindowConfig
 import com.dreamdisplays.platform.client.core.ClientServices
 import com.dreamdisplays.platform.client.popout.WindowBackends
 
+import com.dreamdisplays.platform.client.ui.kit.UiTheme
+import com.dreamdisplays.platform.client.storage.ClientStores
 import com.dreamdisplays.platform.client.utils.literalText
 import com.dreamdisplays.platform.client.utils.translatableText
 //? if >=1.21.11 {
@@ -32,7 +32,6 @@ import com.dreamdisplays.platform.client.render.ScrubPreview
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.UiScreenBase
 import com.dreamdisplays.platform.client.ui.kit.UiText
-import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.drawPanel
 import com.dreamdisplays.platform.client.ui.menu.*
 import com.dreamdisplays.platform.client.ui.widgets.*

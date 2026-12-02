@@ -1,5 +1,8 @@
 package com.dreamdisplays.platform.client.capabilities
 
+import com.dreamdisplays.core.capabilities.ClientCapabilityDetector
+import com.dreamdisplays.core.capabilities.CapabilityNegotiationService
+
 import com.dreamdisplays.shared.capability.ServerFeature
 import com.dreamdisplays.core.protocol.common.packets.ClientHello
 import com.dreamdisplays.core.protocol.common.packets.ServerHello

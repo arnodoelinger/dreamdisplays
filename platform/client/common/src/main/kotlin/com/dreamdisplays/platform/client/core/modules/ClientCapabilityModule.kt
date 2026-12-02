@@ -4,8 +4,6 @@ import com.dreamdisplays.platform.client.core.ClientServices
 
 import com.dreamdisplays.core.runtime.DreamDisplaysModule
 import com.dreamdisplays.core.runtime.ModuleContext
-import com.dreamdisplays.platform.client.capabilities.CapabilityNegotiationService
-import com.dreamdisplays.platform.client.capabilities.ClientCapabilityDetector
 import com.dreamdisplays.platform.client.capabilities.DefaultCapabilityNegotiationService
 import com.dreamdisplays.platform.client.capabilities.MinecraftClientCapabilityDetector
 

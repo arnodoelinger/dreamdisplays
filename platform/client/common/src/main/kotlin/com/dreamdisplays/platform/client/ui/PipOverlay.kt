@@ -7,6 +7,7 @@ import com.dreamdisplays.core.overlay.OverlayEvent
 import com.dreamdisplays.core.overlay.OverlayBounds
 import com.dreamdisplays.core.overlay.Overlay
 
+import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.utils.buttonClickSound
 import com.dreamdisplays.platform.client.utils.identifier
 //? if >=1.21.11 {
@@ -27,7 +28,6 @@ import com.dreamdisplays.platform.client.storage.ClientSettingsStore
 import com.dreamdisplays.platform.client.render.TextureUploadUtil
 import com.dreamdisplays.platform.client.render.UploadPixelFormat
 import com.dreamdisplays.core.ui.UiRect
-import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.drawOutline
 import com.dreamdisplays.platform.client.ui.kit.scaleAlpha
 import com.dreamdisplays.platform.client.ui.widgets.IconButton

@@ -7,8 +7,8 @@ import com.dreamdisplays.core.display.DisplayMutationPort
 import com.dreamdisplays.core.display.DisplaySystem
 import com.dreamdisplays.core.playback.PlaybackPort
 import com.dreamdisplays.core.watchparty.WatchPartyPort
-import com.dreamdisplays.platform.client.capabilities.CapabilityNegotiationService
-import com.dreamdisplays.platform.client.capabilities.ClientCapabilityDetector
+import com.dreamdisplays.core.capabilities.CapabilityNegotiationService
+import com.dreamdisplays.core.capabilities.ClientCapabilityDetector
 import com.dreamdisplays.core.input.DisplayInteractionService
 import com.dreamdisplays.core.input.InputHandler
 import com.dreamdisplays.core.input.KeyBindingRegistry
