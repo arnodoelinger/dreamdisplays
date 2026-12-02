@@ -25,7 +25,7 @@ import com.dreamdisplays.media.source.vimeo.VimeoMetadataCache
 import com.dreamdisplays.media.source.youtube.cache.VideoMetadataCache
 import com.dreamdisplays.media.source.youtube.cache.VideoTitleCache
 import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.render.*
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat

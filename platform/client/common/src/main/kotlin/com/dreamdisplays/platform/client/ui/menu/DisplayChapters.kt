@@ -3,7 +3,7 @@ package com.dreamdisplays.platform.client.ui.menu
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.search.MediaChapter
 import com.dreamdisplays.media.source.youtube.cache.YouTubeChapterCache
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 
 /**

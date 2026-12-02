@@ -1,8 +1,8 @@
 package com.dreamdisplays.platform.client.mixins
 
-import com.dreamdisplays.platform.client.core.ClientServices
+import com.dreamdisplays.platform.client.runtime.ClientServices
 
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.managers.ClientStateManager
 //? if >=1.21.1 {
 import net.minecraft.client.DeltaTracker

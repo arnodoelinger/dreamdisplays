@@ -9,7 +9,7 @@ import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.shared.storage.DisplayData
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
 import com.dreamdisplays.core.storage.DisplayStorage
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.api.display.geometry.DisplayBox

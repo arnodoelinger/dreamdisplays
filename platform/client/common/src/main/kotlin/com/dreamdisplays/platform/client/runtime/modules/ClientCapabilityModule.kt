@@ -1,6 +1,6 @@
-package com.dreamdisplays.platform.client.core.modules
+package com.dreamdisplays.platform.client.runtime.modules
 
-import com.dreamdisplays.platform.client.core.ClientServices
+import com.dreamdisplays.platform.client.runtime.ClientServices
 
 import com.dreamdisplays.core.runtime.DreamDisplaysModule
 import com.dreamdisplays.core.runtime.ModuleContext
@@ -15,7 +15,6 @@ object ClientCapabilityModule : DreamDisplaysModule {
     override fun install(context: ModuleContext) {
         val detector = MinecraftClientCapabilityDetector
         val services = context.services
-        services.register(ClientServices.CAPABILITY_DETECTOR, detector)
         services.register(ClientServices.CAPABILITIES, DefaultCapabilityNegotiationService(detector, ProtocolCapabilityTransport))
     }
 }

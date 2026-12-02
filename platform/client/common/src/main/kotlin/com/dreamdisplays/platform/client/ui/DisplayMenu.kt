@@ -1,7 +1,7 @@
 package com.dreamdisplays.platform.client.ui
 
 import com.dreamdisplays.core.popout.WindowConfig
-import com.dreamdisplays.platform.client.core.ClientServices
+import com.dreamdisplays.platform.client.runtime.ClientServices
 import com.dreamdisplays.platform.client.popout.WindowBackends
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
@@ -23,7 +23,7 @@ import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.media.source.youtube.cache.VideoMetadataCache
 import com.dreamdisplays.media.source.youtube.cache.VideoTitleCache
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.input.MouseButtons
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.managers.ClientStateManager

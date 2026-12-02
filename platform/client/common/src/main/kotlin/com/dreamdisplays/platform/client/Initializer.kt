@@ -14,10 +14,10 @@ import com.dreamdisplays.media.player.process.FFmpegBinary
 import com.dreamdisplays.media.source.youtube.NewPipeResolver
 import com.dreamdisplays.media.source.youtube.YtDlp
 import com.dreamdisplays.media.source.youtube.cache.FormatDiskCache
-import com.dreamdisplays.platform.client.core.ClientDisplayBudget
-import com.dreamdisplays.platform.client.core.ClientServices
-import com.dreamdisplays.platform.client.core.DreamServices
-import com.dreamdisplays.platform.client.core.modules.*
+import com.dreamdisplays.platform.client.displays.ClientDisplayBudget
+import com.dreamdisplays.platform.client.runtime.ClientServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
+import com.dreamdisplays.platform.client.runtime.modules.*
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.displays.PlacedDisplays

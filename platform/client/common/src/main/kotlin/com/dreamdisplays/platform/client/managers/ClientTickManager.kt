@@ -3,12 +3,12 @@ package com.dreamdisplays.platform.client.managers
 import com.dreamdisplays.core.input.DisplayInteraction
 import com.dreamdisplays.core.input.InputAction
 
-import com.dreamdisplays.platform.client.core.ClientServices
+import com.dreamdisplays.platform.client.runtime.ClientServices
 
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.platform.client.audio.ListenerPoseTracker
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.input.*

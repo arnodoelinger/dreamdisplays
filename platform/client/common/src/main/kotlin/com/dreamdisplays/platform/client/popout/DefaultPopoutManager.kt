@@ -4,14 +4,14 @@ import com.dreamdisplays.core.popout.WindowConfig
 import com.dreamdisplays.core.popout.PopoutManager
 import com.dreamdisplays.core.popout.PopoutEvent
 
-import com.dreamdisplays.platform.client.core.ClientServices
+import com.dreamdisplays.platform.client.runtime.ClientServices
 
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.media.sink.VideoFrameSink
 import com.dreamdisplays.shared.playback.FullscreenMode
 import com.dreamdisplays.core.protocol.common.packets.PipPin
 import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.managers.DisplayPopoutManager

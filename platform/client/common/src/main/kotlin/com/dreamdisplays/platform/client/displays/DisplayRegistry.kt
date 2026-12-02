@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.displays
 
-import com.dreamdisplays.platform.client.core.ClientServices
+import com.dreamdisplays.platform.client.runtime.ClientServices
 
 import com.dreamdisplays.api.display.event.DisplayEvent
 import com.dreamdisplays.api.display.model.property.DisplayId
@@ -10,7 +10,7 @@ import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.shared.storage.DisplayData
 import com.dreamdisplays.core.storage.DisplayStorage
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.render.ConformingWorldMesh
 import com.dreamdisplays.platform.client.storage.ClientSettingsStore
 import java.util.*

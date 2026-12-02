@@ -1,14 +1,11 @@
-package com.dreamdisplays.platform.client.core
+package com.dreamdisplays.platform.client.runtime
 
 import com.dreamdisplays.api.media.stream.StreamSelector
 import com.dreamdisplays.core.runtime.ServiceKey
-import com.dreamdisplays.core.display.DisplayLookup
-import com.dreamdisplays.core.display.DisplayMutationPort
 import com.dreamdisplays.core.display.DisplaySystem
 import com.dreamdisplays.core.playback.PlaybackPort
 import com.dreamdisplays.core.watchparty.WatchPartyPort
 import com.dreamdisplays.core.capabilities.CapabilityNegotiationService
-import com.dreamdisplays.core.capabilities.ClientCapabilityDetector
 import com.dreamdisplays.core.input.DisplayInteractionService
 import com.dreamdisplays.core.input.InputHandler
 import com.dreamdisplays.core.input.KeyBindingRegistry
@@ -18,9 +15,6 @@ import com.dreamdisplays.core.popout.PopoutManager
 
 /** Keys for the client-side singletons bound in [DreamServices.registry]. */
 object ClientServices {
-    val CAPABILITY_DETECTOR: ServiceKey<ClientCapabilityDetector> =
-        ServiceKey("dreamdisplays:client.capability_detector", ClientCapabilityDetector::class.java)
-
     val CAPABILITIES: ServiceKey<CapabilityNegotiationService> =
         ServiceKey("dreamdisplays:client.capabilities", CapabilityNegotiationService::class.java)
 
@@ -44,12 +38,6 @@ object ClientServices {
 
     val DISPLAY_SYSTEM: ServiceKey<DisplaySystem> =
         ServiceKey("dreamdisplays:client.display_system", DisplaySystem::class.java)
-
-    val DISPLAY_LOOKUP: ServiceKey<DisplayLookup> =
-        ServiceKey("dreamdisplays:client.display_lookup", DisplayLookup::class.java)
-
-    val DISPLAY_MUTATION: ServiceKey<DisplayMutationPort> =
-        ServiceKey("dreamdisplays:client.display_mutation", DisplayMutationPort::class.java)
 
     val PLAYBACK_PORT: ServiceKey<PlaybackPort> =
         ServiceKey("dreamdisplays:client.playback_port", PlaybackPort::class.java)

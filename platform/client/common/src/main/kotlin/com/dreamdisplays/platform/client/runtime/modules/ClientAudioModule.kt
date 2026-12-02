@@ -1,4 +1,4 @@
-package com.dreamdisplays.platform.client.core.modules
+package com.dreamdisplays.platform.client.runtime.modules
 
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.core.runtime.DreamDisplaysModule

@@ -6,8 +6,8 @@ import com.dreamdisplays.core.input.InputAction
 import com.dreamdisplays.core.input.KeyBindingRegistry
 import com.dreamdisplays.core.input.KeyBinding
 
-import com.dreamdisplays.platform.client.core.ClientServices
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.ClientServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.ui.DisplayMenu
 import com.dreamdisplays.platform.client.utils.MinecraftScreenUtil

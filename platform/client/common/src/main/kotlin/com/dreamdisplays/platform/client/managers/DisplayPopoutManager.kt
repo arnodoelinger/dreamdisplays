@@ -2,12 +2,12 @@ package com.dreamdisplays.platform.client.managers
 
 import com.dreamdisplays.core.overlay.PipCorner
 
-import com.dreamdisplays.platform.client.core.ClientServices
+import com.dreamdisplays.platform.client.runtime.ClientServices
 
 import com.dreamdisplays.api.media.model.FramePixelFormat
 import com.dreamdisplays.shared.playback.FullscreenMode
 import com.dreamdisplays.media.player.MediaPlayer
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.core.popout.PopoutEvent
 import com.dreamdisplays.platform.client.render.toUploadFormat

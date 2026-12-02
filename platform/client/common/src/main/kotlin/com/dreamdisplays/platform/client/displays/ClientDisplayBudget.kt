@@ -1,4 +1,4 @@
-package com.dreamdisplays.platform.client.core
+package com.dreamdisplays.platform.client.displays
 
 import com.dreamdisplays.api.DisplayBudget
 import com.dreamdisplays.platform.client.Config

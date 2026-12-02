@@ -1,4 +1,4 @@
-package com.dreamdisplays.platform.client.core
+package com.dreamdisplays.platform.client.runtime
 
 import com.dreamdisplays.core.runtime.ServiceRegistry
 import com.dreamdisplays.core.runtime.DefaultServiceRegistry
@@ -7,6 +7,5 @@ import com.dreamdisplays.core.runtime.DefaultServiceRegistry
  * Process-wide [ServiceRegistry] holder.
  */
 object DreamServices {
-    /** The shared registry. Services are populated once the client application installs its modules. */
     val registry: ServiceRegistry = DefaultServiceRegistry()
 }

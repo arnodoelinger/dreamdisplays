@@ -1,6 +1,6 @@
-package com.dreamdisplays.platform.client.core.modules
+package com.dreamdisplays.platform.client.runtime.modules
 
-import com.dreamdisplays.platform.client.core.ClientServices
+import com.dreamdisplays.platform.client.runtime.ClientServices
 
 import com.dreamdisplays.core.display.DisplayService
 import com.dreamdisplays.core.runtime.CoreServices
@@ -22,8 +22,6 @@ object CoreDisplayModule : DreamDisplaysModule {
         val services = context.services
 
         services.register(ClientServices.DISPLAY_SYSTEM, displaySystem)
-        services.register(ClientServices.DISPLAY_LOOKUP, displaySystem)
-        services.register(ClientServices.DISPLAY_MUTATION, displaySystem)
         services.register(ClientServices.PLAYBACK_PORT, displaySystem)
         services.register(ClientServices.WATCH_PARTY_PORT, displaySystem)
         services.register(CoreServices.DISPLAY, displayService)
