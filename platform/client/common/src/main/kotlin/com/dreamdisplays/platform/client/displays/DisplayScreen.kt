@@ -1,5 +1,8 @@
 package com.dreamdisplays.platform.client.displays
 
+import com.dreamdisplays.core.display.acceptedCustomData
+import com.dreamdisplays.core.playback.TimelineFollower
+
 //? if >=1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderType
 //?} else
@@ -391,7 +394,7 @@ class DisplayScreen(
     var savedTimeNanos: Long = 0
 
     /** Follows the server-authoritative timeline (Synced / Broadcast / watch party). */
-    internal val timelineFollower = TimelineFollower(this)
+    internal val timelineFollower = TimelineFollower(ScreenTimelineTarget(this), CLIENT_TIMELINE_TUNING)
 
     private val media = DisplayMediaController(this)
     private val watchPartyCommands = WatchPartyCommands(ScreenWatchPartyTarget(this))

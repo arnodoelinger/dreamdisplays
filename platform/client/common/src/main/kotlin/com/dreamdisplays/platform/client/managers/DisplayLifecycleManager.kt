@@ -16,7 +16,7 @@ import com.dreamdisplays.api.display.geometry.DisplayBox
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.platform.client.displays.PlacedDisplays
-import com.dreamdisplays.platform.client.displays.acceptedCustomData
+import com.dreamdisplays.core.display.acceptedCustomData
 import com.dreamdisplays.platform.client.displays.toStoredDisplay
 import com.dreamdisplays.platform.client.storage.ClientSettingsStore
 import com.dreamdisplays.util.FacingUtil
