@@ -10,8 +10,8 @@ import com.dreamdisplays.platform.client.input.DisplayMenuInputHandler
 import com.dreamdisplays.platform.client.input.MouseButtons
 import com.dreamdisplays.platform.client.managers.ClientStateManager
 import com.dreamdisplays.platform.client.net.compat.CustomPacketPayload
-import com.dreamdisplays.platform.client.overlay.CrosshairPolicy
-import com.dreamdisplays.platform.client.overlay.OverlayManager
+import com.dreamdisplays.core.overlay.CrosshairPolicy
+import com.dreamdisplays.core.overlay.OverlayManager
 import com.dreamdisplays.platform.client.platform.ForgePlatformIntegrationProvider
 import com.dreamdisplays.platform.client.render.ScreenRenderer
 import com.dreamdisplays.platform.client.render.UnshadedDisplayPass

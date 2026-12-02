@@ -3,7 +3,6 @@ package com.dreamdisplays.platform.client.mixins
 import com.dreamdisplays.platform.client.core.ClientServices
 
 import com.dreamdisplays.platform.client.core.DreamServices
-import com.dreamdisplays.platform.client.overlay.OverlayManager
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
 import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
 import com.dreamdisplays.platform.client.input.MouseButtons

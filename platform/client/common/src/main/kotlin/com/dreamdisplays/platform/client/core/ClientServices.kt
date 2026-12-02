@@ -12,8 +12,8 @@ import com.dreamdisplays.platform.client.capabilities.ClientCapabilityDetector
 import com.dreamdisplays.core.input.DisplayInteractionService
 import com.dreamdisplays.core.input.InputHandler
 import com.dreamdisplays.core.input.KeyBindingRegistry
-import com.dreamdisplays.platform.client.overlay.CrosshairPolicy
-import com.dreamdisplays.platform.client.overlay.OverlayManager
+import com.dreamdisplays.core.overlay.CrosshairPolicy
+import com.dreamdisplays.core.overlay.OverlayManager
 import com.dreamdisplays.platform.client.popout.PopoutManager
 
 /** Keys for the client-side singletons bound in [DreamServices.registry]. */

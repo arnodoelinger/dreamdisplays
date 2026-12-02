@@ -11,7 +11,6 @@ import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.managers.DisplayPopoutManager
-import com.dreamdisplays.platform.client.overlay.OverlayManager
 import com.dreamdisplays.platform.client.storage.ClientSettingsStore
 import java.util.concurrent.CopyOnWriteArrayList
 

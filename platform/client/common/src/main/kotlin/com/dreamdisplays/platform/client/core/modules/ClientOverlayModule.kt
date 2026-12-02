@@ -5,10 +5,8 @@ import com.dreamdisplays.platform.client.core.ClientServices
 import com.dreamdisplays.core.runtime.DreamDisplaysModule
 import com.dreamdisplays.core.runtime.ModuleContext
 import com.dreamdisplays.platform.client.managers.ClientStateManager
-import com.dreamdisplays.platform.client.overlay.CrosshairPolicy
-import com.dreamdisplays.platform.client.overlay.OverlayManager
+import com.dreamdisplays.core.overlay.CrosshairPolicy
 import com.dreamdisplays.platform.client.popout.DefaultPopoutManager
-import com.dreamdisplays.platform.client.popout.PopoutManager
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
 import com.dreamdisplays.platform.client.ui.PipOverlayManager
 

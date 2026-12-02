@@ -4,7 +4,6 @@ import com.dreamdisplays.platform.client.core.ClientServices
 
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.managers.ClientStateManager
-import com.dreamdisplays.platform.client.overlay.CrosshairPolicy
 //? if >=1.21.1 {
 import net.minecraft.client.DeltaTracker
 //?}

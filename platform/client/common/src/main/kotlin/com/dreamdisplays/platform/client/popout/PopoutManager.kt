@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.popout
 
+import com.dreamdisplays.core.overlay.OverlayManager
+
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.media.sink.VideoFrameSink
 import com.dreamdisplays.shared.playback.FullscreenMode

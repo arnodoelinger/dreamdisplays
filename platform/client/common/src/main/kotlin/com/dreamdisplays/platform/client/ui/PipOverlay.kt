@@ -1,5 +1,10 @@
 package com.dreamdisplays.platform.client.ui
 
+import com.dreamdisplays.core.overlay.OverlayRenderContext
+import com.dreamdisplays.core.overlay.OverlayEvent
+import com.dreamdisplays.core.overlay.OverlayBounds
+import com.dreamdisplays.core.overlay.Overlay
+
 import com.dreamdisplays.platform.client.utils.buttonClickSound
 import com.dreamdisplays.platform.client.utils.identifier
 //? if >=1.21.11 {
@@ -15,7 +20,6 @@ import net.minecraft.resources.Identifier
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.overlay.*
 import com.dreamdisplays.platform.client.render.AsyncTextureUploader
 import com.dreamdisplays.platform.client.storage.ClientSettingsStore
 import com.dreamdisplays.platform.client.render.TextureUploadUtil
