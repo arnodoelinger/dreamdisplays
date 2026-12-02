@@ -27,7 +27,7 @@ import net.minecraft.resources.Identifier
 import com.dreamdisplays.core.services.keys.PlatformServices
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
-import com.dreamdisplays.platform.client.net.LegacyProbe
+import com.dreamdisplays.platform.client.net.legacy.LegacyProbe
 import com.dreamdisplays.platform.client.net.V2Payload
 import com.dreamdisplays.platform.client.platform.FabricPlatformIntegrationProvider
 import com.dreamdisplays.platform.client.render.ScreenRenderer

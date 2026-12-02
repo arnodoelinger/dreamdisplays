@@ -1,4 +1,4 @@
-package com.dreamdisplays.platform.client.net
+package com.dreamdisplays.platform.client.net.legacy
 
 import com.dreamdisplays.platform.client.utils.identifier
 import com.dreamdisplays.platform.client.Initializer
@@ -15,10 +15,7 @@ import net.minecraft.resources.Identifier
 //?} else
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
 
-/**
- * The only protocol-v1 wire formats left, kept purely to detect outdated peers. Their wire format
- * must never change: v1-only servers answer [Version] with [Premium], v1-only clients send [Version].
- */
+/** The only protocol-v1 wire formats left, kept purely to detect outdated peers. */
 object LegacyProbe {
     private fun <T : CustomPacketPayload> createType(path: String): CustomPacketPayload.Type<T> =
         CustomPacketPayload.Type(identifier(Initializer.MOD_ID, path))

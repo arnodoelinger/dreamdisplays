@@ -8,7 +8,7 @@ import com.dreamdisplays.core.protocol.common.packets.ServerHello
 import kotlinx.serialization.Serializable
 import java.util.*
 
-/** True if this server snapshot advertises [feature]. */
+/** `true` if this server snapshot advertises [feature]. */
 fun ServerHello.hasFeature(feature: ServerFeature): Boolean =
     feature.wire in allowedFeatures
 

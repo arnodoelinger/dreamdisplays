@@ -6,7 +6,7 @@ import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.core.protocol.common.PacketRegistry
 import com.dreamdisplays.core.protocol.common.packets.*
 import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.net.LegacyProbe
+import com.dreamdisplays.platform.client.net.legacy.LegacyProbe
 import com.dreamdisplays.platform.client.net.ProxyPayload
 import com.dreamdisplays.platform.client.net.V2Payload
 import com.dreamdisplays.platform.client.net.compat.CustomPacketPayload

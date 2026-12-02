@@ -35,7 +35,7 @@ data class JoinNetworkWatchParty(
     @ProtoNumber(6) val lang: String = "",
 ) : ProxyPacket
 
-/** Bidirectional: network watch party state; mirrors [com.dreamdisplays.core.protocol.common.packets.WatchPartyState]. */
+/** Bidirectional: network watch party state. */
 @Serializable
 data class NetworkWatchPartyState(
     @ProtoNumber(1) val partyId: String = "",
@@ -56,8 +56,7 @@ data class NetworkWatchPartyState(
 
 /**
  * Bidirectional: tears a network watch party down everywhere — a backend requests it (host closed
- * the party locally), or the proxy fans it back out to every backend with members, same as
- * [StopNetworkFullscreen][com.dreamdisplays.core.protocol.proxy.packets.StopNetworkFullscreen].
+ * the party locally), or the proxy fans it back out to every backend with members.
  */
 @Serializable
 data class CloseNetworkWatchParty(

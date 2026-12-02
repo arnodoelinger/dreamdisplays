@@ -9,6 +9,7 @@ import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.input.MouseButtons
 import com.dreamdisplays.platform.client.managers.*
 import com.dreamdisplays.platform.client.net.ProtocolRouter
+import com.dreamdisplays.platform.client.net.legacy.LegacyDetector
 import com.dreamdisplays.platform.client.overlay.OverlayManager
 import com.dreamdisplays.platform.client.render.DisplayYuvRenderTypes
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
@@ -89,7 +90,7 @@ object Initializer {
 
     /** A v1-only reply arrived: the server's `Dream Displays` is too old to use. */
     fun onLegacyServerDetected() {
-        ProtocolRouter.onLegacyServerDetected()
+        LegacyDetector.onServerDetected()
     }
 
     /** Decodes and dispatches v2 envelope [bytes] from the `dreamdisplays:v2` channel. */

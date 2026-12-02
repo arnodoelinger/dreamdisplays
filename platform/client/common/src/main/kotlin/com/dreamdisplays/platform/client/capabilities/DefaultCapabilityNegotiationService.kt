@@ -6,6 +6,7 @@ import com.dreamdisplays.core.protocol.common.packets.ServerHello
 import com.dreamdisplays.core.protocol.common.hasFeature
 import com.dreamdisplays.media.player.nativebridge.NativeMedia
 import com.dreamdisplays.platform.client.net.ProtocolRouter
+import com.dreamdisplays.platform.client.net.legacy.LegacyDetector
 import com.dreamdisplays.util.GeneralUtil
 import org.slf4j.LoggerFactory
 
@@ -39,7 +40,7 @@ class DefaultCapabilityNegotiationService(
         runCatching { ProtocolRouter.sendV2(localCapabilities) }
             .onFailure { e -> logger.error("Unable to send v2 hello.", e) }
 
-        runCatching { ProtocolRouter.sendLegacyProbe(localCapabilities.modVersion) }
+        runCatching { LegacyDetector.sendProbe(localCapabilities.modVersion) }
             .onFailure { logger.debug("v1 probe not deliverable.", it) }
     }
 
