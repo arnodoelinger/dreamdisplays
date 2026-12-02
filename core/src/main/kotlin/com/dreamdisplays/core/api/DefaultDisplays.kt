@@ -42,9 +42,7 @@ internal class DefaultDisplays(
             }
         }
         displayService.listDisplays().forEach(::visit)
-        val subscription = Subscription { upstream.close() }
-        owner?.own(subscription)
-        return subscription
+        return owner.adopt(upstream)
     }
 
     override fun play() = forEach { it.play() }

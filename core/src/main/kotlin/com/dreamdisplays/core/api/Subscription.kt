@@ -6,10 +6,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 internal class Subscription(private val onClose: () -> Unit) : AutoCloseable {
     private val closed = AtomicBoolean(false)
 
-    /** True once closed. */
     val isClosed: Boolean get() = closed.get()
 
     override fun close() {
         if (closed.compareAndSet(false, true)) onClose()
     }
 }
+
+/** Wraps [upstream] in a [Subscription] and hands it to this session. */
+internal fun DefaultSession?.adopt(upstream: AutoCloseable): Subscription =
+    Subscription { upstream.close() }.also { this?.own(it) }
