@@ -2,7 +2,7 @@ package com.dreamdisplays.platform.client.displays
 
 import com.dreamdisplays.media.player.MediaPlayer
 import com.dreamdisplays.media.player.preparation.PreparedMedia
-import com.dreamdisplays.platform.client.managers.WarmParkPolicy
+import com.dreamdisplays.platform.client.managers.ClientWarmPark
 import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine
 import java.util.*
@@ -17,7 +17,7 @@ internal object DisplayReplayCache {
 
     private class Entry(val url: String, val positionNanos: Long, val snapshot: ByteArray, val prepared: PreparedMedia?)
 
-    private val maxBytes: Long = WarmParkPolicy.replayCacheBudgetBytes.coerceAtMost(DEFAULT_MAX_BYTES)
+    private val maxBytes: Long = ClientWarmPark.policy.replayCacheBudgetBytes.coerceAtMost(DEFAULT_MAX_BYTES)
 
     private val entries: Cache<UUID, Entry> = Caffeine.newBuilder()
         .maximumWeight(maxBytes)

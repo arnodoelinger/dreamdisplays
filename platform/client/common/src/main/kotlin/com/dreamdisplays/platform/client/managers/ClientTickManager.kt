@@ -114,7 +114,7 @@ object ClientTickManager {
             // eviction victim in reserveWarmSlot once a newer candidate needs its slot (see below).
             if (displayScreen.isDormant) {
                 if (!shouldUnload) displayScreen.wake()
-                else if (displayScreen.dormantExpired(WarmParkPolicy.ttlNanos)) compressDormant(displayScreen)
+                else if (displayScreen.dormantExpired(ClientWarmPark.policy.ttlNanos)) compressDormant(displayScreen)
                 continue
             }
 
@@ -168,11 +168,11 @@ object ClientTickManager {
     }
 
     private fun reserveWarmSlot(candidate: DisplayScreen): Boolean {
-        if (WarmParkPolicy.maxFullWarmDisplays <= 0) return false
-        repeat(WarmParkPolicy.maxFullWarmDisplays + 1) {
+        if (ClientWarmPark.policy.maxFullWarmDisplays <= 0) return false
+        repeat(ClientWarmPark.policy.maxFullWarmDisplays + 1) {
             val dormant = DisplayRegistry.dormantScreens()
-            if (WarmParkPolicy.fits(dormant, candidate)) return true
-            val victim = dormant.filter { it.dormantExpired(WarmParkPolicy.demoteAfterNanos) }
+            if (ClientWarmPark.policy.fits(dormant, candidate) { it.estimatedTextureBytes() }) return true
+            val victim = dormant.filter { it.dormantExpired(ClientWarmPark.policy.demoteAfterNanos) }
                 .minByOrNull { it.dormantSinceNanos() }
                 ?: dormant.minByOrNull { it.dormantSinceNanos() }
                 ?: return false
