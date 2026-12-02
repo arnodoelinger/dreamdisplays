@@ -3,7 +3,7 @@ package com.dreamdisplays.platform.client.managers
 import com.dreamdisplays.platform.client.core.ClientServices
 
 import com.dreamdisplays.api.display.model.property.DisplayId
-import com.dreamdisplays.core.services.keys.AudioAcousticsServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.platform.client.audio.ListenerPoseTracker
 import com.dreamdisplays.platform.client.capabilities.CapabilityNegotiationService
 import com.dreamdisplays.platform.client.core.ClientApplication
@@ -94,7 +94,7 @@ object ClientTickManager {
         ClientStateManager.isOnScreen = false
         val player = minecraft.player ?: return
         val playerPos = player.blockPosition()
-        DreamServices.registry.getOrNull(AudioAcousticsServices.ACOUSTICS)
+        DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)
             ?.updateListener(ListenerPoseTracker.currentPose(minecraft))
 
         unloadCheckTick++

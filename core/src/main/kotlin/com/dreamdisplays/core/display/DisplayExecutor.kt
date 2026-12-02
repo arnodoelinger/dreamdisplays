@@ -1,4 +1,4 @@
-package com.dreamdisplays.core.services
+package com.dreamdisplays.core.display
 
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.display.model.DisplayInfo
@@ -66,22 +66,22 @@ interface DisplayExecutor {
     /** Re-resolves and reloads the current video after a load failure (local recovery). */
     fun retry(displayId: DisplayId): DisplayInfo? = null
 
-    /** Start a `Watch party` session. */
+    /** Start a watch party session. */
     fun startWatchParty(displayId: DisplayId, url: String?): DisplayInfo? = null
 
-    /** Set the ready state for a `Watch party` session. */
+    /** Set the ready state for a watch party session. */
     fun setWatchPartyReady(displayId: DisplayId, ready: Boolean): DisplayInfo? = null
 
-    /** Start a `Watch party` session. */
+    /** Start a watch party session. */
     fun beginWatchParty(displayId: DisplayId): DisplayInfo? = null
 
-    /** End a `Watch party` session. */
+    /** End a watch party session. */
     fun endWatchParty(displayId: DisplayId): DisplayInfo? = null
 
-    /** Restart a `Watch party` session. */
+    /** Restart a watch party session. */
     fun restartWatchParty(displayId: DisplayId): DisplayInfo? = null
 
-    /** Close a `Watch party` session. */
+    /** Close a watch party session. */
     fun closeWatchParty(displayId: DisplayId): DisplayInfo? = null
 
     companion object {

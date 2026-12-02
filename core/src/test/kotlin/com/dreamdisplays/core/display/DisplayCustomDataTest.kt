@@ -10,9 +10,7 @@ import com.dreamdisplays.api.display.model.settings.DisplaySettings
 import com.dreamdisplays.core.api.LiveDisplay
 import com.dreamdisplays.core.protocol.common.PacketRegistry
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo as DisplayInfoPacket
-import com.dreamdisplays.core.services.DefaultDisplayService
-import com.dreamdisplays.core.services.DefaultDisplaySystem
-import com.dreamdisplays.core.services.DefaultPlaybackService
+import com.dreamdisplays.core.playback.DefaultPlaybackService
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

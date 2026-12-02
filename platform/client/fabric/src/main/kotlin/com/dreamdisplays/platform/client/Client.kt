@@ -26,7 +26,7 @@ import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.resources.Identifier
 //?} else
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
-import com.dreamdisplays.core.services.keys.PlatformServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.net.legacy.LegacyProbe
@@ -69,7 +69,7 @@ class Client : ClientModInitializer, Mod {
     override fun onInitializeClient() {
         // The Platform must be in the registry before onModInit so ClientStartupManager
         // can host the ClientApplication on top of it during bootstrap.
-        DreamServices.registry.register(PlatformServices.PLATFORM, FabricPlatformIntegrationProvider.create())
+        DreamServices.registry.register(CoreServices.PLATFORM, FabricPlatformIntegrationProvider.create())
         Initializer.onModInit(this)
 
         // Note: PayloadTypeRegistry registrations are done in platform/server/ (it's a main entrypoint)

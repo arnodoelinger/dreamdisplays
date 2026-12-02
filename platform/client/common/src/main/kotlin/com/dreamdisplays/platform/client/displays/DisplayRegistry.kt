@@ -5,11 +5,11 @@ import com.dreamdisplays.platform.client.core.ClientServices
 import com.dreamdisplays.api.display.event.DisplayEvent
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.transform.StoredDisplay
-import com.dreamdisplays.core.services.DisplaySystem
+import com.dreamdisplays.core.display.DisplaySystem
 import com.dreamdisplays.api.media.model.VideoQuality
-import com.dreamdisplays.core.services.keys.AudioAcousticsServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.shared.storage.DisplayData
-import com.dreamdisplays.core.services.DisplayStorage
+import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.render.ConformingWorldMesh
 import com.dreamdisplays.platform.client.storage.ClientSettingsStore
@@ -73,7 +73,7 @@ object DisplayRegistry {
 
         screens[displayScreen.uuid] = displayScreen
         recordScreen(displayScreen)
-        DreamServices.registry.getOrNull(AudioAcousticsServices.ACOUSTICS)?.registerSource(displayScreen.uuid)
+        DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.registerSource(displayScreen.uuid)
     }
 
     /** Unregisters a display; caches world-anchored ones for distance-triggered re-load. */
@@ -88,12 +88,12 @@ object DisplayRegistry {
         screens.remove(displayScreen.uuid)
         displayScreen.unregister()
         displaySystem?.removeDisplay(DisplayId(displayScreen.uuid))
-        DreamServices.registry.getOrNull(AudioAcousticsServices.ACOUSTICS)?.unregisterSource(displayScreen.uuid)
+        DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.unregisterSource(displayScreen.uuid)
     }
 
     /** Unregisters all display screens. */
     fun unloadAll() {
-        val acoustics = DreamServices.registry.getOrNull(AudioAcousticsServices.ACOUSTICS)
+        val acoustics = DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)
         screens.values.forEach { it.unregister(); acoustics?.unregisterSource(it.uuid) }
         screens.clear()
         unloadedScreens.clear()

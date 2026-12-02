@@ -3,12 +3,10 @@ package com.dreamdisplays.platform.client.managers
 import com.dreamdisplays.platform.client.core.ClientServices
 
 import com.dreamdisplays.api.display.model.property.DisplayId
-import com.dreamdisplays.core.services.DisplaySystem
 import com.dreamdisplays.core.protocol.common.packets.*
-import com.dreamdisplays.core.services.DisplayStorage
+import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.Mod
-import com.dreamdisplays.platform.client.capabilities.CapabilityNegotiationService
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 //? if >=1.20.5 {

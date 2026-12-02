@@ -2,7 +2,7 @@ package com.dreamdisplays.platform.client.player.platform
 
 import com.dreamdisplays.platform.client.core.ClientServices
 
-import com.dreamdisplays.core.services.keys.MediaServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.player.*
 import com.dreamdisplays.api.media.source.MediaResolverRegistry
 import com.dreamdisplays.api.media.stream.StreamSelector
@@ -45,7 +45,7 @@ object DreamPlaybackEnvironment : PlaybackEnvironment {
         DirectStreamResolver.invalidate(url)
     }
 
-    override fun resolverChain(): MediaResolverRegistry = DreamServices.registry.get(MediaServices.RESOLVER_REGISTRY)
+    override fun resolverChain(): MediaResolverRegistry = DreamServices.registry.get(CoreServices.RESOLVER_REGISTRY)
 
     override fun streamSelector(): StreamSelector = DreamServices.registry.get(ClientServices.STREAM_SELECTOR)
 }

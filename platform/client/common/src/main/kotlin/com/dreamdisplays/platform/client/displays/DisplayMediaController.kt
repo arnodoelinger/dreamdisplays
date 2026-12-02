@@ -1,7 +1,6 @@
 package com.dreamdisplays.platform.client.displays
 
-import com.dreamdisplays.core.services.keys.MediaServices
-import com.dreamdisplays.core.services.keys.AudioAcousticsServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.source.MediaSource
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.core.protocol.common.packets.ReportDuration
@@ -40,7 +39,7 @@ internal class DisplayMediaController(private val screen: DisplayScreen) {
     fun load(videoUrl: String, lang: String, preservePausedState: Boolean) {
         if (videoUrl == "") return
 
-        DreamServices.registry.getOrNull(MediaServices.RESOLVER_REGISTRY)?.prefetch(MediaSource.from(videoUrl))
+        DreamServices.registry.getOrNull(CoreServices.RESOLVER_REGISTRY)?.prefetch(MediaSource.from(videoUrl))
 
         val expected = generation.incrementAndGet()
         val oldPlayer = player
@@ -53,7 +52,7 @@ internal class DisplayMediaController(private val screen: DisplayScreen) {
         screen.onVideoSwapped(videoUrl, lang)
         DisplayRegistry.recordScreen(screen)
         val shouldBePaused = preservePausedState && screen.paused
-        val audioStage = DreamServices.registry.getOrNull(AudioAcousticsServices.ACOUSTICS)?.registerSource(screen.uuid)
+        val audioStage = DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.registerSource(screen.uuid)
         val newPlayer = MediaPlayer(
             videoUrl, lang, DisplayPlaybackHost(screen), DreamPlaybackEnvironment,
             screen.takeReplayBootstrap(videoUrl), audioStage,

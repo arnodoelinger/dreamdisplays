@@ -8,9 +8,9 @@ import com.dreamdisplays.api.display.model.property.DisplayBounds
 import com.dreamdisplays.api.display.model.property.DisplayFacing
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.model.property.DisplayState
-import com.dreamdisplays.core.services.DefaultDisplayService
-import com.dreamdisplays.core.services.DefaultDisplaySystem
-import com.dreamdisplays.core.services.DefaultPlaybackService
+import com.dreamdisplays.core.display.DefaultDisplayService
+import com.dreamdisplays.core.display.DefaultDisplaySystem
+import com.dreamdisplays.core.playback.DefaultPlaybackService
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals

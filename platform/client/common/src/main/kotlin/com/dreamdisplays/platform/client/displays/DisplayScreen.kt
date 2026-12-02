@@ -18,7 +18,7 @@ import com.dreamdisplays.api.media.audio.AcousticEnvironment
 import com.dreamdisplays.api.media.audio.AcousticQuality
 import com.dreamdisplays.api.media.audio.SourceAcousticState
 import com.dreamdisplays.api.media.audio.SourcePlane
-import com.dreamdisplays.core.services.keys.AudioAcousticsServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.stream.MediaStream
 import com.dreamdisplays.api.media.stream.SubtitleTrack
 import com.dreamdisplays.shared.playback.FullscreenMode
@@ -1180,7 +1180,7 @@ class DisplayScreen(
         }
         if (ClientStateManager.config.audioAcoustics == AcousticQuality.OFF) return
         val plane = sourcePlane()
-        DreamServices.registry.getOrNull(AudioAcousticsServices.ACOUSTICS)?.updateSource(
+        DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.updateSource(
             uuid,
             SourceAcousticState(
                 plane = plane,

@@ -2,14 +2,11 @@ package com.dreamdisplays.platform.client.core.modules
 
 import com.dreamdisplays.platform.client.core.ClientServices
 
-import com.dreamdisplays.core.services.PlaybackPort
-import com.dreamdisplays.core.services.keys.PlaybackServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.core.runtime.DreamDisplaysModule
 import com.dreamdisplays.core.runtime.ModuleContext
-import com.dreamdisplays.core.services.WatchPartyPort
-import com.dreamdisplays.core.services.keys.WatchPartyServices
-import com.dreamdisplays.core.services.DefaultPlaybackService
-import com.dreamdisplays.core.services.DefaultWatchPartyService
+import com.dreamdisplays.core.playback.DefaultPlaybackService
+import com.dreamdisplays.core.watchparty.DefaultWatchPartyService
 
 /** Installs playback and watch-party services backed by the core display ports. */
 object CorePlaybackModule : DreamDisplaysModule {
@@ -21,7 +18,7 @@ object CorePlaybackModule : DreamDisplaysModule {
         val services = context.services
         val playbackService = DefaultPlaybackService(services.get(ClientServices.PLAYBACK_PORT))
 
-        services.register(PlaybackServices.PLAYBACK, playbackService)
-        services.register(WatchPartyServices.WATCH_PARTY, DefaultWatchPartyService(services.get(ClientServices.WATCH_PARTY_PORT)))
+        services.register(CoreServices.PLAYBACK, playbackService)
+        services.register(CoreServices.WATCH_PARTY, DefaultWatchPartyService(services.get(ClientServices.WATCH_PARTY_PORT)))
     }
 }

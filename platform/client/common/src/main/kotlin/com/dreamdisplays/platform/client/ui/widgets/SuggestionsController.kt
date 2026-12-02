@@ -1,7 +1,7 @@
 package com.dreamdisplays.platform.client.ui.widgets
 
 import com.dreamdisplays.platform.client.ui.ClientMessage
-import com.dreamdisplays.core.services.keys.MediaServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.search.MediaSearchResult
 import com.dreamdisplays.api.media.source.YouTubeUrls
 import com.dreamdisplays.api.media.source.CustomMediaUrls
@@ -152,7 +152,7 @@ class SuggestionsController {
         startLoad()
 
         val seq = requestSeq.incrementAndGet()
-        val svc = DreamServices.registry.get(MediaServices.SEARCH)
+        val svc = DreamServices.registry.get(CoreServices.SEARCH)
         val maybeId = YouTubeUrls.extractVideoId(q)
         val source = MediaSource.from(q)
 
@@ -465,7 +465,7 @@ class SuggestionsController {
         val seq = requestSeq.incrementAndGet()
         launchLoad {
             runCatching {
-                DreamServices.registry.get(MediaServices.SEARCH).relatedPage(videoId, PAGE_SIZE)
+                DreamServices.registry.get(CoreServices.SEARCH).relatedPage(videoId, PAGE_SIZE)
             }.onSuccess { page ->
                 publish(seq, page.results, null, nextToken = page.continuationToken, mode = MoreMode.Related(videoId))
             }.onFailure { e ->
@@ -491,7 +491,7 @@ class SuggestionsController {
         val seq = requestSeq.value
         launchLoad {
             val page = runCatching {
-                val svc = DreamServices.registry.get(MediaServices.SEARCH)
+                val svc = DreamServices.registry.get(CoreServices.SEARCH)
                 when (mode) {
                     is MoreMode.Search -> svc.searchMore(token, PAGE_SIZE)
                     is MoreMode.Related -> svc.relatedMore(token, PAGE_SIZE)

@@ -1,4 +1,4 @@
-package com.dreamdisplays.core.services
+package com.dreamdisplays.core.playback
 
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.model.property.DisplayState

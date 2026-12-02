@@ -3,7 +3,7 @@ package com.dreamdisplays.platform.client
 
 import com.dreamdisplays.platform.client.core.ClientServices
 
-import com.dreamdisplays.core.services.keys.PlatformServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.input.DisplayMenuInputHandler
@@ -55,7 +55,7 @@ object Client : Mod {
             }
         }
 
-        DreamServices.registry.register(PlatformServices.PLATFORM, ForgePlatformIntegrationProvider.create())
+        DreamServices.registry.register(CoreServices.PLATFORM, ForgePlatformIntegrationProvider.create())
         Initializer.onModInit(this)
 
         MinecraftForge.EVENT_BUS.register(this)

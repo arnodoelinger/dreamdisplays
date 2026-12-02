@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.core.modules
 
-import com.dreamdisplays.core.services.keys.AudioAcousticsServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.core.runtime.DreamDisplaysModule
 import com.dreamdisplays.core.runtime.ModuleContext
 import com.dreamdisplays.media.audio.engine.AcousticsEngine
@@ -22,6 +22,6 @@ object ClientAudioModule : DreamDisplaysModule {
         engine.setGlobalQuality(ClientStateManager.config.audioAcoustics)
         engine.setBinauralOutput(ClientStateManager.config.audioBinauralOutput)
         engine.setLoudnessNormalization(ClientStateManager.config.audioNormalization)
-        context.services.register(AudioAcousticsServices.ACOUSTICS, engine)
+        context.services.register(CoreServices.ACOUSTICS, engine)
     }
 }

@@ -4,13 +4,13 @@ import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.display.model.DisplayInfo
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.model.settings.DisplaySettings
-import com.dreamdisplays.core.services.DisplayExecutor
+import com.dreamdisplays.core.display.DisplayExecutor
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
 import com.dreamdisplays.core.protocol.common.packets.ReportDisplay
 import com.dreamdisplays.core.protocol.common.packets.SetLocked
-import com.dreamdisplays.core.services.DisplayStorage
+import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.storage.ClientSettingsStore
 

@@ -1,12 +1,13 @@
-package com.dreamdisplays.core.services
+package com.dreamdisplays.core.display
+
+import com.dreamdisplays.core.playback.PlaybackPort
+import com.dreamdisplays.core.watchparty.WatchPartyPort
 
 import com.dreamdisplays.api.display.event.DisplayEvent
 import com.dreamdisplays.api.display.model.DisplayInfo
 import com.dreamdisplays.api.display.model.property.DisplayId
 
-/**
- * Display system.
- */
+/** Display system. */
 interface DisplaySystem :
     DisplayLookup,
     DisplayMutationPort,

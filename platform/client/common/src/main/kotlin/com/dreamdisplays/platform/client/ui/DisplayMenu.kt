@@ -9,18 +9,14 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 //?}
 import com.dreamdisplays.api.display.model.property.DisplayId
-import com.dreamdisplays.core.services.keys.DisplayServices
-import com.dreamdisplays.core.services.keys.MediaServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.api.media.audio.AcousticQuality
-import com.dreamdisplays.core.services.keys.AudioAcousticsServices
 import com.dreamdisplays.api.media.search.MediaSearchResult
 import com.dreamdisplays.shared.playback.FullscreenMode
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackMode
-import com.dreamdisplays.core.services.keys.PlaybackServices
-import com.dreamdisplays.core.services.keys.WatchPartyServices
 import com.dreamdisplays.media.source.youtube.cache.VideoMetadataCache
 import com.dreamdisplays.media.source.youtube.cache.VideoTitleCache
 import com.dreamdisplays.platform.client.core.DreamServices
@@ -68,7 +64,7 @@ class DisplayMenu private constructor(
         currentUrl = { displayScreen.currentAudioTrackUrl },
         // Routed through the playback service (client-local, per-viewer) like every other control.
         onSelect = {
-            DreamServices.registry.get(PlaybackServices.PLAYBACK)
+            DreamServices.registry.get(CoreServices.PLAYBACK)
                 .setAudioTrack(DisplayId(displayScreen.uuid), it.url)
         },
     )
@@ -76,7 +72,7 @@ class DisplayMenu private constructor(
         getTracks = { displayScreen.subtitleTrackList },
         currentLang = { displayScreen.currentSubtitleLang.takeIf { displayScreen.subtitlesEnabled } },
         onSelect = {
-            DreamServices.registry.get(PlaybackServices.PLAYBACK)
+            DreamServices.registry.get(CoreServices.PLAYBACK)
                 .setSubtitleTrack(DisplayId(displayScreen.uuid), it?.lang)
         },
     )
@@ -105,9 +101,9 @@ class DisplayMenu private constructor(
         // Playback controls drive the display through the core PlaybackService instead of mutating
         // the DisplayScreen directly, so the UI no longer reaches into the live screen for these actions.
         val displayId = DisplayId(ds.uuid)
-        val playback = DreamServices.registry.get(PlaybackServices.PLAYBACK)
-        val watchParty = DreamServices.registry.get(WatchPartyServices.WATCH_PARTY)
-        val displays = DreamServices.registry.get(DisplayServices.DISPLAY)
+        val playback = DreamServices.registry.get(CoreServices.PLAYBACK)
+        val watchParty = DreamServices.registry.get(CoreServices.WATCH_PARTY)
+        val displays = DreamServices.registry.get(CoreServices.DISPLAY)
         val videoReady = { ds.isVideoStarted && !ds.errored }
         val notErrored = { !ds.errored }
 
@@ -165,7 +161,7 @@ class DisplayMenu private constructor(
             ) { quality ->
                 ClientStateManager.config.audioAcoustics = quality
                 ClientStateManager.config.save()
-                DreamServices.registry.getOrNull(AudioAcousticsServices.ACOUSTICS)?.setGlobalQuality(quality)
+                DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.setGlobalQuality(quality)
             })
         audio3d.visibleWhen = notErrored
 
@@ -224,7 +220,7 @@ class DisplayMenu private constructor(
         val audio3dReset = addUi(IconButton("refresh") {
             ClientStateManager.config.audioAcoustics = AUDIO_3D_DEFAULT
             ClientStateManager.config.save()
-            DreamServices.registry.getOrNull(AudioAcousticsServices.ACOUSTICS)?.setGlobalQuality(AUDIO_3D_DEFAULT)
+            DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.setGlobalQuality(AUDIO_3D_DEFAULT)
         })
         audio3dReset.enabledWhen = { ClientStateManager.config.audioAcoustics != AUDIO_3D_DEFAULT }
         audio3dReset.visibleWhen = notErrored
@@ -473,7 +469,7 @@ class DisplayMenu private constructor(
     private fun onPickSuggested(info: MediaSearchResult) {
         val ds = displayScreen
         if (!ds.canSetVideoHere) return
-        DreamServices.registry.get(DisplayServices.DISPLAY).setUrl(DisplayId(ds.uuid), info.getWatchUrl(), ds.lang)
+        DreamServices.registry.get(CoreServices.DISPLAY).setUrl(DisplayId(ds.uuid), info.getWatchUrl(), ds.lang)
 
         // A pasted link exists nowhere else, so remember it locally the moment it is used
         if (info.isCustom) {
@@ -484,7 +480,7 @@ class DisplayMenu private constructor(
         // Related videos, the title cache, and the metadata cache are all keyed by a YouTube video
         // id. A Twitch / Vimeo / Kick card has none — its id is a URL or a platform key — so feeding
         // those here would fire a bogus YouTube "related" lookup. Only real YouTube picks continue.
-        val videoId = DreamServices.registry.getOrNull(MediaServices.SEARCH)?.extractVideoId(info.getWatchUrl())
+        val videoId = DreamServices.registry.getOrNull(CoreServices.SEARCH)?.extractVideoId(info.getWatchUrl())
             ?: return
         VideoTitleCache.put(videoId, info.title)
         VideoMetadataCache.put(videoId, info)
@@ -557,7 +553,7 @@ class DisplayMenu private constructor(
 
     private fun refreshRelatedVideos() {
         val ds = displayScreen
-        val currentId = DreamServices.registry.getOrNull(MediaServices.SEARCH)?.extractVideoId(ds.videoUrl ?: "")
+        val currentId = DreamServices.registry.getOrNull(CoreServices.SEARCH)?.extractVideoId(ds.videoUrl ?: "")
         if (currentId != null && currentId != lastSuggestedVideoId) {
             lastSuggestedVideoId = currentId
             suggestions.setRelatedTo(currentId)
@@ -580,7 +576,7 @@ class DisplayMenu private constructor(
         val ds = displayScreen
         if (ds.errored) return false
         val displayId = DisplayId(ds.uuid)
-        val playback = DreamServices.registry.get(PlaybackServices.PLAYBACK)
+        val playback = DreamServices.registry.get(CoreServices.PLAYBACK)
         val videoReady = ds.isVideoStarted
         val canSeek = videoReady && ds.canSeek() && !ds.isLive && ds.canSeekHere
         fun seekTo(nanos: Long) {

@@ -63,7 +63,7 @@ class DefaultDreamDisplaysRuntimeTest {
 
         val error = runCatching { runtime.start() }.exceptionOrNull()
 
-        assertEquals("Module 'test:feature' depends on unregistered module 'test:missing'.", error?.message)
+        assertEquals("Module \"test:feature\" depends on unregistered module \"test:missing\".", error?.message)
     }
 
     @Test

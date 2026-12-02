@@ -18,8 +18,8 @@ import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.core.display.DisplaySpace
 import com.dreamdisplays.core.display.toBox
-import com.dreamdisplays.core.services.DisplayService
-import com.dreamdisplays.core.services.PlaybackService
+import com.dreamdisplays.core.display.DisplayService
+import com.dreamdisplays.core.playback.PlaybackService
 import java.util.function.Consumer
 
 /** Light handle over a display ID. */

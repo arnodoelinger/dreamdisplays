@@ -1,4 +1,4 @@
-package com.dreamdisplays.core.services
+package com.dreamdisplays.core.watchparty
 
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.watchparty.WatchPartySession

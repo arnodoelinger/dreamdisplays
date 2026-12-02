@@ -1,4 +1,4 @@
-package com.dreamdisplays.core.services
+package com.dreamdisplays.core.display
 
 import com.dreamdisplays.api.display.event.DisplayEvent
 import com.dreamdisplays.api.display.model.DisplayInfo

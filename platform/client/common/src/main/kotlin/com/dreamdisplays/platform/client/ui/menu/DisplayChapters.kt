@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.ui.menu
 
-import com.dreamdisplays.core.services.keys.MediaServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.search.MediaChapter
 import com.dreamdisplays.media.source.youtube.cache.YouTubeChapterCache
 import com.dreamdisplays.platform.client.core.DreamServices
@@ -13,7 +13,7 @@ import com.dreamdisplays.platform.client.displays.DisplayScreen
 object DisplayChapters {
     /** Chapters for [ds]'s current video, requesting them on first ask and empty until they arrive. */
     fun of(ds: DisplayScreen): List<MediaChapter> {
-        val videoId = DreamServices.registry.getOrNull(MediaServices.SEARCH)?.extractVideoId(ds.videoUrl ?: "")
+        val videoId = DreamServices.registry.getOrNull(CoreServices.SEARCH)?.extractVideoId(ds.videoUrl ?: "")
             ?: return []
         val cached = YouTubeChapterCache.get(videoId)
         if (cached == null) {

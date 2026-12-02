@@ -2,7 +2,7 @@ package com.dreamdisplays.platform.client.managers
 
 import com.dreamdisplays.platform.client.core.ClientServices
 
-import com.dreamdisplays.core.services.keys.PlatformServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.core.runtime.DreamDisplaysModule
 import com.dreamdisplays.media.player.nativebridge.NativeMedia
 import com.dreamdisplays.media.player.process.FFmpegBinary
@@ -56,7 +56,7 @@ object ClientStartupManager {
         WatchedVideoStore.load()
         CustomVideoStore.load()
 
-        val platform = DreamServices.registry.get(PlatformServices.PLATFORM)
+        val platform = DreamServices.registry.get(CoreServices.PLATFORM)
         val application = DefaultClientApplication(DefaultClientContext(platform))
         DreamServices.registry.register(ClientServices.APPLICATION, application)
         defaultModules.forEach(application::registerModule)

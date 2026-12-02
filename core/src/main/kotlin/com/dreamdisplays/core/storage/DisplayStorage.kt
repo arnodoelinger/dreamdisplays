@@ -1,4 +1,4 @@
-package com.dreamdisplays.core.services
+package com.dreamdisplays.core.storage
 
 import com.dreamdisplays.shared.storage.DisplayData
 import java.util.*

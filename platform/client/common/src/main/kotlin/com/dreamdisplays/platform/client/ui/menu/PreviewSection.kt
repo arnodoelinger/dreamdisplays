@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.Identifier
 //?} else
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
-import com.dreamdisplays.core.services.keys.MediaServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.api.media.source.CustomMediaUrls
 import com.dreamdisplays.api.media.source.MediaPlatform
@@ -348,7 +348,7 @@ class PreviewSection(
             is MediaSource.Remote -> return customOverlayInfo(source.url)
 
             else -> {
-                val videoId = DreamServices.registry.getOrNull(MediaServices.SEARCH)?.extractVideoId(ds.videoUrl ?: "")
+                val videoId = DreamServices.registry.getOrNull(CoreServices.SEARCH)?.extractVideoId(ds.videoUrl ?: "")
                 val meta = if (videoId != null) VideoMetadataCache.get(videoId) else null
                 if (videoId != null && meta == null) VideoMetadataCache.requestAsync(videoId)
                 var title = meta?.title

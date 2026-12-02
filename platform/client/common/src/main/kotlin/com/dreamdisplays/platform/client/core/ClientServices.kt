@@ -2,11 +2,11 @@ package com.dreamdisplays.platform.client.core
 
 import com.dreamdisplays.api.media.stream.StreamSelector
 import com.dreamdisplays.core.runtime.ServiceKey
-import com.dreamdisplays.core.services.DisplayLookup
-import com.dreamdisplays.core.services.DisplayMutationPort
-import com.dreamdisplays.core.services.DisplaySystem
-import com.dreamdisplays.core.services.PlaybackPort
-import com.dreamdisplays.core.services.WatchPartyPort
+import com.dreamdisplays.core.display.DisplayLookup
+import com.dreamdisplays.core.display.DisplayMutationPort
+import com.dreamdisplays.core.display.DisplaySystem
+import com.dreamdisplays.core.playback.PlaybackPort
+import com.dreamdisplays.core.watchparty.WatchPartyPort
 import com.dreamdisplays.platform.client.capabilities.CapabilityNegotiationService
 import com.dreamdisplays.platform.client.capabilities.ClientCapabilityDetector
 import com.dreamdisplays.platform.client.input.DisplayInteractionService

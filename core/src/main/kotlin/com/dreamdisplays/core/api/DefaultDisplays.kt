@@ -6,8 +6,8 @@ import com.dreamdisplays.api.display.event.DisplayEvent
 import com.dreamdisplays.api.display.model.DisplayInfo
 import com.dreamdisplays.core.display.DisplaySpace
 import com.dreamdisplays.core.display.toBox
-import com.dreamdisplays.core.services.DisplayService
-import com.dreamdisplays.core.services.PlaybackService
+import com.dreamdisplays.core.display.DisplayService
+import com.dreamdisplays.core.playback.PlaybackService
 import java.util.concurrent.ConcurrentHashMap
 import java.util.function.Consumer
 import java.util.function.Predicate
