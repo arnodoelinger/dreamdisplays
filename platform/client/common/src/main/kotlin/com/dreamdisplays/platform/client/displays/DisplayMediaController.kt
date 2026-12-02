@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.displays
 
+import com.dreamdisplays.platform.client.storage.ClientStores
+
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.source.MediaSource
 import com.dreamdisplays.api.playback.model.PlaybackMode
@@ -9,7 +11,6 @@ import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.player.platform.DisplayPlaybackHost
 import com.dreamdisplays.platform.client.player.platform.DreamPlaybackEnvironment
-import com.dreamdisplays.platform.client.storage.WatchedVideoStore
 import kotlinx.atomicfu.atomic
 import net.minecraft.client.Minecraft
 
@@ -82,7 +83,7 @@ internal class DisplayMediaController(private val screen: DisplayScreen) {
     fun start() {
         val mp = player ?: return
         videoStarted = true
-        (screen.videoUrl?.let(MediaSource::from) as? MediaSource.YouTube)?.let { WatchedVideoStore.markWatched(it.videoId) }
+        (screen.videoUrl?.let(MediaSource::from) as? MediaSource.YouTube)?.let { ClientStores.watched.markWatched(it.videoId) }
         screen.applyEffectiveVolume()
         mp.setBrightness(screen.brightness)
         // The distance / size steps may have moved while the stream resolved; a no-op when they didn't.

@@ -1,5 +1,8 @@
-package com.dreamdisplays.platform.client.storage
+@file:OptIn(Experimental::class)
 
+package com.dreamdisplays.core.storage
+
+import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.search.MediaSearchResult
 import com.dreamdisplays.api.media.source.CustomMediaUrls
 import com.dreamdisplays.api.media.source.CustomVideoRecord
@@ -7,19 +10,25 @@ import com.dreamdisplays.util.json.JsonFileStore
 import kotlinx.serialization.builtins.ListSerializer
 import org.slf4j.LoggerFactory
 
-/** The player's own list of custom links, most recent first. Pasted links persist across sessions. */
-object CustomVideoStore {
+/**
+ * The player's own list of custom links, most recent first.
+ *
+ * Pasted links persist across sessions.
+ */
+class CustomVideoStore(
+    private val files: JsonFileStore,
+    private val fileName: String,
+) {
     private val logger = LoggerFactory.getLogger(javaClass)
-    private const val FILE_NAME = "custom-videos.json"
-    private const val SCHEMA_VERSION = 1
-    private const val MAX_ENTRIES = 100
-    private val jsonFiles = JsonFileStore()
     private val entriesSerializer = ListSerializer(CustomVideoRecord.serializer())
     private val entries = ArrayList<CustomVideoRecord>()
 
-    /** Loads the remembered links from disk into memory, replacing any current state. */
+    /**
+     * Loads the remembered links from disk into memory,
+     * replacing any current state.
+     */
     fun load() {
-        val loaded = jsonFiles.readVersioned(jsonFiles.file(FILE_NAME), entriesSerializer, SCHEMA_VERSION, logger)
+        val loaded = files.readVersioned(files.file(fileName), entriesSerializer, SCHEMA_VERSION, logger)
             ?: return
         entries.clear()
         entries.addAll(loaded.sortedByDescending { it.lastUsedAtMs }.take(MAX_ENTRIES))
@@ -28,14 +37,13 @@ object CustomVideoStore {
     /** The remembered links, most recently used first. */
     fun all(): List<CustomVideoRecord> = entries.toList()
 
-    /** True when nothing has been remembered yet, so the UI can show an explanatory empty state. */
+    /**
+     * `true` when nothing has been remembered yet, so the UI can show an
+     * explanatory empty state.
+     */
     fun isEmpty(): Boolean = entries.isEmpty()
 
-    /**
-     * Records [url] as used now, moving it to the front when it is already known and refreshing its
-     * [CustomVideoRecord.title] from [title] (a later resolve usually knows a better name than the
-     * first paste).
-     */
+    /** Remembers [url] with an optional [title], moving it to the front of the list. */
     fun remember(url: String, title: String? = null) {
         val normalized = CustomMediaUrls.normalize(url) ?: return
         val existing = entries.firstOrNull { it.url == normalized }
@@ -44,9 +52,7 @@ object CustomVideoStore {
             0,
             CustomVideoRecord(
                 url = normalized,
-                title = title?.takeIf { it.isNotBlank() }
-                    ?: existing?.title
-                    ?: CustomMediaUrls.displayName(normalized),
+                title = title?.takeIf { it.isNotBlank() } ?: existing?.title ?: CustomMediaUrls.displayName(normalized),
                 lastUsedAtMs = System.currentTimeMillis(),
             ),
         )
@@ -81,7 +87,12 @@ object CustomVideoStore {
     }
 
     private fun save() {
-        if (!jsonFiles.ensureDir(logger)) return
-        jsonFiles.writeVersioned(jsonFiles.file(FILE_NAME), entriesSerializer, entries.toList(), SCHEMA_VERSION, logger)
+        if (!files.ensureDir(logger)) return
+        files.writeVersioned(files.file(fileName), entriesSerializer, entries.toList(), SCHEMA_VERSION, logger)
+    }
+
+    private companion object {
+        const val SCHEMA_VERSION = 1
+        const val MAX_ENTRIES = 100
     }
 }

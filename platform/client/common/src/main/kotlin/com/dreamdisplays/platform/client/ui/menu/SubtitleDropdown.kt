@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.ui.menu
 
+import com.dreamdisplays.core.ui.UiRect
+
 import com.dreamdisplays.platform.client.utils.buttonClickSound
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.api.media.stream.SubtitleTrack

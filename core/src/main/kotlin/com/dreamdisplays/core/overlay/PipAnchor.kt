@@ -1,38 +1,17 @@
-package com.dreamdisplays.platform.client.ui
+package com.dreamdisplays.core.overlay
 
-/**
- * The 8 magnetic snap zones a `Picture-in-Picture` overlay can dock to (4 corners + 4 edge midpoints); a dragged overlay
- * snaps to the nearest one on release.
- */
+/** The 8 magnetic snap zones a picture-in-picture overlay can dock to. */
 enum class PipAnchor {
-    /** Top-left corner. */
     TOP_LEFT,
-
-    /** Top edge, horizontally centered. */
     TOP_CENTER,
-
-    /** Top-right corner. */
     TOP_RIGHT,
-
-    /** Left edge, vertically centered. */
     MIDDLE_LEFT,
-
-    /** Right edge, vertically centered. */
     MIDDLE_RIGHT,
-
-    /** Bottom-left corner. */
     BOTTOM_LEFT,
-
-    /** Bottom edge, horizontally centered. */
     BOTTOM_CENTER,
-
-    /** Bottom-right corner. */
     BOTTOM_RIGHT;
 
-    /**
-     * Resolves this anchor to the top-left pixel offset of a `pw`x`ph` PiP inside an `sw`x`sh`
-     * viewport, keeping margin [m] from the edges it touches.
-     */
+    /** Resolves position. */
     fun position(sw: Int, sh: Int, pw: Int, ph: Int, m: Int): Pair<Int, Int> = when (this) {
         TOP_LEFT -> m to m
         TOP_CENTER -> (sw / 2 - pw / 2) to m
@@ -57,7 +36,6 @@ enum class PipAnchor {
     }
 
     companion object {
-        /** Maps a coarse [PipCorner] onto its matching corner anchor. */
         fun fromCorner(c: PipCorner): PipAnchor = when (c) {
             PipCorner.TOP_LEFT -> TOP_LEFT
             PipCorner.TOP_RIGHT -> TOP_RIGHT

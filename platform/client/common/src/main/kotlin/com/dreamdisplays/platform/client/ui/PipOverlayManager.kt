@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.ui
 
+import com.dreamdisplays.core.overlay.PipAnchor
+
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen

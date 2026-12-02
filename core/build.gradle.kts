@@ -6,6 +6,7 @@ plugins {
 dependencies {
     api(project(":api"))
     api(project(":shared"))
+    api(project(":util"))
     api(libs.kotlinxSerializationProtobuf)
     compileOnly(libs.slf4jApi)
     testImplementation(libs.slf4jApi)

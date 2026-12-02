@@ -1,5 +1,9 @@
 package com.dreamdisplays.platform.client.popout
 
+import com.dreamdisplays.core.popout.WindowConfig
+import com.dreamdisplays.core.popout.PopoutManager
+import com.dreamdisplays.core.popout.PopoutEvent
+
 import com.dreamdisplays.platform.client.core.ClientServices
 
 import com.dreamdisplays.api.display.model.property.DisplayId

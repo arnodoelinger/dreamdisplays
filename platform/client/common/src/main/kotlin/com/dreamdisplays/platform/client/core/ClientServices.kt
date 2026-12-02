@@ -14,7 +14,7 @@ import com.dreamdisplays.core.input.InputHandler
 import com.dreamdisplays.core.input.KeyBindingRegistry
 import com.dreamdisplays.core.overlay.CrosshairPolicy
 import com.dreamdisplays.core.overlay.OverlayManager
-import com.dreamdisplays.platform.client.popout.PopoutManager
+import com.dreamdisplays.core.popout.PopoutManager
 
 /** Keys for the client-side singletons bound in [DreamServices.registry]. */
 object ClientServices {

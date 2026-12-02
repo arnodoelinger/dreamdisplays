@@ -47,7 +47,7 @@ import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.platform.client.render.*
 import com.dreamdisplays.platform.client.storage.ClientSettingsStore
 import com.dreamdisplays.platform.client.ui.DisplayMenu
-import com.dreamdisplays.platform.client.ui.PipCorner
+import com.dreamdisplays.core.overlay.PipCorner
 import com.dreamdisplays.platform.client.ui.widgets.SuggestionsController
 import com.dreamdisplays.platform.client.utils.MinecraftScreenUtil
 import com.dreamdisplays.util.FacingUtil

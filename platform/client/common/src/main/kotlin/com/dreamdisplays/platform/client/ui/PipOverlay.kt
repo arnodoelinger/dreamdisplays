@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.ui
 
+import com.dreamdisplays.core.overlay.PipCorner
+import com.dreamdisplays.core.overlay.PipAnchor
 import com.dreamdisplays.core.overlay.OverlayRenderContext
 import com.dreamdisplays.core.overlay.OverlayEvent
 import com.dreamdisplays.core.overlay.OverlayBounds
@@ -24,7 +26,7 @@ import com.dreamdisplays.platform.client.render.AsyncTextureUploader
 import com.dreamdisplays.platform.client.storage.ClientSettingsStore
 import com.dreamdisplays.platform.client.render.TextureUploadUtil
 import com.dreamdisplays.platform.client.render.UploadPixelFormat
-import com.dreamdisplays.platform.client.ui.kit.UiRect
+import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.drawOutline
 import com.dreamdisplays.platform.client.ui.kit.scaleAlpha

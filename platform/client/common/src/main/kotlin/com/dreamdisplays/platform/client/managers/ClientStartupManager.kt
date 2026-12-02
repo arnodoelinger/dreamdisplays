@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.managers
 
+import com.dreamdisplays.platform.client.storage.ClientStores
+
 import com.dreamdisplays.platform.client.core.ClientServices
 
 import com.dreamdisplays.core.runtime.CoreServices
@@ -11,7 +13,6 @@ import com.dreamdisplays.media.source.youtube.YtDlp
 import com.dreamdisplays.platform.client.Config
 import com.dreamdisplays.platform.client.Focuser
 import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.core.ClientApplication
 import com.dreamdisplays.platform.client.core.DefaultClientApplication
 import com.dreamdisplays.platform.client.core.DefaultClientContext
 import com.dreamdisplays.platform.client.core.DreamServices
@@ -19,8 +20,6 @@ import com.dreamdisplays.platform.client.core.modules.*
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.storage.ClientSettingsStore
-import com.dreamdisplays.platform.client.storage.CustomVideoStore
-import com.dreamdisplays.platform.client.storage.WatchedVideoStore
 import kotlinx.coroutines.*
 import org.slf4j.LoggerFactory
 import java.io.File
@@ -53,8 +52,8 @@ object ClientStartupManager {
         config.reload()
         ClientStateManager.displaysEnabled = config.displaysEnabled
         ClientSettingsStore.load()
-        WatchedVideoStore.load()
-        CustomVideoStore.load()
+        ClientStores.watched.load()
+        ClientStores.custom.load()
 
         val platform = DreamServices.registry.get(CoreServices.PLATFORM)
         val application = DefaultClientApplication(DefaultClientContext(platform))

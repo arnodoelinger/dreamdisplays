@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.ui.menu
 
+import com.dreamdisplays.core.ui.UiRect
+
 import com.dreamdisplays.platform.client.utils.translatableText
 import com.dreamdisplays.platform.client.utils.identifier
 //? if >=1.21.11 {

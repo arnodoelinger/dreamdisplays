@@ -1,10 +1,10 @@
 package com.dreamdisplays.platform.client.ui
 
 import com.dreamdisplays.api.media.sink.VideoFrameSink
-import com.dreamdisplays.platform.client.popout.PopoutEvent
-import com.dreamdisplays.platform.client.popout.PopoutWindow
-import com.dreamdisplays.platform.client.popout.WindowBackend
-import com.dreamdisplays.platform.client.popout.WindowConfig
+import com.dreamdisplays.core.popout.PopoutEvent
+import com.dreamdisplays.core.popout.PopoutWindow
+import com.dreamdisplays.core.popout.WindowBackend
+import com.dreamdisplays.core.popout.WindowConfig
 import com.dreamdisplays.platform.client.render.AsyncTextureUploader
 import com.dreamdisplays.platform.client.render.UploadPixelFormat
 import com.dreamdisplays.util.OsInfo

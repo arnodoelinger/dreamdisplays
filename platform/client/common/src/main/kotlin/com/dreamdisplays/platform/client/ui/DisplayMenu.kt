@@ -1,6 +1,10 @@
 package com.dreamdisplays.platform.client.ui
 
+import com.dreamdisplays.platform.client.storage.ClientStores
+
+import com.dreamdisplays.core.popout.WindowConfig
 import com.dreamdisplays.platform.client.core.ClientServices
+import com.dreamdisplays.platform.client.popout.WindowBackends
 
 import com.dreamdisplays.platform.client.utils.literalText
 import com.dreamdisplays.platform.client.utils.translatableText
@@ -23,10 +27,9 @@ import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.input.MouseButtons
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.managers.ClientStateManager
-import com.dreamdisplays.platform.client.popout.PopoutManager
+import com.dreamdisplays.core.popout.PopoutManager
 import com.dreamdisplays.platform.client.render.ScrubPreview
-import com.dreamdisplays.platform.client.storage.CustomVideoStore
-import com.dreamdisplays.platform.client.ui.kit.UiRect
+import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.UiScreenBase
 import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
@@ -54,7 +57,7 @@ class DisplayMenu private constructor(
     private val modLabel = ModTitleLabel()
     private val popout = DreamServices.registry.get(ClientServices.POPOUTS)
     private val dropdown = PopoutDropdown(
-        onWindow = { popout.openWindow(DisplayId(displayScreen.uuid)) },
+        onWindow = { popout.openWindow(DisplayId(displayScreen.uuid), WindowConfig(WindowBackends.detectDefault())) },
         onPip = { popout.openPip(DisplayId(displayScreen.uuid)) },
         onFullscreen = { popout.openFullscreen(DisplayId(displayScreen.uuid), FullscreenMode.STANDARD); onClose() },
         onBorderless = { popout.openFullscreen(DisplayId(displayScreen.uuid), FullscreenMode.IMMERSIVE); onClose() },
@@ -473,7 +476,7 @@ class DisplayMenu private constructor(
 
         // A pasted link exists nowhere else, so remember it locally the moment it is used
         if (info.isCustom) {
-            CustomVideoStore.remember(info.getWatchUrl(), info.title)
+            ClientStores.custom.remember(info.getWatchUrl(), info.title)
             return
         }
 

@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.managers
 
+import com.dreamdisplays.core.overlay.PipCorner
+
 import com.dreamdisplays.platform.client.core.ClientServices
 
 import com.dreamdisplays.api.media.model.FramePixelFormat
@@ -7,8 +9,7 @@ import com.dreamdisplays.shared.playback.FullscreenMode
 import com.dreamdisplays.media.player.MediaPlayer
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.popout.PopoutEvent
-import com.dreamdisplays.platform.client.popout.PopoutManager
+import com.dreamdisplays.core.popout.PopoutEvent
 import com.dreamdisplays.platform.client.render.toUploadFormat
 import com.dreamdisplays.platform.client.ui.*
 import org.slf4j.LoggerFactory

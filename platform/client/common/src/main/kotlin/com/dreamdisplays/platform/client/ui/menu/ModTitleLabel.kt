@@ -3,7 +3,7 @@ package com.dreamdisplays.platform.client.ui.menu
 import com.dreamdisplays.platform.client.utils.literalText
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
-import com.dreamdisplays.platform.client.ui.kit.UiRect
+import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.util.GeneralUtil
 import com.dreamdisplays.util.UpdateCheck

@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.ui.widgets
 
+import com.dreamdisplays.platform.client.storage.ClientStores
+
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.search.MediaSearchResult
@@ -19,8 +21,6 @@ import com.dreamdisplays.media.source.twitch.TwitchSearchItem
 import com.dreamdisplays.media.source.vimeo.VimeoMetadataCache
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.render.Thumbnails
-import com.dreamdisplays.platform.client.storage.CustomVideoStore
-import com.dreamdisplays.platform.client.storage.WatchedVideoStore
 import com.dreamdisplays.util.DreamCoroutines
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.*
@@ -47,9 +47,9 @@ class SuggestionsController {
             SortOption.POPULARITY -> cards.sortedByDescending { it.viewCount ?: -1L }
             SortOption.NEWEST -> cards.sortedBy { it.publishedDaysAgo ?: Int.MAX_VALUE }
             SortOption.STREAMS -> cards.filter { it.isLive }
-            SortOption.UNWATCHED -> cards.filterNot { WatchedVideoStore.isWatched(it.id) }
-            SortOption.WATCHED -> cards.filter { WatchedVideoStore.isWatched(it.id) }
-            SortOption.MY_LINKS -> CustomVideoStore.asResults()
+            SortOption.UNWATCHED -> cards.filterNot { ClientStores.watched.isWatched(it.id) }
+            SortOption.WATCHED -> cards.filter { ClientStores.watched.isWatched(it.id) }
+            SortOption.MY_LINKS -> ClientStores.custom.asResults()
         }
 
     /**
@@ -59,7 +59,7 @@ class SuggestionsController {
      */
     val statusKey: String?
         get() = if (sortOption.isOwnList) {
-            if (CustomVideoStore.isEmpty()) KEY_NO_LINKS else null
+            if (ClientStores.custom.isEmpty()) KEY_NO_LINKS else null
         } else {
             loadStatusKey
         }
@@ -122,11 +122,11 @@ class SuggestionsController {
     /**
      * Forgets a remembered custom link. Only meaningful while [SortOption.MY_LINKS] shows the local
      * list; a no-op for anything else, since only custom results back a forgettable entry. The list
-     * is read live from [CustomVideoStore], so dropping it there is all the refresh the panel needs.
+     * is read live from [ClientStores.custom], so dropping it there is all the refresh the panel needs.
      */
     fun forgetCustom(result: MediaSearchResult): Boolean {
         if (!result.isCustom) return false
-        CustomVideoStore.forget(result.getWatchUrl())
+        ClientStores.custom.forget(result.getWatchUrl())
         onResults()
         return true
     }
