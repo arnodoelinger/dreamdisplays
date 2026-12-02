@@ -66,8 +66,8 @@ class Client : ClientModInitializer, Mod {
     private var customGeometryUnavailable = false
 
     override fun onInitializeClient() {
-        // The Platform must be in the registry before onModInit so ClientStartupManager
-        // can host the ClientApplication on top of it during bootstrap.
+        // The Platform must be in the registry before onModInit so Initializer
+        // can start the module runtime during bootstrap.
         DreamServices.registry.register(CoreServices.PLATFORM, FabricPlatformIntegrationProvider.create())
         Initializer.onModInit(this)
 

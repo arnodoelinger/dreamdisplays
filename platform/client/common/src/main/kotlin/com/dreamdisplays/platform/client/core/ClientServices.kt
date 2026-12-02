@@ -18,9 +18,6 @@ import com.dreamdisplays.core.popout.PopoutManager
 
 /** Keys for the client-side singletons bound in [DreamServices.registry]. */
 object ClientServices {
-    val APPLICATION: ServiceKey<ClientApplication> =
-        ServiceKey("dreamdisplays:client.application", ClientApplication::class.java)
-
     val CAPABILITY_DETECTOR: ServiceKey<ClientCapabilityDetector> =
         ServiceKey("dreamdisplays:client.capability_detector", ClientCapabilityDetector::class.java)
 

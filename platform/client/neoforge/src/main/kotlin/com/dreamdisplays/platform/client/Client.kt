@@ -44,8 +44,8 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamMod {
             )
         }
 
-        // The Platform must be in the registry before onModInit, so ClientStartupManager
-        // can host the ClientApplication on top of it during bootstrap.
+        // The Platform must be in the registry before onModInit, so Initializer
+        // can start the module runtime during bootstrap.
         DreamServices.registry.register(CoreServices.PLATFORM, NeoForgePlatformIntegrationProvider.create())
         Initializer.onModInit(this)
 

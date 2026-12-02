@@ -8,7 +8,6 @@ import com.dreamdisplays.platform.client.core.ClientServices
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.platform.client.audio.ListenerPoseTracker
-import com.dreamdisplays.platform.client.core.ClientLifecycleEvent
 import com.dreamdisplays.platform.client.core.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen
@@ -36,14 +35,8 @@ object ClientTickManager {
     private var unloadCheckTick = 0
     private var hoveredDisplayScreen: DisplayScreen? = null
     private var lastHoveredId: UUID? = null
-    private var tickCount = 0L
-
     /** Main per-tick update: level changes, hover, render-distance (un)loading, and the menu shortcut. */
     fun tick(minecraft: Minecraft) {
-        tickCount++
-        DreamServices.registry.getOrNull(ClientServices.APPLICATION)
-            ?.emit(ClientLifecycleEvent.Tick(tickCount))
-
         FullscreenOverlayManager.onClientTick(minecraft)
         FullscreenController.onClientTick()
         DisplayRegistry.tickReconfirm()
