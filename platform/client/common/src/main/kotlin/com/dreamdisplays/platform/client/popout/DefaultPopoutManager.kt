@@ -15,7 +15,7 @@ import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.managers.DisplayPopoutManager
-import com.dreamdisplays.platform.client.storage.ClientSettingsStore
+import com.dreamdisplays.platform.client.storage.ClientStores
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -32,7 +32,7 @@ class DefaultPopoutManager : PopoutManager {
 
     override fun openPip(displayId: DisplayId): VideoFrameSink? {
         DisplayRegistry.screens[displayId.uuid]?.activatePipMode()
-        ClientSettingsStore.setPipOpen(displayId.uuid, true)
+        ClientStores.settings.setPipOpen(displayId.uuid, true)
         Initializer.sendPacket(PipPin(displayId.uuid, pinned = true))
         return null
     }
@@ -41,7 +41,7 @@ class DefaultPopoutManager : PopoutManager {
         val wasPip = isPipOpen(displayId)
         DisplayRegistry.screens[displayId.uuid]?.deactivatePopout()
         if (wasPip) {
-            ClientSettingsStore.setPipOpen(displayId.uuid, false)
+            ClientStores.settings.setPipOpen(displayId.uuid, false)
             Initializer.sendPacket(PipPin(displayId.uuid, pinned = false))
         }
     }

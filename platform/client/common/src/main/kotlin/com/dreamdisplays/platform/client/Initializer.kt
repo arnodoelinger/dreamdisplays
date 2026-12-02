@@ -26,7 +26,6 @@ import com.dreamdisplays.platform.client.managers.*
 import com.dreamdisplays.platform.client.net.ProtocolRouter
 import com.dreamdisplays.platform.client.net.legacy.LegacyDetector
 import com.dreamdisplays.platform.client.render.DisplayYuvRenderTypes
-import com.dreamdisplays.platform.client.storage.ClientSettingsStore
 import com.dreamdisplays.platform.client.storage.ClientStores
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
 import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
@@ -87,7 +86,7 @@ object Initializer {
     private fun start() {
         config.reload()
         ClientStateManager.displaysEnabled = config.displaysEnabled
-        ClientSettingsStore.load()
+        ClientStores.settings.load()
         ClientStores.watched.load()
         ClientStores.custom.load()
 

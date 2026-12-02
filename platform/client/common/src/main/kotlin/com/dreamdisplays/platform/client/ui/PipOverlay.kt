@@ -24,7 +24,7 @@ import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.render.AsyncTextureUploader
-import com.dreamdisplays.platform.client.storage.ClientSettingsStore
+import com.dreamdisplays.platform.client.storage.ClientStores
 import com.dreamdisplays.platform.client.render.TextureUploadUtil
 import com.dreamdisplays.platform.client.render.UploadPixelFormat
 import com.dreamdisplays.core.ui.UiRect
@@ -585,19 +585,19 @@ class PipOverlay(
         private const val PIP_Z = 1_000.0
 
         private fun savedAnchor(ds: DisplayScreen): PipAnchor? {
-            val name = ClientSettingsStore.getSettings(ds.uuid).pipAnchor ?: return null
+            val name = ClientStores.settings.getSettings(ds.uuid).pipAnchor ?: return null
             return PipAnchor.entries.firstOrNull { it.name == name }
         }
 
         private fun savedSizeFraction(ds: DisplayScreen): Float? =
-            ClientSettingsStore.getSettings(ds.uuid).pipSizeFraction.takeIf { it > 0f }
+            ClientStores.settings.getSettings(ds.uuid).pipSizeFraction.takeIf { it > 0f }
     }
 
     private fun persistGeometry() {
-        val settings = ClientSettingsStore.getSettings(displayScreen.uuid)
+        val settings = ClientStores.settings.getSettings(displayScreen.uuid)
         settings.pipAnchor = anchor.name
         settings.pipSizeFraction = sizeFraction
-        ClientSettingsStore.save()
+        ClientStores.settings.save()
     }
 
     private data class ContentRect(val x: Int, val y: Int, val w: Int, val h: Int)

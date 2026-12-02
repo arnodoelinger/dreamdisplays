@@ -18,7 +18,7 @@ import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.platform.client.displays.PlacedDisplays
 import com.dreamdisplays.core.display.acceptedCustomData
 import com.dreamdisplays.platform.client.displays.toStoredDisplay
-import com.dreamdisplays.platform.client.storage.ClientSettingsStore
+import com.dreamdisplays.platform.client.storage.ClientStores
 import com.dreamdisplays.util.FacingUtil
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
@@ -90,7 +90,7 @@ object DisplayLifecycleManager {
     private fun cacheUnloadedDisplay(
         packet: DisplayInfo, facing: FacingUtil, mode: PlaybackMode, dimensionKey: String,
     ) {
-        val settings = ClientSettingsStore.getSettings(packet.id, DisplayScreen.defaultVolume())
+        val settings = ClientStores.settings.getSettings(packet.id, DisplayScreen.defaultVolume())
         DisplayRegistry.unloadedScreens[packet.id] = DisplayData(
             uuid = packet.id,
             x = packet.x, y = packet.y, z = packet.z,
@@ -125,7 +125,7 @@ object DisplayLifecycleManager {
         DisplayRegistry.registerScreen(displayScreen)
         if (code != "") displayScreen.loadVideo(code, lang)
 
-        if (ClientSettingsStore.getSettings(uuid, DisplayScreen.defaultVolume()).pipOpen) {
+        if (ClientStores.settings.getSettings(uuid, DisplayScreen.defaultVolume()).pipOpen) {
             displayScreen.activatePipMode()
         }
     }

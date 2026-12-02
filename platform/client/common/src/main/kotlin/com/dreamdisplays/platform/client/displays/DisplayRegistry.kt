@@ -12,7 +12,7 @@ import com.dreamdisplays.shared.storage.DisplayData
 import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.render.ConformingWorldMesh
-import com.dreamdisplays.platform.client.storage.ClientSettingsStore
+import com.dreamdisplays.platform.client.storage.ClientStores
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
@@ -55,7 +55,7 @@ object DisplayRegistry {
     fun registerScreen(displayScreen: DisplayScreen) {
         screens[displayScreen.uuid]?.unregister()
 
-        val clientSettings = ClientSettingsStore.getSettings(
+        val clientSettings = ClientStores.settings.getSettings(
             displayScreen.uuid,
             DisplayScreen.defaultVolume(),
         )
@@ -80,10 +80,10 @@ object DisplayRegistry {
     fun unregisterScreen(displayScreen: DisplayScreen) {
         ConformingWorldMesh.forget(displayScreen.uuid)
         if (displayScreen.virtual) {
-            ClientSettingsStore.remove(displayScreen.uuid)
+            ClientStores.settings.remove(displayScreen.uuid)
         } else {
             unloadedScreens[displayScreen.uuid] = displayScreen.toFullDisplayData()
-            ClientSettingsStore.setSavedTimeNanos(displayScreen.uuid, displayScreen.currentTimeNanos)
+            ClientStores.settings.setSavedTimeNanos(displayScreen.uuid, displayScreen.currentTimeNanos)
         }
         screens.remove(displayScreen.uuid)
         displayScreen.unregister()
@@ -145,7 +145,7 @@ object DisplayRegistry {
     /** Saves the display screen data to disk. */
     fun saveScreenData(displayScreen: DisplayScreen) {
         DisplayStorage.saveDisplayData(displayScreen.uuid, displayScreen.toFullDisplayData())
-        ClientSettingsStore.setSavedTimeNanos(displayScreen.uuid, displayScreen.currentTimeNanos)
+        ClientStores.settings.setSavedTimeNanos(displayScreen.uuid, displayScreen.currentTimeNanos)
     }
 
     /** Restores the display snapshot cached for [serverId] (e.g. saved timecodes) from a prior session. */

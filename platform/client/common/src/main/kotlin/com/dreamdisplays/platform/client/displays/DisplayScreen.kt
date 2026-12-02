@@ -51,7 +51,7 @@ import com.dreamdisplays.api.display.geometry.DisplayBox
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.platform.client.render.*
-import com.dreamdisplays.platform.client.storage.ClientSettingsStore
+import com.dreamdisplays.platform.client.storage.ClientStores
 import com.dreamdisplays.platform.client.ui.DisplayMenu
 import com.dreamdisplays.core.overlay.PipCorner
 import com.dreamdisplays.platform.client.ui.widgets.SuggestionsController
@@ -107,7 +107,7 @@ class DisplayScreen(
     /** True when the picture hugs slabs and stairs instead of one flat quad. */
     var conforming: Boolean = false,
 ) {
-    private val savedSettings = ClientSettingsStore.getSettings(uuid, defaultVolume())
+    private val savedSettings = ClientStores.settings.getSettings(uuid, defaultVolume())
 
     /** True if the local player owns this display. */
     var owner: Boolean = Minecraft.getInstance().player?.gameProfile?.id?.toString() == ownerUuid.toString()
@@ -271,7 +271,7 @@ class DisplayScreen(
         set(value) {
             field = value
             applyEffectiveVolume()
-            ClientSettingsStore.updateSettings(uuid, value, quality, brightness, muted, paused)
+            ClientStores.settings.updateSettings(uuid, value, quality, brightness, muted, paused)
             DisplayRegistry.recordScreen(this)
         }
 
@@ -280,7 +280,7 @@ class DisplayScreen(
         set(value) {
             field = value.coerceIn(0f, 2f)
             mediaPlayer?.setBrightness(field)
-            ClientSettingsStore.updateSettings(uuid, volume, quality, field, muted, paused)
+            ClientStores.settings.updateSettings(uuid, volume, quality, field, muted, paused)
             DisplayRegistry.recordScreen(this)
         }
 
@@ -289,7 +289,7 @@ class DisplayScreen(
         set(value) {
             field = value
             mediaPlayer?.setQuality(effectiveQuality(value), userInitiated = qualityWriteIsViewerAction)
-            ClientSettingsStore.updateSettings(uuid, volume, value, brightness, muted, paused)
+            ClientStores.settings.updateSettings(uuid, volume, value, brightness, muted, paused)
             DisplayRegistry.recordScreen(this)
         }
 
@@ -570,7 +570,7 @@ class DisplayScreen(
 
     /** Loads a new video from [videoUrl], preserving the current paused state. */
     fun loadVideo(videoUrl: String, lang: String) {
-        if (!clientUrlOverride) ClientSettingsStore.setUrlOverride(uuid, null, null)
+        if (!clientUrlOverride) ClientStores.settings.setUrlOverride(uuid, null, null)
         loadVideoInternal(videoUrl, lang, true)
     }
 
@@ -585,7 +585,7 @@ class DisplayScreen(
     fun playSuggestedVideo(videoUrl: String, lang: String): Boolean {
         if (!canSetVideoHere) return false
         clientUrlOverride = false
-        ClientSettingsStore.setUrlOverride(uuid, null, null)
+        ClientStores.settings.setUrlOverride(uuid, null, null)
         Initializer.sendPacket(SetVideo(uuid, videoUrl, lang))
         return true
     }
@@ -695,10 +695,10 @@ class DisplayScreen(
             if (clientUrlOverride && canSetVideoHere) return
             if (clientUrlOverride) {
                 clientUrlOverride = false
-                ClientSettingsStore.setUrlOverride(uuid, null, null)
+                ClientStores.settings.setUrlOverride(uuid, null, null)
             }
 
-            val ds = ClientSettingsStore.getSettings(uuid)
+            val ds = ClientStores.settings.getSettings(uuid)
             val override = ds.urlOverride
 
             if (!override.isNullOrEmpty() && canSetVideoHere) {
@@ -709,7 +709,7 @@ class DisplayScreen(
                 loadVideo(override, overrideLang)
                 return
             } else if (!override.isNullOrEmpty()) {
-                ClientSettingsStore.setUrlOverride(uuid, null, null)
+                ClientStores.settings.setUrlOverride(uuid, null, null)
             }
 
             paused = false
@@ -950,7 +950,7 @@ class DisplayScreen(
         if (this.paused == paused) return
         this.paused = paused
         if (paused) mediaPlayer?.pause() else mediaPlayer?.play()
-        ClientSettingsStore.updateSettings(uuid, volume, quality, brightness, muted, paused)
+        ClientStores.settings.updateSettings(uuid, volume, quality, brightness, muted, paused)
         DisplayRegistry.recordScreen(this)
     }
 
@@ -962,7 +962,7 @@ class DisplayScreen(
         savedTimeNanos = positionNanos.coerceAtLeast(0L)
         if (paused) return
         paused = true
-        ClientSettingsStore.updateSettings(uuid, volume, quality, brightness, muted, paused)
+        ClientStores.settings.updateSettings(uuid, volume, quality, brightness, muted, paused)
         DisplayRegistry.recordScreen(this)
     }
 
@@ -1044,7 +1044,7 @@ class DisplayScreen(
         if (muted == status) return
         muted = status
         applyEffectiveVolume()
-        ClientSettingsStore.updateSettings(uuid, volume, quality, brightness, muted, paused)
+        ClientStores.settings.updateSettings(uuid, volume, quality, brightness, muted, paused)
         DisplayRegistry.recordScreen(this)
     }
 

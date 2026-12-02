@@ -12,7 +12,7 @@ import com.dreamdisplays.core.protocol.common.packets.ReportDisplay
 import com.dreamdisplays.core.protocol.common.packets.SetLocked
 import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.storage.ClientSettingsStore
+import com.dreamdisplays.platform.client.storage.ClientStores
 
 /**
  * Client-side [DisplayExecutor]: resolves each command to the live [DisplayScreen] in the
@@ -114,14 +114,14 @@ class MinecraftDisplayCommands : DisplayExecutor {
         val screen = DisplayRegistry.screens[displayId.uuid] ?: return null
         screen.audioTrack = trackUrl
         val lang = screen.audioTrackList.firstOrNull { it.url == trackUrl }?.audioIdentity
-        ClientSettingsStore.setAudioTrackLang(displayId.uuid, lang)
+        ClientStores.settings.setAudioTrackLang(displayId.uuid, lang)
         return screen.toDisplay()
     }
 
     override fun setSubtitleTrack(displayId: DisplayId, lang: String?): DisplayInfo? {
         val screen = DisplayRegistry.screens[displayId.uuid] ?: return null
         screen.subtitleTrack = lang
-        ClientSettingsStore.setSubtitleTrackLang(displayId.uuid, lang)
+        ClientStores.settings.setSubtitleTrackLang(displayId.uuid, lang)
         return screen.toDisplay()
     }
 

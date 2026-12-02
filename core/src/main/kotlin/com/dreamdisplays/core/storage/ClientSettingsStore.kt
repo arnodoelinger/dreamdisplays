@@ -1,9 +1,8 @@
-package com.dreamdisplays.platform.client.storage
+package com.dreamdisplays.core.storage
 
-import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.api.display.model.settings.ClientDisplaySettings
 import com.dreamdisplays.api.display.model.settings.ClientSettingsStorage
-import com.dreamdisplays.platform.client.managers.ClientStateManager
+import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.util.json.JsonFileStore
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -11,23 +10,19 @@ import org.slf4j.LoggerFactory
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
-/**
- * In-memory cache and JSON persistence for per-display, client-local [ClientDisplaySettings].
- *
- * Backed by `client-display-settings.json`. Every mutator persists immediately so the file always
- * reflects the latest viewer preferences.
- */
-object ClientSettingsStore : ClientSettingsStorage {
+/** In-memory cache and JSON persistence for per-display. */
+class ClientSettingsStore(
+    private val files: JsonFileStore,
+    private val fileName: String,
+    private val defaultQuality: () -> String,
+) : ClientSettingsStorage {
     private val logger = LoggerFactory.getLogger(javaClass)
-    private const val FILE_NAME = "client-display-settings.json"
-    private const val SCHEMA_VERSION = 1
-    private val jsonFiles = JsonFileStore()
     private val settingsSerializer = MapSerializer(String.serializer(), ClientDisplaySettings.serializer())
     private val settings = ConcurrentHashMap<UUID, ClientDisplaySettings>()
 
     override fun load() {
         val loaded: Map<String, ClientDisplaySettings> =
-            jsonFiles.readVersioned(jsonFiles.file(FILE_NAME), settingsSerializer, SCHEMA_VERSION, logger) ?: return
+            files.readVersioned(files.file(fileName), settingsSerializer, SCHEMA_VERSION, logger) ?: return
         settings.clear()
         loaded.forEach { (key, value) ->
             runCatching { settings[UUID.fromString(key)] = value }
@@ -36,9 +31,9 @@ object ClientSettingsStore : ClientSettingsStorage {
     }
 
     override fun save() {
-        if (!jsonFiles.ensureDir(logger)) return
+        if (!files.ensureDir(logger)) return
         val toSave = settings.entries.associate { (k, v) -> k.toString() to v }
-        jsonFiles.writeVersioned(jsonFiles.file(FILE_NAME), settingsSerializer, toSave, SCHEMA_VERSION, logger)
+        files.writeVersioned(files.file(fileName), settingsSerializer, toSave, SCHEMA_VERSION, logger)
     }
 
     override fun getSettings(
@@ -48,7 +43,7 @@ object ClientSettingsStore : ClientSettingsStorage {
         settings.computeIfAbsent(displayUuid) {
             ClientDisplaySettings(
                 volume = defaultVolume.coerceIn(0f, 1f),
-                quality = ClientStateManager.config.newDisplayQuality,
+                quality = defaultQuality(),
             )
         }
 
@@ -111,5 +106,9 @@ object ClientSettingsStore : ClientSettingsStorage {
         val removed = settings.remove(displayUuid) != null
         if (removed) save()
         return removed
+    }
+
+    private companion object {
+        const val SCHEMA_VERSION = 1
     }
 }
