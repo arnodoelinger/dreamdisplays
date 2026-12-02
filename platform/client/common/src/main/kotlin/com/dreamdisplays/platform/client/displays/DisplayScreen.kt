@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier
 //?} else
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
 import com.dreamdisplays.shared.capability.ServerFeature
+import com.dreamdisplays.core.watchparty.WatchPartyCommands
 import com.dreamdisplays.api.display.model.property.DisplayRotation
 import com.dreamdisplays.api.display.model.property.DisplayFacing
 import com.dreamdisplays.api.media.model.DreamMediaException
@@ -393,7 +394,7 @@ class DisplayScreen(
     internal val timelineFollower = TimelineFollower(this)
 
     private val media = DisplayMediaController(this)
-    private val watchPartyController = WatchPartyController(this)
+    private val watchPartyCommands = WatchPartyCommands(ScreenWatchPartyTarget(this))
     private val frameUploader = DisplayFrameUploader(uuid)
     private val mediaPlayer: MediaPlayer? get() = media.player
 
@@ -1075,22 +1076,22 @@ class DisplayScreen(
 
     /** Starts a watch party here with the current (or given) video; the local player becomes host. */
     fun startWatchParty(url: String = videoUrl ?: "", lang: String = this.lang ?: "") =
-        watchPartyController.start(url, lang)
+        watchPartyCommands.start(url, lang)
 
     /** Marks the local player ready / not-ready in the active watch party. */
-    fun setWatchPartyReady(ready: Boolean) = watchPartyController.setReady(ready)
+    fun setWatchPartyReady(ready: Boolean) = watchPartyCommands.setReady(ready)
 
     /** Host action: starts the countdown for the active watch party. */
-    fun beginWatchParty() = watchPartyController.begin()
+    fun beginWatchParty() = watchPartyCommands.begin()
 
     /** Host action: ends the active watch party (freezes on the final frame). */
-    fun endWatchParty() = watchPartyController.end()
+    fun endWatchParty() = watchPartyCommands.end()
 
     /** Host action: restarts an ended watch party from preparation. */
-    fun restartWatchParty() = watchPartyController.restart()
+    fun restartWatchParty() = watchPartyCommands.restart()
 
     /** Closes the watch party, handing the display back to its base mode (host / owner / admin). */
-    fun closeWatchParty() = watchPartyController.close()
+    fun closeWatchParty() = watchPartyCommands.close()
 
     /** Seeks to the saved playback position after reconnection; only meaningful for Local displays. */
     fun restoreSavedTime() {
