@@ -44,6 +44,7 @@ import com.dreamdisplays.platform.client.audio.CLIENT_ACOUSTIC_PROBE_TUNING
 import com.dreamdisplays.platform.client.audio.VoxelAcousticsProbe
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayScreen.Companion.DEFAULT_QUALITY
+import com.dreamdisplays.core.display.DistanceQualityLadder
 import com.dreamdisplays.platform.client.managers.ClientPacketManager
 import com.dreamdisplays.platform.client.managers.ClientStateManager
 import com.dreamdisplays.platform.client.managers.DisplayPopoutManager
@@ -354,7 +355,7 @@ class DisplayScreen(
 
     private fun effectiveQuality(requested: VideoQuality = quality): VideoQuality {
         val base = if (qualityCap > 0) VideoQuality.Fixed(qualityCap) else requested
-        return applyDistanceSteps(base)
+        return distanceQuality.apply(base)
     }
 
     /**
@@ -363,23 +364,10 @@ class DisplayScreen(
      */
     internal val playbackQuality: VideoQuality get() = effectiveQuality()
 
-    private var distanceQualitySteps = 0
-    private fun updateDistanceQuality(fraction: Float) {
-        var steps = distanceQualitySteps
-        while (steps < DISTANCE_STEP_THRESHOLDS.size && fraction >= DISTANCE_STEP_THRESHOLDS[steps]) steps++
-        while (steps > 0 && fraction < DISTANCE_STEP_THRESHOLDS[steps - 1] - DISTANCE_STEP_HYSTERESIS) steps--
-        if (steps == distanceQualitySteps) return
-        distanceQualitySteps = steps
-        reloadQuality()
-    }
+    private val distanceQuality = DistanceQualityLadder(CLIENT_DISTANCE_QUALITY_TUNING)
 
-    private fun applyDistanceSteps(base: VideoQuality): VideoQuality {
-        val stepsDown = distanceQualitySteps
-        if (stepsDown <= 0) return base
-        val baseHeight = base.targetHeight ?: DEFAULT_QUALITY
-        val idx = QUALITY_LADDER.indexOfFirst { it <= baseHeight }.let { if (it < 0) QUALITY_LADDER.lastIndex else it }
-        val target = QUALITY_LADDER[(idx + stepsDown).coerceAtMost(QUALITY_LADDER.lastIndex)]
-        return VideoQuality.Fixed(target)
+    private fun updateDistanceQuality(fraction: Float) {
+        if (distanceQuality.update(fraction)) reloadQuality()
     }
 
     /** True once the controller has applied the screen's initial state to the current player. */
@@ -1178,10 +1166,7 @@ class DisplayScreen(
         restoreSubtitleTrackIfPending()
         publishStartedFlip()
         if (isPopoutActive) {
-            if (distanceQualitySteps != 0) {
-                distanceQualitySteps = 0
-                reloadQuality()
-            }
+            if (distanceQuality.reset()) reloadQuality()
         } else {
             updateDistanceQuality((distance / renderDistance.coerceAtLeast(1)).toFloat())
         }
@@ -1222,11 +1207,8 @@ class DisplayScreen(
         private val logger = LoggerFactory.getLogger(javaClass)
 
         private val ERROR_RETRY_COOLDOWN = 15.seconds
-        private val QUALITY_LADDER = intArrayOf(2160, 1440, 1080, 720, 480, 360, 240, 144)
-        private val DISTANCE_STEP_THRESHOLDS = floatArrayOf(0.66f, 0.75f)
 
         private const val DEFAULT_QUALITY = 1080
-        private const val DISTANCE_STEP_HYSTERESIS = 0.05f
         private const val RESTORE_SEEK_TOLERANCE_NS = 250_000_000L
         private const val APPEAR_FADE_NANOS = 260_000_000L
         private const val WAITING_FOR_TIMELINE_TIMEOUT_NANOS = 5_000_000_000L
