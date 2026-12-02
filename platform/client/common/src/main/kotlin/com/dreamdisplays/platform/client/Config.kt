@@ -1,12 +1,15 @@
+@file:OptIn(Experimental::class)
+
 package com.dreamdisplays.platform.client
 
+import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.audio.AcousticQuality
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.media.source.youtube.cookie.CookieSource
 import java.io.File
 import kotlin.math.roundToInt
 
-/** Client configuration loaded from and persisted to `config.yml`. */
+/** Client configuration. */
 class Config(private val baseDir: File) {
     private val file = File(baseDir, "config.yml")
 
@@ -33,6 +36,29 @@ class Config(private val baseDir: File) {
 
     /** Re-reads values from disk, replacing any in-memory state. */
     fun reload() = load()
+
+    /** Persists the current configuration values to disk. */
+    fun save() {
+        baseDir.mkdirs()
+        file.writeText(buildString {
+            appendLine("mute-on-alt-tab: $muteOnAltTab")
+            appendLine("default-render-distance: $defaultDistance")
+            appendLine("default-default-display-volume: $defaultDisplayVolume")
+            appendLine("displays-enabled: $displaysEnabled")
+            appendLine("ytdlp-cookies-from-browser: ${ytdlpCookieSource.configToken.yamlQuoted()}")
+            appendLine("ytdlp-proxy: ${ytdlpProxy.yamlQuoted()}")
+            appendLine("ytdlp-js-runtime: ${ytdlpJsRuntime.yamlQuoted()}")
+            appendLine("use-hw-accel: $useHwAccel")
+            appendLine("unshaded-displays: $unshadedDisplays")
+            appendLine("audio-acoustics: ${audioAcoustics.name.lowercase()}")
+            appendLine("audio-output-profile: ${if (audioBinauralOutput) "headphones" else "speakers"}")
+            appendLine("audio-normalization: $audioNormalization")
+            appendLine("new-display-volume: $newDisplayVolume")
+            appendLine("new-display-quality: $newDisplayQuality")
+            appendLine("display-distance-chunks: $displayDistanceChunks")
+            appendLine("max-active-displays: $maxActiveDisplays")
+        })
+    }
 
     private fun load() {
         if (!file.exists()) {
@@ -78,32 +104,9 @@ class Config(private val baseDir: File) {
         }
     }
 
-    /** Persists the current configuration values to disk. */
-    fun save() {
-        baseDir.mkdirs()
-        file.writeText(buildString {
-            appendLine("mute-on-alt-tab: $muteOnAltTab")
-            appendLine("default-render-distance: $defaultDistance")
-            appendLine("default-default-display-volume: $defaultDisplayVolume")
-            appendLine("displays-enabled: $displaysEnabled")
-            appendLine("ytdlp-cookies-from-browser: ${ytdlpCookieSource.configToken.yamlQuoted()}")
-            appendLine("ytdlp-proxy: ${ytdlpProxy.yamlQuoted()}")
-            appendLine("ytdlp-js-runtime: ${ytdlpJsRuntime.yamlQuoted()}")
-            appendLine("use-hw-accel: $useHwAccel")
-            appendLine("unshaded-displays: $unshadedDisplays")
-            appendLine("audio-acoustics: ${audioAcoustics.name.lowercase()}")
-            appendLine("audio-output-profile: ${if (audioBinauralOutput) "headphones" else "speakers"}")
-            appendLine("audio-normalization: $audioNormalization")
-            appendLine("new-display-volume: $newDisplayVolume")
-            appendLine("new-display-quality: $newDisplayQuality")
-            appendLine("display-distance-chunks: $displayDistanceChunks")
-            appendLine("max-active-displays: $maxActiveDisplays")
-        })
-    }
-
     companion object {
-        const val DEFAULT_NEW_DISPLAY_VOLUME = 0.25
         const val DEFAULT_NEW_DISPLAY_QUALITY = "1080"
+        const val DEFAULT_NEW_DISPLAY_VOLUME = 0.25
         const val MAX_DISTANCE_CHUNKS = 32
         const val MAX_ACTIVE_DISPLAYS = 16
 

@@ -72,7 +72,10 @@ object Initializer {
 
     val config: Config = Config(File("./config/$MOD_ID"))
 
-    /** Called once during mod startup; initializes config, `yt-dlp`, `FFmpeg`, disk cache, and the focuser thread. */
+    /**
+     * Called once during mod startup; initializes config, `yt-dlp`, `FFmpeg`, disk cache,
+     * and the focuser thread.
+     */
     fun onModInit(dreamDisplaysMod: Mod) {
         if (!OsInfo.isMac) {
             System.setProperty("java.awt.headless", "false")
@@ -157,16 +160,16 @@ object Initializer {
         ProtocolRouter.onV2Received(bytes)
     }
 
-    /**
-     * Main client tick handler. Detects level changes, manages render-distance unloading / restoring,
-     * handles the right-click shortcut, and applies focus-mode blindness.
-     */
+    /** Main client tick handler. */
     fun onEndTick(minecraft: Minecraft) {
         DisplayYuvRenderTypes.solidColorType()
         ClientTickManager.tick(minecraft)
     }
 
-    /** Renders the fullscreen and PiP overlays on the HUD when the player is in-world and no screen is open. */
+    /**
+     * Renders the fullscreen and PiP overlays on the HUD when the player is
+     * in-world and no screen is open.
+     */
     //? if >=26 {
     fun onRenderHud(mc: Minecraft, graphics: GuiGraphicsExtractor, partialTick: Float) {
         //?} else
@@ -196,12 +199,18 @@ object Initializer {
             )
     }
 
-    /** Routes an outgoing [packet] through protocol negotiation (v2 when available, else v1). */
+    /**
+     * Routes an outgoing [packet] through protocol negotiation
+     * (v2 when available, else v1).
+     */
     fun sendPacket(packet: DreamPacket) {
         ProtocolRouter.send(packet)
     }
 
-    /** Saves screen data to disk, stops all players, and interrupts background threads on mod shutdown. */
+    /**
+     * Saves screen data to disk, stops all players,
+     * and interrupts background threads on mod shutdown.
+     */
     fun onStop() {
         addons.stop()
         ApiHolder.detach()
