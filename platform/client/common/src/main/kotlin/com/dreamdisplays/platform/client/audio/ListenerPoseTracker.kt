@@ -1,8 +1,11 @@
+@file:OptIn(Experimental::class)
+
 package com.dreamdisplays.platform.client.audio
 
 //? if <1.19.3 {
 import com.dreamdisplays.platform.client.render.compat.toJoml
 //?}
+import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.audio.ListenerPose
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
@@ -10,7 +13,7 @@ import org.joml.Vector3f
 
 /** Reads the current game camera pose for the acoustics engine's shared listener state. */
 internal object ListenerPoseTracker {
-    /** Returns the current camera pose, or [ListenerPose.IDENTITY] before a camera exists. */
+    /** @return the current camera pose, or [ListenerPose.IDENTITY] before a camera exists. */
     fun currentPose(minecraft: Minecraft): ListenerPose {
         val camera = runCatching { mainCameraOf(minecraft) }.getOrNull() ?: return ListenerPose.IDENTITY
         val pos =

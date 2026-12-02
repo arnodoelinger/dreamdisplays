@@ -38,6 +38,9 @@ import com.dreamdisplays.core.protocol.common.packets.*
 import com.dreamdisplays.media.player.MediaPlayer
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.audio.ListenerPoseTracker
+import com.dreamdisplays.core.audio.AcousticEnvironmentTracker
+import com.dreamdisplays.core.audio.ProbeSource
+import com.dreamdisplays.platform.client.audio.CLIENT_ACOUSTIC_PROBE_TUNING
 import com.dreamdisplays.platform.client.audio.VoxelAcousticsProbe
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayScreen.Companion.DEFAULT_QUALITY
@@ -812,7 +815,7 @@ class DisplayScreen(
         ) return cached
         planeX = x; planeY = y; planeZ = z
         planeWidth = width; planeHeight = height; planeDepth = depth; planeFacing = facing
-        cachedReverb = null
+        acousticTracker.onPlaneChanged()
         return toSourcePlane().also { cachedPlane = it }
     }
 
@@ -1160,10 +1163,11 @@ class DisplayScreen(
      */
     private fun parseQualityOrDefault(): Int = effectiveQuality().targetHeight ?: DEFAULT_QUALITY
 
-    private var cachedEnvironment: AcousticEnvironment = AcousticEnvironment.OPEN_AIR
-    private var cachedReverb: AcousticEnvironment? = null
-    private var envProbeCountdown: Int = uuid.hashCode().mod(ENV_PROBE_INTERVAL_TICKS)
-    private var reverbProbeCountdown: Int = uuid.hashCode().mod(REVERB_PROBE_INTERVAL_TICKS)
+    private val acousticTracker = AcousticEnvironmentTracker(
+        VoxelAcousticsProbe(CLIENT_ACOUSTIC_PROBE_TUNING),
+        CLIENT_ACOUSTIC_PROBE_TUNING,
+        uuid.hashCode(),
+    )
 
     /** Called every game tick to update distance-based volume attenuation from [pos]. */
     fun tick(pos: BlockPos) {
@@ -1183,6 +1187,12 @@ class DisplayScreen(
         }
         if (ClientStateManager.config.audioAcoustics == AcousticQuality.OFF) return
         val plane = sourcePlane()
+        val probed = acousticTracker.update(
+            tier = ClientStateManager.config.audioAcoustics,
+            enabled = !isPopoutActive && acousticsEnabled,
+            silent = muted || focusMuted || volume <= 0f,
+            distance = distance,
+        ) { resolveProbe(plane) }
         DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.updateSource(
             uuid,
             SourceAcousticState(
@@ -1191,43 +1201,15 @@ class DisplayScreen(
                 muted = muted || focusMuted,
                 bypassSpatial = isPopoutActive,
                 acousticsEnabled = acousticsEnabled,
-                environment = probeEnvironment(plane, distance),
+                environment = probed,
             ),
         )
     }
 
-    private fun probeEnvironment(plane: SourcePlane, distance: Double): AcousticEnvironment {
-        val tier = ClientStateManager.config.audioAcoustics
-        if (isPopoutActive || !acousticsEnabled || (tier != AcousticQuality.ADVANCED && tier != AcousticQuality.ULTRA)) {
-            cachedEnvironment = AcousticEnvironment.OPEN_AIR
-            cachedReverb = null
-            envProbeCountdown = 0
-            return cachedEnvironment
-        }
-        // Nothing to hear, nothing to trace: the raycasts run on the game thread, once per display
-        if (muted || focusMuted || volume <= 0f) return cachedEnvironment
-        reverbProbeCountdown--
-        if (envProbeCountdown > 0) {
-            envProbeCountdown--
-            return cachedEnvironment
-        }
+    private fun resolveProbe(plane: SourcePlane): ProbeSource {
         val listener = ListenerPoseTracker.currentPose(Minecraft.getInstance())
-        // A display an addon has moved holds its blocks in local space, so the sound is traced there.
         val local = PlacedDisplays.localProbe(this, listener)
-        val probePlane = local?.plane ?: plane
-        val probeListener = local?.listener ?: listener
-        val reverb = cachedReverb?.takeIf { reverbProbeCountdown > 0 }
-            ?: VoxelAcousticsProbe.probeReverb(probePlane).also {
-                cachedReverb = it
-                reverbProbeCountdown = REVERB_PROBE_INTERVAL_TICKS
-            }
-        cachedEnvironment = reverb.copy(occlusion = VoxelAcousticsProbe.probeOcclusion(probePlane, probeListener))
-        envProbeCountdown = when {
-            distance < NEAR_PROBE_DISTANCE -> ENV_PROBE_INTERVAL_TICKS
-            distance < MID_PROBE_DISTANCE -> ENV_PROBE_INTERVAL_TICKS * 2
-            else -> ENV_PROBE_INTERVAL_TICKS * 4
-        }
-        return cachedEnvironment
+        return ProbeSource(local?.plane ?: plane, local?.listener ?: listener)
     }
 
     /** Called after a user-initiated seek completes; emits the seek intent upstream per mode. */
@@ -1243,10 +1225,6 @@ class DisplayScreen(
         private val QUALITY_LADDER = intArrayOf(2160, 1440, 1080, 720, 480, 360, 240, 144)
         private val DISTANCE_STEP_THRESHOLDS = floatArrayOf(0.66f, 0.75f)
 
-        private const val ENV_PROBE_INTERVAL_TICKS = 2
-        private const val REVERB_PROBE_INTERVAL_TICKS = 40
-        private const val NEAR_PROBE_DISTANCE = 16.0
-        private const val MID_PROBE_DISTANCE = 48.0
         private const val DEFAULT_QUALITY = 1080
         private const val DISTANCE_STEP_HYSTERESIS = 0.05f
         private const val RESTORE_SEEK_TOLERANCE_NS = 250_000_000L

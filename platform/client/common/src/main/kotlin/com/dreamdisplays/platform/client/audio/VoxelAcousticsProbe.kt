@@ -1,12 +1,14 @@
+@file:OptIn(Experimental::class)
+
 package com.dreamdisplays.platform.client.audio
 
+import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.audio.AcousticEnvironment
+import com.dreamdisplays.core.audio.AcousticProbePort
+import com.dreamdisplays.core.audio.AcousticProbeTuning
 import com.dreamdisplays.api.media.audio.AcousticMaterial
 import com.dreamdisplays.api.media.audio.ListenerPose
 import com.dreamdisplays.api.media.audio.SourcePlane
-import com.dreamdisplays.platform.client.audio.VoxelAcousticsProbe.MAX_OCCLUSION
-import com.dreamdisplays.platform.client.audio.VoxelAcousticsProbe.REVERB_RAYS
-import com.dreamdisplays.platform.client.audio.VoxelAcousticsProbe.TRANSPARENT_TAGS
 import net.minecraft.client.Minecraft
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.TagKey
@@ -24,23 +26,15 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** Platform-side voxel raytracer that turns blocks around a display into an AcousticEnvironment with occlusion and reverb. */
-object VoxelAcousticsProbe {
-    private const val REVERB_RAYS = 24
-    private const val REVERB_MAX_DISTANCE = 24.0
-    private const val OCCLUSION_STEP_EPSILON = 0.15
-    private const val MAX_OCCLUSION_STEPS = 5
-    private const val OCCLUSION_SAMPLE_INSET = 0.35
-    private const val MAX_OCCLUSION = 3.0f
-    private const val MAX_REFLECTIVITY = 1.5f
-    private const val MAX_REVERB_PIERCE_STEPS = 6
+class VoxelAcousticsProbe(private val tuning: AcousticProbeTuning) : AcousticProbePort {
     private val TRANSPARENT_TAGS: Set<TagKey<Block>> = [BlockTags.LEAVES]
 
     private fun isTransparent(state: BlockState): Boolean = TRANSPARENT_TAGS.any { state.`is`(it) }
 
     private val RAY_DIRECTIONS: Array<Vec3> = run {
         val golden = PI * (3.0 - sqrt(5.0)) // = 2.399963... rad
-        Array(REVERB_RAYS) { i ->
-            val y = 1.0 - (i + 0.5) / REVERB_RAYS * 2.0
+        Array(tuning.reverbRays) { i ->
+            val y = 1.0 - (i + 0.5) / tuning.reverbRays * 2.0
             val r = sqrt((1.0 - y * y).coerceAtLeast(0.0))
             val theta = golden * i
             Vec3(cos(theta) * r, y, sin(theta) * r)
@@ -52,7 +46,7 @@ object VoxelAcousticsProbe {
     fun probe(plane: SourcePlane, listener: ListenerPose): AcousticEnvironment =
         probeReverb(plane).copy(occlusion = probeOcclusion(plane, listener))
 
-    fun probeOcclusion(plane: SourcePlane, listener: ListenerPose): Float = runCatching {
+    override fun probeOcclusion(plane: SourcePlane, listener: ListenerPose): Float = runCatching {
         val mc = Minecraft.getInstance()
         val level = mc.level ?: return 0f
         val entity = mc.player ?: return 0f
@@ -61,7 +55,7 @@ object VoxelAcousticsProbe {
         traceOcclusion(level, entity, ear, plane, center)
     }.getOrDefault(0f)
 
-    fun probeReverb(plane: SourcePlane): AcousticEnvironment = runCatching {
+    override fun probeReverb(plane: SourcePlane): AcousticEnvironment = runCatching {
         val mc = Minecraft.getInstance()
         val level = mc.level ?: return AcousticEnvironment.OPEN_AIR
         val entity = mc.player ?: return AcousticEnvironment.OPEN_AIR
@@ -70,18 +64,18 @@ object VoxelAcousticsProbe {
     }.getOrDefault(AcousticEnvironment.OPEN_AIR)
 
     private fun traceOcclusion(level: Level, entity: Entity, ear: Vec3, plane: SourcePlane, center: Vec3): Float {
-        val u = Vec3(plane.uAxisX, plane.uAxisY, plane.uAxisZ).scale(plane.width * OCCLUSION_SAMPLE_INSET)
-        val v = Vec3(plane.vAxisX, plane.vAxisY, plane.vAxisZ).scale(plane.height * OCCLUSION_SAMPLE_INSET)
+        val u = Vec3(plane.uAxisX, plane.uAxisY, plane.uAxisZ).scale(plane.width * tuning.occlusionSampleInset)
+        val v = Vec3(plane.vAxisX, plane.vAxisY, plane.vAxisZ).scale(plane.height * tuning.occlusionSampleInset)
         val targets = arrayOf(center, center.add(u), center.subtract(u), center.add(v), center.subtract(v))
         var sum = 0f
         for (target in targets) sum += occlusionAlong(level, entity, ear, target)
-        return (sum / targets.size / MAX_OCCLUSION).coerceIn(0f, 1f)
+        return (sum / targets.size / tuning.maxOcclusion).coerceIn(0f, 1f)
     }
 
     private fun occlusionAlong(level: Level, entity: Entity, ear: Vec3, target: Vec3): Float {
         var start = ear
         var accum = 0f
-        for (step in 0 until MAX_OCCLUSION_STEPS) {
+        for (step in 0 until tuning.maxOcclusionSteps) {
             val hit = level.clip(ClipContext(start, target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity))
             if (hit.type != HitResult.Type.BLOCK) break // Reached the screen unobstructed from here
             val at = hit.location
@@ -89,10 +83,10 @@ object VoxelAcousticsProbe {
             val hitState = level.getBlockState(hit.blockPos)
             if (!isTransparent(hitState)) {
                 accum += materialFor(hitState).occlusion
-                if (accum >= MAX_OCCLUSION) return MAX_OCCLUSION
+                if (accum >= tuning.maxOcclusion) return tuning.maxOcclusion
             }
             val dir = target.subtract(start).normalize()
-            start = at.add(dir.scale(OCCLUSION_STEP_EPSILON)) // Step just past this wall and look for the next
+            start = at.add(dir.scale(tuning.occlusionStepEpsilon)) // Step just past this wall and look for the next
         }
         return accum
     }
@@ -108,15 +102,15 @@ object VoxelAcousticsProbe {
                 pathSum += result.first
                 reflSum += result.second
             } else {
-                pathSum += REVERB_MAX_DISTANCE
+                pathSum += tuning.reverbMaxDistance
             }
         }
         if (hits == 0) return Triple(0f, 0f, 0f)
 
-        val enclosure = (hits.toFloat() / REVERB_RAYS)
-        val meanFreePath = (pathSum / REVERB_RAYS).toFloat()
-        val reflNorm = (reflSum / hits / MAX_REFLECTIVITY).toFloat().coerceIn(0f, 1f)
-        val size = (meanFreePath / REVERB_MAX_DISTANCE.toFloat()).coerceIn(0f, 1f)
+        val enclosure = (hits.toFloat() / tuning.reverbRays)
+        val meanFreePath = (pathSum / tuning.reverbRays).toFloat()
+        val reflNorm = (reflSum / hits / tuning.maxReflectivity).toFloat().coerceIn(0f, 1f)
+        val size = (meanFreePath / tuning.reverbMaxDistance.toFloat()).coerceIn(0f, 1f)
 
         val decay = ((0.25f + 2.5f * size) * (0.35f + 0.65f * reflNorm))
         val wet = (enclosure * (0.3f + 0.7f * reflNorm) * 0.6f).coerceIn(0f, 1f)
@@ -127,8 +121,8 @@ object VoxelAcousticsProbe {
     private fun castReverbRay(level: Level, entity: Entity, origin: Vec3, dir: Vec3): Pair<Double, Float>? {
         var start = origin
         var traveled = 0.0
-        for (step in 0 until MAX_REVERB_PIERCE_STEPS) {
-            val remaining = REVERB_MAX_DISTANCE - traveled
+        for (step in 0 until tuning.reverbMaxPierceSteps) {
+            val remaining = tuning.reverbMaxDistance - traveled
             if (remaining <= 0.0) return null
             val end = start.add(dir.scale(remaining))
             val hit = level.clip(ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity))
@@ -136,8 +130,8 @@ object VoxelAcousticsProbe {
             val segment = hit.location.distanceTo(start)
             val hitState = level.getBlockState(hit.blockPos)
             if (isTransparent(hitState)) {
-                traveled += segment + OCCLUSION_STEP_EPSILON
-                start = hit.location.add(dir.scale(OCCLUSION_STEP_EPSILON))
+                traveled += segment + tuning.occlusionStepEpsilon
+                start = hit.location.add(dir.scale(tuning.occlusionStepEpsilon))
                 continue
             }
             return (traveled + segment) to materialFor(hitState).reflectivity
