@@ -5,7 +5,7 @@ import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.StorageManager
 import com.dreamdisplays.platform.server.meta.Scheduler
-import com.dreamdisplays.platform.server.meta.ServerCoroutines
+import com.dreamdisplays.core.server.meta.ServerCoroutines
 import com.dreamdisplays.platform.server.metrics.TelemetryMetrics
 import com.dreamdisplays.platform.server.playback.*
 import com.dreamdisplays.platform.server.proxy.ProxyBridge

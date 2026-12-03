@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.server
 
+import com.dreamdisplays.core.server.config.SettingsSection
+
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import org.bukkit.Material
 

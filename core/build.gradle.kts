@@ -6,6 +6,7 @@ plugins {
 dependencies {
     implementation(libs.caffeine)
     implementation(libs.semver4j)
+    implementation(libs.tomlj)
     api(project(":api"))
     api(project(":shared"))
     api(project(":util"))

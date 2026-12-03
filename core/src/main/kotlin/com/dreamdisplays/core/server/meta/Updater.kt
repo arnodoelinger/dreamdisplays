@@ -1,4 +1,4 @@
-package com.dreamdisplays.platform.server.meta
+package com.dreamdisplays.core.server.meta
 
 import com.dreamdisplays.util.asJsonArrayOrNull
 import com.dreamdisplays.util.asJsonObjectOrNull
@@ -11,28 +11,13 @@ import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
-/**
- * Checks for updates of plugin / mod from GitHub releases.
- */
-object VersionState {
-    /** Latest stable mod version seen on GitHub, or null before the first successful check. */
-    @Volatile
-    var modLatestVersion: Semver? = null
-
-    /** Latest plugin (`Paper`) version string seen on GitHub, or null before the first check. */
-    @Volatile
-    var pluginLatestVersion: String? = null
-}
-
-/**
- * Checks for updates of the mod / plugin from GitHub releases. Shared across `Paper`, `Fabric`, and
- * `NeoForge`.
- */
+/** Checks for updates of the mod / plugin from GitHub releases. */
 object Updater {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     /**
      * Fetches GitHub releases and stores the latest mod and plugin versions in [VersionState].
+     *
      * Network errors are logged but never propagated, so a transient outage is harmless.
      */
     fun checkForUpdates(repoOwner: String, repoName: String) {

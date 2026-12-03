@@ -1,7 +1,7 @@
 package com.dreamdisplays.platform.server.registrar
 
 import com.dreamdisplays.platform.server.ModLoaderOnly
-import com.dreamdisplays.platform.server.PermissionsSection
+import com.dreamdisplays.core.server.config.PermissionsSection
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.commands.brigadier.answeredByServer
 import com.dreamdisplays.platform.server.commands.brigadier.argument

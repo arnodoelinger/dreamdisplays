@@ -4,8 +4,8 @@ import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.StorageManager
 import com.dreamdisplays.platform.server.managers.VanillaSelectionVisualizer
-import com.dreamdisplays.platform.server.meta.ServerCoroutines
-import com.dreamdisplays.platform.server.meta.Updater
+import com.dreamdisplays.core.server.meta.ServerCoroutines
+import com.dreamdisplays.core.server.meta.Updater
 import com.dreamdisplays.platform.server.playback.*
 import com.dreamdisplays.platform.server.proxy.VanillaProxyBridge
 import com.dreamdisplays.platform.server.api.VanillaServerApi

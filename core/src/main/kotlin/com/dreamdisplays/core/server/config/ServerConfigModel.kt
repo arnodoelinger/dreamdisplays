@@ -1,4 +1,4 @@
-package com.dreamdisplays.platform.server
+package com.dreamdisplays.core.server.config
 
 import com.dreamdisplays.core.server.storage.StorageBackend
 import com.dreamdisplays.shared.playback.FullscreenMode
@@ -12,6 +12,26 @@ import java.io.File
 import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+
+val LANGUAGE_FILES = [
+    "en.json", "es.json", "fr.json", "it.json", "pl.json",
+    "ru.json", "uk.json", "de.json", "cs.json", "be.json", "he.json",
+    "zh.json",
+]
+
+fun mapLocaleToLang(locale: String): String {
+    return when (val normalized = locale.lowercase()) {
+        "ru_ru", "ru-ru" -> "ru"
+        "uk_ua", "uk-ua" -> "uk"
+        "pl_pl", "pl-pl" -> "pl"
+        "de_de", "de-de" -> "de"
+        "cs_cz", "cs-cz" -> "cs"
+        "be_by", "be-by" -> "be"
+        "he_il", "he-il" -> "he"
+        "zh_cn", "zh-cn" -> "zh"
+        else -> normalized.substringBefore('_').substringBefore('-').ifEmpty { "en" }
+    }
+}
 
 /** Language section of the config. */
 data class LanguageSection(
@@ -50,11 +70,7 @@ data class SettingsSection(
     val minHeight get() = display.min_height
     val maxWidth get() = display.max_width
     val maxHeight get() = display.max_height
-
-    /** Max displays one player may own at once; `0` or less means no limit. Bypassed by [PermissionsSection.createBypass]. */
     val maxDisplaysPerPlayer get() = display.max_displays_per_player
-
-    /** Volume in [0, 1] ready for the wire. */
     val defaultVolume get() = display.default_volume / 200f
 
     // Custom media (player-pasted links)
@@ -85,8 +101,7 @@ data class SettingsSection(
         val repo_owner: String = "arnodoelinger",
     )
 
-    /** Display section. Materials are registry ids (e.g. `minecraft:diamond_axe`); platform code
-     *  resolves them to their own material type (see `selectionMaterial`/`baseMaterial` in [Config]/[VanillaConfig]). */
+    /** Display section. */
     data class DisplayConfig(
         val selection_material: String = "minecraft:diamond_axe",
         val base_material: String = "minecraft:black_concrete",
@@ -102,11 +117,7 @@ data class SettingsSection(
         val max_displays_per_player: Int = 100,
     )
 
-    /**
-     * Custom-media section: the policy for links players paste themselves, as opposed to the
-     * platform pages the mod resolves. Off-by-host rather than off-by-default, so the feature works
-     * out of the box while still giving an operator a switch and an allow / block list.
-     */
+    /** Custom-media section. */
     data class CustomMediaConfig(
         val enabled: Boolean = true,
         val allowed_hosts: List<String> = [],
@@ -211,11 +222,7 @@ data class PermissionsSection(
     )
 }
 
-/**
- * `[proxy]` section: opt-in `BungeeCord` / `Velocity` network coordination. Deliberately has no
- * `server_name` key — the backend learns its own name from the proxy's `ProxyWelcome` instead of
- * being told it twice in two configs. See `ProxyBridge` / `ProxyClock`.
- */
+/** Proxy section. */
 data class ProxySection(
     val enabled: Boolean = false,
     val clock_sync_interval: Int = 5,
@@ -230,7 +237,10 @@ data class ParsedServerConfig(
     val proxy: ProxySection,
 )
 
-/** Parses [t] into a [ParsedServerConfig], falling back to defaults for missing or malformed sections. */
+/**
+ * Parses [t] into a [ParsedServerConfig], falling back to defaults for missing or
+ * malformed sections.
+ */
 fun parseServerConfig(t: TomlTable?): ParsedServerConfig = ParsedServerConfig(
     language = LanguageSection(
         default_language = t?.getString("language.default_language") ?: "en"
@@ -320,55 +330,11 @@ fun parseServerConfig(t: TomlTable?): ParsedServerConfig = ParsedServerConfig(
     ),
 )
 
-private fun TomlTable?.intOr(key: String, default: Int): Int {
-    val table = this ?: return default
-    table.getLong(key)?.toInt()?.let { return it }
-    table.getDouble(key)?.toInt()?.let { return it }
-    return default
-}
-
-private fun stringList(t: TomlTable?, key: String): List<String> =
-    t?.getArrayOrEmpty(key)
-        ?.toList()
-        ?.filterIsInstance<String>()
-        ?.map { it.trim() }
-        ?.filter { it.isNotEmpty() }
-        ?: []
-
-/** Language files bundled with every server platform's JAR. */
-internal val LANGUAGE_FILES = [
-    "en.json", "es.json", "fr.json", "it.json", "pl.json",
-    "ru.json", "uk.json", "de.json", "cs.json", "be.json", "he.json",
-    "zh.json",
-]
-
-/** Maps a Minecraft locale string (e.g. `ru_ru`, `ru-ru`) to the plugin's short language code (e.g. `ru`). */
-internal fun mapLocaleToLang(locale: String): String {
-    return when (val normalized = locale.lowercase()) {
-        "ru_ru", "ru-ru" -> "ru"
-        "uk_ua", "uk-ua" -> "uk"
-        "pl_pl", "pl-pl" -> "pl"
-        "de_de", "de-de" -> "de"
-        "cs_cz", "cs-cz" -> "cs"
-        "be_by", "be-by" -> "be"
-        "he_il", "he-il" -> "he"
-        "zh_cn", "zh-cn" -> "zh"
-        else -> normalized.substringBefore('_').substringBefore('-').ifEmpty { "en" }
-    }
-}
-
-private fun loadLanguageMessages(file: File): Map<String, Any> = parseLanguageMessages(file.readText())
-
-private fun parseLanguageMessages(text: String): Map<String, Any> {
-    val root = DreamJson.compact.parseToJsonElement(text).asJsonObjectOrNull()
-        ?: error("Language file root must be a JSON object.")
-    return root.mapNotNull { (key, value) ->
-        value.toPlainJsonValue()?.let { key to it }
-    }.toMap()
-}
-
-/** Extracts bundled per-language JSONs into [dataDir] / lang and loads them as message lookups. */
-internal class LanguageStore(
+/**
+ * Extracts bundled per-language JSONs into [dataDir] / lang and loads
+ * them as message lookups.
+ */
+class LanguageStore(
     private val dataDir: File,
     private val resourceLookup: (String) -> InputStream?,
     private val warn: (String) -> Unit,
@@ -439,4 +405,29 @@ internal class LanguageStore(
             ?: languages[defaultLangCode]?.get(key)
             ?: messages[key]
     }
+}
+
+private fun TomlTable?.intOr(key: String, default: Int): Int {
+    val table = this ?: return default
+    table.getLong(key)?.toInt()?.let { return it }
+    table.getDouble(key)?.toInt()?.let { return it }
+    return default
+}
+
+private fun stringList(t: TomlTable?, key: String): List<String> =
+    t?.getArrayOrEmpty(key)
+        ?.toList()
+        ?.filterIsInstance<String>()
+        ?.map { it.trim() }
+        ?.filter { it.isNotEmpty() }
+        ?: []
+
+private fun loadLanguageMessages(file: File): Map<String, Any> = parseLanguageMessages(file.readText())
+
+private fun parseLanguageMessages(text: String): Map<String, Any> {
+    val root = DreamJson.compact.parseToJsonElement(text).asJsonObjectOrNull()
+        ?: error("Language file root must be a JSON object.")
+    return root.mapNotNull { (key, value) ->
+        value.toPlainJsonValue()?.let { key to it }
+    }.toMap()
 }
