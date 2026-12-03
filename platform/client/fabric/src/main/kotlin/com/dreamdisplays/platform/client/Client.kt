@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client
 
+import com.dreamdisplays.platform.client.runtime.ClientServices
+
 //? if >=1.21.11 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 //?} else
@@ -24,10 +26,10 @@ import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.resources.Identifier
 //?} else
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
-import com.dreamdisplays.core.services.keys.PlatformServices
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.core.runtime.CoreServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
-import com.dreamdisplays.platform.client.net.LegacyProbe
+import com.dreamdisplays.platform.client.net.legacy.LegacyProbe
 import com.dreamdisplays.platform.client.net.V2Payload
 import com.dreamdisplays.platform.client.platform.FabricPlatformIntegrationProvider
 import com.dreamdisplays.platform.client.render.ScreenRenderer
@@ -40,9 +42,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback
 import net.minecraft.world.InteractionResult
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 //? if <1.19.4 {
-import com.dreamdisplays.core.runtime.getOrNull
 import com.dreamdisplays.platform.client.input.MouseButtons
-import com.dreamdisplays.platform.client.overlay.OverlayManager
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
 import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
 import com.dreamdisplays.platform.client.ui.compat.GuiGraphics
@@ -66,9 +66,9 @@ class Client : ClientModInitializer, Mod {
     private var customGeometryUnavailable = false
 
     override fun onInitializeClient() {
-        // The Platform must be in the registry before onModInit so ClientStartupManager
-        // can host the ClientApplication on top of it during bootstrap.
-        DreamServices.registry.register(PlatformServices.PLATFORM, FabricPlatformIntegrationProvider.create())
+        // The Platform must be in the registry before onModInit so Initializer
+        // can start the module runtime during bootstrap.
+        DreamServices.registry.register(CoreServices.PLATFORM, FabricPlatformIntegrationProvider.create())
         Initializer.onModInit(this)
 
         // Note: PayloadTypeRegistry registrations are done in platform/server/ (it's a main entrypoint)
@@ -221,7 +221,7 @@ class Client : ClientModInitializer, Mod {
                 ) {
                     FullscreenOverlayManager.renderAll(mc, graphics, tickDelta)
                 }
-                val overlays = DreamServices.registry.getOrNull<OverlayManager>() ?: return@register
+                val overlays = DreamServices.registry.getOrNull(ClientServices.OVERLAYS) ?: return@register
                 if (overlays.isEmpty) return@register
                 overlays.renderAll(
                     MinecraftOverlayRenderContext(mc, graphics, mouseX, mouseY, MouseButtons.hardwareLeftDown(), tickDelta)

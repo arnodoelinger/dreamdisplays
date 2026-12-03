@@ -2,10 +2,10 @@ package com.dreamdisplays.platform.server.managers
 
 import com.dreamdisplays.platform.server.*
 import com.dreamdisplays.platform.server.datatypes.selection.PaperSelectionData
-import com.dreamdisplays.platform.server.datatypes.selection.SelectionData
+import com.dreamdisplays.core.server.selection.SelectionData
 import com.dreamdisplays.platform.server.datatypes.selection.VanillaSelectionData
 import com.dreamdisplays.platform.server.utils.MessageUtil
-import com.dreamdisplays.platform.server.utils.ServerMessage
+import com.dreamdisplays.core.server.utils.ServerMessage
 import com.dreamdisplays.platform.server.utils.sendTo
 import com.dreamdisplays.platform.server.utils.RegionUtil
 import io.github.arnodoelinger.platformweaver.PaperOnly

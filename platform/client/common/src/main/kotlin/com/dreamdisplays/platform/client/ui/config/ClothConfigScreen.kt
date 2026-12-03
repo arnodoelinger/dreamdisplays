@@ -4,7 +4,7 @@ import com.dreamdisplays.platform.client.utils.literalText
 import com.dreamdisplays.platform.client.utils.translatableText
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.platform.client.Config
-import com.dreamdisplays.platform.client.core.modules.ClientAudioModule
+import com.dreamdisplays.platform.client.runtime.modules.ClientAudioModule
 import com.dreamdisplays.platform.client.managers.ClientStateManager
 import me.shedaniel.clothconfig2.api.ConfigBuilder
 import net.minecraft.client.gui.screens.Screen

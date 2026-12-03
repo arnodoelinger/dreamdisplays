@@ -1,22 +1,41 @@
 package com.dreamdisplays.platform.client
 
-import com.dreamdisplays.core.runtime.getOrNull
+import com.dreamdisplays.api.addon.AddonSide
+import com.dreamdisplays.api.internal.ApiHolder
+import com.dreamdisplays.core.addon.AddonManager
+import com.dreamdisplays.core.addon.ClientAddonBinder
+import com.dreamdisplays.core.api.DefaultApiBackend
 import com.dreamdisplays.core.protocol.common.packets.DreamPacket
-import com.dreamdisplays.platform.client.core.ClientApplication
-import com.dreamdisplays.platform.client.core.ClientLifecycleEvent
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.core.runtime.DefaultModuleContext
+import com.dreamdisplays.core.runtime.DefaultRuntime
+import com.dreamdisplays.core.runtime.DreamDisplaysModule
+import com.dreamdisplays.media.player.nativebridge.NativeMedia
+import com.dreamdisplays.media.player.process.FFmpegBinary
+import com.dreamdisplays.media.source.youtube.NewPipeResolver
+import com.dreamdisplays.media.source.youtube.YtDlp
+import com.dreamdisplays.media.source.youtube.cache.FormatDiskCache
+import com.dreamdisplays.platform.client.displays.ClientDisplayBudget
+import com.dreamdisplays.platform.client.runtime.ClientServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
+import com.dreamdisplays.platform.client.runtime.modules.*
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
+import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.displays.PlacedDisplays
 import com.dreamdisplays.platform.client.input.MouseButtons
 import com.dreamdisplays.platform.client.managers.*
 import com.dreamdisplays.platform.client.net.ProtocolRouter
-import com.dreamdisplays.platform.client.overlay.OverlayManager
+import com.dreamdisplays.platform.client.net.legacy.LegacyDetector
 import com.dreamdisplays.platform.client.render.DisplayYuvRenderTypes
+import com.dreamdisplays.platform.client.storage.ClientStores
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
 import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
 import com.dreamdisplays.platform.client.utils.MinecraftScreenUtil
-import com.dreamdisplays.media.source.youtube.NewPipeResolver
+import com.dreamdisplays.util.DreamCoroutines
 import com.dreamdisplays.util.OsInfo
+import kotlinx.coroutines.*
 import net.minecraft.client.Minecraft
+import java.io.File
+import kotlin.time.Duration.Companion.milliseconds
 //? if >=26 {
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
@@ -33,12 +52,30 @@ import org.slf4j.LoggerFactory
 
 /** Main mod initializer. */
 object Initializer {
-    /** The mod identifier, used for channels, resources, and registration. */
     const val MOD_ID: String = "dreamdisplays"
 
     private val logger = LoggerFactory.getLogger(javaClass)
+    private val runtime = DefaultRuntime(DefaultModuleContext(DreamServices.registry))
+    private val addons = AddonManager(AddonSide.CLIENT, [ClientAddonBinder { ApiHolder.current!!.displays }])
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val qualityRefreshInterval = 2500.milliseconds
 
-    /** Called once during mod startup; initializes config, `yt-dlp`, `FFmpeg`, disk cache, and the focuser thread. */
+    private val defaultModules: List<DreamDisplaysModule> = [
+        CoreDisplayModule,
+        CorePlaybackModule,
+        ClientAudioModule,
+        MediaResolverModule,
+        ClientOverlayModule,
+        ClientInputModule,
+        ClientCapabilityModule,
+    ]
+
+    val config: Config = Config(File("./config/$MOD_ID"))
+
+    /**
+     * Called once during mod startup; initializes config, `yt-dlp`, `FFmpeg`, disk cache,
+     * and the focuser thread.
+     */
     fun onModInit(dreamDisplaysMod: Mod) {
         if (!OsInfo.isMac) {
             System.setProperty("java.awt.headless", "false")
@@ -46,24 +83,55 @@ object Initializer {
         ClientPacketManager.bind(dreamDisplaysMod)
 
         logger.info("Starting Dream Displays...")
-        ClientStartupManager.start()
+        start()
+    }
+
+    private fun start() {
+        config.reload()
+        ClientStateManager.displaysEnabled = config.displaysEnabled
+        ClientStores.settings.load()
+        ClientStores.watched.load()
+        ClientStores.custom.load()
+
+        defaultModules.forEach(runtime::registerModule)
+        runCatching { runtime.start() }.onFailure {
+            runtime.stop()
+            throw it
+        }
+        ApiHolder.attach(DefaultApiBackend(DreamServices.registry, ClientDisplayBudget, addons, PlacedDisplays.hub))
+        addons.start()
+
+        YtDlp.prewarmAsync()
+        FFmpegBinary.prewarmAsync()
+        NativeMedia.prewarmAsync()
+
+        scope.launch {
+            runCatching { FormatDiskCache.sweepExpired() }
+                .onFailure { e -> logger.warn("Cache sweep failed.", e) }
+        }
+        Focuser().start()
+        scope.launch {
+            while (isActive) {
+                runCatching { DisplayRegistry.getScreens().forEach(DisplayScreen::reloadQuality) }
+                    .onFailure { e -> logger.warn("Quality refresh failed.", e) }
+                delay(qualityRefreshInterval)
+            }
+        }
     }
 
     /**
      * Called by the platform entrypoint after joining a server: records [serverId] in the client
-     * state, restores saved screens, and emits [ClientLifecycleEvent.ServerJoined].
+     * state and restores saved screens.
      */
     fun onServerJoined(serverId: String) {
         ClientStateManager.connectedServerId = serverId
         DisplayRegistry.loadScreensForServer(serverId)
         NewPipeResolver.warmConnection()
-        DreamServices.registry.getOrNull<ClientApplication>()
-            ?.emit(ClientLifecycleEvent.ServerJoined(serverId))
     }
 
     /**
-     * Called by the platform entrypoint on disconnect: persists and unloads all screens, resets
-     * the per-server flags, and emits [ClientLifecycleEvent.ServerLeft].
+     * Called by the platform entrypoint on disconnect: persists and unloads all screens and resets
+     * the per-server flags.
      */
     fun onServerLeft() {
         // Fabric fires its disconnect event on the Netty IO thread
@@ -73,7 +141,6 @@ object Initializer {
             return
         }
 
-        val serverId = ClientStateManager.connectedServerId
         DisplayRegistry.saveAllScreens()
         DisplayRegistry.unloadAll()
         ClientStateManager.isPremium = false
@@ -81,15 +148,11 @@ object Initializer {
         ClientStateManager.connectedServerId = null
         ProtocolRouter.reset()
         ClientPacketManager.reset()
-        if (serverId != null) {
-            DreamServices.registry.getOrNull<ClientApplication>()
-                ?.emit(ClientLifecycleEvent.ServerLeft(serverId))
-        }
     }
 
     /** A v1-only reply arrived: the server's `Dream Displays` is too old to use. */
     fun onLegacyServerDetected() {
-        ProtocolRouter.onLegacyServerDetected()
+        LegacyDetector.onServerDetected()
     }
 
     /** Decodes and dispatches v2 envelope [bytes] from the `dreamdisplays:v2` channel. */
@@ -97,16 +160,16 @@ object Initializer {
         ProtocolRouter.onV2Received(bytes)
     }
 
-    /**
-     * Main client tick handler. Detects level changes, manages render-distance unloading / restoring,
-     * handles the right-click shortcut, and applies focus-mode blindness.
-     */
+    /** Main client tick handler. */
     fun onEndTick(minecraft: Minecraft) {
         DisplayYuvRenderTypes.solidColorType()
         ClientTickManager.tick(minecraft)
     }
 
-    /** Renders the fullscreen and PiP overlays on the HUD when the player is in-world and no screen is open. */
+    /**
+     * Renders the fullscreen and PiP overlays on the HUD when the player is
+     * in-world and no screen is open.
+     */
     //? if >=26 {
     fun onRenderHud(mc: Minecraft, graphics: GuiGraphicsExtractor, partialTick: Float) {
         //?} else
@@ -119,7 +182,7 @@ object Initializer {
         FullscreenOverlayManager.renderAll(mc, graphics, partialTick)
         val window = mc.window
         val mouse = mc.mouseHandler
-        DreamServices.registry.getOrNull<OverlayManager>()
+        DreamServices.registry.getOrNull(ClientServices.OVERLAYS)
             ?.renderAll(
                 MinecraftOverlayRenderContext(
                     mc,
@@ -136,13 +199,26 @@ object Initializer {
             )
     }
 
-    /** Routes an outgoing [packet] through protocol negotiation (v2 when available, else v1). */
+    /**
+     * Routes an outgoing [packet] through protocol negotiation
+     * (v2 when available, else v1).
+     */
     fun sendPacket(packet: DreamPacket) {
         ProtocolRouter.send(packet)
     }
 
-    /** Saves screen data to disk, stops all players, and interrupts background threads on mod shutdown. */
+    /**
+     * Saves screen data to disk, stops all players,
+     * and interrupts background threads on mod shutdown.
+     */
     fun onStop() {
-        ClientShutdownManager.stop()
+        addons.stop()
+        ApiHolder.detach()
+        runtime.stop()
+        DisplayRegistry.saveAllScreens()
+        scope.cancel()
+        DreamCoroutines.shutdown()
+        DisplayRegistry.unloadAll()
+        Focuser.instance?.interrupt()
     }
 }

@@ -1,5 +1,8 @@
 package com.dreamdisplays.platform.client.displays
 
+import com.dreamdisplays.core.display.acceptedCustomData
+import com.dreamdisplays.core.playback.TimelineFollower
+
 //? if >=1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderType
 //?} else
@@ -9,6 +12,7 @@ import net.minecraft.resources.Identifier
 //?} else
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
 import com.dreamdisplays.shared.capability.ServerFeature
+import com.dreamdisplays.core.watchparty.WatchPartyCommands
 import com.dreamdisplays.api.display.model.property.DisplayRotation
 import com.dreamdisplays.api.display.model.property.DisplayFacing
 import com.dreamdisplays.api.media.model.DreamMediaException
@@ -17,7 +21,7 @@ import com.dreamdisplays.api.media.audio.AcousticEnvironment
 import com.dreamdisplays.api.media.audio.AcousticQuality
 import com.dreamdisplays.api.media.audio.SourceAcousticState
 import com.dreamdisplays.api.media.audio.SourcePlane
-import com.dreamdisplays.core.services.keys.AudioAcousticsServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.stream.MediaStream
 import com.dreamdisplays.api.media.stream.SubtitleTrack
 import com.dreamdisplays.shared.playback.FullscreenMode
@@ -34,10 +38,13 @@ import com.dreamdisplays.core.protocol.common.packets.*
 import com.dreamdisplays.media.player.MediaPlayer
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.audio.ListenerPoseTracker
+import com.dreamdisplays.core.audio.AcousticEnvironmentTracker
+import com.dreamdisplays.core.audio.ProbeSource
+import com.dreamdisplays.platform.client.audio.CLIENT_ACOUSTIC_PROBE_TUNING
 import com.dreamdisplays.platform.client.audio.VoxelAcousticsProbe
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayScreen.Companion.DEFAULT_QUALITY
-import com.dreamdisplays.platform.client.displays.DisplayScreen.Companion.ENV_PROBE_INTERVAL_TICKS
+import com.dreamdisplays.core.display.DistanceQualityLadder
 import com.dreamdisplays.platform.client.managers.ClientPacketManager
 import com.dreamdisplays.platform.client.managers.ClientStateManager
 import com.dreamdisplays.platform.client.managers.DisplayPopoutManager
@@ -45,9 +52,9 @@ import com.dreamdisplays.api.display.geometry.DisplayBox
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.platform.client.render.*
-import com.dreamdisplays.platform.client.storage.ClientSettingsStore
+import com.dreamdisplays.platform.client.storage.ClientStores
 import com.dreamdisplays.platform.client.ui.DisplayMenu
-import com.dreamdisplays.platform.client.ui.PipCorner
+import com.dreamdisplays.core.overlay.PipCorner
 import com.dreamdisplays.platform.client.ui.widgets.SuggestionsController
 import com.dreamdisplays.platform.client.utils.MinecraftScreenUtil
 import com.dreamdisplays.util.FacingUtil
@@ -60,9 +67,6 @@ import java.util.*
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.tan
 
 /** Represents a video display screen in the game world. */
 class DisplayScreen(
@@ -104,7 +108,7 @@ class DisplayScreen(
     /** True when the picture hugs slabs and stairs instead of one flat quad. */
     var conforming: Boolean = false,
 ) {
-    private val savedSettings = ClientSettingsStore.getSettings(uuid, defaultVolume())
+    private val savedSettings = ClientStores.settings.getSettings(uuid, defaultVolume())
 
     /** True if the local player owns this display. */
     var owner: Boolean = Minecraft.getInstance().player?.gameProfile?.id?.toString() == ownerUuid.toString()
@@ -268,7 +272,7 @@ class DisplayScreen(
         set(value) {
             field = value
             applyEffectiveVolume()
-            ClientSettingsStore.updateSettings(uuid, value, quality, brightness, muted, paused)
+            ClientStores.settings.updateSettings(uuid, value, quality, brightness, muted, paused)
             DisplayRegistry.recordScreen(this)
         }
 
@@ -277,7 +281,7 @@ class DisplayScreen(
         set(value) {
             field = value.coerceIn(0f, 2f)
             mediaPlayer?.setBrightness(field)
-            ClientSettingsStore.updateSettings(uuid, volume, quality, field, muted, paused)
+            ClientStores.settings.updateSettings(uuid, volume, quality, field, muted, paused)
             DisplayRegistry.recordScreen(this)
         }
 
@@ -286,7 +290,7 @@ class DisplayScreen(
         set(value) {
             field = value
             mediaPlayer?.setQuality(effectiveQuality(value), userInitiated = qualityWriteIsViewerAction)
-            ClientSettingsStore.updateSettings(uuid, volume, value, brightness, muted, paused)
+            ClientStores.settings.updateSettings(uuid, volume, value, brightness, muted, paused)
             DisplayRegistry.recordScreen(this)
         }
 
@@ -351,7 +355,7 @@ class DisplayScreen(
 
     private fun effectiveQuality(requested: VideoQuality = quality): VideoQuality {
         val base = if (qualityCap > 0) VideoQuality.Fixed(qualityCap) else requested
-        return applyDistanceSteps(base)
+        return distanceQuality.apply(base)
     }
 
     /**
@@ -360,23 +364,10 @@ class DisplayScreen(
      */
     internal val playbackQuality: VideoQuality get() = effectiveQuality()
 
-    private var distanceQualitySteps = 0
-    private fun updateDistanceQuality(fraction: Float) {
-        var steps = distanceQualitySteps
-        while (steps < DISTANCE_STEP_THRESHOLDS.size && fraction >= DISTANCE_STEP_THRESHOLDS[steps]) steps++
-        while (steps > 0 && fraction < DISTANCE_STEP_THRESHOLDS[steps - 1] - DISTANCE_STEP_HYSTERESIS) steps--
-        if (steps == distanceQualitySteps) return
-        distanceQualitySteps = steps
-        reloadQuality()
-    }
+    private val distanceQuality = DistanceQualityLadder(CLIENT_DISTANCE_QUALITY_TUNING)
 
-    private fun applyDistanceSteps(base: VideoQuality): VideoQuality {
-        val stepsDown = distanceQualitySteps
-        if (stepsDown <= 0) return base
-        val baseHeight = base.targetHeight ?: DEFAULT_QUALITY
-        val idx = QUALITY_LADDER.indexOfFirst { it <= baseHeight }.let { if (it < 0) QUALITY_LADDER.lastIndex else it }
-        val target = QUALITY_LADDER[(idx + stepsDown).coerceAtMost(QUALITY_LADDER.lastIndex)]
-        return VideoQuality.Fixed(target)
+    private fun updateDistanceQuality(fraction: Float) {
+        if (distanceQuality.update(fraction)) reloadQuality()
     }
 
     /** True once the controller has applied the screen's initial state to the current player. */
@@ -394,10 +385,10 @@ class DisplayScreen(
     var savedTimeNanos: Long = 0
 
     /** Follows the server-authoritative timeline (Synced / Broadcast / watch party). */
-    internal val timelineFollower = TimelineFollower(this)
+    internal val timelineFollower = TimelineFollower(ScreenTimelineTarget(this), CLIENT_TIMELINE_TUNING)
 
     private val media = DisplayMediaController(this)
-    private val watchPartyController = WatchPartyController(this)
+    private val watchPartyCommands = WatchPartyCommands(ScreenWatchPartyTarget(this))
     private val frameUploader = DisplayFrameUploader(uuid)
     private val mediaPlayer: MediaPlayer? get() = media.player
 
@@ -567,7 +558,7 @@ class DisplayScreen(
 
     /** Loads a new video from [videoUrl], preserving the current paused state. */
     fun loadVideo(videoUrl: String, lang: String) {
-        if (!clientUrlOverride) ClientSettingsStore.setUrlOverride(uuid, null, null)
+        if (!clientUrlOverride) ClientStores.settings.setUrlOverride(uuid, null, null)
         loadVideoInternal(videoUrl, lang, true)
     }
 
@@ -582,7 +573,7 @@ class DisplayScreen(
     fun playSuggestedVideo(videoUrl: String, lang: String): Boolean {
         if (!canSetVideoHere) return false
         clientUrlOverride = false
-        ClientSettingsStore.setUrlOverride(uuid, null, null)
+        ClientStores.settings.setUrlOverride(uuid, null, null)
         Initializer.sendPacket(SetVideo(uuid, videoUrl, lang))
         return true
     }
@@ -692,10 +683,10 @@ class DisplayScreen(
             if (clientUrlOverride && canSetVideoHere) return
             if (clientUrlOverride) {
                 clientUrlOverride = false
-                ClientSettingsStore.setUrlOverride(uuid, null, null)
+                ClientStores.settings.setUrlOverride(uuid, null, null)
             }
 
-            val ds = ClientSettingsStore.getSettings(uuid)
+            val ds = ClientStores.settings.getSettings(uuid)
             val override = ds.urlOverride
 
             if (!override.isNullOrEmpty() && canSetVideoHere) {
@@ -706,7 +697,7 @@ class DisplayScreen(
                 loadVideo(override, overrideLang)
                 return
             } else if (!override.isNullOrEmpty()) {
-                ClientSettingsStore.setUrlOverride(uuid, null, null)
+                ClientStores.settings.setUrlOverride(uuid, null, null)
             }
 
             paused = false
@@ -812,7 +803,7 @@ class DisplayScreen(
         ) return cached
         planeX = x; planeY = y; planeZ = z
         planeWidth = width; planeHeight = height; planeDepth = depth; planeFacing = facing
-        cachedReverb = null
+        acousticTracker.onPlaneChanged()
         return toSourcePlane().also { cachedPlane = it }
     }
 
@@ -947,7 +938,7 @@ class DisplayScreen(
         if (this.paused == paused) return
         this.paused = paused
         if (paused) mediaPlayer?.pause() else mediaPlayer?.play()
-        ClientSettingsStore.updateSettings(uuid, volume, quality, brightness, muted, paused)
+        ClientStores.settings.updateSettings(uuid, volume, quality, brightness, muted, paused)
         DisplayRegistry.recordScreen(this)
     }
 
@@ -959,7 +950,7 @@ class DisplayScreen(
         savedTimeNanos = positionNanos.coerceAtLeast(0L)
         if (paused) return
         paused = true
-        ClientSettingsStore.updateSettings(uuid, volume, quality, brightness, muted, paused)
+        ClientStores.settings.updateSettings(uuid, volume, quality, brightness, muted, paused)
         DisplayRegistry.recordScreen(this)
     }
 
@@ -1041,7 +1032,7 @@ class DisplayScreen(
         if (muted == status) return
         muted = status
         applyEffectiveVolume()
-        ClientSettingsStore.updateSettings(uuid, volume, quality, brightness, muted, paused)
+        ClientStores.settings.updateSettings(uuid, volume, quality, brightness, muted, paused)
         DisplayRegistry.recordScreen(this)
     }
 
@@ -1079,22 +1070,22 @@ class DisplayScreen(
 
     /** Starts a watch party here with the current (or given) video; the local player becomes host. */
     fun startWatchParty(url: String = videoUrl ?: "", lang: String = this.lang ?: "") =
-        watchPartyController.start(url, lang)
+        watchPartyCommands.start(url, lang)
 
     /** Marks the local player ready / not-ready in the active watch party. */
-    fun setWatchPartyReady(ready: Boolean) = watchPartyController.setReady(ready)
+    fun setWatchPartyReady(ready: Boolean) = watchPartyCommands.setReady(ready)
 
     /** Host action: starts the countdown for the active watch party. */
-    fun beginWatchParty() = watchPartyController.begin()
+    fun beginWatchParty() = watchPartyCommands.begin()
 
     /** Host action: ends the active watch party (freezes on the final frame). */
-    fun endWatchParty() = watchPartyController.end()
+    fun endWatchParty() = watchPartyCommands.end()
 
     /** Host action: restarts an ended watch party from preparation. */
-    fun restartWatchParty() = watchPartyController.restart()
+    fun restartWatchParty() = watchPartyCommands.restart()
 
     /** Closes the watch party, handing the display back to its base mode (host / owner / admin). */
-    fun closeWatchParty() = watchPartyController.close()
+    fun closeWatchParty() = watchPartyCommands.close()
 
     /** Seeks to the saved playback position after reconnection; only meaningful for Local displays. */
     fun restoreSavedTime() {
@@ -1160,10 +1151,11 @@ class DisplayScreen(
      */
     private fun parseQualityOrDefault(): Int = effectiveQuality().targetHeight ?: DEFAULT_QUALITY
 
-    private var cachedEnvironment: AcousticEnvironment = AcousticEnvironment.OPEN_AIR
-    private var cachedReverb: AcousticEnvironment? = null
-    private var envProbeCountdown: Int = uuid.hashCode().mod(ENV_PROBE_INTERVAL_TICKS)
-    private var reverbProbeCountdown: Int = uuid.hashCode().mod(REVERB_PROBE_INTERVAL_TICKS)
+    private val acousticTracker = AcousticEnvironmentTracker(
+        VoxelAcousticsProbe(CLIENT_ACOUSTIC_PROBE_TUNING),
+        CLIENT_ACOUSTIC_PROBE_TUNING,
+        uuid.hashCode(),
+    )
 
     /** Called every game tick to update distance-based volume attenuation from [pos]. */
     fun tick(pos: BlockPos) {
@@ -1174,16 +1166,19 @@ class DisplayScreen(
         restoreSubtitleTrackIfPending()
         publishStartedFlip()
         if (isPopoutActive) {
-            if (distanceQualitySteps != 0) {
-                distanceQualitySteps = 0
-                reloadQuality()
-            }
+            if (distanceQuality.reset()) reloadQuality()
         } else {
             updateDistanceQuality((distance / renderDistance.coerceAtLeast(1)).toFloat())
         }
         if (ClientStateManager.config.audioAcoustics == AcousticQuality.OFF) return
         val plane = sourcePlane()
-        DreamServices.registry.getOrNull(AudioAcousticsServices.ACOUSTICS)?.updateSource(
+        val probed = acousticTracker.update(
+            tier = ClientStateManager.config.audioAcoustics,
+            enabled = !isPopoutActive && acousticsEnabled,
+            silent = muted || focusMuted || volume <= 0f,
+            distance = distance,
+        ) { resolveProbe(plane) }
+        DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.updateSource(
             uuid,
             SourceAcousticState(
                 plane = plane,
@@ -1191,43 +1186,15 @@ class DisplayScreen(
                 muted = muted || focusMuted,
                 bypassSpatial = isPopoutActive,
                 acousticsEnabled = acousticsEnabled,
-                environment = probeEnvironment(plane, distance),
+                environment = probed,
             ),
         )
     }
 
-    private fun probeEnvironment(plane: SourcePlane, distance: Double): AcousticEnvironment {
-        val tier = ClientStateManager.config.audioAcoustics
-        if (isPopoutActive || !acousticsEnabled || (tier != AcousticQuality.ADVANCED && tier != AcousticQuality.ULTRA)) {
-            cachedEnvironment = AcousticEnvironment.OPEN_AIR
-            cachedReverb = null
-            envProbeCountdown = 0
-            return cachedEnvironment
-        }
-        // Nothing to hear, nothing to trace: the raycasts run on the game thread, once per display
-        if (muted || focusMuted || volume <= 0f) return cachedEnvironment
-        reverbProbeCountdown--
-        if (envProbeCountdown > 0) {
-            envProbeCountdown--
-            return cachedEnvironment
-        }
+    private fun resolveProbe(plane: SourcePlane): ProbeSource {
         val listener = ListenerPoseTracker.currentPose(Minecraft.getInstance())
-        // A display an addon has moved holds its blocks in local space, so the sound is traced there.
         val local = PlacedDisplays.localProbe(this, listener)
-        val probePlane = local?.plane ?: plane
-        val probeListener = local?.listener ?: listener
-        val reverb = cachedReverb?.takeIf { reverbProbeCountdown > 0 }
-            ?: VoxelAcousticsProbe.probeReverb(probePlane).also {
-                cachedReverb = it
-                reverbProbeCountdown = REVERB_PROBE_INTERVAL_TICKS
-            }
-        cachedEnvironment = reverb.copy(occlusion = VoxelAcousticsProbe.probeOcclusion(probePlane, probeListener))
-        envProbeCountdown = when {
-            distance < NEAR_PROBE_DISTANCE -> ENV_PROBE_INTERVAL_TICKS
-            distance < MID_PROBE_DISTANCE -> ENV_PROBE_INTERVAL_TICKS * 2
-            else -> ENV_PROBE_INTERVAL_TICKS * 4
-        }
-        return cachedEnvironment
+        return ProbeSource(local?.plane ?: plane, local?.listener ?: listener)
     }
 
     /** Called after a user-initiated seek completes; emits the seek intent upstream per mode. */
@@ -1240,15 +1207,8 @@ class DisplayScreen(
         private val logger = LoggerFactory.getLogger(javaClass)
 
         private val ERROR_RETRY_COOLDOWN = 15.seconds
-        private val QUALITY_LADDER = intArrayOf(2160, 1440, 1080, 720, 480, 360, 240, 144)
-        private val DISTANCE_STEP_THRESHOLDS = floatArrayOf(0.66f, 0.75f)
 
-        private const val ENV_PROBE_INTERVAL_TICKS = 2
-        private const val REVERB_PROBE_INTERVAL_TICKS = 40
-        private const val NEAR_PROBE_DISTANCE = 16.0
-        private const val MID_PROBE_DISTANCE = 48.0
         private const val DEFAULT_QUALITY = 1080
-        private const val DISTANCE_STEP_HYSTERESIS = 0.05f
         private const val RESTORE_SEEK_TOLERANCE_NS = 250_000_000L
         private const val APPEAR_FADE_NANOS = 260_000_000L
         private const val WAITING_FOR_TIMELINE_TIMEOUT_NANOS = 5_000_000_000L

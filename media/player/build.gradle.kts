@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.caffeine)
     api(project(":api"))
     api(project(":media:runtime"))
     api(project(":util"))

@@ -9,11 +9,11 @@ import com.dreamdisplays.platform.server.managers.SelectionManager
 import com.dreamdisplays.platform.server.meta.Scheduler
 import com.dreamdisplays.platform.server.playback.FullscreenBroadcastManager
 import com.dreamdisplays.platform.server.playback.WatchPartyManager
-import com.dreamdisplays.platform.server.utils.ServerMessage
+import com.dreamdisplays.core.server.utils.ServerMessage
 import com.dreamdisplays.platform.server.utils.sendTo
 import com.dreamdisplays.platform.server.utils.PlatformUtil
 import com.dreamdisplays.platform.server.utils.RegionUtil
-import com.dreamdisplays.platform.server.utils.net.V2PlayerTracker
+import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.platform.server.utils.net.VanillaServerScheduler
 import io.github.arnodoelinger.platformweaver.FabricOnly
 import io.github.arnodoelinger.platformweaver.NeoForgeOnly

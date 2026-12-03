@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.server.utils.net
 
+import com.dreamdisplays.core.server.utils.net.CustomMediaGate
+
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
@@ -9,22 +11,21 @@ import com.dreamdisplays.shared.policy.MediaUrlPolicy
 import com.dreamdisplays.platform.server.PaperServer
 import com.dreamdisplays.platform.server.api.ServerApiHost
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
-import com.dreamdisplays.platform.server.managers.ActionThrottle
+import com.dreamdisplays.core.server.managers.ActionThrottle
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.PlayerManager
 import com.dreamdisplays.platform.server.meta.Scheduler
 import com.dreamdisplays.platform.server.meta.Scheduler.runAsync
-import com.dreamdisplays.platform.server.meta.VersionState
+import com.dreamdisplays.core.server.meta.VersionState
 import com.dreamdisplays.platform.server.playback.PlaybackContexts
 import com.dreamdisplays.platform.server.playback.FullscreenBroadcastManager
 import com.dreamdisplays.platform.server.playback.TimelineManager
 import com.dreamdisplays.platform.server.playback.WatchPartyManager
 import com.dreamdisplays.platform.server.utils.MessageUtil
-import com.dreamdisplays.platform.server.utils.ServerMessage
+import com.dreamdisplays.core.server.utils.ServerMessage
 import com.dreamdisplays.platform.server.utils.sendTo
-import com.dreamdisplays.platform.server.utils.VersionUtil
+import com.dreamdisplays.core.server.utils.VersionUtil
 import com.dreamdisplays.platform.server.utils.WorldGuardRegions
-import com.dreamdisplays.platform.server.utils.net.DisplayActions.context
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import net.kyori.adventure.text.TextReplacementConfig
 import org.bukkit.entity.Player

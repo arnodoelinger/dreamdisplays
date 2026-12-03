@@ -1,17 +1,21 @@
 package com.dreamdisplays.platform.client.popout
 
+import com.dreamdisplays.core.popout.WindowConfig
+import com.dreamdisplays.core.popout.PopoutManager
+import com.dreamdisplays.core.popout.PopoutEvent
+
+import com.dreamdisplays.platform.client.runtime.ClientServices
+
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.media.sink.VideoFrameSink
 import com.dreamdisplays.shared.playback.FullscreenMode
-import com.dreamdisplays.core.runtime.getOrNull
 import com.dreamdisplays.core.protocol.common.packets.PipPin
 import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.managers.DisplayPopoutManager
-import com.dreamdisplays.platform.client.overlay.OverlayManager
-import com.dreamdisplays.platform.client.storage.ClientSettingsStore
+import com.dreamdisplays.platform.client.storage.ClientStores
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -28,7 +32,7 @@ class DefaultPopoutManager : PopoutManager {
 
     override fun openPip(displayId: DisplayId): VideoFrameSink? {
         DisplayRegistry.screens[displayId.uuid]?.activatePipMode()
-        ClientSettingsStore.setPipOpen(displayId.uuid, true)
+        ClientStores.settings.setPipOpen(displayId.uuid, true)
         Initializer.sendPacket(PipPin(displayId.uuid, pinned = true))
         return null
     }
@@ -37,7 +41,7 @@ class DefaultPopoutManager : PopoutManager {
         val wasPip = isPipOpen(displayId)
         DisplayRegistry.screens[displayId.uuid]?.deactivatePopout()
         if (wasPip) {
-            ClientSettingsStore.setPipOpen(displayId.uuid, false)
+            ClientStores.settings.setPipOpen(displayId.uuid, false)
             Initializer.sendPacket(PipPin(displayId.uuid, pinned = false))
         }
     }
@@ -55,7 +59,7 @@ class DefaultPopoutManager : PopoutManager {
 
     override fun closeAll() {
         DisplayRegistry.getScreens().forEach { it.deactivatePopout() }
-        DreamServices.registry.getOrNull<OverlayManager>()?.closeAll()
+        DreamServices.registry.getOrNull(ClientServices.OVERLAYS)?.closeAll()
     }
 
     override fun isWindowOpen(displayId: DisplayId): Boolean {
@@ -64,7 +68,7 @@ class DefaultPopoutManager : PopoutManager {
     }
 
     override fun isPipOpen(displayId: DisplayId): Boolean =
-        DreamServices.registry.getOrNull<OverlayManager>()?.getOverlay(displayId) != null
+        DreamServices.registry.getOrNull(ClientServices.OVERLAYS)?.getOverlay(displayId) != null
 
     override fun getPopoutSink(displayId: DisplayId): VideoFrameSink? = null
 

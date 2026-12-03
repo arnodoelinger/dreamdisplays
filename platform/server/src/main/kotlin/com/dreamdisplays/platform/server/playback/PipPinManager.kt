@@ -1,10 +1,11 @@
 package com.dreamdisplays.platform.server.playback
 
+import com.dreamdisplays.platform.server.storage.ServerStores
+
 import com.dreamdisplays.shared.playback.PipPinSession
-import com.dreamdisplays.platform.server.managers.ActionThrottle
+import com.dreamdisplays.core.server.managers.ActionThrottle
 import com.dreamdisplays.platform.server.managers.DisplayManager
-import com.dreamdisplays.platform.server.meta.ServerCoroutines
-import com.dreamdisplays.platform.server.storage.PipPinStore
+import com.dreamdisplays.core.server.meta.ServerCoroutines
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -75,7 +76,7 @@ object PipPinManager {
 
     /** Restores persisted pins from disk; call once at startup. */
     fun restore() {
-        val records = PipPinStore.load()
+        val records = ServerStores.pipPins.load()
         if (records.isEmpty()) return
         var restored = 0
         for (record in records) {
@@ -100,6 +101,6 @@ object PipPinManager {
         val records = pins.flatMap { (playerId, displayIds) ->
             displayIds.map { displayId -> PipPinSession(playerId.toString(), displayId.toString()) }
         }
-        PipPinStore.save(records)
+        ServerStores.pipPins.save(records)
     }
 }

@@ -1,7 +1,6 @@
 package com.dreamdisplays.core.runtime
 
-/** API surface passed to modules during install and uninstall. */
+/** What a module sees while it is installed or uninstalled. */
 interface ModuleContext {
-    /** Registry of services available to modules. */
     val services: ServiceRegistry
 }

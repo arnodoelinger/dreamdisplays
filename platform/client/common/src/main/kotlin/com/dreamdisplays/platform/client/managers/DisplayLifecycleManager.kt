@@ -2,24 +2,23 @@ package com.dreamdisplays.platform.client.managers
 
 import com.dreamdisplays.api.display.model.property.DisplayRotation
 import com.dreamdisplays.api.display.model.property.DisplayFacing
-import com.dreamdisplays.core.services.keys.MediaServices
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.api.media.source.MediaSource
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.shared.storage.DisplayData
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
-import com.dreamdisplays.core.services.DisplayStorage
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.core.storage.DisplayStorage
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.managers.DisplayLifecycleManager.MAX_DISPLAY_BLOCKS
 import com.dreamdisplays.api.display.geometry.DisplayBox
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.platform.client.displays.PlacedDisplays
-import com.dreamdisplays.platform.client.displays.acceptedCustomData
+import com.dreamdisplays.core.display.acceptedCustomData
 import com.dreamdisplays.platform.client.displays.toStoredDisplay
-import com.dreamdisplays.platform.client.storage.ClientSettingsStore
+import com.dreamdisplays.platform.client.storage.ClientStores
 import com.dreamdisplays.util.FacingUtil
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
@@ -73,7 +72,7 @@ object DisplayLifecycleManager {
             }
         }
 
-        DreamServices.registry.getOrNull(MediaServices.RESOLVER_REGISTRY)?.prefetch(MediaSource.from(packet.url))
+        DreamServices.registry.getOrNull(CoreServices.RESOLVER_REGISTRY)?.prefetch(MediaSource.from(packet.url))
         DisplayRegistry.unloadedScreens.remove(packet.id)
 
         createScreen(
@@ -91,7 +90,7 @@ object DisplayLifecycleManager {
     private fun cacheUnloadedDisplay(
         packet: DisplayInfo, facing: FacingUtil, mode: PlaybackMode, dimensionKey: String,
     ) {
-        val settings = ClientSettingsStore.getSettings(packet.id, DisplayScreen.defaultVolume())
+        val settings = ClientStores.settings.getSettings(packet.id, DisplayScreen.defaultVolume())
         DisplayRegistry.unloadedScreens[packet.id] = DisplayData(
             uuid = packet.id,
             x = packet.x, y = packet.y, z = packet.z,
@@ -126,7 +125,7 @@ object DisplayLifecycleManager {
         DisplayRegistry.registerScreen(displayScreen)
         if (code != "") displayScreen.loadVideo(code, lang)
 
-        if (ClientSettingsStore.getSettings(uuid, DisplayScreen.defaultVolume()).pipOpen) {
+        if (ClientStores.settings.getSettings(uuid, DisplayScreen.defaultVolume()).pipOpen) {
             displayScreen.activatePipMode()
         }
     }

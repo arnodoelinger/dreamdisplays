@@ -6,7 +6,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
-/** Asks network what video the display named by [token] is playing (full id or 8-char abbreviation). */
+/** Asks network what video the display named by [token] is playing. */
 @Serializable
 data class ResolveDisplayToken(
     @ProtoNumber(1) val requestId: String = "",

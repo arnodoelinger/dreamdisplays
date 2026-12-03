@@ -1,5 +1,13 @@
 package com.dreamdisplays.platform.client.ui
 
+import com.dreamdisplays.core.overlay.PipCorner
+import com.dreamdisplays.core.overlay.PipAnchor
+import com.dreamdisplays.core.overlay.OverlayRenderContext
+import com.dreamdisplays.core.overlay.OverlayEvent
+import com.dreamdisplays.core.overlay.OverlayBounds
+import com.dreamdisplays.core.overlay.Overlay
+
+import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.utils.buttonClickSound
 import com.dreamdisplays.platform.client.utils.identifier
 //? if >=1.21.11 {
@@ -15,13 +23,11 @@ import net.minecraft.resources.Identifier
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.overlay.*
 import com.dreamdisplays.platform.client.render.AsyncTextureUploader
-import com.dreamdisplays.platform.client.storage.ClientSettingsStore
+import com.dreamdisplays.platform.client.storage.ClientStores
 import com.dreamdisplays.platform.client.render.TextureUploadUtil
 import com.dreamdisplays.platform.client.render.UploadPixelFormat
-import com.dreamdisplays.platform.client.ui.kit.UiRect
-import com.dreamdisplays.platform.client.ui.kit.UiTheme
+import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.drawOutline
 import com.dreamdisplays.platform.client.ui.kit.scaleAlpha
 import com.dreamdisplays.platform.client.ui.widgets.IconButton
@@ -579,19 +585,19 @@ class PipOverlay(
         private const val PIP_Z = 1_000.0
 
         private fun savedAnchor(ds: DisplayScreen): PipAnchor? {
-            val name = ClientSettingsStore.getSettings(ds.uuid).pipAnchor ?: return null
+            val name = ClientStores.settings.getSettings(ds.uuid).pipAnchor ?: return null
             return PipAnchor.entries.firstOrNull { it.name == name }
         }
 
         private fun savedSizeFraction(ds: DisplayScreen): Float? =
-            ClientSettingsStore.getSettings(ds.uuid).pipSizeFraction.takeIf { it > 0f }
+            ClientStores.settings.getSettings(ds.uuid).pipSizeFraction.takeIf { it > 0f }
     }
 
     private fun persistGeometry() {
-        val settings = ClientSettingsStore.getSettings(displayScreen.uuid)
+        val settings = ClientStores.settings.getSettings(displayScreen.uuid)
         settings.pipAnchor = anchor.name
         settings.pipSizeFraction = sizeFraction
-        ClientSettingsStore.save()
+        ClientStores.settings.save()
     }
 
     private data class ContentRect(val x: Int, val y: Int, val w: Int, val h: Int)

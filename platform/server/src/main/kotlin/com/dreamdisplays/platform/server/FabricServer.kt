@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.server
 
-import com.dreamdisplays.platform.client.net.LegacyProbe
+import com.dreamdisplays.platform.client.net.legacy.LegacyProbe
 import com.dreamdisplays.platform.client.net.ProxyPayload
 import com.dreamdisplays.platform.client.net.V2Payload
 import com.dreamdisplays.platform.server.listeners.FabricPlayerListener
@@ -8,7 +8,7 @@ import com.dreamdisplays.platform.server.listeners.FabricProtectionListener
 import com.dreamdisplays.platform.server.listeners.FabricSelectionListener
 import com.dreamdisplays.platform.server.managers.StorageManager
 import com.dreamdisplays.platform.server.registrar.FabricCommandRegistrar
-import com.dreamdisplays.platform.server.storage.StorageBackend
+import com.dreamdisplays.core.server.storage.StorageBackend
 import com.dreamdisplays.platform.server.utils.net.FabricNetworkingAdapter
 import com.dreamdisplays.platform.server.utils.net.FabricProxyNetworking
 import com.dreamdisplays.platform.server.utils.net.FabricV2Networking

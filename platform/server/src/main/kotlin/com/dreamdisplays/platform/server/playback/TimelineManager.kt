@@ -6,7 +6,7 @@ import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.Timeline
 import com.dreamdisplays.core.protocol.common.toSync
 import com.dreamdisplays.platform.server.datatypes.display.DisplayData
-import com.dreamdisplays.platform.server.managers.ActionThrottle
+import com.dreamdisplays.core.server.managers.ActionThrottle
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap

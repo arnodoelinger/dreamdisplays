@@ -1,6 +1,5 @@
 package com.dreamdisplays.core.protocol.common
 
-
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName

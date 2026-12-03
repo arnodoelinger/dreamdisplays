@@ -1,11 +1,11 @@
 package com.dreamdisplays.platform.server.commands.suggest
 
 import com.dreamdisplays.platform.server.commands.subcommands.FullscreenCommand
-import com.dreamdisplays.platform.server.commands.subcommands.ListFilter
+import com.dreamdisplays.core.server.commands.ListFilter
 import com.dreamdisplays.platform.server.datatypes.display.DisplayData
 import com.dreamdisplays.platform.server.datatypes.display.shortLabel
 import com.dreamdisplays.platform.server.managers.DisplayManager
-import com.dreamdisplays.platform.server.proxy.ProxyNetwork
+import com.dreamdisplays.core.server.proxy.ProxyNetwork
 import com.dreamdisplays.platform.server.utils.ScheduleTimeUtil
 import java.util.*
 

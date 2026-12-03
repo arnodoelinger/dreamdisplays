@@ -1,7 +1,13 @@
 package com.dreamdisplays.platform.client.input
 
-import com.dreamdisplays.core.runtime.getOrNull
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.core.input.InputHandler
+import com.dreamdisplays.core.input.DisplayInteraction
+import com.dreamdisplays.core.input.InputAction
+import com.dreamdisplays.core.input.KeyBindingRegistry
+import com.dreamdisplays.core.input.KeyBinding
+
+import com.dreamdisplays.platform.client.runtime.ClientServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.ui.DisplayMenu
 import com.dreamdisplays.platform.client.utils.MinecraftScreenUtil
@@ -18,7 +24,7 @@ import com.mojang.blaze3d.platform.InputConstants
 class DisplayMenuInputHandler : InputHandler {
     override fun handle(action: InputAction): Boolean {
         if (action !is InputAction.MouseClicked) return false
-        val binding = DreamServices.registry.getOrNull<KeyBindingRegistry>()
+        val binding = DreamServices.registry.getOrNull(ClientServices.KEY_BINDINGS)
             ?.findById(OPEN_MENU_BINDING_ID) ?: OPEN_MENU_BINDING
         if (action.button != binding.defaultKey) return false
         return tryOpenFromWorld()
@@ -48,10 +54,10 @@ class DisplayMenuInputHandler : InputHandler {
             if (MinecraftScreenUtil.currentScreen(mc) != null) return false
             val player = mc.player ?: return false
             if (!player.isShiftKeyDown) return false
-            val target = DreamServices.registry.getOrNull<DisplayInteractionService>()
+            val target = DreamServices.registry.getOrNull(ClientServices.DISPLAY_INTERACTION)
                 ?.getCurrentTarget() ?: return false
             val screen = DisplayRegistry.screens[target.displayId.uuid] ?: return false
-            DreamServices.registry.getOrNull<DisplayInteractionService>()
+            DreamServices.registry.getOrNull(ClientServices.DISPLAY_INTERACTION)
                 ?.emit(DisplayInteraction.RightClicked(target.displayId))
             DisplayMenu.open(screen)
             return true

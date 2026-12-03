@@ -4,15 +4,15 @@ import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.display.model.DisplayInfo
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.model.settings.DisplaySettings
-import com.dreamdisplays.core.services.DisplayExecutor
+import com.dreamdisplays.core.display.DisplayExecutor
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
 import com.dreamdisplays.core.protocol.common.packets.ReportDisplay
 import com.dreamdisplays.core.protocol.common.packets.SetLocked
-import com.dreamdisplays.core.services.DisplayStorage
+import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.storage.ClientSettingsStore
+import com.dreamdisplays.platform.client.storage.ClientStores
 
 /**
  * Client-side [DisplayExecutor]: resolves each command to the live [DisplayScreen] in the
@@ -114,14 +114,14 @@ class MinecraftDisplayCommands : DisplayExecutor {
         val screen = DisplayRegistry.screens[displayId.uuid] ?: return null
         screen.audioTrack = trackUrl
         val lang = screen.audioTrackList.firstOrNull { it.url == trackUrl }?.audioIdentity
-        ClientSettingsStore.setAudioTrackLang(displayId.uuid, lang)
+        ClientStores.settings.setAudioTrackLang(displayId.uuid, lang)
         return screen.toDisplay()
     }
 
     override fun setSubtitleTrack(displayId: DisplayId, lang: String?): DisplayInfo? {
         val screen = DisplayRegistry.screens[displayId.uuid] ?: return null
         screen.subtitleTrack = lang
-        ClientSettingsStore.setSubtitleTrackLang(displayId.uuid, lang)
+        ClientStores.settings.setSubtitleTrackLang(displayId.uuid, lang)
         return screen.toDisplay()
     }
 

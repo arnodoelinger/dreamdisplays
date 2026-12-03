@@ -1,17 +1,17 @@
 package com.dreamdisplays.platform.client.managers
 
+import com.dreamdisplays.core.input.DisplayInteraction
+import com.dreamdisplays.core.input.InputAction
+
+import com.dreamdisplays.platform.client.runtime.ClientServices
+
 import com.dreamdisplays.api.display.model.property.DisplayId
-import com.dreamdisplays.core.services.keys.AudioAcousticsServices
-import com.dreamdisplays.core.runtime.getOrNull
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.platform.client.audio.ListenerPoseTracker
-import com.dreamdisplays.platform.client.capabilities.CapabilityNegotiationService
-import com.dreamdisplays.platform.client.core.ClientApplication
-import com.dreamdisplays.platform.client.core.ClientLifecycleEvent
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.input.*
-import com.dreamdisplays.platform.client.overlay.OverlayManager
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
 import com.dreamdisplays.platform.client.utils.MinecraftScreenUtil
 import net.minecraft.client.Minecraft
@@ -35,14 +35,8 @@ object ClientTickManager {
     private var unloadCheckTick = 0
     private var hoveredDisplayScreen: DisplayScreen? = null
     private var lastHoveredId: UUID? = null
-    private var tickCount = 0L
-
     /** Main per-tick update: level changes, hover, render-distance (un)loading, and the menu shortcut. */
     fun tick(minecraft: Minecraft) {
-        tickCount++
-        DreamServices.registry.getOrNull<ClientApplication>()
-            ?.emit(ClientLifecycleEvent.Tick(tickCount))
-
         FullscreenOverlayManager.onClientTick(minecraft)
         FullscreenController.onClientTick()
         DisplayRegistry.tickReconfirm()
@@ -73,7 +67,7 @@ object ClientTickManager {
             if (wasInMultiplayer && leftForGood) {
                 wasInMultiplayer = false
                 DisplayRegistry.unloadAll()
-                DreamServices.registry.getOrNull<OverlayManager>()?.closeAll()
+                DreamServices.registry.getOrNull(ClientServices.OVERLAYS)?.closeAll()
                 FullscreenOverlayManager.closeAll()
                 hoveredDisplayScreen = null
                 lastLevel = null
@@ -86,14 +80,14 @@ object ClientTickManager {
 
         // Display under the crosshair, resolved through the DisplayInteractionService contract
         // (replaces the inline RayCastingUtil + isInScreen mapping this manager used to duplicate).
-        val hoveredId = DreamServices.registry.getOrNull<DisplayInteractionService>()
+        val hoveredId = DreamServices.registry.getOrNull(ClientServices.DISPLAY_INTERACTION)
             ?.getCurrentTarget()?.displayId?.uuid
         notifyHoverChange(hoveredId)
         hoveredDisplayScreen = null
         ClientStateManager.isOnScreen = false
         val player = minecraft.player ?: return
         val playerPos = player.blockPosition()
-        DreamServices.registry.getOrNull(AudioAcousticsServices.ACOUSTICS)
+        DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)
             ?.updateListener(ListenerPoseTracker.currentPose(minecraft))
 
         unloadCheckTick++
@@ -120,7 +114,7 @@ object ClientTickManager {
             // eviction victim in reserveWarmSlot once a newer candidate needs its slot (see below).
             if (displayScreen.isDormant) {
                 if (!shouldUnload) displayScreen.wake()
-                else if (displayScreen.dormantExpired(WarmParkPolicy.ttlNanos)) compressDormant(displayScreen)
+                else if (displayScreen.dormantExpired(ClientWarmPark.policy.ttlNanos)) compressDormant(displayScreen)
                 continue
             }
 
@@ -155,12 +149,12 @@ object ClientTickManager {
         if (MinecraftScreenUtil.currentScreen(minecraft) != null) {
             wasPressed = MouseButtons.hardwareRightDown()
         } else {
-            val menuButton = DreamServices.registry.getOrNull<KeyBindingRegistry>()
+            val menuButton = DreamServices.registry.getOrNull(ClientServices.KEY_BINDINGS)
                 ?.findById(DisplayMenuInputHandler.OPEN_MENU_BINDING_ID)?.defaultKey
                 ?: DisplayMenuInputHandler.OPEN_MENU_BINDING.defaultKey
             val pressed = MouseButtons.hardwareRightDown()
             if (pressed && !wasPressed) {
-                DreamServices.registry.getOrNull<InputHandler>()?.handle(
+                DreamServices.registry.getOrNull(ClientServices.INPUT_HANDLER)?.handle(
                     InputAction.MouseClicked(minecraft.mouseHandler.xpos(), minecraft.mouseHandler.ypos(), menuButton)
                 )
             }
@@ -174,11 +168,11 @@ object ClientTickManager {
     }
 
     private fun reserveWarmSlot(candidate: DisplayScreen): Boolean {
-        if (WarmParkPolicy.maxFullWarmDisplays <= 0) return false
-        repeat(WarmParkPolicy.maxFullWarmDisplays + 1) {
+        if (ClientWarmPark.policy.maxFullWarmDisplays <= 0) return false
+        repeat(ClientWarmPark.policy.maxFullWarmDisplays + 1) {
             val dormant = DisplayRegistry.dormantScreens()
-            if (WarmParkPolicy.fits(dormant, candidate)) return true
-            val victim = dormant.filter { it.dormantExpired(WarmParkPolicy.demoteAfterNanos) }
+            if (ClientWarmPark.policy.fits(dormant, candidate) { it.estimatedTextureBytes() }) return true
+            val victim = dormant.filter { it.dormantExpired(ClientWarmPark.policy.demoteAfterNanos) }
                 .minByOrNull { it.dormantSinceNanos() }
                 ?: dormant.minByOrNull { it.dormantSinceNanos() }
                 ?: return false
@@ -189,13 +183,13 @@ object ClientTickManager {
 
     private fun notifyHoverChange(hoveredId: UUID?) {
         if (hoveredId == lastHoveredId) return
-        val service = DreamServices.registry.getOrNull<DisplayInteractionService>()
+        val service = DreamServices.registry.getOrNull(ClientServices.DISPLAY_INTERACTION)
         lastHoveredId?.let { service?.emit(DisplayInteraction.LookedAway(DisplayId(it))) }
         hoveredId?.let { service?.emit(DisplayInteraction.Looked(DisplayId(it))) }
         lastHoveredId = hoveredId
     }
 
     private fun checkVersionAndSendPacket() {
-        DreamServices.registry.getOrNull<CapabilityNegotiationService>()?.advertise()
+        DreamServices.registry.getOrNull(ClientServices.CAPABILITIES)?.advertise()
     }
 }

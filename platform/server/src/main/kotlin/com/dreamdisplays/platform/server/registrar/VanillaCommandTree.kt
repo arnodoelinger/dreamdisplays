@@ -1,12 +1,13 @@
 package com.dreamdisplays.platform.server.registrar
 
 import com.dreamdisplays.platform.server.ModLoaderOnly
-import com.dreamdisplays.platform.server.PermissionsSection
+import com.dreamdisplays.core.server.config.PermissionsSection
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.commands.brigadier.answeredByServer
 import com.dreamdisplays.platform.server.commands.brigadier.argument
 import com.dreamdisplays.platform.server.commands.brigadier.executesCommand
 import com.dreamdisplays.platform.server.commands.brigadier.literal
+import com.dreamdisplays.core.server.commands.ListFilter
 import com.dreamdisplays.platform.server.commands.subcommands.*
 import com.dreamdisplays.platform.server.commands.suggest.DisplaySuggestions
 import com.dreamdisplays.platform.server.commands.suggest.Suggestion

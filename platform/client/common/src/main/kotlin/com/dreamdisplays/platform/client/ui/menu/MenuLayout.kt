@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.ui.menu
 
-import com.dreamdisplays.platform.client.ui.kit.UiRect
+import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.widgets.SuggestionsPanel
 import kotlin.math.max

@@ -1,7 +1,7 @@
 //? if <1.20.5 {
 package com.dreamdisplays.platform.client.net.compat
 
-import com.dreamdisplays.platform.client.net.LegacyProbe
+import com.dreamdisplays.platform.client.net.legacy.LegacyProbe
 import com.dreamdisplays.platform.client.net.ProxyPayload
 import com.dreamdisplays.platform.client.net.V2Payload
 import io.netty.buffer.Unpooled

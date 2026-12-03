@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.ui.kit
 
+import com.dreamdisplays.core.ui.UiRect
+
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 //? if >=26 {
 import net.minecraft.client.gui.GuiGraphicsExtractor

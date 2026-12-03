@@ -1,14 +1,13 @@
 package com.dreamdisplays.platform.client.managers
 
+import com.dreamdisplays.platform.client.runtime.ClientServices
+
 import com.dreamdisplays.api.display.model.property.DisplayId
-import com.dreamdisplays.core.services.DisplaySystem
-import com.dreamdisplays.core.runtime.getOrNull
 import com.dreamdisplays.core.protocol.common.packets.*
-import com.dreamdisplays.core.services.DisplayStorage
+import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.Mod
-import com.dreamdisplays.platform.client.capabilities.CapabilityNegotiationService
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 //? if >=1.20.5 {
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
@@ -67,7 +66,7 @@ object ClientPacketManager {
         ClientStateManager.isPremium = packet.isPremium
         ClientStateManager.isAdmin = packet.isAdmin
         ClientStateManager.isReportingEnabled = packet.isReportingEnabled
-        DreamServices.registry.getOrNull<CapabilityNegotiationService>()
+        DreamServices.registry.getOrNull(ClientServices.CAPABILITIES)
             ?.onServerCapabilities(packet)
         Initializer.sendPacket(SetDisplaysEnabled(ClientStateManager.displaysEnabled))
     }
@@ -89,7 +88,7 @@ object ClientPacketManager {
         packet.ids.forEach { uuid ->
             DisplayRegistry.screens[uuid]?.let { DisplayRegistry.unregisterScreen(it) }
             DisplayRegistry.unloadedScreens.remove(uuid)
-            DreamServices.registry.getOrNull<DisplaySystem>()?.removeDisplay(DisplayId(uuid))
+            DreamServices.registry.getOrNull(ClientServices.DISPLAY_SYSTEM)?.removeDisplay(DisplayId(uuid))
             DisplayStorage.removeDisplay(uuid)
         }
     }

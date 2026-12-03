@@ -7,8 +7,8 @@ import com.dreamdisplays.core.render.TextureUploadPath
 import com.dreamdisplays.core.protocol.common.packets.ClientHello
 import com.dreamdisplays.media.player.nativebridge.NativeMedia
 import com.dreamdisplays.media.player.process.HwAccelBackend
-import com.dreamdisplays.platform.client.managers.WarmParkPolicy
-import com.dreamdisplays.platform.client.render.AsyncTextureUploader
+import com.dreamdisplays.platform.client.managers.ClientWarmPark
+import com.dreamdisplays.core.capabilities.ClientCapabilityDetector
 import com.dreamdisplays.platform.client.render.RenderBackendCompat
 import com.dreamdisplays.platform.client.render.ShaderPackCompat
 import com.dreamdisplays.platform.client.ui.VideoPopoutWindow
@@ -24,6 +24,8 @@ private const val PROBING = "probing"
  */
 object MinecraftClientCapabilityDetector : ClientCapabilityDetector {
     override val maxTextureSize: Int = 8192
+
+    override val probesFinished: Boolean get() = NativeMedia.probesFinished
 
     override val supportsPopout: Boolean get() = VideoPopoutWindow.isAvailable
 
@@ -67,7 +69,7 @@ object MinecraftClientCapabilityDetector : ClientCapabilityDetector {
             systemRamMb = memory.systemRamMb,
             maxJvmMemoryMb = memory.maxJvmMemoryMb,
             dedicatedVramMb = memory.dedicatedVramMb,
-            warmDisplayLimit = WarmParkPolicy.maxFullWarmDisplays,
+            warmDisplayLimit = ClientWarmPark.policy.maxFullWarmDisplays,
             timeZoneOffsetMinutes = safeInt { ZoneId.systemDefault().rules.getOffset(Instant.now()).totalSeconds / 60 },
         )
     }

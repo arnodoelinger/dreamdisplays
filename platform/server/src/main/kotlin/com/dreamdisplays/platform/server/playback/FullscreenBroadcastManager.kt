@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.server.playback
 
+import com.dreamdisplays.platform.server.storage.ServerStores
+
 import com.dreamdisplays.api.media.source.MediaSource
 import com.dreamdisplays.shared.playback.FullscreenAckAction
 import com.dreamdisplays.shared.playback.FullscreenMode
@@ -11,7 +13,6 @@ import com.dreamdisplays.core.protocol.common.packets.FullscreenState
 import com.dreamdisplays.core.protocol.common.toSync
 import com.dreamdisplays.platform.server.datatypes.display.DisplayData
 import com.dreamdisplays.platform.server.managers.DisplayManager
-import com.dreamdisplays.platform.server.storage.FullscreenSessionStore
 import org.slf4j.LoggerFactory
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -263,7 +264,7 @@ object FullscreenBroadcastManager {
 
     /** Restores persisted (non-transient) sessions from disk; call once worlds/displays are loaded. */
     fun restore() {
-        val records = FullscreenSessionStore.load()
+        val records = ServerStores.fullscreen.load()
         if (records.isEmpty()) return
         var restored = 0
         for (record in records) {
@@ -330,7 +331,7 @@ object FullscreenBroadcastManager {
                 radiusBlocks = session.radius?.blocks ?: 0.0,
             )
         }
-        FullscreenSessionStore.save(records)
+        ServerStores.fullscreen.save(records)
     }
 
     private fun isTargeted(session: Session, playerId: UUID): Boolean {

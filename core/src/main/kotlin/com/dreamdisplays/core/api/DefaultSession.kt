@@ -6,8 +6,8 @@ import com.dreamdisplays.api.Session
 import com.dreamdisplays.api.display.event.Events
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.core.display.DisplaySpace
-import com.dreamdisplays.core.services.DisplayService
-import com.dreamdisplays.core.services.PlaybackService
+import com.dreamdisplays.core.display.DisplayService
+import com.dreamdisplays.core.playback.PlaybackService
 
 /** Owner of subscriptions: closing it closes everything it owns, in reverse order. */
 internal class DefaultSession(

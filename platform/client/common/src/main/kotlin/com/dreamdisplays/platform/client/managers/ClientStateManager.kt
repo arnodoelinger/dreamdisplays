@@ -1,24 +1,24 @@
 package com.dreamdisplays.platform.client.managers
 
 import com.dreamdisplays.platform.client.Config
-import com.dreamdisplays.platform.client.core.ClientMutableState
+import com.dreamdisplays.platform.client.Initializer
 
 /**
  * Central client state shared by UI, playback, packet handlers, and render hooks.
  */
-object ClientStateManager : ClientMutableState {
+object ClientStateManager {
     /** The active client [Config]. */
-    val config: Config get() = ClientStartupManager.config
+    val config: Config get() = Initializer.config
 
-    override var isOnScreen: Boolean = false
+    var isOnScreen: Boolean = false
 
-    override var displaysEnabled: Boolean = true
+    var displaysEnabled: Boolean = true
 
-    override var isPremium: Boolean = false
+    var isPremium: Boolean = false
 
-    override var isAdmin: Boolean = false
+    var isAdmin: Boolean = false
 
-    override var isReportingEnabled: Boolean = true
+    var isReportingEnabled: Boolean = true
 
-    override var connectedServerId: String? = null
+    var connectedServerId: String? = null
 }

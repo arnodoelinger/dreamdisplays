@@ -2,13 +2,8 @@ package com.dreamdisplays.core.runtime
 
 /** `Dream Displays`' assembler. */
 interface DreamDisplaysRuntime : AutoCloseable {
-    /** Registry of services shared by all modules. */
     val services: ServiceRegistry
-
-    /** Registered module IDs in registration order. */
     val registeredModuleIds: Set<String>
-
-    /** Installed module IDs in install order. */
     val installedModuleIds: Set<String>
 
     /**

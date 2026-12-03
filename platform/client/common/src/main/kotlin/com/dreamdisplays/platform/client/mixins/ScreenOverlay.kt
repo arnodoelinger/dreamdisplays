@@ -1,8 +1,8 @@
 package com.dreamdisplays.platform.client.mixins
 
-import com.dreamdisplays.core.runtime.getOrNull
-import com.dreamdisplays.platform.client.core.DreamServices
-import com.dreamdisplays.platform.client.overlay.OverlayManager
+import com.dreamdisplays.platform.client.runtime.ClientServices
+
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
 import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
 import com.dreamdisplays.platform.client.input.MouseButtons
@@ -113,7 +113,7 @@ open class ScreenOverlay {
             //?}
             FullscreenOverlayManager.renderAll(mc, graphics, partialTick)
         }
-        val overlays = DreamServices.registry.getOrNull<OverlayManager>() ?: return
+        val overlays = DreamServices.registry.getOrNull(ClientServices.OVERLAYS) ?: return
         if (overlays.isEmpty) return
         val leftPressed = MouseButtons.hardwareLeftDown()
         //? if >=1.21.11 {

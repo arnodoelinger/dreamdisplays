@@ -1,13 +1,15 @@
 package com.dreamdisplays.platform.client.managers
 
+import com.dreamdisplays.core.overlay.PipCorner
+
+import com.dreamdisplays.platform.client.runtime.ClientServices
+
 import com.dreamdisplays.api.media.model.FramePixelFormat
 import com.dreamdisplays.shared.playback.FullscreenMode
-import com.dreamdisplays.core.runtime.getOrNull
 import com.dreamdisplays.media.player.MediaPlayer
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.popout.PopoutEvent
-import com.dreamdisplays.platform.client.popout.PopoutManager
+import com.dreamdisplays.core.popout.PopoutEvent
 import com.dreamdisplays.platform.client.render.toUploadFormat
 import com.dreamdisplays.platform.client.ui.*
 import org.slf4j.LoggerFactory
@@ -206,6 +208,6 @@ class DisplayPopoutManager(
     }
 
     private fun emit(event: PopoutEvent) {
-        DreamServices.registry.getOrNull<PopoutManager>()?.emit(event)
+        DreamServices.registry.getOrNull(ClientServices.POPOUTS)?.emit(event)
     }
 }

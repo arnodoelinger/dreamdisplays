@@ -1,5 +1,8 @@
 package com.dreamdisplays.platform.client.ui.menu
 
+import com.dreamdisplays.core.ui.UiRect
+
+import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.utils.buttonClickSound
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText

@@ -83,7 +83,6 @@ data class SetVideo(
 data class SetLocked(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
     @ProtoNumber(2) val locked: Boolean = true,
-    /** Wire ordinal of the requested `DisplayAccess`, or `-1` from a client that only knows [locked]. */
     @ProtoNumber(3) val access: Int = -1,
 ) : DreamPacket
 

@@ -77,6 +77,6 @@ if (usesLegacyForge) {
 
 kotlin {
     compilerOptions {
-        freeCompilerArgs.addAll("-jvm-default=enable")
+        freeCompilerArgs.addAll("-jvm-default=enable", "-Xcompanion-blocks")
     }
 }

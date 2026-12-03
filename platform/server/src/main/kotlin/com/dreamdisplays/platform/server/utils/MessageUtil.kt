@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.server.utils
 
+import com.dreamdisplays.core.server.utils.ServerMessage
+
 import com.dreamdisplays.platform.client.utils.literalText
 import com.dreamdisplays.platform.client.utils.translatableText
 import com.dreamdisplays.platform.client.utils.emptyText

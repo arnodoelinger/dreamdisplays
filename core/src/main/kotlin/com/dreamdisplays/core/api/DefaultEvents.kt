@@ -4,15 +4,10 @@ import com.dreamdisplays.api.DisplayLifecycle
 import com.dreamdisplays.api.display.event.DisplayEvent
 import com.dreamdisplays.api.display.event.DisplayEvents
 import com.dreamdisplays.api.display.model.property.DisplayId
-import com.dreamdisplays.core.services.DisplayService
+import com.dreamdisplays.core.display.DisplayService
 import java.util.function.Consumer
 
-/**
- * [DisplayEvents] over the display service.
- *
- * With a [displayId] it hears only that display and ends when it is removed; with an [owner]
- * every subscription ends with the session.
- */
+/** [DisplayEvents] over the display service. */
 internal class DefaultEvents(
     private val displayService: DisplayService,
     private val owner: DefaultSession?,
@@ -25,8 +20,7 @@ internal class DefaultEvents(
             if (type.isInstance(event)) listener.accept(type.cast(event))
             if (displayId != null && event is DisplayEvent.Removed) subscription.close()
         }
-        subscription = Subscription { upstream.close() }
-        owner?.own(subscription)
+        subscription = owner.adopt(upstream)
         return subscription
     }
 

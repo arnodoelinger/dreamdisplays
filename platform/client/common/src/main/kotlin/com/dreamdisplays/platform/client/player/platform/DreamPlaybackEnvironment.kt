@@ -1,16 +1,17 @@
 package com.dreamdisplays.platform.client.player.platform
 
-import com.dreamdisplays.core.services.keys.MediaServices
+import com.dreamdisplays.platform.client.runtime.ClientServices
+
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.player.*
 import com.dreamdisplays.api.media.source.MediaResolverRegistry
 import com.dreamdisplays.api.media.stream.StreamSelector
-import com.dreamdisplays.core.runtime.get
 import com.dreamdisplays.media.player.MediaPlayer
 import com.dreamdisplays.media.source.direct.DirectStreamResolver
 import com.dreamdisplays.media.source.platform.Platforms
 import com.dreamdisplays.media.source.youtube.NewPipeResolver
 import com.dreamdisplays.media.source.youtube.YtDlp
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.managers.ClientStateManager
 import com.dreamdisplays.platform.client.render.DisplayYuvRenderTypes
 import com.dreamdisplays.platform.client.render.GpuFrameUploader
@@ -44,7 +45,7 @@ object DreamPlaybackEnvironment : PlaybackEnvironment {
         DirectStreamResolver.invalidate(url)
     }
 
-    override fun resolverChain(): MediaResolverRegistry = DreamServices.registry.get(MediaServices.RESOLVER_REGISTRY)
+    override fun resolverChain(): MediaResolverRegistry = DreamServices.registry.get(CoreServices.RESOLVER_REGISTRY)
 
-    override fun streamSelector(): StreamSelector = DreamServices.registry.get<StreamSelector>()
+    override fun streamSelector(): StreamSelector = DreamServices.registry.get(ClientServices.STREAM_SELECTOR)
 }

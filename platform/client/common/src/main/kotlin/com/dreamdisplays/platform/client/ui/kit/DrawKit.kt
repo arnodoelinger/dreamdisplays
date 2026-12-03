@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.ui.kit
 
+import com.dreamdisplays.core.ui.UiRect
+
 //? if <1.20.2 {
 import com.dreamdisplays.platform.client.ui.blitSprite
 //?}

@@ -1,17 +1,18 @@
 //? if <1.19 {
 package com.dreamdisplays.platform.client
 
-import com.dreamdisplays.core.runtime.getOrNull
-import com.dreamdisplays.core.services.keys.PlatformServices
-import com.dreamdisplays.platform.client.core.DreamServices
+import com.dreamdisplays.platform.client.runtime.ClientServices
+
+import com.dreamdisplays.core.runtime.CoreServices
+import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.input.DisplayMenuInputHandler
 import com.dreamdisplays.platform.client.input.MouseButtons
 import com.dreamdisplays.platform.client.managers.ClientStateManager
 import com.dreamdisplays.platform.client.net.compat.CompatPayloads
 import com.dreamdisplays.platform.client.net.compat.CustomPacketPayload
-import com.dreamdisplays.platform.client.overlay.CrosshairPolicy
-import com.dreamdisplays.platform.client.overlay.OverlayManager
+import com.dreamdisplays.core.overlay.CrosshairPolicy
+import com.dreamdisplays.core.overlay.OverlayManager
 import com.dreamdisplays.platform.client.platform.ForgePlatformIntegrationProvider
 import com.dreamdisplays.platform.client.render.ScreenRenderer
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
@@ -54,7 +55,7 @@ object Client : Mod {
             }
         }
 
-        DreamServices.registry.register(PlatformServices.PLATFORM, ForgePlatformIntegrationProvider.create())
+        DreamServices.registry.register(CoreServices.PLATFORM, ForgePlatformIntegrationProvider.create())
         Initializer.onModInit(this)
 
         MinecraftForge.EVENT_BUS.register(this)
@@ -119,7 +120,7 @@ object Client : Mod {
     fun onRenderOverlay(event: RenderGameOverlayEvent.PreLayer) {
         val overlay = event.overlay
         if (overlay === ForgeIngameGui.CROSSHAIR_ELEMENT) {
-            val suppress = DreamServices.registry.getOrNull<CrosshairPolicy>()
+            val suppress = DreamServices.registry.getOrNull(ClientServices.CROSSHAIR)
                 ?.shouldSuppressCrosshair()
                 ?: ClientStateManager.isOnScreen
             if (suppress) event.isCanceled = true
@@ -147,7 +148,7 @@ object Client : Mod {
         ) {
             FullscreenOverlayManager.renderAll(mc, graphics, event.partialTicks)
         }
-        val overlays = DreamServices.registry.getOrNull<OverlayManager>() ?: return
+        val overlays = DreamServices.registry.getOrNull(ClientServices.OVERLAYS) ?: return
         if (overlays.isEmpty) return
         overlays.renderAll(
             MinecraftOverlayRenderContext(

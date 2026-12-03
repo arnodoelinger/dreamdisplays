@@ -3,17 +3,12 @@ package com.dreamdisplays.platform.client.utils
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 
-/**
- * Utilities for accessing and setting the current Minecraft screen.
- */
+/** Utilities for accessing and setting the current Minecraft screen. */
 object MinecraftScreenUtil {
     //? if >=26 {
-    // NeoForge 26.1.x keeps mc.screen as a public field; Fabric 26.2+ moved it to mc.gui.screen().
-    // Detect once at startup to avoid per-frame exception overhead.
     private val getScreen: (Minecraft) -> Screen?
     private val setScreenFn: (Minecraft, Screen?) -> Unit
 
-    /** Initialize the screen getter and setter. */
     init {
         val screenField = try {
             Minecraft::class.java.getField("screen")
@@ -35,7 +30,11 @@ object MinecraftScreenUtil {
     //?} else
     /**/
 
-    /** Get the current screen, or null if none. */
+    private val TRANSIENT_LOADING_SCREENS = setOf(
+        "LevelLoadingScreen", "ReceivingLevelScreen", "GenericMessageScreen", "GenericWaitingScreen",
+    )
+
+    /** Get the current screen, or `null` if none. */
     fun currentScreen(mc: Minecraft): Screen? {
         //? if >=26 {
         return getScreen(mc)
@@ -43,7 +42,7 @@ object MinecraftScreenUtil {
         /*return mc.screen*/
     }
 
-    /** Set the current screen, or null to close the current screen. */
+    /** Set the current screen, or `null` to close the current screen. */
     fun setScreen(mc: Minecraft, screen: Screen?) {
         //? if >=26 {
         setScreenFn(mc, screen)
@@ -51,11 +50,10 @@ object MinecraftScreenUtil {
         /*mc.setScreen(screen)*/
     }
 
-    private val TRANSIENT_LOADING_SCREENS = setOf(
-        "LevelLoadingScreen", "ReceivingLevelScreen", "GenericMessageScreen", "GenericWaitingScreen",
-    )
-
-    /** True for a blocking status screen our fullscreen / PiP overlays should render above instead of underneath, unlike a real menu. */
+    /**
+     * `true` for a blocking status screen our fullscreen / PiP overlays should render
+     * above instead of underneath, unlike a real menu.
+     */
     fun isTransientLoadingScreen(screen: Screen?): Boolean =
         screen != null && screen.javaClass.simpleName in TRANSIENT_LOADING_SCREENS
 }

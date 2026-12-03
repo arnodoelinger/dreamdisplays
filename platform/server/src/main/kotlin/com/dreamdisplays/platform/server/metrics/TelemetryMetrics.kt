@@ -4,8 +4,8 @@ import com.dreamdisplays.shared.protocol.ProtocolVersion
 import com.dreamdisplays.core.protocol.common.packets.ClientHello
 import com.dreamdisplays.platform.server.PaperServer
 import com.dreamdisplays.platform.server.managers.DisplayManager
-import com.dreamdisplays.platform.server.storage.StorageBackend
-import com.dreamdisplays.platform.server.utils.net.V2PlayerTracker
+import com.dreamdisplays.core.server.storage.StorageBackend
+import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import org.bstats.bukkit.Metrics
 import org.bstats.charts.AdvancedPie
