@@ -1,41 +1,35 @@
+@file:OptIn(Experimental::class)
+
 package com.dreamdisplays.platform.client.displays
 
-import com.dreamdisplays.platform.client.storage.ClientStores
-
-import com.dreamdisplays.core.runtime.CoreServices
+import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.source.MediaSource
 import com.dreamdisplays.api.playback.model.PlaybackMode
+import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.core.protocol.common.packets.ReportDuration
 import com.dreamdisplays.media.player.MediaPlayer
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.player.platform.DisplayPlaybackHost
 import com.dreamdisplays.platform.client.player.platform.DreamPlaybackEnvironment
+import com.dreamdisplays.platform.client.storage.ClientStores
 import kotlinx.atomicfu.atomic
 import net.minecraft.client.Minecraft
 
-/**
- * Owns the media / player lifecycle for a single [DisplayScreen]: swapping in a fresh [MediaPlayer] on
- * URL change, generation-guarding async init callbacks against stale players, applying the screen's
- * saved state on start, and teardown.
- */
+/** Owns the media / player lifecycle for a single [DisplayScreen]. */
 internal class DisplayMediaController(private val screen: DisplayScreen) {
     private val generation = atomic(0L)
 
-    /** The active media player, or null between videos and after [shutdown]. */
     @Volatile
     var player: MediaPlayer? = null; private set
 
-    /** True once [start] has applied the screen's initial state to the current player. */
     var videoStarted: Boolean = false; private set
 
-    /** Current player generation; bumped on every swap so stale async callbacks can be detected. */
     val generationNow: Long get() = generation.value
 
     /**
-     * Stops any current player, creates a fresh [MediaPlayer] for [videoUrl], wires the texture and
-     * popout sinks, and defers [start] until the player reports initialized. When
-     * [preservePausedState] is true the screen's current paused state is reapplied after start.
+     * Loads a new video into the screen, tearing down any existing player and
+     * invalidating any pending callbacks.
      */
     fun load(videoUrl: String, lang: String, preservePausedState: Boolean) {
         if (videoUrl == "") return
@@ -61,7 +55,7 @@ internal class DisplayMediaController(private val screen: DisplayScreen) {
         player = newPlayer
         screen.timelineFollower.onPlayerCreated()
         // Set the effective volume (incl. distance) now, before the bridge prelude (which starts at
-        // construction) becomes audible — otherwise its first moment plays at the un-attenuated level.
+        // construction) becomes audible. Otherwise, its first moment plays at the un-attenuated level.
         screen.primeNewPlayerVolume(newPlayer)
         screen.prepareTextureDimensions()
 
@@ -79,14 +73,18 @@ internal class DisplayMediaController(private val screen: DisplayScreen) {
         Minecraft.getInstance().execute { screen.reloadTexture() }
     }
 
-    /** Applies volume, brightness, and paused state to the player, then seeks to the saved position. */
+    /**
+     * Applies volume, brightness, and paused state to the player,
+     * then seeks to the saved position.
+     */
     fun start() {
         val mp = player ?: return
         videoStarted = true
         (screen.videoUrl?.let(MediaSource::from) as? MediaSource.YouTube)?.let { ClientStores.watched.markWatched(it.videoId) }
         screen.applyEffectiveVolume()
         mp.setBrightness(screen.brightness)
-        // The distance / size steps may have moved while the stream resolved; a no-op when they didn't.
+        // The distance / size steps may have moved while the stream resolved;
+        // a no-op when they didn't.
         screen.reloadQuality()
         if (screen.paused) mp.pause() else {
             mp.play()
@@ -98,12 +96,16 @@ internal class DisplayMediaController(private val screen: DisplayScreen) {
         DisplayRegistry.recordScreen(screen)
     }
 
-    private fun reportDurationIfNeeded() {
-        val mode = screen.effectiveMode
-        if (mode != PlaybackMode.SYNCED && mode != PlaybackMode.BROADCAST) return
-        val durationNanos = screen.mediaPlayerDurationNanos
-        if (durationNanos <= 0L) return // 0 for live streams and any not-yet-resolved case.
-        Initializer.sendPacket(ReportDuration(screen.uuid, durationNanos / 1_000_000L))
+    /**
+     * Detaches the current player and invalidates pending callbacks,
+     * returns it for final teardown.
+     */
+    fun shutdown(): MediaPlayer? {
+        generation.incrementAndGet()
+        videoStarted = false
+        val current = player
+        player = null
+        return current
     }
 
     /** Runs [action] once the current player is initialized; guards against stale generations. */
@@ -119,12 +121,11 @@ internal class DisplayMediaController(private val screen: DisplayScreen) {
         }
     }
 
-    /** Detaches the current player and invalidates pending callbacks; returns it for final teardown. */
-    fun shutdown(): MediaPlayer? {
-        generation.incrementAndGet()
-        videoStarted = false
-        val current = player
-        player = null
-        return current
+    private fun reportDurationIfNeeded() {
+        val mode = screen.effectiveMode
+        if (mode != PlaybackMode.SYNCED && mode != PlaybackMode.BROADCAST) return
+        val durationNanos = screen.mediaPlayerDurationNanos
+        if (durationNanos <= 0L) return // 0 for live streams and any not-yet-resolved case
+        Initializer.sendPacket(ReportDuration(screen.uuid, durationNanos / 1_000_000L))
     }
 }

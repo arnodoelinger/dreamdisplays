@@ -43,7 +43,6 @@ class MinecraftDisplayCommands : DisplayExecutor {
         return screen.toDisplay()
     }
 
-    @Deprecated("Scheduled for removal in 2.0.0")
     override fun setAccess(id: DisplayId, access: DisplayAccess): DisplayInfo? {
         val screen = DisplayRegistry.screens[id.uuid] ?: return null
         screen.access = access

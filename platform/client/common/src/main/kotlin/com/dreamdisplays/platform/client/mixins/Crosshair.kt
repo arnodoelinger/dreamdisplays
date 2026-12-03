@@ -25,7 +25,10 @@ import org.spongepowered.asm.mixin.injection.At
 import org.spongepowered.asm.mixin.injection.Inject
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 
-/** Mixin that suppresses crosshair rendering while the player is looking at a display screen. */
+/**
+ * Mixin that suppresses crosshair rendering while the player is looking
+ * at a display screen.
+ */
 @Suppress("NonJavaMixin")
 @Pseudo
 //? if >=26.2 {

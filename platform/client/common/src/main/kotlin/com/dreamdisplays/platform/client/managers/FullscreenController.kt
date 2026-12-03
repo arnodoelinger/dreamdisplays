@@ -19,14 +19,17 @@ import java.util.concurrent.ConcurrentHashMap
  */
 object FullscreenController {
     private val logger = LoggerFactory.getLogger(javaClass)
+    private val pending = ConcurrentHashMap<UUID, Pending>()
+
     private const val PENDING_TIMEOUT_MS = 5_000L
     private const val READY_GRACE_MS = 3_000L
 
     private class Pending(val state: FullscreenState, val queuedAtMs: Long, var deadlineMs: Long = 0L)
 
-    private val pending = ConcurrentHashMap<UUID, Pending>()
-
-    /** Applies [state]: opens the fullscreen overlay when active, tears it down otherwise. */
+    /**
+     * Applies [state]: opens the fullscreen overlay when active,
+     * tears it down otherwise.
+     */
     fun handle(state: FullscreenState) {
         if (!state.active) {
             pending.remove(state.displayId)
@@ -44,7 +47,12 @@ object FullscreenController {
         apply(screen, state)
     }
 
-    /** Retries pending states whose display has since loaded, and gives up on ones that timed out. Called once per client tick. */
+    /**
+     * Retries pending states whose display has since loaded, and gives up
+     * on ones that timed out.
+     *
+     * Called once per client tick.
+     */
     fun onClientTick() {
         if (pending.isEmpty()) return
         val ready = isClientReady()
@@ -69,6 +77,11 @@ object FullscreenController {
         }
     }
 
+    /** Drops pending state on disconnect. */
+    fun reset() {
+        pending.clear()
+    }
+
     private fun isClientReady(): Boolean = runCatching {
         val mc = Minecraft.getInstance()
         val player = mc.player ?: return@runCatching false
@@ -89,10 +102,5 @@ object FullscreenController {
         if (state.minimized) screen.minimizeFullscreenToPip()
         val action = if (state.minimized) FullscreenAckAction.MINIMIZED else FullscreenAckAction.SHOWN
         ProtocolRouter.send(FullscreenAck(state.sessionId, action.wire))
-    }
-
-    /** Drops pending state on disconnect. */
-    fun reset() {
-        pending.clear()
     }
 }

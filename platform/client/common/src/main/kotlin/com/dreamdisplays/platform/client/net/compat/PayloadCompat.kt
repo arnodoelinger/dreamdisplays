@@ -15,7 +15,6 @@ typealias RegistryFriendlyByteBuf = FriendlyByteBuf
 interface CustomPacketPayload {
     fun type(): Type<out CustomPacketPayload>
 
-    /** Channel a payload travels on. */
     class Type<T : CustomPacketPayload>(private val id: ResourceLocation) {
         fun id(): ResourceLocation = id
     }
@@ -36,7 +35,10 @@ interface StreamCodec<B, V> {
     }
 }
 
-/** Every `Dream Displays` payload's codec by channel, for loaders that put raw channel bytes on the wire. */
+/**
+ * Every `Dream Displays` payload's codec by channel, for loaders that
+ * put raw channel bytes on the wire.
+ */
 object CompatPayloads {
     @Suppress("UNCHECKED_CAST")
     private val codecs: Map<ResourceLocation, StreamCodec<FriendlyByteBuf, CustomPacketPayload>> = mapOf(
@@ -46,7 +48,6 @@ object CompatPayloads {
         LegacyProbe.Premium.PACKET_ID.id() to LegacyProbe.Premium.PACKET_CODEC,
     ).mapValues { (_, codec) -> codec as StreamCodec<FriendlyByteBuf, CustomPacketPayload> }
 
-    /** Serializes [payload] with the codec of its channel. */
     fun encode(payload: CustomPacketPayload): FriendlyByteBuf {
         val codec = codecs[payload.type().id()] ?: error("No channel codec for ${payload.type().id()}.")
         return FriendlyByteBuf(Unpooled.buffer()).also { codec.encode(it, payload) }

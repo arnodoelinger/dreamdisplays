@@ -1,8 +1,10 @@
+@file:OptIn(Experimental::class)
+
 package com.dreamdisplays.platform.client.displays
 
+import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.platform.client.runtime.ClientServices
 
-import com.dreamdisplays.api.display.event.DisplayEvent
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.core.display.DisplaySystem
@@ -15,20 +17,18 @@ import com.dreamdisplays.platform.client.render.ConformingWorldMesh
 import com.dreamdisplays.platform.client.storage.ClientStores
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CopyOnWriteArrayList
 
-/** Central registry of all live [DisplayScreen]s and the event bus for their lifecycle changes. */
+/** Central registry of all live [DisplayScreen]. */
 object DisplayRegistry {
-    /** Screens registered by the application. */
-    val screens = ConcurrentHashMap<UUID, DisplayScreen>()
+    private val displaySystem: DisplaySystem? get() = DreamServices.registry.getOrNull(ClientServices.DISPLAY_SYSTEM)
+    private val awaitingReconfirm = ConcurrentHashMap<UUID, Long>()
 
-    /** Screens unregistered by the application, but still in memory. */
+    private const val RECONFIRM_GRACE_MS = 12_000L
+
+    val screens = ConcurrentHashMap<UUID, DisplayScreen>()
     val unloadedScreens = ConcurrentHashMap<UUID, DisplayData>()
 
-    private val eventListeners = CopyOnWriteArrayList<(DisplayEvent) -> Unit>()
-    private val displaySystem: DisplaySystem? get() = DreamServices.registry.getOrNull(ClientServices.DISPLAY_SYSTEM)
-
-    /** Returns a snapshot of all currently registered screens. */
+    /** @return a snapshot of all currently registered screens. */
     fun getScreens(): Collection<DisplayScreen> = screens.values
 
     /**
@@ -37,13 +37,11 @@ object DisplayRegistry {
      */
     fun storedDisplay(uuid: UUID): StoredDisplay? = screens[uuid]?.stored ?: unloadedScreens[uuid]?.toStoredDisplay()
 
-    /** Snapshot of screens currently parked fully warm, used by the adaptive warm-park budget. */
+    /**
+     * Snapshot of screens currently parked fully warm,
+     * used by the adaptive warm-park budget.
+     */
     fun dormantScreens(): List<DisplayScreen> = screens.values.filter { it.isDormant }
-
-    /** Dispatches [event] to all registered listeners. */
-    fun emit(event: DisplayEvent) {
-        displaySystem?.publish(event) ?: eventListeners.forEach { it(event) }
-    }
 
     /** Publishes the current screen snapshot into the application display system. */
     fun recordScreen(displayScreen: DisplayScreen) {
@@ -76,7 +74,10 @@ object DisplayRegistry {
         DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.registerSource(displayScreen.uuid)
     }
 
-    /** Unregisters a display; caches world-anchored ones for distance-triggered re-load. */
+    /**
+     * Unregisters a display; caches world-anchored ones for distance-triggered
+     * re-load.
+     */
     fun unregisterScreen(displayScreen: DisplayScreen) {
         ConformingWorldMesh.forget(displayScreen.uuid)
         if (displayScreen.virtual) {
@@ -101,14 +102,7 @@ object DisplayRegistry {
         displaySystem?.clearDisplays()
     }
 
-    private const val RECONFIRM_GRACE_MS = 12_000L
-    private val awaitingReconfirm = ConcurrentHashMap<UUID, Long>()
-
-    /**
-     * Level-change teardown: world-anchored displays go immediately, popout-active ones held for reconfirm grace.
-     * [newBackend] (a proxy moved the player to another server) also forgets the distance-restore cache, whose
-     * entries belong to the previous server and would otherwise reappear at the same coordinates on this one.
-     */
+    /** Level-change teardown. */
     fun unloadAllForServerSwitch(newBackend: Boolean) {
         val now = System.currentTimeMillis()
         val carried = mutableSetOf<UUID>()
@@ -126,12 +120,19 @@ object DisplayRegistry {
         awaitingReconfirm.keys.retainAll(carried)
     }
 
-    /** The new server re-announced [displayId]; it is no longer provisional. */
+    /**
+     * Marks a display as having been re-confirmed by the new server,
+     * so it will not be unregistered after the grace period.
+     */
     fun markReconfirmed(displayId: UUID) {
         awaitingReconfirm.remove(displayId)
     }
 
-    /** Drops carried-over displays the new server never re-announced. Called once per client tick. */
+    /**
+     * Drops carried-over displays the new server never re-announced.
+     *
+     * Called once per client tick.
+     */
     fun tickReconfirm() {
         if (awaitingReconfirm.isEmpty()) return
         val now = System.currentTimeMillis()
@@ -148,7 +149,10 @@ object DisplayRegistry {
         ClientStores.settings.setSavedTimeNanos(displayScreen.uuid, displayScreen.currentTimeNanos)
     }
 
-    /** Restores the display snapshot cached for [serverId] (e.g. saved timecodes) from a prior session. */
+    /**
+     * Restores the display snapshot cached for [serverId] (e.g. saved timecodes)
+     * from a prior session.
+     */
     fun loadScreensForServer(serverId: String) {
         DisplayStorage.load(serverId, DisplayStorage.snapshot(serverId))
     }

@@ -8,8 +8,10 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
 /**
- * Client [PlatformScheduler]. Main-thread work goes through [Minecraft]'s task queue; async and timed work runs on a
- * dedicated [ScheduledExecutorService].
+ * Client [PlatformScheduler].
+ *
+ * Main-thread work goes through [Minecraft]'s task queue;
+ * async and timed work runs on a dedicated [ScheduledExecutorService].
  */
 object MinecraftClientScheduler : PlatformScheduler {
 

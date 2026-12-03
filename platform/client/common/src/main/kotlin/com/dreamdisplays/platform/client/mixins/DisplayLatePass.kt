@@ -12,7 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 
 /**
  * Draws the displays once the level pass is over, past every shader-pack program and composite
- * stage, while the main render target still carries the world depth buffer. See [UnshadedDisplayPass].
+ * stage, while the main render target still carries the world depth buffer.
+ *
+ * @see [UnshadedDisplayPass]
  */
 @Suppress("NonJavaMixin")
 @Mixin(GameRenderer::class)

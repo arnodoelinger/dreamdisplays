@@ -13,12 +13,20 @@ internal class ScreenTimelineTarget(private val screen: DisplayScreen) : Timelin
     override val mediaPlayerDurationNanos: Long get() = screen.mediaPlayerDurationNanos
 
     override fun markInitialTimelineReady() = screen.markInitialTimelineReady()
+
     override fun primeTimelineStart(positionNanos: Long) = screen.primeTimelineStart(positionNanos)
+
     override fun beginPlaybackPaused(desiredPaused: Boolean) = screen.beginPlaybackPaused(desiredPaused)
+
     override fun applyServerPaused(paused: Boolean) = screen.applyServerPaused(paused)
+
     override fun waitForMFInit(action: () -> Unit) = screen.waitForMFInit(action)
+
     override fun isClockRunning(): Boolean = screen.isClockRunning()
+
     override fun canSeek(): Boolean = screen.canSeek()
+
     override fun seekVideoTo(nanos: Long) = screen.seekVideoTo(nanos)
+
     override fun clearRenderedFrameForTimeline() = screen.clearRenderedFrameForTimeline()
 }

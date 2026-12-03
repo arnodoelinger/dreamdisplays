@@ -21,9 +21,9 @@ import org.slf4j.LoggerFactory
  */
 object ClientPacketManager {
     private val logger = LoggerFactory.getLogger(javaClass)
+
     private lateinit var mod: Mod
 
-    /** The latest applied [ServerHello]. */
     @Volatile
     var serverSnapshot: ServerHello = ServerHello(); private set
 
@@ -37,7 +37,7 @@ object ClientPacketManager {
         mod.sendPacket(packet)
     }
 
-    /** Applies an incoming packet to the client state; non-client-bound packets are ignored. */
+    /** Applies an incoming packet to the client state. */
     fun handle(packet: DreamPacket) {
         when (packet) {
             is ServerHello -> applyServerHello(packet)
@@ -59,6 +59,12 @@ object ClientPacketManager {
             is ClearCache -> handleClearCache(packet)
             else -> logger.debug("Ignoring non-client-bound packet {}.", packet::class.simpleName)
         }
+    }
+
+    /** Resets per-server negotiation state on disconnect. */
+    fun reset() {
+        serverSnapshot = ServerHello()
+        FullscreenController.reset()
     }
 
     private fun applyServerHello(packet: ServerHello) {
@@ -91,11 +97,5 @@ object ClientPacketManager {
             DreamServices.registry.getOrNull(ClientServices.DISPLAY_SYSTEM)?.removeDisplay(DisplayId(uuid))
             DisplayStorage.removeDisplay(uuid)
         }
-    }
-
-    /** Resets per-server negotiation state on disconnect. */
-    fun reset() {
-        serverSnapshot = ServerHello()
-        FullscreenController.reset()
     }
 }

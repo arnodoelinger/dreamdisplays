@@ -1,5 +1,8 @@
+@file:OptIn(Experimental::class)
+
 package com.dreamdisplays.platform.client.displays
 
+import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.display.geometry.DisplayBox
 import com.dreamdisplays.api.display.geometry.DisplayTransform
 import com.dreamdisplays.api.display.model.property.DisplayFacing
@@ -13,12 +16,17 @@ import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import kotlin.math.abs
 
-/** Everything the client does differently for a display that an addon has carried away from its stored blocks. */
+/**
+ * Everything the client does differently for a display that an addon has carried away
+ * from its stored blocks.
+ */
 internal object PlacedDisplays {
-    /** The client's transform providers, registered through `DreamDisplays.transforms`. */
     val hub: TransformHub = TransformHub()
 
-    /** A plane and listener in the display's stored space, where its blocks are, for tracing sound through them. */
+    /**
+     * A plane and listener in the display's stored space, where its blocks are,
+     * for tracing sound through them.
+     */
     class LocalProbe(val plane: SourcePlane, val listener: ListenerPose)
 
     /** A moved display hit by [pick], [distance] blocks along the ray. */
@@ -51,7 +59,10 @@ internal object PlacedDisplays {
     fun screenTransform(screen: DisplayScreen, partialTick: Float = 1f): DisplayTransform? =
         if (hub.isEmpty || screen.virtual) null else hub.transformOf(screen.stored, partialTick)
 
-    /** Distance from the player block [pos] to [stored]: in whole blocks when unmoved, from the block center when moved. */
+    /**
+     * Distance from the player block [pos] to [stored]: in whole blocks when unmoved,
+     * from the block center when moved.
+     */
     fun distance(stored: StoredDisplay, pos: BlockPos): Double {
         val transform = transformOf(stored) ?: return stored.box.distanceTo(pos.x, pos.y, pos.z)
         return stored.box.distanceTo(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5, transform)
@@ -74,7 +85,10 @@ internal object PlacedDisplays {
         )
     }
 
-    /** The acoustic probe inputs in stored space for a moved [screen], or `null` when it is not moved. */
+    /**
+     * The acoustic probe inputs in stored space for a moved [screen],
+     * or `null` when it is not moved.
+     */
     fun localProbe(screen: DisplayScreen, listener: ListenerPose): LocalProbe? {
         val transform = screenTransform(screen, partialTick()) ?: return null
         val box = screen.box
@@ -93,8 +107,10 @@ internal object PlacedDisplays {
     }
 
     /**
-     * The nearest moved display whose front face the ray from the eye along the unit [look][lookX] direction meets
-     * within [reach] blocks, or `null`. Unmoved displays are picked through their blocks instead.
+     * The nearest moved display whose front face the ray from the eye along
+     * the unit [look][lookX] direction meets within [reach] blocks, or `null`.
+     *
+     * Unmoved displays are picked through their blocks instead.
      */
     fun pick(
         eyeX: Double, eyeY: Double, eyeZ: Double, lookX: Double, lookY: Double, lookZ: Double, reach: Double,
@@ -125,7 +141,10 @@ internal object PlacedDisplays {
     }
 }
 
-/** This cached display as stored, for transform providers and distance checks before it is loaded. */
+/**
+ * This cached display as stored, for transform providers and
+ * distance checks before it is loaded.
+ */
 internal fun DisplayData.toStoredDisplay(): StoredDisplay = StoredDisplay(
     DisplayId(uuid),
     dimensionKey,

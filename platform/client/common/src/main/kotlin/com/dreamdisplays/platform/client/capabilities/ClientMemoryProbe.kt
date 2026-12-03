@@ -6,11 +6,14 @@ import org.lwjgl.opengl.GL11
 import java.lang.management.ManagementFactory
 import com.dreamdisplays.core.capabilities.ClientMemoryInfo
 
-/** Best-effort RAM / VRAM probe. VRAM is 0 when the driver does not expose the NVIDIA GL memory extension. */
+/**
+ * Best-effort RAM / VRAM probe.
+ *
+ * VRAM is 0 when the driver does not expose the NVIDIA GL memory extension.
+ */
 object ClientMemoryProbe {
     private const val GL_NVX_TOTAL_AVAILABLE_KB = 0x9048
 
-    /** Cached probe results. */
     val detected: ClientMemoryInfo by lazy {
         ClientMemoryInfo(
             systemRamBytes = runCatching {

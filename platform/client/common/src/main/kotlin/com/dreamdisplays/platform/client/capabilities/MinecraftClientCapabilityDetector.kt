@@ -17,11 +17,7 @@ import java.time.ZoneId
 
 private const val PROBING = "probing"
 
-/**
- * Probes the running client for [ClientHello] capabilities. Popout support comes from the `GLFW`
- * shared-context check in [VideoPopoutWindow], hardware decode from the per-OS
- * [HwAccelBackend] default, and codec support from what the `FFmpeg` pipeline decodes.
- */
+/** Probes the running client for [ClientHello] capabilities. */
 object MinecraftClientCapabilityDetector : ClientCapabilityDetector {
     override val maxTextureSize: Int = 8192
 

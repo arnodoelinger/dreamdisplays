@@ -9,21 +9,18 @@ import org.slf4j.LoggerFactory
 import java.util.*
 
 /**
- * Render-thread bridge that pushes the media player's decoded frames into a display's GPU textures.
- * Owns only the shader-pack YUV fallback latch; everything else is passed in per call, so it holds no
- * reference to the [DisplayScreen] and never touches its private state.
- *
- * Pulled out of [DisplayScreen] so the screen no longer mixes per-frame upload + quality-handoff
- * promotion with playback and sync state.
+ * Render-thread bridge that pushes the media player's decoded frames into
+ * a display's GPU textures.
  */
 internal class DisplayFrameUploader(private val uuid: UUID) {
 
     private var shaderPackYuvFallbackRequested = false
 
     /**
-     * Uploads the latest decoded frame(s) from [mp] into [tex], invoking [onRendered] whenever a frame
-     * actually lands. Promotes a staged quality-handoff texture the instant its first frame arrives, so
-     * the picture snaps to the new quality with no freeze and no blank. Render thread only.
+     * Uploads the latest decoded frame(s) from [mp] into [tex], invoking [onRendered]
+     * whenever a frame actually lands.
+     *
+     * Render thread only.
      */
     fun upload(mp: MediaPlayer, tex: DisplayTextureResource, onRendered: () -> Unit) {
         if (tex.isYuv && !DisplayYuvRenderTypes.active) {

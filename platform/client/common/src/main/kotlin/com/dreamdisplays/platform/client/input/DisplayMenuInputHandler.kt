@@ -17,10 +17,7 @@ import com.mojang.blaze3d.platform.InputConstants
 //?} else
 /*import org.lwjgl.glfw.GLFW*/
 
-/**
- * Opens the display menu on sneak + menu-key click while the crosshair targets a display.
- * Consumes the click and emits [DisplayInteraction.RightClicked] for other subscribers.
- */
+/** Opens the display menu. */
 class DisplayMenuInputHandler : InputHandler {
     override fun handle(action: InputAction): Boolean {
         if (action !is InputAction.MouseClicked) return false
@@ -31,10 +28,8 @@ class DisplayMenuInputHandler : InputHandler {
     }
 
     companion object {
-        /** ID of the menu-open binding in the [KeyBindingRegistry]. */
         const val OPEN_MENU_BINDING_ID = "dreamdisplays.open_menu"
 
-        /** Default menu-open binding: right mouse button (with sneak held). */
         val OPEN_MENU_BINDING = KeyBinding(
             id = OPEN_MENU_BINDING_ID,
             //? if >=26.3 {
@@ -42,13 +37,9 @@ class DisplayMenuInputHandler : InputHandler {
             //?} else
             /*defaultKey = GLFW.GLFW_MOUSE_BUTTON_RIGHT,*/
             category = "dreamdisplays",
-            description = "Open the display menu (sneak + click on a display)",
+            description = "Open the display menu (Sneak + RMB on a display)",
         )
 
-        /**
-         * Opens the display menu when sneaking and looking at a display. Used from the tick poll and
-         * from the client use-block callback.
-         */
         fun tryOpenFromWorld(): Boolean {
             val mc = Minecraft.getInstance()
             if (MinecraftScreenUtil.currentScreen(mc) != null) return false

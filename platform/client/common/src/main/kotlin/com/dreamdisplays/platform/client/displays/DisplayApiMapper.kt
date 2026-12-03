@@ -8,12 +8,9 @@ import com.dreamdisplays.shared.storage.DisplayData
 import com.dreamdisplays.api.display.model.settings.DisplaySettings as ApiDisplaySettings
 
 /**
- * Mapping between the internal mutable [DisplayScreen] and the immutable public API / persistence types
- * ([DisplayInfo], [DisplayState], [DisplayData]). Kept separate from [DisplayRegistry] so the manager
- * stays focused on registry and event concerns.
+ * Projects this screen into the immutable public [DisplayInfo] snapshot,
+ * including its current runtime state.
  */
-
-/** Projects this screen into the immutable public [DisplayInfo] snapshot, including its current runtime state. */
 internal fun DisplayScreen.toDisplay(): DisplayInfo = DisplayInfo(
     id = DisplayId(uuid),
     bounds = DisplayBounds(

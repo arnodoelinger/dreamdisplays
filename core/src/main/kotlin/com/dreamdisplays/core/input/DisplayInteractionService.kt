@@ -12,17 +12,17 @@ interface DisplayInteractionService {
     fun raycast(): RaycastResult
 
     /**
-     * @return the display that is currently being targeted by the player's
-     * cursor, if any.
+     * Registers a listener for display interaction events;
+     * close the returned handle to unregister it.
      */
-    fun getCurrentTarget(): RaycastResult.Hit?
+    fun on(listener: (DisplayInteraction) -> Unit): AutoCloseable
 
     /** Emits an interaction event to all registered listeners. */
     fun emit(interaction: DisplayInteraction)
 
     /**
-     * Registers a listener for display interaction events;
-     * close the returned handle to unregister it.
+     * @return the display that is currently being targeted by the player's
+     * cursor, if any.
      */
-    fun on(listener: (DisplayInteraction) -> Unit): AutoCloseable
+    fun getCurrentTarget(): RaycastResult.Hit?
 }

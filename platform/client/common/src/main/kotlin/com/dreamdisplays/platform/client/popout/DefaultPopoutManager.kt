@@ -19,8 +19,8 @@ import com.dreamdisplays.platform.client.storage.ClientStores
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * Global [PopoutManager] facade. Delegates per-display window and PiP operations to the [DisplayPopoutManager] owned by
- * each [DisplayScreen], fanning out their events to subscribers.
+ * Global [PopoutManager] facade. Delegates per-display window and PiP operations to the
+ * [DisplayPopoutManager] owned by each [DisplayScreen], fanning out their events to subscribers.
  */
 class DefaultPopoutManager : PopoutManager {
     private val listeners = CopyOnWriteArrayList<(PopoutEvent) -> Unit>()

@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
 
 /**
- * Reports display render types as non-blending while `Improved Transparency` is on, so the game
- * queues them in the solid phase, and not in the OIT one.
+ * Reports display render types as non-blending while `Improved Transparency` is on,
+ * so the game queues them in the solid phase, and not in the OIT one.
  *
  * @see [DisplaySolidPhase]
  */

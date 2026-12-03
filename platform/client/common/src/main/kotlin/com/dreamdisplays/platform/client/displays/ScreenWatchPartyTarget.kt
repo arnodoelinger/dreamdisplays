@@ -12,11 +12,13 @@ internal class ScreenWatchPartyTarget(private val screen: DisplayScreen) : Watch
     override val watchParty: WatchPartySession? get() = screen.watchParty
     override val canStartHere: Boolean get() = screen.canStartWatchPartyHere
     override val canCloseHere: Boolean get() = screen.canCloseWatchPartyHere
+
     override var localReady: Boolean
         get() = screen.localWatchPartyReady
         set(value) {
             screen.localWatchPartyReady = value
         }
+
     override val positionMs: Long get() = screen.currentTimeNanos / 1_000_000L
 
     override fun send(packet: DreamPacket) = Initializer.sendPacket(packet)

@@ -1,15 +1,13 @@
 package com.dreamdisplays.platform.client.managers
 
-import com.dreamdisplays.core.overlay.PipCorner
-
-import com.dreamdisplays.platform.client.runtime.ClientServices
-
 import com.dreamdisplays.api.media.model.FramePixelFormat
 import com.dreamdisplays.shared.playback.FullscreenMode
 import com.dreamdisplays.media.player.MediaPlayer
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.core.popout.PopoutEvent
+import com.dreamdisplays.core.overlay.PipCorner
+import com.dreamdisplays.platform.client.runtime.ClientServices
 import com.dreamdisplays.platform.client.render.toUploadFormat
 import com.dreamdisplays.platform.client.ui.*
 import org.slf4j.LoggerFactory
@@ -29,11 +27,7 @@ class DisplayPopoutManager(
     private var currentPlayer: MediaPlayer? = null
     private var contentAspect: () -> Double = { 16.0 / 9.0 }
 
-    /** True while a window, PiP overlay, or fullscreen overlay is active. */
-    val isActive: Boolean
-        get() = windowActive || (popoutWindow?.isOpen == true) || (pipOverlay != null) || (fullscreenOverlay != null)
-
-    /** True while the fullscreen overlay is active. */
+    val isActive: Boolean get() = windowActive || (popoutWindow?.isOpen == true) || (pipOverlay != null) || (fullscreenOverlay != null)
     val isFullscreenActive: Boolean get() = fullscreenOverlay != null
 
     /** Re-attaches all active popout frame sinks to [player] after a player swap. */
@@ -41,27 +35,6 @@ class DisplayPopoutManager(
         currentPlayer = player
         this.contentAspect = contentAspect
         rewireSink()
-    }
-
-    private fun rewireSink() {
-        val player = currentPlayer ?: return
-        val aspect = contentAspect
-        val targets = buildList<(ByteBuffer, Int, Int, FramePixelFormat) -> Unit> {
-            popoutWindow?.takeIf { windowActive }?.let { win ->
-                add { buf, fw, fh, format -> win.updateFrame(buf, fw, fh, aspect(), format.toUploadFormat()) }
-            }
-            pipOverlay?.let { overlay ->
-                add { buf, fw, fh, format -> overlay.updateFrame(buf, fw, fh, aspect(), format.toUploadFormat()) }
-            }
-            fullscreenOverlay?.let { overlay ->
-                add { buf, fw, fh, format -> overlay.updateFrame(buf, fw, fh, aspect(), format.toUploadFormat()) }
-            }
-        }
-        when (targets.size) {
-            0 -> player.setPopoutSink(null)
-            1 -> player.setPopoutSink(targets[0])
-            else -> player.setPopoutSink { buf, fw, fh, format -> for (t in targets) t(buf, fw, fh, format) }
-        }
     }
 
     /** Draws the latest frame into the popout window, if one is open. */
@@ -157,7 +130,10 @@ class DisplayPopoutManager(
         rewireSink()
     }
 
-    /** Swaps the active fullscreen overlay for a PiP overlay in one step, at double the normal PiP size. */
+    /**
+     * Swaps the active fullscreen overlay for a PiP overlay in one step,
+     * at double the normal PiP size.
+     */
     fun minimizeFullscreenToPip(player: MediaPlayer?, interactive: Boolean = true) {
         val mp = player ?: currentPlayer ?: return
         if (fullscreenOverlay == null) return
@@ -190,6 +166,27 @@ class DisplayPopoutManager(
         if (pipOverlay != null) {
             pipOverlay = null
             emit(PopoutEvent.Closed(displayScreen.uuid.toString()))
+        }
+    }
+
+    private fun rewireSink() {
+        val player = currentPlayer ?: return
+        val aspect = contentAspect
+        val targets = buildList<(ByteBuffer, Int, Int, FramePixelFormat) -> Unit> {
+            popoutWindow?.takeIf { windowActive }?.let { win ->
+                add { buf, fw, fh, format -> win.updateFrame(buf, fw, fh, aspect(), format.toUploadFormat()) }
+            }
+            pipOverlay?.let { overlay ->
+                add { buf, fw, fh, format -> overlay.updateFrame(buf, fw, fh, aspect(), format.toUploadFormat()) }
+            }
+            fullscreenOverlay?.let { overlay ->
+                add { buf, fw, fh, format -> overlay.updateFrame(buf, fw, fh, aspect(), format.toUploadFormat()) }
+            }
+        }
+        when (targets.size) {
+            0 -> player.setPopoutSink(null)
+            1 -> player.setPopoutSink(targets[0])
+            else -> player.setPopoutSink { buf, fw, fh, format -> for (t in targets) t(buf, fw, fh, format) }
         }
     }
 

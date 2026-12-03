@@ -18,9 +18,7 @@ import com.dreamdisplays.platform.client.render.GpuFrameUploader
 import net.minecraft.client.Minecraft
 
 /**
- * Minecraft-client implementation of [PlaybackEnvironment]: bridges the platform-agnostic media
- * player to the live client configuration, the render thread, the GPU uploader, the URL cache, and
- * the service registry. One shared instance is passed to every [MediaPlayer].
+ * Minecraft-client implementation of [PlaybackEnvironment].
  */
 object DreamPlaybackEnvironment : PlaybackEnvironment {
     override val config: PlaybackConfig = object : PlaybackConfig {

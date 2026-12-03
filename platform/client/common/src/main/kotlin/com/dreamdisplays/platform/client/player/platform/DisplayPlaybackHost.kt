@@ -8,8 +8,11 @@ import com.dreamdisplays.platform.client.displays.DisplayScreen
 import java.util.*
 
 /**
- * Adapts a Minecraft [DisplayScreen] to the platform-agnostic [PlaybackHost] the media player drives.
- * Keeps the player decoupled from the screen's full surface; all calls delegate to [screen].
+ * Adapts a Minecraft [DisplayScreen] to the platform-agnostic [PlaybackHost] the media
+ * player drives.
+ *
+ * Keeps the player decoupled from the screen's full surface;
+ * all calls delegate to [screen].
  */
 class DisplayPlaybackHost(private val screen: DisplayScreen) : PlaybackHost {
     override val uuid: UUID get() = screen.uuid

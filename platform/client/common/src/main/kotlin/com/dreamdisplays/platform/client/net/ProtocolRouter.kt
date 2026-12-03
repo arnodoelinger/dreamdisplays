@@ -14,10 +14,8 @@ import org.slf4j.LoggerFactory
 object ProtocolRouter {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    /** True once the server has proven v2 support by answering with a [ServerHello]. */
     @Volatile
-    var v2Negotiated: Boolean = false
-        private set
+    var v2Negotiated: Boolean = false; private set
 
     /** Sends [packet] over v2; dropped until the server has negotiated v2. */
     fun send(packet: DreamPacket) {
@@ -25,12 +23,18 @@ object ProtocolRouter {
         else logger.debug("Dropping {}: protocol v2 not negotiated.", packet::class.simpleName)
     }
 
-    /** Sends [packet] over the v2 channel unconditionally; used for the blind hello bootstrap. */
+    /**
+     * Sends [packet] over the v2 channel unconditionally;
+     * used for the blind hello bootstrap.
+     */
     fun sendV2(packet: DreamPacket) {
         ClientPacketManager.send(V2Payload(PacketRegistry.encode(packet)))
     }
 
-    /** Decodes and dispatches v2 envelope bytes; the first [ServerHello] flips the v2 switch. */
+    /**
+     * Decodes and dispatches v2 envelope bytes; the first [ServerHello] flips
+     * the v2 switch.
+     */
     fun onV2Received(bytes: ByteArray) {
         val packet = runCatching { PacketRegistry.decode(bytes, PacketDirection.SERVER_TO_CLIENT) }
             .onFailure { logger.warn("Failed to decode v2 packet", it) }

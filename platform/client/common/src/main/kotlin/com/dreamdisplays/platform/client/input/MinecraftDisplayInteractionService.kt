@@ -46,6 +46,17 @@ object MinecraftDisplayInteractionService : DisplayInteractionService {
         return pickMoved(eye, look, hit) ?: RaycastResult.Miss
     }
 
+    override fun on(listener: (DisplayInteraction) -> Unit): AutoCloseable {
+        listeners += listener
+        return AutoCloseable { listeners -= listener }
+    }
+
+    override fun emit(interaction: DisplayInteraction) {
+        listeners.forEach { it(interaction) }
+    }
+
+    override fun getCurrentTarget(): RaycastResult.Hit? = raycast() as? RaycastResult.Hit
+
     private fun pickMoved(eye: Vec3, look: Vec3, hit: BlockHitResult?): RaycastResult.Hit? {
         val blocked = hit?.let { eye.distanceTo(it.location) } ?: MAX_REACH
         if (blocked > MAX_REACH + 1) return null
@@ -61,8 +72,6 @@ object MinecraftDisplayInteractionService : DisplayInteractionService {
         )
     }
 
-    override fun getCurrentTarget(): RaycastResult.Hit? = raycast() as? RaycastResult.Hit
-
     private fun DisplayFacing.toDirection(): Direction = when (this) {
         DisplayFacing.NORTH -> Direction.NORTH
         DisplayFacing.EAST -> Direction.EAST
@@ -70,14 +79,5 @@ object MinecraftDisplayInteractionService : DisplayInteractionService {
         DisplayFacing.WEST -> Direction.WEST
         DisplayFacing.UP -> Direction.UP
         DisplayFacing.DOWN -> Direction.DOWN
-    }
-
-    override fun on(listener: (DisplayInteraction) -> Unit): AutoCloseable {
-        listeners += listener
-        return AutoCloseable { listeners -= listener }
-    }
-
-    override fun emit(interaction: DisplayInteraction) {
-        listeners.forEach { it(interaction) }
     }
 }

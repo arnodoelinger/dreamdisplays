@@ -1,7 +1,6 @@
 package com.dreamdisplays.platform.client.mixins
 
 import com.dreamdisplays.platform.client.runtime.ClientServices
-
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
 import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
@@ -26,7 +25,11 @@ import org.spongepowered.asm.mixin.injection.At
 import org.spongepowered.asm.mixin.injection.Inject
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 
-/** Mixin that injects PiP overlay rendering at the tail of every Screen render call. Unsafe to change. */
+/**
+ * Mixin that injects PiP overlay rendering at the tail of every screen render call.
+ *
+ * Unsafe to change.
+ */
 @Suppress("NonJavaMixin")
 @Mixin(Screen::class)
 open class ScreenOverlay {
@@ -69,7 +72,6 @@ open class ScreenOverlay {
         FullscreenOverlayManager.renderAll(mc, graphics, partialTick)
     }
 
-    // Renders all active PiP overlays on top of the current screen after the normal render pass
     //? if >=26 {
     @Inject(
         method = ["extractRenderStateWithTooltipAndSubtitles"],
@@ -84,9 +86,6 @@ open class ScreenOverlay {
     ) {
         //?} else
         /*@Inject(
-            // 1.21.11 renders screens through renderWithTooltipAndSubtitles; 1.21.1 has no such method.
-            // Use renderWithTooltip there (the final wrapper that calls render() then draws the deferred
-            // tooltip) so the PiP lands on top of tooltips instead of under them.
             //? if >=1.21.11 {
             method = ["renderWithTooltipAndSubtitles"],
             //?}

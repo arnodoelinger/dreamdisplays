@@ -1,5 +1,8 @@
+@file:OptIn(Experimental::class)
+
 package com.dreamdisplays.platform.client.managers
 
+import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.core.input.DisplayInteraction
 import com.dreamdisplays.core.input.InputAction
 
@@ -31,11 +34,16 @@ object ClientTickManager {
 
     @Volatile
     private var lastLevel: ClientLevel? = null
+
     private var lastConnection: ClientPacketListener? = null
     private var unloadCheckTick = 0
     private var hoveredDisplayScreen: DisplayScreen? = null
     private var lastHoveredId: UUID? = null
-    /** Main per-tick update: level changes, hover, render-distance (un)loading, and the menu shortcut. */
+
+    /**
+     * Main per-tick update: level changes, hover, render-distance (un)loading,
+     * and the menu shortcut.
+     */
     fun tick(minecraft: Minecraft) {
         FullscreenOverlayManager.onClientTick(minecraft)
         FullscreenController.onClientTick()
@@ -98,7 +106,6 @@ object ClientTickManager {
 
         val overBudget = DisplayLifecycleManager.overBudget(playerPos)
         for (displayScreen in DisplayRegistry.getScreens()) {
-            // Hysteresis
             val threshold = if (displayScreen.isDormant) {
                 displayScreen.renderDistance - DORMANT_HYSTERESIS_BLOCKS
             } else {

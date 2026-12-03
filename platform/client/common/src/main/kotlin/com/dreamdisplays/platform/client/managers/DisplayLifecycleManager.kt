@@ -35,7 +35,10 @@ object DisplayLifecycleManager {
     private const val MAX_DISPLAY_BLOCKS = 256
     private const val BUDGET_HYSTERESIS_BLOCKS = 4
 
-    /** Creates or updates a display from a server [DisplayInfo] packet, honoring render distance and size limits. */
+    /**
+     * Creates or updates a display from a server [DisplayInfo] packet, honoring render distance
+     * and size limits.
+     */
     fun handleInfoPacket(packet: DisplayInfo) {
         if (!ClientStateManager.displaysEnabled) return
         if (!isValidDisplaySize(packet.width, packet.height, packet.depth)) {
@@ -107,7 +110,10 @@ object DisplayLifecycleManager {
         )
     }
 
-    /** Builds and registers a new [DisplayScreen], applying saved render distance and loading the video. */
+    /**
+     * Builds and registers a new [DisplayScreen], applying saved render distance
+     * and loading the video.
+     */
     fun createScreen(
         uuid: UUID, ownerUuid: UUID, pos: Vector3i, facingUtil: FacingUtil,
         width: Int, height: Int, code: String, lang: String,
@@ -116,7 +122,7 @@ object DisplayLifecycleManager {
         depth: Int = 1, conforming: Boolean = false,
     ) {
         val displayScreen = DisplayScreen(
-            uuid, ownerUuid, pos.x(), pos.y(), pos.z(), facingUtil.toDisplayFacing(),
+            pos.x(), pos.y(), pos.z(), uuid, ownerUuid, facingUtil.toDisplayFacing(),
             width, height, mode, qualityCap, rotation, dimensionKey,
             depth.coerceAtLeast(1), conforming,
         )
@@ -160,6 +166,9 @@ object DisplayLifecycleManager {
             .toSet()
     }
 
+    internal fun currentDimensionKey(): String =
+        Minecraft.getInstance().level?.let { dimensionKeyOf(it) } ?: ""
+
     private fun fitsBudget(distance: Double, playerPos: BlockPos): Boolean {
         val max = ClientStateManager.config.maxActiveDisplays
         if (max <= 0) return true
@@ -171,9 +180,6 @@ object DisplayLifecycleManager {
 
     private fun sameDimension(cached: String, current: String): Boolean =
         cached.isEmpty() || cached == current
-
-    internal fun currentDimensionKey(): String =
-        Minecraft.getInstance().level?.let { dimensionKeyOf(it) } ?: ""
 
     private fun dimensionKeyOf(level: ClientLevel): String =
         //? if >=1.21.11 {
@@ -189,7 +195,7 @@ object DisplayLifecycleManager {
         }
 
         val displayScreen = DisplayScreen(
-            data.uuid, data.ownerUuid, data.x, data.y, data.z, data.facing,
+            data.x, data.y, data.z, data.uuid, data.ownerUuid, data.facing,
             data.width, data.height, data.mode ?: PlaybackMode.LOCAL,
             qualityCap = data.qualityCap, rotation = DisplayRotation.fromQuarterTurns(data.rotation),
             dimensionKey = data.dimensionKey.ifEmpty { currentDimensionKey() },
