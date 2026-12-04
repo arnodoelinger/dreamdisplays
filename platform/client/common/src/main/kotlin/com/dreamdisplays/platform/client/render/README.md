@@ -5,9 +5,10 @@ Once per frame the loader hook calls `ScreenRenderer.render(camera, target)`. St
 
 ## Steps
 
-1. Visibility. Frustum test checks the camera's view cone. A hidden display is neither drawn nor uploaded
+1. Visibility. Frustum test checks the camera's view cone, occlusion test hides displays whose terrain
+   sections the renderer culled. A hidden display is neither drawn nor uploaded
 2. Texture upload. The latest frame goes to the GPU: RGBA into one texture, or I420 into three planes for
-   the YUV shader (off under shader packs and on 26.3)
+   the YUV shader. Under shader packs the planes are converted to RGBA by a small GL pass first
 3. Surface. Quads, placement, etc.
 4. Layers. We draw the display's layers (background, overlays, etc.) into the quad batch. Each layer can
    have its own render type (e.g. for better shader support) and other properties
