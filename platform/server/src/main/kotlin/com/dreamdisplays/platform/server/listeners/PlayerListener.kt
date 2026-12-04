@@ -60,7 +60,7 @@ class PlayerListener : Listener {
         if (DisplayManager.getDisplays().isEmpty()) return
 
         Scheduler.runPlayerLater(player, 600L) {
-            if (PlayerManager.getVersion(player) == null && !PlayerManager.hasBeenNotifiedAboutModRequired(player)) {
+            if (!PlayerManager.hasMod(player.uniqueId) && !PlayerManager.hasBeenNotifiedAboutModRequired(player)) {
                 ServerMessage.MOD_REQUIRED.sendTo(player)
                 PlayerManager.setModRequiredNotified(player, true)
             }
@@ -104,7 +104,7 @@ object VanillaPlayerListener {
 
         VanillaServerScheduler.runLater(server, 600L) {
             if (player.isAlive &&
-                PlayerManager.getVersion(player.uuid) == null &&
+                !PlayerManager.hasMod(player.uuid) &&
                 !PlayerManager.hasBeenNotifiedAboutModRequired(player.uuid)
             ) {
                 ServerMessage.MOD_REQUIRED.sendTo(player)

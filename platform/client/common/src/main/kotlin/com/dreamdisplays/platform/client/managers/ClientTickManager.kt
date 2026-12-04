@@ -2,6 +2,7 @@
 
 package com.dreamdisplays.platform.client.managers
 
+import com.dreamdisplays.platform.client.net.ProtocolRouter
 import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.core.input.DisplayInteraction
 import com.dreamdisplays.core.input.InputAction
@@ -28,7 +29,8 @@ import java.util.*
  * Handles per-tick client display state: level changes, hover, unloading, and shortcuts.
  */
 object ClientTickManager {
-    private const val DORMANT_HYSTERESIS_BLOCKS = 4
+    private var helloRetriesLeft = 0
+    private var helloRetryIn = 0
     private var wasPressed = false
     private var wasInMultiplayer = false
 
@@ -39,6 +41,10 @@ object ClientTickManager {
     private var unloadCheckTick = 0
     private var hoveredDisplayScreen: DisplayScreen? = null
     private var lastHoveredId: UUID? = null
+
+    private const val DORMANT_HYSTERESIS_BLOCKS = 4
+    private const val HELLO_RETRY_TICKS = 80
+    private const val HELLO_RETRIES = 4
 
     /**
      * Main per-tick update: level changes, hover, render-distance (un)loading,
@@ -68,6 +74,7 @@ object ClientTickManager {
                 hoveredDisplayScreen = null
                 checkVersionAndSendPacket()
             }
+            retryHello()
             wasInMultiplayer = true
         } else {
             val screen = MinecraftScreenUtil.currentScreen(minecraft)
@@ -197,6 +204,15 @@ object ClientTickManager {
     }
 
     private fun checkVersionAndSendPacket() {
+        helloRetriesLeft = HELLO_RETRIES
+        helloRetryIn = HELLO_RETRY_TICKS
+        DreamServices.registry.getOrNull(ClientServices.CAPABILITIES)?.advertise()
+    }
+
+    private fun retryHello() {
+        if (helloRetriesLeft <= 0 || ProtocolRouter.v2Negotiated || --helloRetryIn > 0) return
+        helloRetriesLeft--
+        helloRetryIn = HELLO_RETRY_TICKS
         DreamServices.registry.getOrNull(ClientServices.CAPABILITIES)?.advertise()
     }
 }

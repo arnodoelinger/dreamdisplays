@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.managers
 
+import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import net.minecraft.server.level.ServerPlayer
@@ -55,6 +56,11 @@ object PlayerManager {
         versions.remove(uuid)
         displaysDisabled.remove(uuid)
     }
+
+    /**
+     * Whether [uuid] runs the mod.
+     */
+    fun hasMod(uuid: UUID): Boolean = V2PlayerTracker.isV2(uuid) || versions[uuid] != null
 
     /** Drops all cached per-player state on disconnect. */
     @PaperOnly

@@ -48,7 +48,7 @@ class ProtectionListener : Listener {
     @EventHandler
     fun onBlockBreak(event: BlockBreakEvent) {
         val loc = event.block.location
-        if (DisplayManager.isContains(loc) != null && PlayerManager.getVersion(event.player) == null) {
+        if (DisplayManager.isContains(loc) != null && !PlayerManager.hasMod(event.player.uniqueId)) {
             ServerMessage.DISPLAY_BLOCK_BREAK.sendTo(event.player)
         }
         cancelIfProtected(loc, event)
@@ -125,7 +125,7 @@ object VanillaProtectionListener {
     fun handleBreak(worldKey: String, pos: BlockPos, player: ServerPlayer?): Boolean {
         val isProtected = DisplayManager.isContains(worldKey, pos) != null
 
-        if (isProtected && player != null && PlayerManager.getVersion(player.uuid) == null) {
+        if (isProtected && player != null && !PlayerManager.hasMod(player.uuid)) {
             ServerMessage.DISPLAY_BLOCK_BREAK.sendTo(player)
         }
         return isProtected
