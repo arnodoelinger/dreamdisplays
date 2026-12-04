@@ -9,6 +9,7 @@ import com.dreamdisplays.platform.client.feature.hud.HudLayer
 import com.dreamdisplays.platform.client.lifecycle.ClientLifecycle
 import com.dreamdisplays.platform.client.lifecycle.ClientSystem
 import com.dreamdisplays.platform.client.lifecycle.ClientTick
+import com.dreamdisplays.platform.client.lifecycle.scope.ClientScopes
 import com.dreamdisplays.platform.client.network.ServerSession
 import com.dreamdisplays.platform.client.network.legacy.LegacyServers
 import com.dreamdisplays.platform.client.network.packet.Packets
@@ -28,6 +29,7 @@ object DreamDisplaysInit {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     private val systems: List<ClientSystem> = [
+        ClientScopes,
         ClientRuntime,
         ServerSession,
         DisplayPersistence,

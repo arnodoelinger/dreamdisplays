@@ -14,12 +14,19 @@ import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.platform.MinecraftPlaybackEnvironment
 import com.dreamdisplays.platform.client.runtime.Stores
+import com.dreamdisplays.platform.client.lifecycle.scope.ClientScopes
+import com.dreamdisplays.platform.client.lifecycle.scope.MainThread
 import kotlinx.atomicfu.atomic
-import net.minecraft.client.Minecraft
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /** Owns the media / player lifecycle for a single [DisplayScreen]. */
 internal class ScreenMedia(private val screen: DisplayScreen) {
     private val generation = atomic(0L)
+
+    @Volatile
+    private var loadScope: CoroutineScope? = null
 
     @Volatile
     var player: MediaPlayer? = null; private set
@@ -38,6 +45,8 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
         DreamServices.registry.getOrNull(CoreServices.RESOLVER_REGISTRY)?.prefetch(MediaSource.from(videoUrl))
 
         val expected = generation.incrementAndGet()
+        loadScope?.cancel()
+        val scope = ClientScopes.child("DD-Load-${screen.uuid}").also { loadScope = it }
         val oldPlayer = player
         player = null
         videoStarted = false
@@ -71,7 +80,7 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
             reportDurationIfNeeded()
         }
 
-        Minecraft.getInstance().execute { screen.reloadTexture() }
+        scope.launch(MainThread) { screen.reloadTexture() }
     }
 
     /**
@@ -103,6 +112,8 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
      */
     fun shutdown(): MediaPlayer? {
         generation.incrementAndGet()
+        loadScope?.cancel()
+        loadScope = null
         videoStarted = false
         val current = player
         player = null

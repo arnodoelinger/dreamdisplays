@@ -7,10 +7,7 @@ import com.dreamdisplays.media.source.youtube.YtDlp
 import com.dreamdisplays.media.source.youtube.cache.FormatDiskCache
 import com.dreamdisplays.platform.client.lifecycle.ClientSystem
 import com.dreamdisplays.platform.client.lifecycle.Stage
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import com.dreamdisplays.platform.client.lifecycle.scope.ClientScopes
 import kotlinx.coroutines.launch
 
 /**
@@ -18,13 +15,11 @@ import kotlinx.coroutines.launch
  * so the first video starts fast.
  */
 object Prewarm : ClientSystem("prewarm", Stage.BACKGROUND) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
     override fun onStart() {
         YtDlp.prewarmAsync()
         FFmpegBinary.prewarmAsync()
         NativeMedia.prewarmAsync()
-        scope.launch {
+        ClientScopes.client.launch {
             runCatching { FormatDiskCache.sweepExpired() }
                 .onFailure { e -> logger.warn("Cache sweep failed.", e) }
         }
@@ -32,9 +27,5 @@ object Prewarm : ClientSystem("prewarm", Stage.BACKGROUND) {
 
     override fun onWorldJoin(serverId: String) {
         NewPipeResolver.warmConnection()
-    }
-
-    override fun onStop() {
-        scope.cancel()
     }
 }
