@@ -150,14 +150,24 @@ class Client : ClientModInitializer, Mod {
         */
 
         //? if >=1.21.11 {
+        //? if >=26.4 {
         HudElementRegistry.addLast(
+            Identifier.fromNamespaceAndPath(Initializer.MOD_ID, "pip_overlay")
+        ) { graphics ->
+            Initializer.onRenderHud(
+                Minecraft.getInstance(), graphics,
+                graphics.deltaTracker().getGameTimeDeltaPartialTick(false)
+            )
+        }
+        //?} else
+        /*HudElementRegistry.addLast(
             Identifier.fromNamespaceAndPath(Initializer.MOD_ID, "pip_overlay")
         ) { graphics, deltaTracker ->
             Initializer.onRenderHud(
                 Minecraft.getInstance(), graphics,
                 deltaTracker.getGameTimeDeltaPartialTick(false)
             )
-        }
+        }*/
         //?} else
         /*HudRenderCallback.EVENT.register { graphics, deltaTracker ->
             Initializer.onRenderHud(

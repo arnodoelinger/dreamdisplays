@@ -11,6 +11,9 @@ repositories {
     maven("https://jitpack.io")
     maven("https://maven.fabricmc.net/")
     maven("https://prmaven.neoforged.net/NeoForge/pr3403")
+    maven("https://libraries.minecraft.net") {
+        content { includeGroup("org.lwjgl") }
+    }
     maven("https://api.modrinth.com/maven") {
         content { includeGroup("maven.modrinth") }
     }
@@ -18,6 +21,16 @@ repositories {
 
 val scVersions = gradle.extensions.getByType<StonecutterVersions>()
 fun scVersion(name: String): String = scVersions.get(name)
+fun isMinecraftAtLeast(version: String): Boolean {
+    fun parts(v: String) = Regex("\\d+").findAll(v).map { it.value.toInt() }.toList()
+    val current = parts(scVersion("minecraft.version"))
+    val target = parts(version)
+    for (idx in 0 until maxOf(current.size, target.size)) {
+        val cmp = current.getOrElse(idx) { 0 }.compareTo(target.getOrElse(idx) { 0 })
+        if (cmp != 0) return cmp > 0
+    }
+    return true
+}
 
 val usesLegacyForge = scVersions.getOrNull("forge.version") != null
 if (usesLegacyForge) apply(plugin = "net.neoforged.moddev.legacyforge") else apply(plugin = "net.neoforged.moddev")
@@ -47,6 +60,8 @@ dependencies {
     )
     if (scVersions.getOrNull("neoform.version") != null) {
         compileOnly("org.spongepowered:mixin:0.8.7")
+    }
+    if (scVersions.getOrNull("neoform.version") != null && !isMinecraftAtLeast("26.4")) {
         compileOnly("org.lwjgl:lwjgl:3.4.3")
         compileOnly("org.lwjgl:lwjgl-glfw:3.4.3")
         compileOnly("org.lwjgl:lwjgl-sdl:3.4.3")

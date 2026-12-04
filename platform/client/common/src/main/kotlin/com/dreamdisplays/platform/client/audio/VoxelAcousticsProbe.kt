@@ -16,7 +16,12 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
-import net.minecraft.world.level.block.SoundType
+//? if >=26.4 {
+import net.minecraft.resources.ResourceKey
+import net.minecraft.world.level.block.sounds.BlockSoundSet
+import net.minecraft.world.level.block.sounds.BlockSoundSets as SoundType
+//?} else
+/*import net.minecraft.world.level.block.SoundType*/
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
@@ -24,6 +29,11 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
+
+//? if >=26.4 {
+private typealias SoundKey = ResourceKey<BlockSoundSet>
+//?} else
+/*private typealias SoundKey = SoundType*/
 
 /** Platform-side voxel raytracer that turns blocks around a display into an AcousticEnvironment with occlusion and reverb. */
 class VoxelAcousticsProbe(private val tuning: AcousticProbeTuning) : AcousticProbePort {
@@ -41,7 +51,7 @@ class VoxelAcousticsProbe(private val tuning: AcousticProbeTuning) : AcousticPro
         }
     }
 
-    private val MATERIALS: Map<SoundType, AcousticMaterial> = buildMaterialTable()
+    private val MATERIALS: Map<SoundKey, AcousticMaterial> = buildMaterialTable()
 
     fun probe(plane: SourcePlane, listener: ListenerPose): AcousticEnvironment =
         probeReverb(plane).copy(occlusion = probeOcclusion(plane, listener))
@@ -141,21 +151,28 @@ class VoxelAcousticsProbe(private val tuning: AcousticProbeTuning) : AcousticPro
 
     @Suppress("DEPRECATION")
     private fun materialFor(state: BlockState): AcousticMaterial {
-        val soundType = runCatching { state.soundType }.getOrNull() ?: return AcousticMaterial.DEFAULT // TODO: replace soundType in future
+        //? if >=26.4 {
+        val soundType = state.getSounds().orElse(null) ?: return AcousticMaterial.DEFAULT
+        //?} else
+        /*val soundType = runCatching { state.soundType }.getOrNull() ?: return AcousticMaterial.DEFAULT // TODO: replace soundType in future*/
         return MATERIALS[soundType] ?: AcousticMaterial.DEFAULT
     }
 
-    private fun buildMaterialTable(): Map<SoundType, AcousticMaterial> {
+    private fun buildMaterialTable(): Map<SoundKey, AcousticMaterial> {
         fun m(reflectivity: Float, occlusion: Float = 1.0f) = AcousticMaterial(reflectivity, occlusion)
-        val map = HashMap<SoundType, AcousticMaterial>()
-        fun put(type: SoundType?, material: AcousticMaterial) {
+        val map = HashMap<SoundKey, AcousticMaterial>()
+        fun put(type: SoundKey?, material: AcousticMaterial) {
             if (type != null) map[type] = material
         }
 
         val stone = m(1.5f)
 
         put(SoundType.STONE, stone); put(SoundType.DEEPSLATE, stone); put(SoundType.TUFF, stone)
-        put(SoundType.CALCITE, stone); put(SoundType.BASALT, stone); put(SoundType.AMETHYST, stone)
+        put(SoundType.CALCITE, stone); put(SoundType.BASALT, stone)
+        //? if >=26.4 {
+        put(SoundType.AMETHYST_BLOCK, stone)
+        //?} else
+        /*put(SoundType.AMETHYST, stone)*/
         put(SoundType.BONE_BLOCK, stone); put(SoundType.NETHER_BRICKS, stone); put(SoundType.NETHERITE_BLOCK, stone)
         put(SoundType.METAL, m(1.25f)); put(SoundType.COPPER, m(1.25f))
         put(SoundType.NETHERRACK, m(1.1f))

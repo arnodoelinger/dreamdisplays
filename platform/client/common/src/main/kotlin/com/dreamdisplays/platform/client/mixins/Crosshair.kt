@@ -39,11 +39,7 @@ open class Crosshair {
     /** Cancels crosshair extraction when the player is targeting a display surface. */
     //? if >=26 {
     @Inject(method = ["extractCrosshair"], at = [At("HEAD")], cancellable = true, require = 0)
-    open fun extractCrosshair(
-        guiGraphics: GuiGraphicsExtractor,
-        deltaTracker: DeltaTracker,
-        ci: CallbackInfo
-    ) {
+    open fun extractCrosshair(ci: CallbackInfo) {
         //?} else
         /*@Inject(method = ["renderCrosshair"], at = [At("HEAD")], cancellable = true, require = 0)
         open fun extractCrosshair(

@@ -17,7 +17,12 @@ import net.minecraft.client.gui.components.WidgetSprites
 import com.dreamdisplays.platform.client.ui.blitSprite*/
 //? if >=1.21.11 {
 import net.minecraft.client.input.MouseButtonEvent
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.RenderPipelines
+//?}
+//? if <26.4 {
 import net.minecraft.client.renderer.RenderPipelines
+//?}
 //?}
 import net.minecraft.network.chat.Component
 //? if >=1.21.11 {
@@ -63,7 +68,10 @@ class IconButton(
 
     override fun draw(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (width <= 0 || height <= 0) return
-        val sprite = sprites.get(active, isHoveredOrFocused)
+        //? if >=26.4 {
+        val sprite = sprites.get(active, isHighlighted)
+        //?} else
+        /*val sprite = sprites.get(active, isHoveredOrFocused)*/
         //? if >=1.21.11 {
         g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height, ARGB.white(alpha))
         //?} else

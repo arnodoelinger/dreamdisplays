@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.client.ui
 
+import com.dreamdisplays.platform.client.ui.kit.shown
 import com.dreamdisplays.core.popout.WindowConfig
 import com.dreamdisplays.platform.client.runtime.ClientServices
 import com.dreamdisplays.platform.client.popout.WindowBackends
@@ -517,12 +518,12 @@ class DisplayMenu private constructor(
 
         val suggestionsArea = layout.suggestions
         if (suggestionsArea != null) {
-            suggestions.visible = true
+            suggestions.shown = true
             suggestions.setVertical(layout.suggestionsVertical)
             suggestions.setCompactCards(false)
             suggestions.place(suggestionsArea)
         } else {
-            suggestions.visible = false
+            suggestions.shown = false
         }
         refreshRelatedVideos()
 

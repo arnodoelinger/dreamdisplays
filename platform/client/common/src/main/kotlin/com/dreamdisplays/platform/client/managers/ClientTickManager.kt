@@ -168,9 +168,16 @@ object ClientTickManager {
                 ?: DisplayMenuInputHandler.OPEN_MENU_BINDING.defaultKey
             val pressed = MouseButtons.hardwareRightDown()
             if (pressed && !wasPressed) {
+                //? if >=26.4 {
+                val mouse = minecraft.mouseHandler
+                val window = minecraft.window
                 DreamServices.registry.getOrNull(ClientServices.INPUT_HANDLER)?.handle(
-                    InputAction.MouseClicked(minecraft.mouseHandler.xpos(), minecraft.mouseHandler.ypos(), menuButton)
+                    InputAction.MouseClicked(mouse.getScaledXPos(window), mouse.getScaledYPos(window), menuButton)
                 )
+                //?} else
+                /*DreamServices.registry.getOrNull(ClientServices.INPUT_HANDLER)?.handle(
+                    InputAction.MouseClicked(minecraft.mouseHandler.xpos(), minecraft.mouseHandler.ypos(), menuButton)
+                )*/
             }
             wasPressed = pressed
         }
