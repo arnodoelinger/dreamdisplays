@@ -13,7 +13,7 @@ internal object OptiFineCompat : AbstractRenderFeature("OptiFine") {
     private var readAt = -1L
     private var inUse = false
 
-    override val available: Boolean get() = ModPresence.isLoaded("optifine", "optifabric")
+    override val available: Boolean get() = CompatMod.OPTIFINE.isLoaded
 
     /** `true` when `OptiFine` has a shader pack selected. */
     val isShaderPackInUse: Boolean

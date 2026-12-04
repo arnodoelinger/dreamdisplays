@@ -10,11 +10,6 @@ import net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer
  * touch only after its mod is reported present.
  */
 internal object SodiumTerrain {
-    //? if >=1.21 {
-    val MOD_IDS: Array<String> = ["sodium"]
-    //?} else
-    /*val MOD_IDS: Array<String> = ["sodium", "embeddium", "rubidium"]*/
-
     /**
      * Whether a terrain section touching the block box is drawn this frame;
      * `null` between worlds.

@@ -11,7 +11,7 @@ import com.dreamdisplays.platform.client.compat.render.texture.backendFingerprin
  */
 internal object RenderBackendCompat {
     @Suppress("MemberVisibilityCanBePrivate")
-    val isVulkanModLoaded: Boolean get() = ModPresence.isLoaded("vulkanmod")
+    val isVulkanModLoaded: Boolean get() = CompatMod.VULKAN_MOD.isLoaded
 
     @Volatile
     private var fingerprint: String? = null

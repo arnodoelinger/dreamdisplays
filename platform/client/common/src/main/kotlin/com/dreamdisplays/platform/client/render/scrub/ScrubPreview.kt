@@ -3,10 +3,8 @@ package com.dreamdisplays.platform.client.render.scrub
 import com.dreamdisplays.media.player.process.FFmpegBinary
 import com.dreamdisplays.media.runtime.security.MediaHostGuard
 import com.dreamdisplays.platform.client.compat.render.Identifier
-import com.dreamdisplays.platform.client.compat.render.texture.newDynamicTexture
 import com.dreamdisplays.platform.client.render.texture.sha1Hex
-import com.dreamdisplays.platform.client.utils.TextureUploadUtil
-import com.dreamdisplays.platform.client.utils.identifier
+import com.dreamdisplays.platform.client.render.texture.RegisteredTexture
 import com.dreamdisplays.shared.policy.MediaHosts
 import com.dreamdisplays.util.DreamCoroutines
 import com.github.benmanes.caffeine.cache.Cache
@@ -145,11 +143,7 @@ object ScrubPreview {
         Minecraft.getInstance().execute {
             runCatching {
                 val texKey = "$key@$timestampNanos"
-                val tex = newDynamicTexture({ "scrub-$texKey" }, image)
-                val id = identifier("dreamdisplays", "scrub/${sha1Hex(texKey)}")
-                Minecraft.getInstance().textureManager.register(id, tex)
-                TextureUploadUtil.applyBilinearFilter(tex)
-                result = id
+                result = RegisteredTexture.dynamic("scrub/${sha1Hex(texKey)}", image).id
             }.onFailure { e ->
                 logger.warn("Scrub frame register failed for $key@$timestampNanos: ${e.message}.")
                 runCatching { image.close() }
@@ -164,7 +158,7 @@ object ScrubPreview {
     private fun releaseAll(frames: List<Frame>?) {
         if (frames.isNullOrEmpty()) return
         Minecraft.getInstance().execute {
-            for (f in frames) runCatching { Minecraft.getInstance().textureManager.release(f.texture) }
+            for (f in frames) RegisteredTexture.release(f.texture)
         }
     }
 }

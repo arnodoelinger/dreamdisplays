@@ -4,12 +4,9 @@ package com.dreamdisplays.platform.client.render.thumbnail
 
 import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.source.YouTubeUrls
-import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.compat.render.Identifier
-import com.dreamdisplays.platform.client.compat.render.texture.newDynamicTexture
 import com.dreamdisplays.platform.client.render.texture.sha1Hex
-import com.dreamdisplays.platform.client.utils.TextureUploadUtil
-import com.dreamdisplays.platform.client.utils.identifier
+import com.dreamdisplays.platform.client.render.texture.RegisteredTexture
 import com.dreamdisplays.util.AsyncMemo
 import com.dreamdisplays.util.DreamCoroutines
 import com.github.benmanes.caffeine.cache.Cache
@@ -128,7 +125,7 @@ object Thumbnails {
 
     private fun releaseTexture(id: Identifier?) {
         if (id == null) return
-        Minecraft.getInstance().execute { Minecraft.getInstance().textureManager.release(id) }
+        Minecraft.getInstance().execute { RegisteredTexture.release(id) }
     }
 
     private fun loadBytesAsync(key: String, fetchBytes: () -> ByteArray?): Deferred<ByteArray> =
@@ -167,27 +164,21 @@ object Thumbnails {
 
     private fun register(avgColorKey: String, key: String, bytes: ByteArray) {
         var image: NativeImage? = null
-        var tex: DynamicTexture? = null
+        var tex: RegisteredTexture<DynamicTexture>? = null
         var ambientImage: NativeImage? = null
-        var ambientTex: DynamicTexture? = null
+        var ambientTex: RegisteredTexture<DynamicTexture>? = null
 
         runCatching {
             val decoded = ThumbnailDecoder.decode(bytes)
             image = decoded.image
             ambientImage = decoded.ambientImage
-            tex = newDynamicTexture({ "yt-thumb-$key" }, decoded.image)
-            val id = identifier(Initializer.MOD_ID, "yt_thumb/${sha1Hex(key)}")
-            Minecraft.getInstance().textureManager.register(id, tex)
-            TextureUploadUtil.applyBilinearFilter(tex)
+            tex = RegisteredTexture.dynamic("yt_thumb/${sha1Hex(key)}", decoded.image)
             AVG_COLOR.put(avgColorKey, decoded.avgColor)
-            READY.put(key, id)
+            READY.put(key, tex.id)
 
             if (AMBIENT_TEX.getIfPresent(avgColorKey) == null) {
-                ambientTex = newDynamicTexture({ "yt-thumb-ambient-$avgColorKey" }, decoded.ambientImage)
-                val ambientId = identifier(Initializer.MOD_ID, "yt_thumb_ambient/${sha1Hex(avgColorKey)}")
-                Minecraft.getInstance().textureManager.register(ambientId, ambientTex)
-                TextureUploadUtil.applyBilinearFilter(ambientTex)
-                AMBIENT_TEX.put(avgColorKey, ambientId)
+                ambientTex = RegisteredTexture.dynamic("yt_thumb_ambient/${sha1Hex(avgColorKey)}", decoded.ambientImage)
+                AMBIENT_TEX.put(avgColorKey, ambientTex.id)
             } else {
                 decoded.ambientImage.close()
             }
@@ -195,8 +186,8 @@ object Thumbnails {
             logger.warn("Decode / register failed for $key: ${e.message}.")
             BYTES.invalidate(key)
             FAILED.put(key, true)
-            runCatching { tex?.close() ?: image?.close() }
-            runCatching { ambientTex?.close() ?: ambientImage?.close() }
+            runCatching { tex?.release() ?: image?.close() }
+            runCatching { ambientTex?.release() ?: ambientImage?.close() }
         }.also {
             IN_FLIGHT.invalidate(key)
         }

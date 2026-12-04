@@ -7,7 +7,7 @@ import com.dreamdisplays.platform.client.render.feature.AbstractRenderFeature
  * Asks a `Sodium`-family terrain renderer (`Sodium`, `Embeddium`, `Rubidium`) what it draws.
  */
 internal object SodiumCompat : AbstractRenderFeature("Sodium occlusion") {
-    override val available: Boolean get() = ModPresence.isLoaded(*SodiumTerrain.MOD_IDS)
+    override val available: Boolean get() = CompatMod.SODIUM.isLoaded
 
     /**
      * Whether a terrain section touching the block box is drawn this frame;

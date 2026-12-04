@@ -15,7 +15,7 @@ import com.dreamdisplays.shared.playback.FullscreenMode
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.render.upload.AsyncTextureUploader
-import com.dreamdisplays.platform.client.utils.TextureUploadUtil
+import com.dreamdisplays.platform.client.compat.render.texture.TextureUploadCompat
 import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
@@ -36,8 +36,8 @@ import com.dreamdisplays.platform.client.ui.compat.GuiGraphics
 //?}
 */
 import net.minecraft.client.renderer.texture.DynamicTexture
+import com.dreamdisplays.platform.client.render.upload.FrameDoubleBuffer
 import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.util.*
 
 /** Full-screen overlay covering the entire viewport. No anchors or resizing like PiP. */
@@ -47,9 +47,7 @@ class FullscreenOverlay(
     val forced: Boolean = false,
     val sessionId: String? = null,
 ) {
-    @Volatile
-    private var frontBuf: ByteBuffer = EMPTY_DIRECT
-    private var backBuf: ByteBuffer = EMPTY_DIRECT
+    private val frames = FrameDoubleBuffer()
 
     @Volatile
     private var frameW = 0
@@ -92,22 +90,7 @@ class FullscreenOverlay(
     ) {
         val size = w * h * format.bytesPerPixel
         if (size <= 0 || buf.remaining() < size) return
-        var back = backBuf
-        if (back.capacity() < size) {
-            back = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
-        }
-        back.clear()
-        val savedLimit = buf.limit()
-        val savedPos = buf.position()
-        buf.limit(savedPos + size)
-        back.put(buf)
-        buf.limit(savedLimit)
-        buf.position(savedPos)
-        back.flip()
-
-        val prev = frontBuf
-        frontBuf = back
-        backBuf = if (prev.capacity() >= size) prev else ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
+        frames.publish(buf, size)
         contentAspect = aspect
         frameFormat = format
         frameW = w; frameH = h
@@ -120,7 +103,7 @@ class FullscreenOverlay(
         val fh = frameH
         val v = frameVersion
         if (v == uploadedVersion) return
-        val buf = frontBuf
+        val buf = frames.front
         val format = frameFormat
         val size = fw * fh * format.bytesPerPixel
         if (fw <= 0 || fh <= 0 || buf.remaining() < size) return
@@ -142,7 +125,7 @@ class FullscreenOverlay(
             dynamicTexture = tex; texW = fw; texH = fh
         }
 
-        TextureUploadUtil.uploadDynamicTexture(
+        TextureUploadCompat.uploadDynamicTexture(
             texture = tex,
             src = buf,
             w = fw,
@@ -284,7 +267,6 @@ class FullscreenOverlay(
     }
 
     companion object {
-        private val EMPTY_DIRECT: ByteBuffer = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())
         private const val STANDARD_FRACTION = 0.92f
         private const val SCRIM_ALPHA = 0.72f
     }

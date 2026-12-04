@@ -7,7 +7,7 @@ import net.irisshaders.iris.api.v0.IrisApi
  * The `Iris` (or `Oculus`) API: whether a shader pack is on.
  */
 internal object IrisCompat : AbstractRenderFeature("Iris") {
-    override val available: Boolean get() = ModPresence.isLoaded("iris", "oculus")
+    override val available: Boolean get() = CompatMod.IRIS.isLoaded
 
     /** `true` when Iris has a shader pack in use. */
     val isShaderPackInUse: Boolean get() = guard(false) { Api.isShaderPackInUse() }

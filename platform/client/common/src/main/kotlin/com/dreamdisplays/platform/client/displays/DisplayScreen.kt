@@ -168,7 +168,7 @@ class DisplayScreen(
     var videoUrl: String? = null; private set
     var lang: String? = null; private set
     val canSetVideoHere: Boolean get() = PlaybackPermissions.canSetVideo(ctx())
-    val texture: DynamicTexture? get() = textureResource.texture
+    val texture: DynamicTexture? get() = textureResource.current?.rgba()
     var virtual: Boolean = false
     var customData: Map<String, ByteArray> = emptyMap()
     var isLocked: Boolean? = null
@@ -238,8 +238,8 @@ class DisplayScreen(
 
     val box: DisplayBox get() = stored.box
     val canPopoutHere: Boolean get() = PlaybackPermissions.canPopout(ctx())
-    val textureWidth: Int get() = if (textureResource.hasPending) textureResource.pendingWidth else textureResource.width
-    val textureHeight: Int get() = if (textureResource.hasPending) textureResource.pendingHeight else textureResource.height
+    val textureWidth: Int get() = textureResource.pending?.width ?: textureResource.width
+    val textureHeight: Int get() = textureResource.pending?.height ?: textureResource.height
 
     @Volatile
     var videoContentAspect: Double = 0.0
@@ -290,10 +290,10 @@ class DisplayScreen(
     val canToggleLockHere: Boolean get() = PlaybackPermissions.canToggleLock(ctx())
     val canStartWatchPartyHere: Boolean get() = PlaybackPermissions.canStartWatchParty(ctx())
     val canCloseWatchPartyHere: Boolean get() = PlaybackPermissions.canCloseWatchParty(ctx())
-    val textureId: Identifier? get() = textureResource.textureId
-    val renderType: RenderType? get() = textureResource.renderType
-    val hasTexture: Boolean get() = textureResource.hasTexture
-    val isYuvTexture: Boolean get() = textureResource.isYuv
+    val textureId: Identifier? get() = textureResource.current?.rgbaId
+    val renderType: RenderType? get() = textureResource.current?.renderType
+    val hasTexture: Boolean get() = (textureResource.current != null)
+    val isYuvTexture: Boolean get() = (textureResource.current?.isYuv == true)
     val mediaPlayerDurationNanos: Long get() = mediaPlayer?.getDuration() ?: 0L
     val scrubPreviewRawUrl: String? get() = mediaPlayer?.capturedStreamRawUrl()
     val scrubPreviewSeeksByDecoding: Boolean get() = mediaPlayer?.capturedStreamSeeksByDecoding() == true
@@ -685,7 +685,7 @@ class DisplayScreen(
      * Uploads the latest decoded frame to the GPU texture(s) if a new frame is pending.
      */
     fun fitTextureWhileHidden() {
-        if (textureResource.hasPending) fitTexture()
+        if (textureResource.pending != null) fitTexture()
     }
 
     /**

@@ -13,7 +13,7 @@ internal object ShaderPackCompat {
     fun shaderBackend(): ShaderBackend = when {
         IrisCompat.isShaderPackInUse -> ShaderBackend.IRIS
         OptiFineCompat.isShaderPackInUse -> ShaderBackend.OPTIFINE
-        ModPresence.isLoaded("canvas") -> ShaderBackend.CANVAS
+        CompatMod.CANVAS.isLoaded -> ShaderBackend.CANVAS
         else -> ShaderBackend.NONE
     }
 }

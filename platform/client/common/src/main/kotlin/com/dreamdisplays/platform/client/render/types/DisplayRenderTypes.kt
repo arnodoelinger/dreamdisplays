@@ -1,17 +1,14 @@
 package com.dreamdisplays.platform.client.render.types
 
 import com.dreamdisplays.media.player.nativebridge.NativeMedia
-import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.compat.render.pipeline.DisplayPipelines
 import com.dreamdisplays.platform.client.compat.render.Identifier
 import com.dreamdisplays.platform.client.compat.render.RenderType
-import com.dreamdisplays.platform.client.compat.render.texture.newDynamicTexture
 import com.dreamdisplays.platform.client.compat.render.texture.setPixelAbgr
 import com.dreamdisplays.platform.client.render.backend.ShaderPackCompat
+import com.dreamdisplays.platform.client.render.texture.RegisteredTexture
 import com.dreamdisplays.platform.client.render.texture.YuvConversionPass
-import com.dreamdisplays.platform.client.utils.identifier
 import com.mojang.blaze3d.platform.NativeImage
-import net.minecraft.client.Minecraft
 
 /**
  * A collection of display render types that the game can use to draw display pipelines.
@@ -51,10 +48,7 @@ object DisplayRenderTypes {
     fun solidColorType(): RenderType = solid ?: run {
         val image = NativeImage(NativeImage.Format.RGBA, 1, 1, false)
         image.setPixelAbgr(0, 0, -1)
-        val texture = newDynamicTexture({ "dreamdisplays:white" }, image)
-        texture.upload()
-        val id = identifier(Initializer.MOD_ID, "screen-white")
-        Minecraft.getInstance().textureManager.register(id, texture)
-        unlit("dream-displays-fallback", id).also { solid = it }
+        val white = RegisteredTexture.dynamic("screen-white", image, bilinear = false).also { it.texture.upload() }
+        unlit("dream-displays-fallback", white.id).also { solid = it }
     }
 }
