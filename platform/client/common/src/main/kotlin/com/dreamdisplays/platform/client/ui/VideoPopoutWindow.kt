@@ -799,25 +799,20 @@ private class QuadRenderer {
     }
 
     companion object {
+        private const val SHADER_PATH = "/assets/dreamdisplays/shaders/popout/popout"
+
+        private fun source(extension: String): String {
+            val path = "$SHADER_PATH.$extension"
+            val stream = VideoPopoutWindow::class.java.getResourceAsStream(path) ?: error("missing $path.")
+            return stream.bufferedReader().use { it.readText() }
+        }
+
         private fun buildProgram(): Int {
             fun shader(type: Int, src: String): Int =
                 GL20.glCreateShader(type).also { GL20.glShaderSource(it, src); GL20.glCompileShader(it) }
 
-            val vs = shader(
-                GL20.GL_VERTEX_SHADER, """
-                #version 150
-                in vec2 pos; in vec2 uv; out vec2 vUv;
-                void main() { gl_Position = vec4(pos, 0.0, 1.0); vUv = uv; }
-            """.trimIndent()
-            )
-            val fs = shader(
-                GL20.GL_FRAGMENT_SHADER, """
-                #version 150
-                uniform sampler2D tex; uniform vec4 crop;
-                in vec2 vUv; out vec4 fragColor;
-                void main() { fragColor = texture(tex, crop.xy + vUv * crop.zw); }
-            """.trimIndent()
-            )
+            val vs = shader(GL20.GL_VERTEX_SHADER, source("vsh"))
+            val fs = shader(GL20.GL_FRAGMENT_SHADER, source("fsh"))
             return GL20.glCreateProgram().also { p ->
                 GL20.glAttachShader(p, vs); GL20.glAttachShader(p, fs)
                 GL20.glBindAttribLocation(p, 0, "pos")
