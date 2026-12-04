@@ -1,0 +1,71 @@
+package com.dreamdisplays.platform.client.compat.render.texture
+
+//? if >=26.3 {
+import com.dreamdisplays.platform.client.compat.render.GlTexture
+import com.dreamdisplays.platform.client.compat.render.GlStateManager
+//?}
+//? if >=1.21.11 <26.3 {
+import com.mojang.blaze3d.opengl.GlStateManager
+import com.mojang.blaze3d.opengl.GlTexture
+//?}
+//? if <1.21.11 {
+import com.mojang.blaze3d.platform.GlStateManager
+//?}
+import net.minecraft.client.renderer.texture.DynamicTexture
+import org.lwjgl.opengl.GL11
+import org.lwjgl.opengl.GL15
+
+/**
+ * Binds buffer [id] to [target], going through Minecraft's GL state cache
+ * when [stateCache] is set.
+ */
+internal fun bindBufferCached(stateCache: Boolean, target: Int, id: Int) {
+    if (stateCache) GlStateManager._glBindBuffer(target, id) else GL15.glBindBuffer(target, id)
+}
+
+/**
+ * Sets a pixel-store parameter, going through Minecraft's GL state cache
+ * when [stateCache] is set.
+ */
+internal fun pixelStoreCached(stateCache: Boolean, name: Int, value: Int) {
+    if (stateCache) GlStateManager._pixelStore(name, value) else GL11.glPixelStorei(name, value)
+}
+
+/**
+ * Copies a `w` x `h` sub-image from the bound unpack buffer at byte [offset] into
+ * the bound 2D texture.
+ */
+internal fun texSubImage2DCached(stateCache: Boolean, w: Int, h: Int, glFormat: Int, offset: Long) {
+    if (stateCache) {
+        GlStateManager._texSubImage2D(
+            GL11.GL_TEXTURE_2D, 0, 0, 0, w, h, glFormat, GL11.GL_UNSIGNED_BYTE, offset,
+        )
+    } else {
+        GL11.glTexSubImage2D(
+            GL11.GL_TEXTURE_2D, 0, 0, 0, w, h, glFormat, GL11.GL_UNSIGNED_BYTE, offset,
+        )
+    }
+}
+
+/**
+ * Binds a `GL_TEXTURE_2D` without desynchronizing Minecraft's texture binding cache.
+ *
+ * @see <a href="https://github.com/arnodoelinger/dreamdisplays/issues/229">Game crash when open the video control GUI on Linux issue</a>
+ */
+internal fun bindTexture2D(stateCache: Boolean, id: Int) {
+    if (!stateCache) {
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, id)
+        return
+    }
+    GlStateManager._bindTexture(0)
+    GlStateManager._bindTexture(id)
+}
+
+/**
+ * GL texture ID behind [this] texture, or `null` when the backend does not expose one.
+ */
+internal fun DynamicTexture.glTextureId(): Int? =
+    //? if >=1.21.11 {
+    (getTexture() as? GlTexture)?.glId()
+//?} else
+/*getId()*/

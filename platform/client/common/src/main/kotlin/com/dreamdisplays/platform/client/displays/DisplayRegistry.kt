@@ -13,7 +13,7 @@ import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.shared.storage.DisplayData
 import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.runtime.DreamServices
-import com.dreamdisplays.platform.client.render.ConformingWorldMesh
+import com.dreamdisplays.platform.client.render.conform.ConformingWorldMesh
 import com.dreamdisplays.platform.client.storage.ClientStores
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap

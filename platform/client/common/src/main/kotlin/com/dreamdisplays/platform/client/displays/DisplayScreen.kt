@@ -2,12 +2,6 @@
 
 package com.dreamdisplays.platform.client.displays
 
-//? if >=1.21.11 {
-//?} else
-/*import net.minecraft.client.renderer.RenderType*/
-//? if >=1.21.11 {
-//?} else
-/*import net.minecraft.resources.ResourceLocation as Identifier*/
 import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.display.geometry.DisplayBox
 import com.dreamdisplays.api.display.model.property.DisplayFacing
@@ -38,11 +32,16 @@ import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.audio.CLIENT_ACOUSTIC_PROBE_TUNING
 import com.dreamdisplays.platform.client.audio.ListenerPoseTracker
 import com.dreamdisplays.platform.client.audio.VoxelAcousticsProbe
-import com.dreamdisplays.platform.client.displays.DisplayScreen.Companion.DEFAULT_QUALITY
+import com.dreamdisplays.platform.client.compat.render.Identifier
+import com.dreamdisplays.platform.client.compat.render.RenderType
 import com.dreamdisplays.platform.client.managers.ClientPacketManager
 import com.dreamdisplays.platform.client.managers.ClientStateManager
 import com.dreamdisplays.platform.client.managers.DisplayPopoutManager
-import com.dreamdisplays.platform.client.render.*
+import com.dreamdisplays.platform.client.render.subtitle.SubtitleOverlayTexture
+import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
+import com.dreamdisplays.platform.client.render.upload.toUploadFormat
+import com.dreamdisplays.platform.client.render.texture.DisplayTextureResource
+import com.dreamdisplays.platform.client.render.texture.PreviewFrameTexture
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.storage.ClientStores
 import com.dreamdisplays.platform.client.ui.DisplayMenu
@@ -54,10 +53,8 @@ import com.dreamdisplays.shared.playback.PlaybackContext
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.util.FacingUtil
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.core.BlockPos
-import net.minecraft.resources.Identifier
 import org.slf4j.LoggerFactory
 import java.nio.ByteBuffer
 import java.util.*
@@ -143,7 +140,6 @@ class DisplayScreen(
     private var pendingSubtitleLangRestore: String? =
         savedSettings.subtitleTrackLang.takeIf { savedSettings.subtitlesEnabled }
 
-    private val sphereScratch = DoubleArray(4)
     private var publishedVideoStarted = false
     private var cachedPlane: SourcePlane? = null
     private var planeX = 0
@@ -298,10 +294,6 @@ class DisplayScreen(
     val renderType: RenderType? get() = textureResource.renderType
     val hasTexture: Boolean get() = textureResource.hasTexture
     val isYuvTexture: Boolean get() = textureResource.isYuv
-
-    @Suppress("UNUSED")
-    val fallbackRenderType: RenderType? get() = textureResource.fallbackRenderType
-
     val mediaPlayerDurationNanos: Long get() = mediaPlayer?.getDuration() ?: 0L
     val scrubPreviewRawUrl: String? get() = mediaPlayer?.capturedStreamRawUrl()
     val scrubPreviewSeeksByDecoding: Boolean get() = mediaPlayer?.capturedStreamSeeksByDecoding() == true
@@ -939,15 +931,6 @@ class DisplayScreen(
         if (dt >= APPEAR_FADE_NANOS) return 1f
         val t = (dt.toFloat() / APPEAR_FADE_NANOS).coerceIn(0f, 1f)
         return t * t * (3f - 2f * t) // Smoothstep
-    }
-
-    /**
-     * World-space bounding sphere of the display's blocks as center x / y / z and
-     * radius, refreshed per call.
-     */
-    internal fun boundingSphere(): DoubleArray {
-        PlacedDisplays.boundingSphere(this, sphereScratch)
-        return sphereScratch
     }
 
     /**

@@ -1,10 +1,9 @@
 package com.dreamdisplays.platform.client.displays
 
 import com.dreamdisplays.media.player.MediaPlayer
-import com.dreamdisplays.platform.client.render.DisplayTextureResource
-import com.dreamdisplays.platform.client.render.DisplayYuvRenderTypes
-import com.dreamdisplays.platform.client.render.GpuTextureHandle
-import net.minecraft.client.renderer.texture.AbstractTexture
+import com.dreamdisplays.platform.client.render.texture.DisplayTextureResource
+import com.dreamdisplays.platform.client.compat.render.texture.TextureUploadCompat.handle
+import com.dreamdisplays.platform.client.render.types.DisplayRenderTypes
 import org.slf4j.LoggerFactory
 import java.util.*
 
@@ -23,7 +22,7 @@ internal class DisplayFrameUploader(private val uuid: UUID) {
      * Render thread only.
      */
     fun upload(mp: MediaPlayer, tex: DisplayTextureResource, onRendered: () -> Unit) {
-        if (tex.isYuv && !DisplayYuvRenderTypes.active) {
+        if (tex.isYuv && !DisplayRenderTypes.active) {
             if (!shaderPackYuvFallbackRequested) {
                 shaderPackYuvFallbackRequested = true
                 mp.restartVideoPipeline()
@@ -70,15 +69,15 @@ internal class DisplayFrameUploader(private val uuid: UUID) {
             val u = tex.uPlane ?: return false
             val v = tex.vPlane ?: return false
             mp.updateFramePlanar(
-                gpuHandle(y, w, h),
-                gpuHandle(u, (w + 1) / 2, (h + 1) / 2),
-                gpuHandle(v, (w + 1) / 2, (h + 1) / 2),
+                handle(y, w, h),
+                handle(u, (w + 1) / 2, (h + 1) / 2),
+                handle(v, (w + 1) / 2, (h + 1) / 2),
                 w,
                 h
             )
         } else {
             val texture = tex.texture ?: return false
-            mp.updateFrame(gpuHandle(texture, w, h), w, h)
+            mp.updateFrame(handle(texture, w, h), w, h)
         }
     }
 
@@ -90,24 +89,16 @@ internal class DisplayFrameUploader(private val uuid: UUID) {
             val u = tex.pendingUPlane ?: return false
             val v = tex.pendingVPlane ?: return false
             mp.updateIncomingFramePlanar(
-                gpuHandle(y, w, h),
-                gpuHandle(u, (w + 1) / 2, (h + 1) / 2),
-                gpuHandle(v, (w + 1) / 2, (h + 1) / 2),
+                handle(y, w, h),
+                handle(u, (w + 1) / 2, (h + 1) / 2),
+                handle(v, (w + 1) / 2, (h + 1) / 2),
                 w,
                 h
             )
         } else {
             val texture = tex.pendingTexture ?: return false
-            mp.updateIncomingFrame(gpuHandle(texture, w, h), w, h)
+            mp.updateIncomingFrame(handle(texture, w, h), w, h)
         }
-    }
-
-    @Suppress("UNUSED")
-    private fun gpuHandle(texture: AbstractTexture, width: Int, height: Int): GpuTextureHandle {
-        //? if >=1.21.11 {
-        return GpuTextureHandle(texture.getTexture())
-        //?} else
-        /*return GpuTextureHandle(texture.getId(), width, height)*/
     }
 
     companion object {

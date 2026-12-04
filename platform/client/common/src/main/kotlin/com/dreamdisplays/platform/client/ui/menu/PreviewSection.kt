@@ -27,7 +27,12 @@ import com.dreamdisplays.media.source.youtube.cache.VideoTitleCache
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.render.*
+import com.dreamdisplays.platform.client.render.ambient.AmbientGrid
+import com.dreamdisplays.platform.client.render.texture.PreviewFrameTexture
+import com.dreamdisplays.platform.client.render.thumbnail.Thumbnails
+import com.dreamdisplays.platform.client.render.upload.AsyncTextureUploader
+import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
+import com.dreamdisplays.platform.client.utils.TextureUploadUtil
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
 import com.dreamdisplays.platform.client.ui.kit.*
@@ -37,7 +42,6 @@ import com.dreamdisplays.platform.client.ui.widgets.ValueSlider
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.texture.DynamicTexture
-import net.minecraft.network.chat.Component
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.*

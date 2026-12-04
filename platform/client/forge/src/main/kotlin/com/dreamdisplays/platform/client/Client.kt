@@ -13,8 +13,8 @@ import com.dreamdisplays.platform.client.net.compat.CustomPacketPayload
 import com.dreamdisplays.core.overlay.CrosshairPolicy
 import com.dreamdisplays.core.overlay.OverlayManager
 import com.dreamdisplays.platform.client.platform.ForgePlatformIntegrationProvider
-import com.dreamdisplays.platform.client.render.ScreenRenderer
-import com.dreamdisplays.platform.client.render.UnshadedDisplayPass
+import com.dreamdisplays.platform.client.render.screen.ScreenRenderer
+import com.dreamdisplays.platform.client.render.unshaded.UnshadedDisplayPass
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
 import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
 import com.dreamdisplays.platform.client.ui.config.ClothConfigScreen

@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.mixins
 
-import com.dreamdisplays.platform.client.render.UnshadedDisplayPass
+import com.dreamdisplays.platform.client.render.unshaded.UnshadedDisplayPass
 //? if >=1.21.1 {
 import net.minecraft.client.DeltaTracker
 //?}

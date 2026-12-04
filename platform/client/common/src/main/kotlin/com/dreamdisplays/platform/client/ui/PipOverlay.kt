@@ -23,10 +23,10 @@ import net.minecraft.resources.Identifier
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.render.AsyncTextureUploader
+import com.dreamdisplays.platform.client.render.upload.AsyncTextureUploader
 import com.dreamdisplays.platform.client.storage.ClientStores
-import com.dreamdisplays.platform.client.render.TextureUploadUtil
-import com.dreamdisplays.platform.client.render.UploadPixelFormat
+import com.dreamdisplays.platform.client.utils.TextureUploadUtil
+import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.drawOutline
 import com.dreamdisplays.platform.client.ui.kit.scaleAlpha
@@ -47,7 +47,6 @@ import com.dreamdisplays.platform.client.ui.compat.GuiGraphics
 */
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
-import net.minecraft.sounds.SoundEvents
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.*

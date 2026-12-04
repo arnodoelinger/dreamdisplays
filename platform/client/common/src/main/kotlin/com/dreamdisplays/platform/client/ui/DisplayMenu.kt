@@ -28,7 +28,7 @@ import com.dreamdisplays.platform.client.input.MouseButtons
 import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.managers.ClientStateManager
 import com.dreamdisplays.core.popout.PopoutManager
-import com.dreamdisplays.platform.client.render.ScrubPreview
+import com.dreamdisplays.platform.client.render.scrub.ScrubPreview
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.UiScreenBase
 import com.dreamdisplays.platform.client.ui.kit.UiText

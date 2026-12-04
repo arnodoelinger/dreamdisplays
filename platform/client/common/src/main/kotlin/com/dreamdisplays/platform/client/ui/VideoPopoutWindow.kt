@@ -5,8 +5,8 @@ import com.dreamdisplays.core.popout.PopoutEvent
 import com.dreamdisplays.core.popout.PopoutWindow
 import com.dreamdisplays.core.popout.WindowBackend
 import com.dreamdisplays.core.popout.WindowConfig
-import com.dreamdisplays.platform.client.render.AsyncTextureUploader
-import com.dreamdisplays.platform.client.render.UploadPixelFormat
+import com.dreamdisplays.platform.client.render.upload.AsyncTextureUploader
+import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
 import com.dreamdisplays.util.OsInfo
 import kotlinx.atomicfu.atomic
 import net.minecraft.client.Minecraft

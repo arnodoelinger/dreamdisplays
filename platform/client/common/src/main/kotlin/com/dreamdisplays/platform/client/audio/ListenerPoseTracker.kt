@@ -3,7 +3,7 @@
 package com.dreamdisplays.platform.client.audio
 
 //? if <1.19.3 {
-import com.dreamdisplays.platform.client.render.compat.toJoml
+import com.dreamdisplays.platform.client.compat.render.view.toJoml
 //?}
 import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.audio.ListenerPose

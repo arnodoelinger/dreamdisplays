@@ -14,9 +14,9 @@ import net.minecraft.resources.Identifier
 import com.dreamdisplays.shared.playback.FullscreenMode
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.render.AsyncTextureUploader
-import com.dreamdisplays.platform.client.render.TextureUploadUtil
-import com.dreamdisplays.platform.client.render.UploadPixelFormat
+import com.dreamdisplays.platform.client.render.upload.AsyncTextureUploader
+import com.dreamdisplays.platform.client.utils.TextureUploadUtil
+import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.drawOutline
