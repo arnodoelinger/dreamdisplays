@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.client.render.texture
 
 import com.dreamdisplays.platform.client.render.backend.RenderBackendCompat
+import com.dreamdisplays.platform.client.render.feature.AbstractRenderFeature
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL13
 import org.lwjgl.opengl.GL14
@@ -8,7 +9,6 @@ import org.lwjgl.opengl.GL20
 import org.lwjgl.opengl.GL30
 import org.lwjgl.opengl.GL33
 import org.lwjgl.system.MemoryStack
-import org.slf4j.LoggerFactory
 
 /**
  * Converts the three I420 planes of a frame into one RGBA texture with raw GL, so shader packs
@@ -16,9 +16,7 @@ import org.slf4j.LoggerFactory
  *
  * Every GL state it touches is put back.
  */
-internal object YuvConversionPass {
-    private val logger = LoggerFactory.getLogger(javaClass)
-
+internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") {
     private val CAPS = intArrayOf(
         GL11.GL_BLEND, GL11.GL_DEPTH_TEST, GL11.GL_SCISSOR_TEST, GL11.GL_CULL_FACE,
         GL11.GL_STENCIL_TEST, GL11.GL_POLYGON_OFFSET_FILL, GL11.GL_COLOR_LOGIC_OP,
@@ -29,7 +27,6 @@ internal object YuvConversionPass {
     private var fbo = 0
     private var sampler = 0
     private var checkedTarget = 0
-    private var failed = false
 
     private val viewport = IntArray(4)
     private val textures = IntArray(PLANES)
@@ -39,14 +36,14 @@ internal object YuvConversionPass {
     private const val PLANES = 3
     private const val SHADER_PATH = "/assets/dreamdisplays/shaders/convert/yuv_to_rgba"
 
-    val isUsable: Boolean get() = !failed && RenderBackendCompat.canUseDirectOpenGl()
+    override val available: Boolean get() = RenderBackendCompat.canUseDirectOpenGl()
 
     /**
      * Converts the GL plane textures [y], [u], [v] of a [width] x [height] frame into [target];
      * `false` when it could not. Render thread only.
      */
     fun convert(y: Int, u: Int, v: Int, target: Int, width: Int, height: Int): Boolean {
-        if (!isUsable) return false
+        if (!isActive) return false
         val prevFbo = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING)
         val prevProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM)
         val prevVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING)
@@ -66,8 +63,7 @@ internal object YuvConversionPass {
                 draw(y, u, v, target, width, height)
                 return true
             } catch (e: Throwable) {
-                failed = true
-                logger.warn("GPU YUV conversion failed, falling back to RGBA frames: {}.", e.message ?: e::class.java.name)
+                fail(e)
                 return false
             } finally {
                 GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, prevFbo)

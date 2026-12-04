@@ -25,7 +25,7 @@ object DisplayRenderTypes {
     val yuvMode: YuvMode get() = when {
         !DisplayPipelines.yuvAvailable || !NativeMedia.isAvailable -> YuvMode.OFF
         !ShaderPackCompat.isShaderPackActive -> YuvMode.DIRECT
-        YuvConversionPass.isUsable -> YuvMode.CONVERTED
+        YuvConversionPass.isActive -> YuvMode.CONVERTED
         else -> YuvMode.OFF
     }
 
@@ -33,7 +33,7 @@ object DisplayRenderTypes {
     fun stillDraws(mode: YuvMode): Boolean = when (mode) {
         YuvMode.OFF -> true
         YuvMode.DIRECT -> yuvMode == YuvMode.DIRECT
-        YuvMode.CONVERTED -> YuvConversionPass.isUsable
+        YuvMode.CONVERTED -> YuvConversionPass.isActive
     }
 
     /** An unlit render type named [name] sampling texture [id]. */
