@@ -85,7 +85,12 @@ abstract class UiScreenBase(title: Component) : Screen(title) {
         //? if >=1.21.11 {
         matrices.pushMatrix()
         matrices.scale(s.toFloat(), s.toFloat())
-        drawScreen(g, (mouseX / s).toInt(), (mouseY / s).toInt(), delta)
+        //? if >=26.4 {
+        g.withMouse((mouseX / s).toInt(), (mouseY / s).toInt()) {
+            drawScreen(g, (mouseX / s).toInt(), (mouseY / s).toInt(), delta)
+        }
+        //?} else
+        /*drawScreen(g, (mouseX / s).toInt(), (mouseY / s).toInt(), delta)*/
         matrices.popMatrix()
         //?} else
         /*matrices.pushPose()
@@ -174,15 +179,22 @@ abstract class UiScreenBase(title: Component) : Screen(title) {
         super.mouseMoved(mouseX / uiScale, mouseY / uiScale)
 
     //? if >=26 {
-    final override fun extractRenderState(g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) =
-        renderScaled(g, mouseX, mouseY, delta)
+    //? if >=26.4 {
+    final override fun extractRenderState(g: GuiGraphicsExtractor) =
+        renderScaled(g, g.mouseX(), g.mouseY(), g.partialTicks())
+    //?} else
+    /*final override fun extractRenderState(g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) =
+        renderScaled(g, mouseX, mouseY, delta)*/
 
     /** Draws the standard translucent screen background. */
     protected fun drawScreenBackground(g: GuiGraphicsCompat) = extractTransparentBackground(g)
 
     /** Renders all registered child widgets (the vanilla `super` pass). */
     protected fun drawChildren(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, delta: Float) =
-        super.extractRenderState(g, mouseX, mouseY, delta)
+        //? if >=26.4 {
+        super.extractRenderState(g)
+        //?} else
+        /*super.extractRenderState(g, mouseX, mouseY, delta)*/
     //?} else
     /*
     //? if >=1.20 {

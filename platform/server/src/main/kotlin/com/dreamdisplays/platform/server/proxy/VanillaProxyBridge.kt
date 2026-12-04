@@ -34,7 +34,7 @@ import com.dreamdisplays.core.protocol.proxy.packets.ResolveDisplayToken
 import com.dreamdisplays.core.protocol.proxy.packets.StartNetworkFullscreen
 import com.dreamdisplays.core.protocol.proxy.packets.StartNetworkWatchParty
 import com.dreamdisplays.core.protocol.proxy.packets.StopNetworkFullscreen
-import com.dreamdisplays.platform.client.net.ProxyPayload
+import com.dreamdisplays.platform.client.network.protocol.ProxyPayload
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.playback.FullscreenBroadcastManager

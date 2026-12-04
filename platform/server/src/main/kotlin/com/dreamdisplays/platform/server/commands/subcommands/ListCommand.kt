@@ -4,7 +4,7 @@ package com.dreamdisplays.platform.server.commands.subcommands
 import com.dreamdisplays.platform.server.utils.sendSystemMessage
 //?}
 import com.dreamdisplays.core.server.commands.ListFilter
-import com.dreamdisplays.platform.client.utils.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.platform.server.PaperServer
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData

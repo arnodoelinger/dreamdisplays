@@ -1,11 +1,11 @@
 package com.dreamdisplays.platform.client.ui.config
 
-import com.dreamdisplays.platform.client.utils.literalText
-import com.dreamdisplays.platform.client.utils.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import com.dreamdisplays.api.media.model.VideoQuality
-import com.dreamdisplays.platform.client.Config
-import com.dreamdisplays.platform.client.runtime.modules.ClientAudioModule
-import com.dreamdisplays.platform.client.managers.ClientStateManager
+import com.dreamdisplays.platform.client.config.DreamDisplaysConfig
+import com.dreamdisplays.platform.client.runtime.modules.AudioModule
+import com.dreamdisplays.platform.client.runtime.ClientState
 import me.shedaniel.clothconfig2.api.ConfigBuilder
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
@@ -20,7 +20,7 @@ object ClothConfigScreen {
 
     /** Builds the settings screen, returning to [parent] when it closes. */
     fun create(parent: Screen?): Screen {
-        val config = ClientStateManager.config
+        val config = ClientState.current.config
         val builder = ConfigBuilder.create()
             .setParentScreen(parent)
             .setTitle(text("title"))
@@ -29,7 +29,7 @@ object ClothConfigScreen {
 
         general.addEntry(
             entries.startIntSlider(text("new_display_volume"), percent(config.newDisplayVolume), 0, 200)
-                .setDefaultValue(percent(Config.DEFAULT_NEW_DISPLAY_VOLUME))
+                .setDefaultValue(percent(DreamDisplaysConfig.DEFAULT_NEW_DISPLAY_VOLUME))
                 .setTextGetter { literalText("$it%") }
                 .setTooltip(text("new_display_volume.tooltip"))
                 .setSaveConsumer { config.newDisplayVolume = it / 200.0 }
@@ -37,14 +37,14 @@ object ClothConfigScreen {
         )
         general.addEntry(
             entries.startSelector(text("new_display_quality"), QUALITIES, qualityChoice(config.newDisplayQuality))
-                .setDefaultValue(qualityChoice(Config.DEFAULT_NEW_DISPLAY_QUALITY))
+                .setDefaultValue(qualityChoice(DreamDisplaysConfig.DEFAULT_NEW_DISPLAY_QUALITY))
                 .setNameProvider { if (it == VideoQuality.AUTO_LABEL) text("value.auto") else literalText("${it}p") }
                 .setTooltip(text("new_display_quality.tooltip"))
                 .setSaveConsumer { config.newDisplayQuality = it }
                 .build()
         )
         general.addEntry(
-            entries.startIntSlider(text("display_distance"), config.displayDistanceChunks, 0, Config.MAX_DISTANCE_CHUNKS)
+            entries.startIntSlider(text("display_distance"), config.displayDistanceChunks, 0, DreamDisplaysConfig.MAX_DISTANCE_CHUNKS)
                 .setDefaultValue(0)
                 .setTextGetter { if (it == 0) text("value.auto") else text("value.chunks", it) }
                 .setTooltip(text("display_distance.tooltip"))
@@ -52,7 +52,7 @@ object ClothConfigScreen {
                 .build()
         )
         general.addEntry(
-            entries.startIntSlider(text("max_active_displays"), config.maxActiveDisplays, 0, Config.MAX_ACTIVE_DISPLAYS)
+            entries.startIntSlider(text("max_active_displays"), config.maxActiveDisplays, 0, DreamDisplaysConfig.MAX_ACTIVE_DISPLAYS)
                 .setDefaultValue(0)
                 .setTextGetter { if (it == 0) text("value.unlimited") else literalText(it.toString()) }
                 .setTooltip(text("max_active_displays.tooltip"))
@@ -83,7 +83,7 @@ object ClothConfigScreen {
 
         builder.setSavingRunnable {
             config.save()
-            ClientAudioModule.setLoudnessNormalization(config.audioNormalization)
+            AudioModule.setLoudnessNormalization(config.audioNormalization)
         }
         return builder.build()
     }

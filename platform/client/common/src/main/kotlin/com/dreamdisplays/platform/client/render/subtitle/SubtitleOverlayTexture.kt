@@ -4,7 +4,10 @@ import com.dreamdisplays.platform.client.compat.render.RenderType
 import com.dreamdisplays.platform.client.render.types.DisplayRenderTypes
 import com.dreamdisplays.platform.client.render.screen.ScreenRenderer
 import com.dreamdisplays.platform.client.render.texture.RegisteredTexture
-import net.minecraft.client.renderer.texture.DynamicTexture
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.texture.DynamicTexture
+//?} else
+/*import net.minecraft.client.renderer.texture.DynamicTexture*/
 import java.util.concurrent.atomic.AtomicInteger
 
 /**

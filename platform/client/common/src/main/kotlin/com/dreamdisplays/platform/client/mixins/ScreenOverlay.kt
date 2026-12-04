@@ -1,11 +1,11 @@
 package com.dreamdisplays.platform.client.mixins
 
-import com.dreamdisplays.platform.client.runtime.ClientServices
+import com.dreamdisplays.platform.client.runtime.ServiceKeys
 import com.dreamdisplays.platform.client.runtime.DreamServices
-import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
+import com.dreamdisplays.platform.client.feature.fullscreen.FullscreenOverlays
 import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
-import com.dreamdisplays.platform.client.input.MouseButtons
-import com.dreamdisplays.platform.client.utils.MinecraftScreenUtil
+import com.dreamdisplays.platform.client.compat.minecraft.input.MouseButtons
+import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
 import net.minecraft.client.Minecraft
 //? if >=26 {
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -38,13 +38,11 @@ open class ScreenOverlay {
         method = ["extractRenderStateWithTooltipAndSubtitles"],
         at = [At("HEAD")]
     )
-    open fun onRenderHead(
-        graphics: GuiGraphicsExtractor,
-        mouseX: Int,
-        mouseY: Int,
-        partialTick: Float,
-        ci: CallbackInfo
-    ) {
+    //? if >=26.4 {
+    open fun onRenderHead(graphics: GuiGraphicsExtractor, ci: CallbackInfo) {
+        val partialTick = graphics.partialTicks()
+    //?} else
+    /*open fun onRenderHead(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float, ci: CallbackInfo) {*/
         //?} else
         /*@Inject(
             //? if >=1.21.11 {
@@ -64,12 +62,12 @@ open class ScreenOverlay {
             val graphics = GuiGraphics(pose)
         //?}
         */
-        if (FullscreenOverlayManager.isEmpty) return
+        if (FullscreenOverlays.current.isEmpty) return
         val mc = Minecraft.getInstance()
-        FullscreenOverlayManager.onClientTick(mc)
-        if (FullscreenOverlayManager.isEmpty) return
-        if (MinecraftScreenUtil.isTransientLoadingScreen(MinecraftScreenUtil.currentScreen(mc))) return
-        FullscreenOverlayManager.renderAll(mc, graphics, partialTick)
+        FullscreenOverlays.current.onClientTick(mc)
+        if (FullscreenOverlays.current.isEmpty) return
+        if (Screens.isTransientLoadingScreen(Screens.currentScreen(mc))) return
+        FullscreenOverlays.current.renderAll(mc, graphics, partialTick)
     }
 
     //? if >=26 {
@@ -77,13 +75,13 @@ open class ScreenOverlay {
         method = ["extractRenderStateWithTooltipAndSubtitles"],
         at = [At("RETURN")]
     )
-    open fun onRenderReturn(
-        graphics: GuiGraphicsExtractor,
-        mouseX: Int,
-        mouseY: Int,
-        partialTick: Float,
-        ci: CallbackInfo
-    ) {
+    //? if >=26.4 {
+    open fun onRenderReturn(graphics: GuiGraphicsExtractor, ci: CallbackInfo) {
+        val mouseX = graphics.mouseX()
+        val mouseY = graphics.mouseY()
+        val partialTick = graphics.partialTicks()
+    //?} else
+    /*open fun onRenderReturn(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float, ci: CallbackInfo) {*/
         //?} else
         /*@Inject(
             //? if >=1.21.11 {
@@ -104,15 +102,15 @@ open class ScreenOverlay {
         //?}
         */
         val mc = Minecraft.getInstance()
-        if (!FullscreenOverlayManager.isEmpty &&
-            MinecraftScreenUtil.isTransientLoadingScreen(MinecraftScreenUtil.currentScreen(mc))
+        if (!FullscreenOverlays.current.isEmpty &&
+            Screens.isTransientLoadingScreen(Screens.currentScreen(mc))
         ) {
             //? if >=1.21.11 {
             graphics.nextStratum()
             //?}
-            FullscreenOverlayManager.renderAll(mc, graphics, partialTick)
+            FullscreenOverlays.current.renderAll(mc, graphics, partialTick)
         }
-        val overlays = DreamServices.registry.getOrNull(ClientServices.OVERLAYS) ?: return
+        val overlays = DreamServices.registry.getOrNull(ServiceKeys.OVERLAYS) ?: return
         if (overlays.isEmpty) return
         val leftPressed = MouseButtons.hardwareLeftDown()
         //? if >=1.21.11 {

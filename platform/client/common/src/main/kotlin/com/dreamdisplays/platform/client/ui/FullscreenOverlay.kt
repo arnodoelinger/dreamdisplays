@@ -1,19 +1,25 @@
 package com.dreamdisplays.platform.client.ui
 
-import com.dreamdisplays.platform.client.utils.identifier
+import com.dreamdisplays.platform.client.compat.render.texture.registerTexture
+import com.dreamdisplays.platform.client.compat.minecraft.resource.identifier
 //? if >=1.21.11 {
 //?} else
 /*import com.mojang.blaze3d.systems.RenderSystem*/
 //? if >=1.21.11 {
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.RenderPipelines
+//?}
+//? if <26.4 {
 import net.minecraft.client.renderer.RenderPipelines
+//?}
 //?}
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier
 //?} else
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
 import com.dreamdisplays.shared.playback.FullscreenMode
-import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.DreamDisplaysInit
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.render.upload.AsyncTextureUploader
 import com.dreamdisplays.platform.client.compat.render.texture.TextureUploadCompat
 import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
@@ -35,7 +41,10 @@ import net.minecraft.client.gui.GuiGraphics
 import com.dreamdisplays.platform.client.ui.compat.GuiGraphics
 //?}
 */
-import net.minecraft.client.renderer.texture.DynamicTexture
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.texture.DynamicTexture
+//?} else
+/*import net.minecraft.client.renderer.texture.DynamicTexture*/
 import com.dreamdisplays.platform.client.render.upload.FrameDoubleBuffer
 import java.nio.ByteBuffer
 import java.util.*
@@ -119,9 +128,9 @@ class FullscreenOverlay(
             //?} else
             /*tex = DynamicTexture(img)*/
             textureId = identifier(
-                Initializer.MOD_ID, "fullscreen/${displayScreen.uuid}-${UUID.randomUUID()}"
+                DreamDisplaysInit.MOD_ID, "fullscreen/${displayScreen.uuid}-${UUID.randomUUID()}"
             )
-            mc.textureManager.register(textureId!!, tex)
+            registerTexture(textureId!!, tex)
             dynamicTexture = tex; texW = fw; texH = fh
         }
 

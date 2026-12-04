@@ -8,8 +8,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 //? if >=1.20.5 {
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 //?} else
-/*import com.dreamdisplays.platform.client.net.compat.CompatPayloads
-import com.dreamdisplays.platform.client.net.compat.CustomPacketPayload*/
+/*import com.dreamdisplays.platform.client.compat.minecraft.network.CompatPayloads
+import com.dreamdisplays.platform.client.compat.minecraft.network.CustomPacketPayload*/
 import net.minecraft.server.level.ServerPlayer
 //? if >=1.21.1 {
 import net.neoforged.neoforge.network.PacketDistributor

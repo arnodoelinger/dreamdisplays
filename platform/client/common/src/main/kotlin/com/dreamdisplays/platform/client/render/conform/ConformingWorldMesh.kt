@@ -6,7 +6,7 @@ import com.dreamdisplays.shared.geometry.ShapedBlock
 import com.dreamdisplays.shared.geometry.blockSpans
 import com.dreamdisplays.shared.geometry.buildConformingMesh
 import com.dreamdisplays.api.display.model.property.DisplayFacing
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.Level

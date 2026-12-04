@@ -15,7 +15,10 @@ import com.mojang.blaze3d.platform.NativeImage
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.launch
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.texture.DynamicTexture
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.texture.DynamicTexture
+//?} else
+/*import net.minecraft.client.renderer.texture.DynamicTexture*/
 import org.slf4j.LoggerFactory
 import java.io.IOException
 import java.util.concurrent.TimeUnit

@@ -1,12 +1,12 @@
 package com.dreamdisplays.platform.client.ui.widgets
 
-import com.dreamdisplays.platform.client.utils.literalText
-import com.dreamdisplays.platform.client.utils.translatableText
-import com.dreamdisplays.platform.client.utils.emptyText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.text.emptyText
 //? if <1.20.2 {
 import com.dreamdisplays.platform.client.ui.blitSprite
 //?}
-import com.dreamdisplays.platform.client.utils.vanillaIdentifier
+import com.dreamdisplays.platform.client.compat.minecraft.resource.vanillaIdentifier
 import com.dreamdisplays.api.media.search.MediaChapter
 import com.dreamdisplays.platform.client.render.scrub.ScrubPreview
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
@@ -24,7 +24,12 @@ import net.minecraft.client.gui.narration.NarratedElementType
 import net.minecraft.client.gui.narration.NarrationElementOutput
 //? if >=1.21.11 {
 import net.minecraft.client.input.MouseButtonEvent
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.RenderPipelines
+//?}
+//? if <26.4 {
 import net.minecraft.client.renderer.RenderPipelines
+//?}
 //?}
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
@@ -35,7 +40,6 @@ import net.minecraft.resources.Identifier
 //? if >=1.21.11 {
 import net.minecraft.util.ARGB
 //?}
-import net.minecraft.util.Mth
 
 /**
  * Playback progress bar with drag-to-seek. Position and duration are pulled from lambdas every frame; the seek only
@@ -92,7 +96,7 @@ class SeekBar(
     override fun draw(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
         val dur = duration()
         val cur = if (dragging) dragTargetNanos else current()
-        val value = if (dur > 0) Mth.clamp(cur / dur.toDouble(), 0.0, 1.0) else 0.0
+        val value = if (dur > 0) (cur / dur.toDouble()).coerceIn(0.0, 1.0) else 0.0
 
         val hoverTarget = if (active && !dragging && dur > 0 && isHovered) 1f else 0f
         hoverFade += (hoverTarget - hoverFade) * FADE_SPEED
@@ -109,7 +113,7 @@ class SeekBar(
         /*g.blitSprite(handleSprite(), handleX, y, 8, height)*/
 
         if (hoverFade > 0.01f) {
-            val hoverPct = Mth.clamp((mouseX - (x + 4).toDouble()) / (width - 8).toDouble(), 0.0, 1.0)
+            val hoverPct = ((mouseX - (x + 4).toDouble()) / (width - 8).toDouble()).coerceIn(0.0, 1.0)
             val hoverX = x + (hoverPct * (width - 8)).toInt()
             //? if >=1.21.11 {
             g.blitSprite(
@@ -294,7 +298,7 @@ class SeekBar(
     }
 
     private fun positionFromMouse(mouseX: Double, dur: Long): Long {
-        val pct = Mth.clamp((mouseX - (x + 4).toDouble()) / (width - 8).toDouble(), 0.0, 1.0)
+        val pct = ((mouseX - (x + 4).toDouble()) / (width - 8).toDouble()).coerceIn(0.0, 1.0)
         return (pct * dur).toLong()
     }
 

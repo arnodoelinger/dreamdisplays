@@ -1,11 +1,11 @@
 package com.dreamdisplays.platform.client.ui.widgets
 
-import com.dreamdisplays.platform.client.utils.translatableText
-import com.dreamdisplays.platform.client.utils.emptyText
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.text.emptyText
 //? if <1.20.2 {
 import com.dreamdisplays.platform.client.ui.blitSprite
 //?}
-import com.dreamdisplays.platform.client.utils.vanillaIdentifier
+import com.dreamdisplays.platform.client.compat.minecraft.resource.vanillaIdentifier
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
 //? if >=1.21.11 {
@@ -19,15 +19,20 @@ import net.minecraft.client.gui.narration.NarratedElementType
 import net.minecraft.client.gui.narration.NarrationElementOutput
 //? if >=1.21.11 {
 import net.minecraft.client.input.MouseButtonEvent
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.RenderPipelines
+//?}
+//? if <26.4 {
 import net.minecraft.client.renderer.RenderPipelines
 //?}
+//?}
 import net.minecraft.network.chat.Component
+import kotlin.math.abs
 import net.minecraft.network.chat.MutableComponent
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier
 //?} else
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
-import net.minecraft.util.Mth
 
 /** Vanilla-styled horizontal slider over a fractional value in [0, 1]. The label and the apply action are consumer-supplied. */
 class ValueSlider(
@@ -45,7 +50,7 @@ class ValueSlider(
     /** Current fraction in [0, 1]. Settable from outside (e.g. reset buttons); does not fire [onApply]. */
     var value: Double = initial
         set(v) {
-            field = Mth.clamp(v, 0.0, 1.0)
+            field = v.coerceIn(0.0, 1.0)
         }
 
     private var sliderFocused: Boolean = false
@@ -149,7 +154,7 @@ class ValueSlider(
         val snap = step
         if (snap != null && snap > 0.0) fraction = Math.round(fraction / snap) * snap
         value = fraction
-        if (Mth.equal(old, value)) return
+        if (abs(old - value) < 1.0E-5) return
         if (live) onApply(value) else pendingCommit = true
     }
 

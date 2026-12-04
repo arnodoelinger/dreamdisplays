@@ -1,9 +1,9 @@
 package com.dreamdisplays.platform.client.ui.widgets
 
-import com.dreamdisplays.platform.client.utils.emptyText
-import com.dreamdisplays.platform.client.utils.identifier
-import com.dreamdisplays.platform.client.utils.vanillaIdentifier
-import com.dreamdisplays.platform.client.Initializer
+import com.dreamdisplays.platform.client.compat.minecraft.text.emptyText
+import com.dreamdisplays.platform.client.compat.minecraft.resource.identifier
+import com.dreamdisplays.platform.client.compat.minecraft.resource.vanillaIdentifier
+import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
 //? if >=1.21.11 {
@@ -17,7 +17,12 @@ import net.minecraft.client.gui.components.WidgetSprites
 import com.dreamdisplays.platform.client.ui.blitSprite*/
 //? if >=1.21.11 {
 import net.minecraft.client.input.MouseButtonEvent
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.RenderPipelines
+//?}
+//? if <26.4 {
 import net.minecraft.client.renderer.RenderPipelines
+//?}
 //?}
 import net.minecraft.network.chat.Component
 //? if >=1.21.11 {
@@ -63,7 +68,10 @@ class IconButton(
 
     override fun draw(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (width <= 0 || height <= 0) return
-        val sprite = sprites.get(active, isHoveredOrFocused)
+        //? if >=26.4 {
+        val sprite = sprites.get(active, isHighlighted)
+        //?} else
+        /*val sprite = sprites.get(active, isHoveredOrFocused)*/
         //? if >=1.21.11 {
         g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height, ARGB.white(alpha))
         //?} else
@@ -92,12 +100,12 @@ class IconButton(
 
         /** Red variant used for destructive actions (delete, report). */
         val RED_SPRITES = WidgetSprites(
-            identifier(Initializer.MOD_ID, "widgets/red_button"),
-            identifier(Initializer.MOD_ID, "widgets/red_button_disabled"),
-            identifier(Initializer.MOD_ID, "widgets/red_button_highlighted"),
+            identifier(DreamDisplaysInit.MOD_ID, "widgets/red_button"),
+            identifier(DreamDisplaysInit.MOD_ID, "widgets/red_button_disabled"),
+            identifier(DreamDisplaysInit.MOD_ID, "widgets/red_button_highlighted"),
         )
 
         /** Resolves a mod-namespaced icon sprite by [name]. */
-        fun modIcon(name: String): Identifier = identifier(Initializer.MOD_ID, name)
+        fun modIcon(name: String): Identifier = identifier(DreamDisplaysInit.MOD_ID, name)
     }
 }

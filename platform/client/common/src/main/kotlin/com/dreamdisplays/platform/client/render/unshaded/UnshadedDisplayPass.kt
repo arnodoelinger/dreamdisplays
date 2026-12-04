@@ -3,7 +3,7 @@ package com.dreamdisplays.platform.client.render.unshaded
 import com.dreamdisplays.platform.client.compat.render.draw.ImmediateDraw
 import com.dreamdisplays.platform.client.compat.render.view.captureModelView
 import com.dreamdisplays.platform.client.compat.render.view.runWithModelView
-import com.dreamdisplays.platform.client.managers.ClientStateManager
+import com.dreamdisplays.platform.client.runtime.ClientState
 import com.dreamdisplays.platform.client.render.backend.ShaderPackCompat
 import com.dreamdisplays.platform.client.render.screen.DisplayPass
 import com.dreamdisplays.platform.client.render.screen.ScreenRenderer
@@ -28,7 +28,7 @@ object UnshadedDisplayPass {
     private val pendingView = Matrix4f()
     private var pending = false
     private val enabled: Boolean
-        get() = runCatching { ClientStateManager.config.unshadedDisplays }.getOrDefault(true)
+        get() = runCatching { ClientState.current.config.unshadedDisplays }.getOrDefault(true)
 
     val active: Boolean get() = ImmediateDraw.available && tailHookAlive && enabled && ShaderPackCompat.isShaderPackActive
 

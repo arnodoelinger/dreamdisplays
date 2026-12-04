@@ -10,9 +10,9 @@ import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.shared.protocol.PacketDirection
 import com.dreamdisplays.core.protocol.common.PacketRegistry
 import com.dreamdisplays.core.protocol.common.packets.*
-import com.dreamdisplays.platform.client.net.V2Payload
+import com.dreamdisplays.platform.client.network.protocol.V2Payload
 //? if <1.20.5 {
-import com.dreamdisplays.platform.client.net.compat.CompatPayloads
+import com.dreamdisplays.platform.client.compat.minecraft.network.CompatPayloads
 //?}
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.managers.DisplayManager

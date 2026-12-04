@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client
 
-import com.dreamdisplays.platform.client.runtime.ClientServices
+import com.dreamdisplays.platform.client.runtime.ServiceKeys
 
 //? if >=1.21.11 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
@@ -23,9 +23,9 @@ import net.minecraft.resources.Identifier
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.platform.client.runtime.DreamServices
-import com.dreamdisplays.platform.client.displays.DisplayRegistry
-import com.dreamdisplays.platform.client.net.legacy.LegacyProbe
-import com.dreamdisplays.platform.client.net.V2Payload
+import com.dreamdisplays.platform.client.display.registry.LiveDisplays
+import com.dreamdisplays.platform.client.network.legacy.LegacyWire
+import com.dreamdisplays.platform.client.network.protocol.V2Payload
 import com.dreamdisplays.platform.client.platform.FabricPlatformIntegrationProvider
 import com.dreamdisplays.platform.client.render.screen.ScreenRenderer
 //? if >=26.2 {
@@ -37,16 +37,16 @@ import com.dreamdisplays.platform.client.compat.render.draw.BufferSourceTarget
 import com.dreamdisplays.platform.client.render.unshaded.UnshadedDisplayPass
 import com.mojang.blaze3d.vertex.PoseStack
 import net.fabricmc.api.ClientModInitializer
-import com.dreamdisplays.platform.client.input.DisplayMenuInputHandler
+import com.dreamdisplays.platform.client.input.MenuKey
 import net.fabricmc.fabric.api.event.player.UseBlockCallback
 import net.minecraft.world.InteractionResult
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 //? if <1.19.4 {
-import com.dreamdisplays.platform.client.input.MouseButtons
-import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
+import com.dreamdisplays.platform.client.compat.minecraft.input.MouseButtons
+import com.dreamdisplays.platform.client.feature.fullscreen.FullscreenOverlays
 import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
 import com.dreamdisplays.platform.client.ui.compat.GuiGraphics
-import com.dreamdisplays.platform.client.utils.MinecraftScreenUtil
+import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
 //?}
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
@@ -57,19 +57,19 @@ import net.minecraft.core.BlockPos
 //? if >=1.20.5 {
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 //?} else
-/*import com.dreamdisplays.platform.client.net.compat.CompatPayloads
-import com.dreamdisplays.platform.client.net.compat.CustomPacketPayload*/
+/*import com.dreamdisplays.platform.client.compat.minecraft.network.CompatPayloads
+import com.dreamdisplays.platform.client.compat.minecraft.network.CustomPacketPayload*/
 import net.fabricmc.loader.api.FabricLoader
 import com.dreamdisplays.platform.client.render.backend.ModPresence
 
-class Client : ClientModInitializer, Mod {
+class Client : ClientModInitializer, DreamDisplaysMod {
     override fun onInitializeClient() {
         ModPresence.install { FabricLoader.getInstance().isModLoaded(it) }
 
-        // The Platform must be in the registry before onModInit so Initializer
+        // The Platform must be in the registry before onModInit so DreamDisplaysInit
         // can start the module runtime during bootstrap.
         DreamServices.registry.register(CoreServices.PLATFORM, FabricPlatformIntegrationProvider.create())
-        Initializer.onModInit(this)
+        DreamDisplaysInit.onModInit(this)
 
         // Note: PayloadTypeRegistry registrations are done in platform/server/ (it's a main entrypoint)
         // which runs on both integrated and dedicated servers, before the client entrypoint.
@@ -77,21 +77,21 @@ class Client : ClientModInitializer, Mod {
         //? if >=1.20.5 {
         // Protocol v2: every packet arrives as one opaque envelope payload
         ClientPlayNetworking.registerGlobalReceiver(V2Payload.TYPE) { payload, _ ->
-            Initializer.onV2Packet(payload.bytes)
+            DreamDisplaysInit.onV2Packet(payload.bytes)
         }
 
         // Protocol v1 is unsupported; a v1 reply only tells us the server is outdated
-        ClientPlayNetworking.registerGlobalReceiver(LegacyProbe.Premium.PACKET_ID) { _, _ ->
-            Initializer.onLegacyServerDetected()
+        ClientPlayNetworking.registerGlobalReceiver(LegacyWire.Premium.PACKET_ID) { _, _ ->
+            DreamDisplaysInit.onLegacyServerDetected()
         }
         //?} else
         /*
         ClientPlayNetworking.registerGlobalReceiver(V2Payload.TYPE.id()) { client, _, buf, _ ->
             val bytes = ByteArray(buf.readableBytes()).also(buf::readBytes)
-            client.execute { Initializer.onV2Packet(bytes) }
+            client.execute { DreamDisplaysInit.onV2Packet(bytes) }
         }
-        ClientPlayNetworking.registerGlobalReceiver(LegacyProbe.Premium.PACKET_ID.id()) { client, _, _, _ ->
-            client.execute { Initializer.onLegacyServerDetected() }
+        ClientPlayNetworking.registerGlobalReceiver(LegacyWire.Premium.PACKET_ID.id()) { client, _, _, _ ->
+            client.execute { DreamDisplaysInit.onLegacyServerDetected() }
         }*/
 
         //? if >=26 {
@@ -121,7 +121,7 @@ class Client : ClientModInitializer, Mod {
             if (mc.level != null && mc.player != null) {
                 // Render popout windows after all Minecraft / mod rendering is submitted,
                 // so any GL-context switch (macOS GLFW backend) does not disturb in-flight commands.
-                DisplayRegistry.getScreens().forEach { it.renderPopout() }
+                LiveDisplays.current.getScreens().forEach { it.renderPopout() }
             }
         }
 
@@ -133,7 +133,7 @@ class Client : ClientModInitializer, Mod {
                 val camera = mainCamera(mc)
                 UnshadedDisplayPass.capture(stack, camera)
                 ScreenRenderer.render(stack, camera)
-                DisplayRegistry.getScreens().forEach { it.renderPopout() }
+                LiveDisplays.current.getScreens().forEach { it.renderPopout() }
             }
         }*/
 
@@ -150,17 +150,27 @@ class Client : ClientModInitializer, Mod {
         */
 
         //? if >=1.21.11 {
+        //? if >=26.4 {
         HudElementRegistry.addLast(
-            Identifier.fromNamespaceAndPath(Initializer.MOD_ID, "pip_overlay")
-        ) { graphics, deltaTracker ->
-            Initializer.onRenderHud(
+            Identifier.fromNamespaceAndPath(DreamDisplaysInit.MOD_ID, "pip_overlay")
+        ) { graphics ->
+            DreamDisplaysInit.onRenderHud(
                 Minecraft.getInstance(), graphics,
-                deltaTracker.getGameTimeDeltaPartialTick(false)
+                graphics.deltaTracker().getGameTimeDeltaPartialTick(false)
             )
         }
         //?} else
+        /*HudElementRegistry.addLast(
+            Identifier.fromNamespaceAndPath(DreamDisplaysInit.MOD_ID, "pip_overlay")
+        ) { graphics, deltaTracker ->
+            DreamDisplaysInit.onRenderHud(
+                Minecraft.getInstance(), graphics,
+                deltaTracker.getGameTimeDeltaPartialTick(false)
+            )
+        }*/
+        //?} else
         /*HudRenderCallback.EVENT.register { graphics, deltaTracker ->
-            Initializer.onRenderHud(
+            DreamDisplaysInit.onRenderHud(
                 Minecraft.getInstance(),
                 //? if >=1.20 {
                 graphics,
@@ -177,11 +187,11 @@ class Client : ClientModInitializer, Mod {
             )
         }*/
 
-        ClientTickEvents.END_CLIENT_TICK.register { Initializer.onEndTick(it) }
+        ClientTickEvents.END_CLIENT_TICK.register { DreamDisplaysInit.onEndTick(it) }
 
         UseBlockCallback.EVENT.register { _, world, _, _ ->
             if (!world.isClientSide) InteractionResult.PASS
-            else if (DisplayMenuInputHandler.tryOpenFromWorld()) InteractionResult.FAIL
+            else if (MenuKey.tryOpenFromWorld()) InteractionResult.FAIL
             else InteractionResult.PASS
         }
 
@@ -189,15 +199,15 @@ class Client : ClientModInitializer, Mod {
             if (client.level != null && client.player != null) {
                 val serverId = if (client.isLocalServer) "singleplayer"
                 else client.currentServer?.ip ?: "unknown"
-                Initializer.onServerJoined(serverId)
+                DreamDisplaysInit.onServerJoined(serverId)
             }
         }
 
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ ->
-            Initializer.onServerLeft()
+            DreamDisplaysInit.onServerLeft()
         }
 
-        ClientLifecycleEvents.CLIENT_STOPPING.register { Initializer.onStop() }
+        ClientLifecycleEvents.CLIENT_STOPPING.register { DreamDisplaysInit.onStop() }
 
         //? if <1.19.4 {
         registerLegacyScreenOverlays()
@@ -215,20 +225,20 @@ class Client : ClientModInitializer, Mod {
     private fun registerLegacyScreenOverlays() {
         net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.BEFORE_INIT.register { mc, screen, _, _ ->
             net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.beforeRender(screen).register { _, pose, _, _, tickDelta ->
-                if (FullscreenOverlayManager.isEmpty) return@register
-                FullscreenOverlayManager.onClientTick(mc)
-                if (FullscreenOverlayManager.isEmpty) return@register
-                if (MinecraftScreenUtil.isTransientLoadingScreen(MinecraftScreenUtil.currentScreen(mc))) return@register
-                FullscreenOverlayManager.renderAll(mc, GuiGraphics(pose), tickDelta)
+                if (FullscreenOverlays.current.isEmpty) return@register
+                FullscreenOverlays.current.onClientTick(mc)
+                if (FullscreenOverlays.current.isEmpty) return@register
+                if (Screens.isTransientLoadingScreen(Screens.currentScreen(mc))) return@register
+                FullscreenOverlays.current.renderAll(mc, GuiGraphics(pose), tickDelta)
             }
             net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.afterRender(screen).register { _, pose, mouseX, mouseY, tickDelta ->
                 val graphics = GuiGraphics(pose)
-                if (!FullscreenOverlayManager.isEmpty &&
-                    MinecraftScreenUtil.isTransientLoadingScreen(MinecraftScreenUtil.currentScreen(mc))
+                if (!FullscreenOverlays.current.isEmpty &&
+                    Screens.isTransientLoadingScreen(Screens.currentScreen(mc))
                 ) {
-                    FullscreenOverlayManager.renderAll(mc, graphics, tickDelta)
+                    FullscreenOverlays.current.renderAll(mc, graphics, tickDelta)
                 }
-                val overlays = DreamServices.registry.getOrNull(ClientServices.OVERLAYS) ?: return@register
+                val overlays = DreamServices.registry.getOrNull(ServiceKeys.OVERLAYS) ?: return@register
                 if (overlays.isEmpty) return@register
                 overlays.renderAll(
                     MinecraftOverlayRenderContext(mc, graphics, mouseX, mouseY, MouseButtons.hardwareLeftDown(), tickDelta)
@@ -239,7 +249,7 @@ class Client : ClientModInitializer, Mod {
     //?}
 
     private fun isDisplayBlock(pos: BlockPos): Boolean =
-        DisplayRegistry.getScreens().any { it.isInScreen(pos) }
+        LiveDisplays.current.getScreens().any { it.isInScreen(pos) }
 
     private fun mainCamera(mc: Minecraft): Camera {
         //? if >=26.2 {

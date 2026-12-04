@@ -1,12 +1,11 @@
 package com.dreamdisplays.platform.client
 
 import com.dreamdisplays.platform.client.runtime.DreamServices
-import com.dreamdisplays.platform.client.displays.DisplayRegistry
+import com.dreamdisplays.platform.client.display.registry.LiveDisplays
 import com.dreamdisplays.platform.client.platform.NeoForgePlatformIntegrationProvider
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.platform.client.render.screen.ScreenRenderer
 import com.dreamdisplays.platform.client.render.unshaded.UnshadedDisplayPass
-import com.dreamdisplays.platform.client.Mod as DreamMod
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
@@ -35,8 +34,8 @@ import net.neoforged.neoforge.client.event.lifecycle.ClientStoppingEvent
 import net.neoforged.neoforge.common.NeoForge
 import com.dreamdisplays.platform.client.render.backend.ModPresence
 
-@Mod(value = Initializer.MOD_ID, dist = [Dist.CLIENT])
-class Client(modEventBus: IEventBus, container: ModContainer) : DreamMod {
+@Mod(value = DreamDisplaysInit.MOD_ID, dist = [Dist.CLIENT])
+class Client(modEventBus: IEventBus, container: ModContainer) : DreamDisplaysMod {
     init {
         ModPresence.install { ModList.get().isLoaded(it) }
         if (ModList.get().isLoaded("cloth_config")) {
@@ -46,10 +45,10 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamMod {
             )
         }
 
-        // The Platform must be in the registry before onModInit, so Initializer
+        // The Platform must be in the registry before onModInit, so DreamDisplaysInit
         // can start the module runtime during bootstrap.
         DreamServices.registry.register(CoreServices.PLATFORM, NeoForgePlatformIntegrationProvider.create())
-        Initializer.onModInit(this)
+        DreamDisplaysInit.onModInit(this)
 
         // Payload registration lives entirely in NeoForgeServer.registerPayloads (see
         // platform/server/.../Main.kt): that class loads unconditionally on every dist, unlike this
@@ -66,21 +65,21 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamMod {
         if (mc.level != null && mc.player != null) {
             val serverId = if (mc.hasSingleplayerServer()) "singleplayer"
             else mc.currentServer?.ip ?: "unknown"
-            Initializer.onServerJoined(serverId)
+            DreamDisplaysInit.onServerJoined(serverId)
         }
     }
 
     /** On server join / leave events. */
     @SubscribeEvent
     fun onDisconnect(event: ClientPlayerNetworkEvent.LoggingOut) {
-        Initializer.onServerLeft()
+        DreamDisplaysInit.onServerLeft()
     }
 
     //? if >=1.21.11 {
     /** On client shutdown. */
     @SubscribeEvent
     fun onClientStopping(event: ClientStoppingEvent) {
-        Initializer.onStop()
+        DreamDisplaysInit.onStop()
     }
     //?}
 
@@ -145,7 +144,7 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamMod {
     */
 
     private fun isDisplayBlock(pos: BlockPos): Boolean =
-        DisplayRegistry.getScreens().any { it.isInScreen(pos) }
+        LiveDisplays.current.getScreens().any { it.isInScreen(pos) }
 
     private fun mainCamera(mc: Minecraft): Camera {
         //? if >=26.2 {
@@ -157,20 +156,20 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamMod {
     /** On tick events. */
     @SubscribeEvent
     fun onEndTick(event: ClientTickEvent.Post) {
-        Initializer.onEndTick(Minecraft.getInstance())
+        DreamDisplaysInit.onEndTick(Minecraft.getInstance())
     }
 
     /** On render events. */
     @SubscribeEvent
     fun onRenderGui(event: RenderGuiEvent.Post) {
-        Initializer.onRenderHud(
+        DreamDisplaysInit.onRenderHud(
             Minecraft.getInstance(),
             event.guiGraphics,
             event.partialTick.getGameTimeDeltaPartialTick(false)
         )
         // Render popout windows after all Minecraft/mod rendering is submitted,
         // so any GL-context switch (macOS GLFW backend) does not disturb in-flight commands.
-        DisplayRegistry.getScreens().forEach { it.renderPopout() }
+        LiveDisplays.current.getScreens().forEach { it.renderPopout() }
     }
 
     override fun sendPacket(packet: CustomPacketPayload) {

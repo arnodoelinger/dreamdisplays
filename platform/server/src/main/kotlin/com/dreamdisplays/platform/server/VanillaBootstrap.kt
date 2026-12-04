@@ -1,6 +1,5 @@
 package com.dreamdisplays.platform.server
 
-import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.StorageManager
 import com.dreamdisplays.platform.server.managers.VanillaSelectionVisualizer

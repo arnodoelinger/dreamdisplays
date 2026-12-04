@@ -3,7 +3,7 @@ package com.dreamdisplays.platform.server.commands.subcommands
 //? if <1.19 {
 import com.dreamdisplays.platform.server.utils.sendSystemMessage
 //?}
-import com.dreamdisplays.platform.client.utils.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.shared.playback.FullscreenMode

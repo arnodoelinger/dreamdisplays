@@ -1,12 +1,18 @@
 package com.dreamdisplays.platform.client.ui.menu
 
+import com.dreamdisplays.platform.client.compat.render.texture.registerTexture
 import com.dreamdisplays.core.ui.UiRect
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.utils.translatableText
-import com.dreamdisplays.platform.client.utils.identifier
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.resource.identifier
 //? if >=1.21.11 {
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.RenderPipelines
+//?}
+//? if <26.4 {
 import net.minecraft.client.renderer.RenderPipelines
+//?}
 //?}
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier
@@ -24,9 +30,9 @@ import com.dreamdisplays.media.source.twitch.TwitchMetadataCache
 import com.dreamdisplays.media.source.vimeo.VimeoMetadataCache
 import com.dreamdisplays.media.source.youtube.cache.VideoMetadataCache
 import com.dreamdisplays.media.source.youtube.cache.VideoTitleCache
-import com.dreamdisplays.platform.client.Initializer
+import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.runtime.DreamServices
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.render.ambient.AmbientGrid
 import com.dreamdisplays.platform.client.render.texture.PreviewFrameTexture
 import com.dreamdisplays.platform.client.render.thumbnail.Thumbnails
@@ -42,7 +48,10 @@ import com.dreamdisplays.platform.client.ui.widgets.SeekBar
 import com.dreamdisplays.platform.client.ui.widgets.ValueSlider
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.texture.DynamicTexture
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.texture.DynamicTexture
+//?} else
+/*import net.minecraft.client.renderer.texture.DynamicTexture*/
 import com.dreamdisplays.platform.client.render.upload.FrameDoubleBuffer
 import java.nio.ByteBuffer
 import java.util.*
@@ -666,10 +675,10 @@ class PreviewSection(
                 //?} else
                 /*tex = DynamicTexture(img)*/
                 textureId = identifier(
-                    Initializer.MOD_ID,
+                    DreamDisplaysInit.MOD_ID,
                     "ambient/${ds.uuid}-${UUID.randomUUID()}",
                 )
-                mc.textureManager.register(textureId!!, tex)
+                registerTexture(textureId!!, tex)
                 tex.applyBilinearFilter()
                 dynamicTexture = tex
             }
