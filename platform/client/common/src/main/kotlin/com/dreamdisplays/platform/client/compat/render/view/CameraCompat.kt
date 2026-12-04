@@ -25,6 +25,17 @@ internal fun cameraForward(camera: Camera): Vec3 {
 }
 
 /**
+ * Unit up direction of [camera] as a [Vec3].
+ */
+internal fun cameraUp(camera: Camera): Vec3 {
+    //? if >=1.21.11 {
+    val up = camera.upVector()
+    //?} else
+    /*val up = camera.getUpVector()*/
+    return Vec3(up.x().toDouble(), up.y().toDouble(), up.z().toDouble())
+}
+
+/**
  * The configured field of view of [mc], in degrees.
  */
 internal fun configuredFovDegrees(mc: Minecraft): Double =
