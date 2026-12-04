@@ -15,7 +15,7 @@ internal object IrisCompat : AbstractRenderFeature("Iris") {
     /** Runs [block], which may touch Iris classes, only while Iris is present and working. */
     fun <T> call(fallback: T, block: () -> T): T = guard(fallback, block)
 
-    // Iris classes stay unloaded until the loader reported Iris present.
+    // Iris classes stay unloaded until the loader reported Iris present
     private object Api {
         fun isShaderPackInUse(): Boolean = IrisApi.getInstance().isShaderPackInUse
     }
