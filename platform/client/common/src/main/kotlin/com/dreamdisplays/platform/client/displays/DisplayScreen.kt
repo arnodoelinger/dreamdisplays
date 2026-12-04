@@ -606,7 +606,7 @@ class DisplayScreen(
      * Called every game tick to update distance-based volume attenuation from [pos].
      */
     fun tick(pos: BlockPos) {
-        val maxRadius = if (isPopoutActive) Double.MAX_VALUE else ClientStateManager.config.defaultDistance.toDouble()
+        val maxRadius = if (isPopoutActive) Double.MAX_VALUE else audibleRadius()
         val distance = getDistanceToScreen(pos)
         mediaPlayer?.tick(distance, maxRadius)
         restoreAudioTrackIfPending()
@@ -909,7 +909,7 @@ class DisplayScreen(
      */
     internal fun primeNewPlayerVolume(mp: MediaPlayer) {
         val player = Minecraft.getInstance().player ?: return
-        val maxRadius = if (isPopoutActive) Double.MAX_VALUE else ClientStateManager.config.defaultDistance.toDouble()
+        val maxRadius = if (isPopoutActive) Double.MAX_VALUE else audibleRadius()
         mp.primeVolume(if (muted || focusMuted) 0f else volume, getDistanceToScreen(player.blockPosition()), maxRadius)
     }
 
@@ -1134,12 +1134,17 @@ class DisplayScreen(
         private const val APPEAR_FADE_NANOS = 260_000_000L
         private const val WAITING_FOR_TIMELINE_TIMEOUT_NANOS = 5_000_000_000L
         private const val MAX_SERVER_DEFAULT_VOLUME = 1.0f
+        private const val AUDIBLE_SHARE = 0.6
 
         internal fun defaultVolume(): Float {
             val serverDefault = ClientPacketManager.serverSnapshot.defaultVolume
             if (serverDefault >= 0f) return serverDefault.coerceIn(0f, MAX_SERVER_DEFAULT_VOLUME) // No to bad servers
             return ClientStateManager.config.newDisplayVolume.toFloat().coerceIn(0f, 1f)
         }
+
+        internal fun audibleRadius(): Double =
+            minOf(ClientStateManager.config.defaultDistance.toDouble(), clientRenderDistanceBlocks() * AUDIBLE_SHARE)
+                .coerceAtLeast(1.0)
 
         internal fun clientRenderDistanceBlocks(): Int {
             val minecraft = Minecraft.getInstance()
