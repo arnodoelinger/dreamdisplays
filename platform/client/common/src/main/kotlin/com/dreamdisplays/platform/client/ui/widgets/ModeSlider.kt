@@ -17,7 +17,12 @@ import net.minecraft.client.InputType
 import net.minecraft.client.Minecraft
 //? if >=1.21.11 {
 import net.minecraft.client.input.MouseButtonEvent
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.RenderPipelines
+//?}
+//? if <26.4 {
 import net.minecraft.client.renderer.RenderPipelines
+//?}
 //?}
 import net.minecraft.network.chat.Component
 //? if >=1.21.11 {

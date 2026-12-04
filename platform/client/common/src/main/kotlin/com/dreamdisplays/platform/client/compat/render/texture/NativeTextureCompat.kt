@@ -1,7 +1,9 @@
 package com.dreamdisplays.platform.client.compat.render.texture
 
 import com.mojang.blaze3d.platform.NativeImage
+//? if <26.4 {
 import net.minecraft.client.renderer.texture.DynamicTexture
+//?}
 //? if <1.21.11 {
 import net.minecraft.util.FastColor
 //?}

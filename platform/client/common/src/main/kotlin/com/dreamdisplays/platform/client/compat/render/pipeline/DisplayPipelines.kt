@@ -14,7 +14,10 @@ import com.dreamdisplays.platform.client.compat.render.VertexFormat
 //?}
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.utils.identifier
-import net.minecraft.client.renderer.texture.AbstractTexture
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.texture.AbstractTexture
+//?} else
+/*import net.minecraft.client.renderer.texture.AbstractTexture*/
 //? if >=1.21.11 {
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
@@ -91,17 +94,23 @@ internal object DisplayPipelines {
 
     /** An unlit render type named [name] sampling texture [id]. */
     fun unlit(name: String, id: Identifier): RenderType =
-        RenderType.create(name, RenderSetup.builder(unlitPipeline).withTexture(SAMPLER_Y, id).createRenderSetup())
+        RenderType.create(name, setup(unlitPipeline).withTexture(SAMPLER_Y, id).createRenderSetup())
 
     /** The render type drawing a display from its [y], [u] and [v] plane textures. */
     fun yuv(y: Identifier, u: Identifier, v: Identifier): RenderType = RenderType.create(
         "dream-displays-yuv",
-        RenderSetup.builder(yuvPipeline)
+        setup(yuvPipeline)
             .withTexture(SAMPLER_Y, y) { planeSampler }
             .withTexture(SAMPLER_U, u) { planeSampler }
             .withTexture(SAMPLER_V, v) { planeSampler }
             .createRenderSetup(),
     )
+
+    private fun setup(pipeline: RenderPipeline) =
+        //? if >=26.4 {
+        RenderSetup.nonOitBuilder(pipeline)
+        //?} else
+        /*RenderSetup.builder(pipeline)*/
 
     private fun pipeline(name: String, fragment: String, samplers: List<String>): RenderPipeline {
         val builder = RenderPipeline.builder()
@@ -161,9 +170,15 @@ internal object DisplayPipelines {
             /*val format = if (rgba) TextureFormat.RGBA8 else TextureFormat.RED8*/
             val usage = GpuTexture.USAGE_TEXTURE_BINDING or GpuTexture.USAGE_COPY_DST or
                 (if (rgba) GpuTexture.USAGE_RENDER_ATTACHMENT else 0)
-            texture = device.createTexture(label, usage, format, width, height, 1, 1)
+            //? if >=26.4 {
+            val texture = device.createTexture(label, usage, format, width, height, 1, 1)
+            gpuTexture = texture
+            gpuTextureView = device.createTextureView(texture)
+            gpuSampler = planeSampler
+            //?} else
+            /*texture = device.createTexture(label, usage, format, width, height, 1, 1)
             textureView = device.createTextureView(texture!!)
-            sampler = planeSampler
+            sampler = planeSampler*/
         }
     }
     //? if >=26.2 {

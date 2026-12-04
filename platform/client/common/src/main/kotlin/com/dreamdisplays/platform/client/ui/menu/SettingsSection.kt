@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.client.ui.menu
 
+import com.dreamdisplays.platform.client.ui.kit.shown
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.utils.translatableText
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
@@ -82,7 +83,7 @@ class SettingsSection(
         var rightEdge = panel.right - UiTheme.PANEL_PADDING_X
         val yEdge = panel.bottom - UiTheme.PANEL_PADDING_X - btn
         for (b in ownerActions) {
-            if (b == null || !b.visible) continue
+            if (b == null || !b.shown) continue
             b.place(UiRect(rightEdge - btn, yEdge, btn, btn))
             rightEdge -= btn + 4
         }
@@ -101,7 +102,7 @@ class SettingsSection(
             }
         }
         for ((button, tooltip) in buttonTooltips) {
-            if (button == null || !button.visible) continue
+            if (button == null || !button.shown) continue
             if (mouseX >= button.x && mouseX < button.x + button.width &&
                 mouseY >= button.y && mouseY < button.y + button.height
             ) {

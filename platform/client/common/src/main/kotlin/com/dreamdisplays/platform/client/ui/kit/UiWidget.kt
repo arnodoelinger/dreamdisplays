@@ -55,10 +55,16 @@ abstract class UiWidget(message: Component) : AbstractWidget(0, 0, 0, 0, message
     /** Requests the cursor for this widget's hovered state. Override for controls with special cursors. */
     protected open fun requestWidgetCursor(g: GuiGraphicsExtractor) = handleCursor(g)
 
-    final override fun extractWidgetRenderState(g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        draw(g, mouseX, mouseY, partialTick)
+    //? if >=26.4 {
+    final override fun extractWidgetRenderState(g: GuiGraphicsExtractor) {
+        draw(g, g.mouseX(), g.mouseY(), g.partialTicks())
         if (handlesWholeWidgetCursor()) requestWidgetCursor(g)
     }
+    //?} else
+    /*final override fun extractWidgetRenderState(g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        draw(g, mouseX, mouseY, partialTick)
+        if (handlesWholeWidgetCursor()) requestWidgetCursor(g)
+    }*/
 
     /** Draws [text] centered over the widget with vanilla scrolling-on-overflow behavior. */
     protected fun drawScrollingLabel(g: GuiGraphicsCompat, text: Component, padding: Int) =

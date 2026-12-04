@@ -51,17 +51,25 @@ fun scVersion(name: String): String = scVersions.get(name)
 // Legacy (obfuscated) Minecraft targets need layered Mojang+Parchment mappings and modImplementation;
 // year-versioned (deobfuscated) targets resolve the source set directly with plain implementation.
 val isLegacyObfuscated = scVersion("minecraft.version").startsWith("1.")
-val hasNeoForge = scVersions.getOrNull("neoforge.version") != null
+// NeoForge-only members are stripped from this jar but still compiled; a version NeoForge doesn't support yet compiles them against the nearest release
+val neoForgeCompileVersion = scVersions.getOrNull("neoforge.version") ?: scVersions.getOrNull("neoforge.compile.version")
+val hasNeoForge = neoForgeCompileVersion != null
 val clothConfigFabric = scVersions.getOrNull("cloth.config.fabric") ?: "${scVersion("cloth.config.version")}+fabric"
 
 // The rendertype package only exists from 1.21.11
-val mcVersionNumber = (scVersion("minecraft.version").split(".").map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0))
+val mcVersionNumber = (Regex("\\d+").findAll(scVersion("minecraft.version")).map { it.value.toInt() }.toList() + listOf(0, 0, 0))
     .let { (major, minor, patch) -> major * 1_000_000 + minor * 1_000 + patch }
 val hasRenderTypePackage = mcVersionNumber >= 1_021_011
 
 // Display occlusion widens the private visible-section list of versions without a public getter
 val hasRenderChunkInfo = mcVersionNumber < 1_020_002
 val hasPrivateVisibleSections = mcVersionNumber in 1_020_002 until 1_021_011
+
+// Minecraft's render backend lives under com.mojang.renderpearl from 26.3
+val hasRenderPearl = mcVersionNumber >= 26_003_000
+
+// The GUI extractor carries the mouse position from 26.4
+val hasExtractorMouseFields = mcVersionNumber >= 26_004_000
 
 fun fancyModLoaderVersion(neoForgeVersion: String): String = when (neoForgeVersion) {
     "21.1.233" -> "4.0.42"
@@ -101,6 +109,8 @@ run {
         .filter { hasRenderTypePackage || "net/minecraft/client/renderer/rendertype/" !in it }
         .filter { hasRenderChunkInfo || ("renderChunksInFrustum" !in it && "RenderChunkInfo" !in it) }
         .filter { hasPrivateVisibleSections || "LevelRenderer visibleSections" !in it }
+        .filter { hasRenderPearl || "com/mojang/renderpearl/" !in it }
+        .filter { hasExtractorMouseFields || "GuiGraphicsExtractor mouse" !in it }
         .joinToString("\n") { line ->
             if (line.startsWith("classTweaker v1 ")) "classTweaker v1 $classTweakerNamespace" else line
         }
@@ -151,9 +161,9 @@ dependencies {
     }
     compileOnly("io.papermc.paper:paper-api:${scVersion("paper.api.version")}")
     if (hasNeoForge) {
-        compileOnly("net.neoforged:neoforge:${scVersion("neoforge.version")}:universal")
+        compileOnly("net.neoforged:neoforge:$neoForgeCompileVersion:universal")
         compileOnly("net.neoforged:bus:8.0.5")
-        compileOnly("net.neoforged.fancymodloader:loader:${fancyModLoaderVersion(scVersion("neoforge.version"))}")
+        compileOnly("net.neoforged.fancymodloader:loader:${fancyModLoaderVersion(neoForgeCompileVersion!!)}")
     }
     implementation(libs.bstats)
     implementation(libs.tomlj)

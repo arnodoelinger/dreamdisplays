@@ -6,7 +6,10 @@ import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
 import com.dreamdisplays.platform.client.compat.render.texture.TextureUploadCompat
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.texture.DynamicTexture
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.texture.DynamicTexture
+//?} else
+/*import net.minecraft.client.renderer.texture.DynamicTexture*/
 import com.dreamdisplays.platform.client.render.upload.FrameDoubleBuffer
 import java.nio.ByteBuffer
 import java.util.*

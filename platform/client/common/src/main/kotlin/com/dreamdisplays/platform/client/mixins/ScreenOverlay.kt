@@ -38,13 +38,11 @@ open class ScreenOverlay {
         method = ["extractRenderStateWithTooltipAndSubtitles"],
         at = [At("HEAD")]
     )
-    open fun onRenderHead(
-        graphics: GuiGraphicsExtractor,
-        mouseX: Int,
-        mouseY: Int,
-        partialTick: Float,
-        ci: CallbackInfo
-    ) {
+    //? if >=26.4 {
+    open fun onRenderHead(graphics: GuiGraphicsExtractor, ci: CallbackInfo) {
+        val partialTick = graphics.partialTicks()
+    //?} else
+    /*open fun onRenderHead(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float, ci: CallbackInfo) {*/
         //?} else
         /*@Inject(
             //? if >=1.21.11 {
@@ -77,13 +75,13 @@ open class ScreenOverlay {
         method = ["extractRenderStateWithTooltipAndSubtitles"],
         at = [At("RETURN")]
     )
-    open fun onRenderReturn(
-        graphics: GuiGraphicsExtractor,
-        mouseX: Int,
-        mouseY: Int,
-        partialTick: Float,
-        ci: CallbackInfo
-    ) {
+    //? if >=26.4 {
+    open fun onRenderReturn(graphics: GuiGraphicsExtractor, ci: CallbackInfo) {
+        val mouseX = graphics.mouseX()
+        val mouseY = graphics.mouseY()
+        val partialTick = graphics.partialTicks()
+    //?} else
+    /*open fun onRenderReturn(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float, ci: CallbackInfo) {*/
         //?} else
         /*@Inject(
             //? if >=1.21.11 {

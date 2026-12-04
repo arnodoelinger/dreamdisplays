@@ -23,7 +23,12 @@ import com.dreamdisplays.platform.client.ui.compat.GuiGraphics
 */
 import net.minecraft.client.gui.components.AbstractWidget
 //? if >=1.21.11 {
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.RenderPipelines
+//?}
+//? if <26.4 {
 import net.minecraft.client.renderer.RenderPipelines
+//?}
 import net.minecraft.resources.Identifier
 import net.minecraft.util.ARGB
 //?} else
@@ -167,8 +172,12 @@ fun GuiGraphicsCompat.drawPanel(font: Font, r: UiRect, title: String) {
  * composite) through the per-version render entry point: `extractRenderState` on 26+, `render` pre-26.
  */
 //? if >=26 {
+//? if >=26.4 {
 fun AbstractWidget.renderChild(g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) =
-    extractRenderState(g, mouseX, mouseY, partialTick)
+    g.withMouse(mouseX, mouseY) { extractRenderState(g) }
+//?} else
+/*fun AbstractWidget.renderChild(g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) =
+    extractRenderState(g, mouseX, mouseY, partialTick)*/
 //?} else
 /*
 //? if >=1.20 {
