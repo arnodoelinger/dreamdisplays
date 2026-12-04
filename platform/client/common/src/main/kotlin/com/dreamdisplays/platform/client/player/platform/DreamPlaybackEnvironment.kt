@@ -13,8 +13,8 @@ import com.dreamdisplays.media.source.youtube.NewPipeResolver
 import com.dreamdisplays.media.source.youtube.YtDlp
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.managers.ClientStateManager
-import com.dreamdisplays.platform.client.render.DisplayYuvRenderTypes
-import com.dreamdisplays.platform.client.render.GpuFrameUploader
+import com.dreamdisplays.platform.client.render.types.DisplayRenderTypes
+import com.dreamdisplays.platform.client.render.upload.GpuFrameUploader
 import net.minecraft.client.Minecraft
 
 /**
@@ -28,7 +28,7 @@ object DreamPlaybackEnvironment : PlaybackEnvironment {
 
         override val isPremium: Boolean get() = ClientStateManager.isPremium
 
-        override val gpuYuvActive: Boolean get() = DisplayYuvRenderTypes.active
+        override val gpuYuvActive: Boolean get() = DisplayRenderTypes.active
     }
 
     override val renderExecutor: RenderExecutor =

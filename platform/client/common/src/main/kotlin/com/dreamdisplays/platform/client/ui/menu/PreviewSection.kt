@@ -27,7 +27,13 @@ import com.dreamdisplays.media.source.youtube.cache.VideoTitleCache
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.render.*
+import com.dreamdisplays.platform.client.render.ambient.AmbientGrid
+import com.dreamdisplays.platform.client.render.texture.PreviewFrameTexture
+import com.dreamdisplays.platform.client.render.thumbnail.Thumbnails
+import com.dreamdisplays.platform.client.render.upload.AsyncTextureUploader
+import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
+import com.dreamdisplays.platform.client.compat.render.texture.applyBilinearFilter
+import com.dreamdisplays.platform.client.compat.render.texture.TextureUploadCompat
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
 import com.dreamdisplays.platform.client.ui.kit.*
@@ -37,9 +43,8 @@ import com.dreamdisplays.platform.client.ui.widgets.ValueSlider
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.texture.DynamicTexture
-import net.minecraft.network.chat.Component
+import com.dreamdisplays.platform.client.render.upload.FrameDoubleBuffer
 import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.util.*
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -641,7 +646,7 @@ class PreviewSection(
 
             val size = n * 4
             var out = rgbaBuf
-            if (out.capacity() < size) out = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
+            out = FrameDoubleBuffer.ensureCapacity(out, size)
             out.clear()
             for (i in 0 until n) {
                 out.put(cr[i].toInt().coerceIn(0, 255).toByte())
@@ -665,11 +670,11 @@ class PreviewSection(
                     "ambient/${ds.uuid}-${UUID.randomUUID()}",
                 )
                 mc.textureManager.register(textureId!!, tex)
-                TextureUploadUtil.applyBilinearFilter(tex)
+                tex.applyBilinearFilter()
                 dynamicTexture = tex
             }
 
-            TextureUploadUtil.uploadDynamicTexture(
+            TextureUploadCompat.uploadDynamicTexture(
                 texture = tex,
                 src = rgbaBuf,
                 w = gw,
@@ -700,7 +705,7 @@ class PreviewSection(
         }
 
         companion object {
-            private val EMPTY_DIRECT: ByteBuffer = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())
+            private val EMPTY_DIRECT: ByteBuffer = FrameDoubleBuffer.directBuffer(0)
             private const val SAMPLE_INTERVAL_NS = 1_500_000_000L
             private const val SMOOTH_TAU_SECONDS = 2.5f
         }

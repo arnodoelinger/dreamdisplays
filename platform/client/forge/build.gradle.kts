@@ -207,6 +207,7 @@ val unpackLwjglArm64 = tasks.register<Sync>("unpackLwjglArm64Natives") {
 
 legacyForge {
     version = scVersion("forge.version")
+    accessTransformers.from(file("src/main/resources/META-INF/accesstransformer.cfg"))
     mods {
         register("dreamdisplays") {
             sourceSet(sourceSets.main.get())

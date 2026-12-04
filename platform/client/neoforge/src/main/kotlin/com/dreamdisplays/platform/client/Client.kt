@@ -4,8 +4,8 @@ import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.platform.NeoForgePlatformIntegrationProvider
 import com.dreamdisplays.core.runtime.CoreServices
-import com.dreamdisplays.platform.client.render.ScreenRenderer
-import com.dreamdisplays.platform.client.render.UnshadedDisplayPass
+import com.dreamdisplays.platform.client.render.screen.ScreenRenderer
+import com.dreamdisplays.platform.client.render.unshaded.UnshadedDisplayPass
 import com.dreamdisplays.platform.client.Mod as DreamMod
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
@@ -24,7 +24,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent
 import net.neoforged.neoforge.client.event.RenderGuiEvent
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent
 //? if >=26.3 {
-import net.minecraft.client.renderer.SubmitNodeCollector
+import com.dreamdisplays.platform.client.compat.render.draw.SubmitTarget
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent
 //?}
 //? if >=1.21.11 {
@@ -33,10 +33,12 @@ import net.neoforged.neoforge.client.event.lifecycle.ClientStoppingEvent
 //?} else
 /*import net.neoforged.neoforge.client.event.RenderHighlightEvent*/
 import net.neoforged.neoforge.common.NeoForge
+import com.dreamdisplays.platform.client.render.backend.ModPresence
 
 @Mod(value = Initializer.MOD_ID, dist = [Dist.CLIENT])
 class Client(modEventBus: IEventBus, container: ModContainer) : DreamMod {
     init {
+        ModPresence.install { ModList.get().isLoaded(it) }
         if (ModList.get().isLoaded("cloth_config")) {
             container.registerExtensionPoint(
                 IConfigScreenFactory::class.java,
@@ -90,13 +92,8 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamMod {
         if (mc.level == null || mc.player == null) return
         val camera = mainCamera(mc)
         val stack = event.poseStack
-        val collector = event.submitNodeCollector
         UnshadedDisplayPass.capture(stack, camera)
-        ScreenRenderer.render(stack, camera) { type, appendVertices ->
-            collector.submitCustomGeometry(
-                stack, type, SubmitNodeCollector.CustomGeometryRenderer { pose, consumer -> appendVertices(pose, consumer) },
-            )
-        }
+        ScreenRenderer.render(camera, SubmitTarget(stack, event.submitNodeCollector))
     }
     //?} else
     /*@SubscribeEvent

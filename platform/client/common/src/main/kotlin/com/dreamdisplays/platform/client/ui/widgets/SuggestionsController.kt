@@ -20,7 +20,7 @@ import com.dreamdisplays.media.source.twitch.TwitchMetadataCache
 import com.dreamdisplays.media.source.twitch.TwitchSearchItem
 import com.dreamdisplays.media.source.vimeo.VimeoMetadataCache
 import com.dreamdisplays.platform.client.runtime.DreamServices
-import com.dreamdisplays.platform.client.render.Thumbnails
+import com.dreamdisplays.platform.client.render.thumbnail.Thumbnails
 import com.dreamdisplays.util.DreamCoroutines
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.*

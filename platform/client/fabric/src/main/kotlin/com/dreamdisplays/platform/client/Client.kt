@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 //?} else
 /*import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback*/
 //? if >=26 {
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
 //?} else
 /*
@@ -19,10 +18,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents
 //?}
 */
 //? if >=1.21.11 {
-import net.minecraft.client.renderer.rendertype.RenderType
-//?} else
-/*import net.minecraft.client.renderer.RenderType*/
-//? if >=1.21.11 {
 import net.minecraft.resources.Identifier
 //?} else
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
@@ -32,10 +27,15 @@ import com.dreamdisplays.platform.client.displays.DisplayRegistry
 import com.dreamdisplays.platform.client.net.legacy.LegacyProbe
 import com.dreamdisplays.platform.client.net.V2Payload
 import com.dreamdisplays.platform.client.platform.FabricPlatformIntegrationProvider
-import com.dreamdisplays.platform.client.render.ScreenRenderer
-import com.dreamdisplays.platform.client.render.UnshadedDisplayPass
+import com.dreamdisplays.platform.client.render.screen.ScreenRenderer
+//? if >=26.2 {
+import com.dreamdisplays.platform.client.compat.render.draw.SubmitTarget
+//?}
+//? if >=26 <26.2 {
+import com.dreamdisplays.platform.client.compat.render.draw.BufferSourceTarget
+//?}
+import com.dreamdisplays.platform.client.render.unshaded.UnshadedDisplayPass
 import com.mojang.blaze3d.vertex.PoseStack
-import com.mojang.blaze3d.vertex.VertexConsumer
 import net.fabricmc.api.ClientModInitializer
 import com.dreamdisplays.platform.client.input.DisplayMenuInputHandler
 import net.fabricmc.fabric.api.event.player.UseBlockCallback
@@ -59,13 +59,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 //?} else
 /*import com.dreamdisplays.platform.client.net.compat.CompatPayloads
 import com.dreamdisplays.platform.client.net.compat.CustomPacketPayload*/
-import org.slf4j.LoggerFactory
-import java.lang.reflect.Proxy
+import net.fabricmc.loader.api.FabricLoader
+import com.dreamdisplays.platform.client.render.backend.ModPresence
 
 class Client : ClientModInitializer, Mod {
-    private var customGeometryUnavailable = false
-
     override fun onInitializeClient() {
+        ModPresence.install { FabricLoader.getInstance().isModLoaded(it) }
+
         // The Platform must be in the registry before onModInit so Initializer
         // can start the module runtime during bootstrap.
         DreamServices.registry.register(CoreServices.PLATFORM, FabricPlatformIntegrationProvider.create())
@@ -95,19 +95,26 @@ class Client : ClientModInitializer, Mod {
         }*/
 
         //? if >=26 {
+        //? if >=26.2 {
         LevelRenderEvents.BEFORE_GIZMOS.register { context ->
             val mc = Minecraft.getInstance()
             if (mc.level != null && mc.player != null) {
-                renderSubmittedScreens(context, mc)
+                val stack = context.poseStack()
+                val camera = mainCamera(mc)
+                UnshadedDisplayPass.capture(stack, camera)
+                ScreenRenderer.render(camera, SubmitTarget(stack, context.submitNodeCollector()))
             }
         }
-
-        LevelRenderEvents.BEFORE_TRANSLUCENT_TERRAIN.register { context ->
+        //?} else
+        /*LevelRenderEvents.BEFORE_TRANSLUCENT_TERRAIN.register { context ->
             val mc = Minecraft.getInstance()
             if (mc.level != null && mc.player != null) {
-                renderBufferedScreens(context, mc)
+                val stack = context.poseStack()
+                val camera = mainCamera(mc)
+                UnshadedDisplayPass.capture(stack, camera)
+                ScreenRenderer.render(camera, BufferSourceTarget(stack, context.bufferSource()))
             }
-        }
+        }*/
 
         LevelRenderEvents.END_MAIN.register { _ ->
             val mc = Minecraft.getInstance()
@@ -234,104 +241,6 @@ class Client : ClientModInitializer, Mod {
     private fun isDisplayBlock(pos: BlockPos): Boolean =
         DisplayRegistry.getScreens().any { it.isInScreen(pos) }
 
-    //? if >=26 {
-    private val customGeometryRendererClass: Class<*> by lazy {
-        Class.forName("net.minecraft.client.renderer.SubmitNodeCollector\$CustomGeometryRenderer")
-    }
-
-    private var submitNodeCollectorMethod: java.lang.reflect.Method? = null
-    private var submitCustomGeometryMethod: java.lang.reflect.Method? = null
-    private var hasBufferSourceCache: Boolean? = null
-
-    private fun renderSubmittedScreens(context: LevelRenderContext, mc: Minecraft) {
-        val camera = mainCamera(mc)
-        if (hasBufferSource(context)) {
-            return
-        }
-
-        UnshadedDisplayPass.capture(context.poseStack(), camera)
-
-        val submitNodeCollector = runCatching {
-            val method = submitNodeCollectorMethod
-                ?.takeIf { it.declaringClass.isAssignableFrom(context.javaClass) }
-                ?: context.javaClass.getMethod("submitNodeCollector").also { submitNodeCollectorMethod = it }
-            method.invoke(context)
-        }.getOrNull()
-
-        if (submitNodeCollector == null || customGeometryUnavailable) {
-            ScreenRenderer.render(context.poseStack(), camera)
-            return
-        }
-
-        runCatching {
-            ScreenRenderer.render(context.poseStack(), camera) { type, appendVertices ->
-                submitCustomGeometry(context.poseStack(), submitNodeCollector, type, appendVertices)
-            }
-        }.onFailure { e ->
-            customGeometryUnavailable = true
-            logger.warn("Fabric custom geometry submission unavailable, falling back to immediate rendering: ${e.message}.")
-            ScreenRenderer.render(context.poseStack(), camera)
-        }
-    }
-
-    private fun renderBufferedScreens(context: LevelRenderContext, mc: Minecraft) {
-        if (!hasBufferSource(context)) {
-            return
-        }
-        val camera = mainCamera(mc)
-        UnshadedDisplayPass.capture(context.poseStack(), camera)
-        renderWithBufferSource(context, camera)
-    }
-
-    private fun hasBufferSource(context: LevelRenderContext): Boolean =
-        hasBufferSourceCache
-            ?: runCatching { context.javaClass.getMethod("bufferSource") }.isSuccess.also { hasBufferSourceCache = it }
-
-    private var bufferSourceMethod: java.lang.reflect.Method? = null
-    private var getBufferMethod: java.lang.reflect.Method? = null
-    private var endBatchMethod: java.lang.reflect.Method? = null
-
-    private fun renderWithBufferSource(context: LevelRenderContext, camera: Camera) {
-        val bufferSource = runCatching {
-            val method = bufferSourceMethod?.takeIf { it.declaringClass.isAssignableFrom(context.javaClass) }
-                ?: context.javaClass.getMethod("bufferSource").also { bufferSourceMethod = it }
-            method.invoke(context)
-        }.getOrNull() ?: return
-        val getBuffer = getBufferMethod?.takeIf { it.declaringClass.isAssignableFrom(bufferSource.javaClass) }
-            ?: runCatching { bufferSource.javaClass.getMethod("getBuffer", RenderType::class.java) }
-                .getOrNull()?.also { getBufferMethod = it } ?: return
-        val endBatch = endBatchMethod?.takeIf { it.declaringClass.isAssignableFrom(bufferSource.javaClass) }
-            ?: runCatching { bufferSource.javaClass.getMethod("endBatch") }
-                .getOrNull()?.also { endBatchMethod = it } ?: return
-
-        ScreenRenderer.render(context.poseStack(), camera) { type, appendVertices ->
-            appendVertices(context.poseStack().last(), getBuffer.invoke(bufferSource, type) as VertexConsumer)
-        }
-        endBatch.invoke(bufferSource)
-    }
-
-    private fun submitCustomGeometry(
-        stack: PoseStack,
-        submitNodeCollector: Any,
-        type: RenderType,
-        appendVertices: (PoseStack.Pose, VertexConsumer) -> Unit,
-    ) {
-        val rendererClass = customGeometryRendererClass
-        val renderer = Proxy.newProxyInstance(rendererClass.classLoader, arrayOf(rendererClass)) { _, method, args ->
-            if (method.name == "render" && args != null && args.size == 2) {
-                appendVertices(args[0] as PoseStack.Pose, args[1] as VertexConsumer)
-            }
-            null
-        }
-        val method = submitCustomGeometryMethod
-            ?.takeIf { it.declaringClass.isAssignableFrom(submitNodeCollector.javaClass) }
-            ?: submitNodeCollector.javaClass
-                .getMethod("submitCustomGeometry", PoseStack::class.java, RenderType::class.java, rendererClass)
-                .also { submitCustomGeometryMethod = it }
-        method.invoke(submitNodeCollector, stack, type, renderer)
-    }
-    //?}
-
     private fun mainCamera(mc: Minecraft): Camera {
         //? if >=26.2 {
         return mc.gameRenderer.mainCamera()
@@ -343,8 +252,4 @@ class Client : ClientModInitializer, Mod {
         runCatching { context.javaClass.getMethod("matrixStack") }
             .getOrElse { context.javaClass.getMethod("matrices") }
             .invoke(context) as PoseStack
-
-    private companion object {
-        private val logger = LoggerFactory.getLogger(javaClass)
-    }
 }

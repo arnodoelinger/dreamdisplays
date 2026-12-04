@@ -1,10 +1,10 @@
 package com.dreamdisplays.platform.client.displays
 
 import com.dreamdisplays.media.player.MediaPlayer
-import com.dreamdisplays.platform.client.render.DisplayTextureResource
-import com.dreamdisplays.platform.client.render.DisplayYuvRenderTypes
-import com.dreamdisplays.platform.client.render.GpuTextureHandle
-import net.minecraft.client.renderer.texture.AbstractTexture
+import com.dreamdisplays.platform.client.render.texture.DisplayTextureResource
+import com.dreamdisplays.platform.client.render.texture.TextureSlot
+import com.dreamdisplays.platform.client.compat.render.texture.TextureUploadCompat.handle
+import com.dreamdisplays.platform.client.render.types.DisplayRenderTypes
 import org.slf4j.LoggerFactory
 import java.util.*
 
@@ -14,7 +14,7 @@ import java.util.*
  */
 internal class DisplayFrameUploader(private val uuid: UUID) {
 
-    private var shaderPackYuvFallbackRequested = false
+    private var yuvRebuildRequested = false
 
     /**
      * Uploads the latest decoded frame(s) from [mp] into [tex], invoking [onRendered]
@@ -23,22 +23,25 @@ internal class DisplayFrameUploader(private val uuid: UUID) {
      * Render thread only.
      */
     fun upload(mp: MediaPlayer, tex: DisplayTextureResource, onRendered: () -> Unit) {
-        if (tex.isYuv && !DisplayYuvRenderTypes.active) {
-            if (!shaderPackYuvFallbackRequested) {
-                shaderPackYuvFallbackRequested = true
+        val mode = tex.current?.mode
+        if (mode != null && !DisplayRenderTypes.stillDraws(mode)) {
+            if (!yuvRebuildRequested) {
+                yuvRebuildRequested = true
                 mp.restartVideoPipeline()
             }
             return
         }
-        if (!tex.isYuv) shaderPackYuvFallbackRequested = false
+        yuvRebuildRequested = false
 
         runCatching {
-            if (uploadLive(mp, tex)) onRendered()
+            val live = tex.current
+            if (live != null && upload(mp, live, incoming = false) && live.convert()) onRendered()
 
             // Quality switch: the new resolution warms up in a parallel channel. Feed its frames into
             // the staged texture; the instant the first one lands, promote channel and texture together
             // so the picture snaps to the new quality with no freeze and no blank.
-            val canPromote = tex.hasPending && mp.hasIncomingVideo() && uploadIncoming(mp, tex)
+            val staged = tex.pending
+            val canPromote = staged != null && mp.hasIncomingVideo() && upload(mp, staged, incoming = true) && staged.convert()
             if (canPromote) {
                 if (mp.promoteIncomingVideo()) {
                     tex.promotePending()
@@ -62,52 +65,19 @@ internal class DisplayFrameUploader(private val uuid: UUID) {
         }
     }
 
-    private fun uploadLive(mp: MediaPlayer, tex: DisplayTextureResource): Boolean {
-        val w = tex.width
-        val h = tex.height
-        return if (tex.isYuv) {
-            val y = tex.yPlane ?: return false
-            val u = tex.uPlane ?: return false
-            val v = tex.vPlane ?: return false
-            mp.updateFramePlanar(
-                gpuHandle(y, w, h),
-                gpuHandle(u, (w + 1) / 2, (h + 1) / 2),
-                gpuHandle(v, (w + 1) / 2, (h + 1) / 2),
-                w,
-                h
-            )
-        } else {
-            val texture = tex.texture ?: return false
-            mp.updateFrame(gpuHandle(texture, w, h), w, h)
+    private fun upload(mp: MediaPlayer, allocation: DisplayTextureResource.Allocation, incoming: Boolean): Boolean {
+        val w = allocation.width
+        val h = allocation.height
+        if (!allocation.isYuv) {
+            val texture = handle(allocation.rgba() ?: return false, w, h)
+            return if (incoming) mp.updateIncomingFrame(texture, w, h) else mp.updateFrame(texture, w, h)
         }
-    }
-
-    private fun uploadIncoming(mp: MediaPlayer, tex: DisplayTextureResource): Boolean {
-        val w = tex.pendingWidth
-        val h = tex.pendingHeight
-        return if (tex.isYuv) {
-            val y = tex.pendingYPlane ?: return false
-            val u = tex.pendingUPlane ?: return false
-            val v = tex.pendingVPlane ?: return false
-            mp.updateIncomingFramePlanar(
-                gpuHandle(y, w, h),
-                gpuHandle(u, (w + 1) / 2, (h + 1) / 2),
-                gpuHandle(v, (w + 1) / 2, (h + 1) / 2),
-                w,
-                h
-            )
-        } else {
-            val texture = tex.pendingTexture ?: return false
-            mp.updateIncomingFrame(gpuHandle(texture, w, h), w, h)
-        }
-    }
-
-    @Suppress("UNUSED")
-    private fun gpuHandle(texture: AbstractTexture, width: Int, height: Int): GpuTextureHandle {
-        //? if >=1.21.11 {
-        return GpuTextureHandle(texture.getTexture())
-        //?} else
-        /*return GpuTextureHandle(texture.getId(), width, height)*/
+        val cw = (w + 1) / 2
+        val ch = (h + 1) / 2
+        val y = handle(allocation[TextureSlot.Y], w, h)
+        val u = handle(allocation[TextureSlot.U], cw, ch)
+        val v = handle(allocation[TextureSlot.V], cw, ch)
+        return if (incoming) mp.updateIncomingFramePlanar(y, u, v, w, h) else mp.updateFramePlanar(y, u, v, w, h)
     }
 
     companion object {

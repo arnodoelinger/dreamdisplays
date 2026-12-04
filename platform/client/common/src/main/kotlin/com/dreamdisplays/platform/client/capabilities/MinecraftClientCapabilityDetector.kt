@@ -9,8 +9,8 @@ import com.dreamdisplays.media.player.nativebridge.NativeMedia
 import com.dreamdisplays.media.player.process.HwAccelBackend
 import com.dreamdisplays.platform.client.managers.ClientWarmPark
 import com.dreamdisplays.core.capabilities.ClientCapabilityDetector
-import com.dreamdisplays.platform.client.render.RenderBackendCompat
-import com.dreamdisplays.platform.client.render.ShaderPackCompat
+import com.dreamdisplays.platform.client.render.backend.RenderBackendCompat
+import com.dreamdisplays.platform.client.render.backend.ShaderPackCompat
 import com.dreamdisplays.platform.client.ui.VideoPopoutWindow
 import java.time.Instant
 import java.time.ZoneId

@@ -5,8 +5,8 @@ import com.dreamdisplays.core.popout.PopoutEvent
 import com.dreamdisplays.core.popout.PopoutWindow
 import com.dreamdisplays.core.popout.WindowBackend
 import com.dreamdisplays.core.popout.WindowConfig
-import com.dreamdisplays.platform.client.render.AsyncTextureUploader
-import com.dreamdisplays.platform.client.render.UploadPixelFormat
+import com.dreamdisplays.platform.client.render.upload.AsyncTextureUploader
+import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
 import com.dreamdisplays.util.OsInfo
 import kotlinx.atomicfu.atomic
 import net.minecraft.client.Minecraft
@@ -38,8 +38,8 @@ import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
 import java.awt.image.BufferedImage
 import java.awt.image.DataBufferInt
+import com.dreamdisplays.platform.client.render.upload.FrameDoubleBuffer
 import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import javax.swing.JFrame
 import javax.swing.JPanel
 import javax.swing.SwingUtilities
@@ -127,9 +127,7 @@ class VideoPopoutWindow(
     //? if <26.3 {
     private class GlfwBackend(private val onClose: () -> Unit) : PopoutBackend {
 
-        @Volatile
-        private var frontBuf: ByteBuffer = EMPTY_DIRECT
-        private var backBuf: ByteBuffer = EMPTY_DIRECT
+        private val frames = FrameDoubleBuffer()
 
         @Volatile
         private var frameW = 0
@@ -167,19 +165,7 @@ class VideoPopoutWindow(
             if (windowHandle == 0L) return
             val size = w * h * format.bytesPerPixel
             if (size <= 0 || buf.remaining() < size) return
-            var back = backBuf
-            if (back.capacity() < size) back = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
-            back.clear()
-            val savedLimit = buf.limit()
-            val savedPos = buf.position()
-            buf.limit(savedPos + size)
-            back.put(buf)
-            buf.limit(savedLimit); buf.position(savedPos)
-            back.flip()
-            val prev = frontBuf
-            frontBuf = back
-            backBuf = if (prev.capacity() >= size) prev
-            else ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
+            frames.publish(buf, size)
             contentAspect = aspect
             frameFormat = format
             frameW = w; frameH = h
@@ -191,7 +177,7 @@ class VideoPopoutWindow(
             if (handle == 0L) return
             val fw = frameW
             val fh = frameH
-            val buf = frontBuf
+            val buf = frames.front
             val format = frameFormat
             val vw = winW.value
             val vh = winH.value
@@ -310,7 +296,6 @@ class VideoPopoutWindow(
 
         companion object {
             private val logger = LoggerFactory.getLogger(javaClass)
-            private val EMPTY_DIRECT = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())
 
             private fun contentRect(frameW: Int, frameH: Int, contentAspect: Double): ContentRect {
                 if (frameW <= 0 || frameH <= 0) return ContentRect(0, 0, frameW, frameH)
@@ -330,9 +315,7 @@ class VideoPopoutWindow(
 
     //? if >=26.3 {
     private class SdlBackend(private val onClose: () -> Unit) : PopoutBackend {
-        @Volatile
-        private var frontBuf: ByteBuffer = EMPTY_DIRECT
-        private var backBuf: ByteBuffer = EMPTY_DIRECT
+        private val frames = FrameDoubleBuffer()
 
         @Volatile
         private var frameW = 0
@@ -370,20 +353,7 @@ class VideoPopoutWindow(
             if (windowHandle == 0L) return
             val size = w * h * format.bytesPerPixel
             if (size <= 0 || buf.remaining() < size) return
-            var back = backBuf
-            if (back.capacity() < size) back = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
-            back.clear()
-            val savedLimit = buf.limit()
-            val savedPos = buf.position()
-            buf.limit(savedPos + size)
-            back.put(buf)
-            buf.limit(savedLimit)
-            buf.position(savedPos)
-            back.flip()
-            val prev = frontBuf
-            frontBuf = back
-            backBuf = if (prev.capacity() >= size) prev
-            else ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
+            frames.publish(buf, size)
             contentAspect = aspect
             frameFormat = format
             frameW = w
@@ -397,7 +367,7 @@ class VideoPopoutWindow(
             if (window == 0L || gpu == 0L) return
             val fw = frameW
             val fh = frameH
-            val buf = frontBuf
+            val buf = frames.front
             val format = frameFormat
             val vw = winW.value
             val vh = winH.value
@@ -557,7 +527,6 @@ class VideoPopoutWindow(
 
         companion object {
             private val logger = LoggerFactory.getLogger(javaClass)
-            private val EMPTY_DIRECT = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())
         }
     }
     //?}
@@ -799,25 +768,20 @@ private class QuadRenderer {
     }
 
     companion object {
+        private const val SHADER_PATH = "/assets/dreamdisplays/shaders/popout/popout"
+
+        private fun source(extension: String): String {
+            val path = "$SHADER_PATH.$extension"
+            val stream = VideoPopoutWindow::class.java.getResourceAsStream(path) ?: error("missing $path.")
+            return stream.bufferedReader().use { it.readText() }
+        }
+
         private fun buildProgram(): Int {
             fun shader(type: Int, src: String): Int =
                 GL20.glCreateShader(type).also { GL20.glShaderSource(it, src); GL20.glCompileShader(it) }
 
-            val vs = shader(
-                GL20.GL_VERTEX_SHADER, """
-                #version 150
-                in vec2 pos; in vec2 uv; out vec2 vUv;
-                void main() { gl_Position = vec4(pos, 0.0, 1.0); vUv = uv; }
-            """.trimIndent()
-            )
-            val fs = shader(
-                GL20.GL_FRAGMENT_SHADER, """
-                #version 150
-                uniform sampler2D tex; uniform vec4 crop;
-                in vec2 vUv; out vec4 fragColor;
-                void main() { fragColor = texture(tex, crop.xy + vUv * crop.zw); }
-            """.trimIndent()
-            )
+            val vs = shader(GL20.GL_VERTEX_SHADER, source("vsh"))
+            val fs = shader(GL20.GL_FRAGMENT_SHADER, source("fsh"))
             return GL20.glCreateProgram().also { p ->
                 GL20.glAttachShader(p, vs); GL20.glAttachShader(p, fs)
                 GL20.glBindAttribLocation(p, 0, "pos")

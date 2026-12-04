@@ -8,7 +8,7 @@ import com.dreamdisplays.platform.client.utils.translatableText
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.api.media.search.MediaSearchResult
 import com.dreamdisplays.platform.client.input.MouseButtons
-import com.dreamdisplays.platform.client.render.Thumbnails
+import com.dreamdisplays.platform.client.render.thumbnail.Thumbnails
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
 //? if <1.21.11 {

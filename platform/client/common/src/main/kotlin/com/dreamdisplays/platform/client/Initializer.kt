@@ -25,7 +25,7 @@ import com.dreamdisplays.platform.client.input.MouseButtons
 import com.dreamdisplays.platform.client.managers.*
 import com.dreamdisplays.platform.client.net.ProtocolRouter
 import com.dreamdisplays.platform.client.net.legacy.LegacyDetector
-import com.dreamdisplays.platform.client.render.DisplayYuvRenderTypes
+import com.dreamdisplays.platform.client.render.types.DisplayRenderTypes
 import com.dreamdisplays.platform.client.storage.ClientStores
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
 import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
@@ -162,7 +162,7 @@ object Initializer {
 
     /** Main client tick handler. */
     fun onEndTick(minecraft: Minecraft) {
-        DisplayYuvRenderTypes.solidColorType()
+        DisplayRenderTypes.solidColorType()
         ClientTickManager.tick(minecraft)
     }
 

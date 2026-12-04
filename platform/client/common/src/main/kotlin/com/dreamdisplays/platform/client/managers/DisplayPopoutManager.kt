@@ -8,7 +8,7 @@ import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.core.popout.PopoutEvent
 import com.dreamdisplays.core.overlay.PipCorner
 import com.dreamdisplays.platform.client.runtime.ClientServices
-import com.dreamdisplays.platform.client.render.toUploadFormat
+import com.dreamdisplays.platform.client.render.upload.toUploadFormat
 import com.dreamdisplays.platform.client.ui.*
 import org.slf4j.LoggerFactory
 import java.nio.ByteBuffer

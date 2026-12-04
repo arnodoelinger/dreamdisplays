@@ -40,3 +40,24 @@ mandatory = false
 versionRange = "*"
 ordering = "NONE"
 side = "CLIENT"
+
+[[dependencies.dreamdisplays]]
+modId = "oculus"
+mandatory = false
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.dreamdisplays]]
+modId = "embeddium"
+mandatory = false
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.dreamdisplays]]
+modId = "rubidium"
+mandatory = false
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"

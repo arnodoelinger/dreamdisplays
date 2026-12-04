@@ -38,6 +38,8 @@ dependencies {
     api(libs.newpipeExtractor)
     api(libs.kotlinxCoroutinesCore)
     scVersions.getOrNull("joml.version")?.let { api("org.joml:joml:$it") }
+    compileOnly("maven.modrinth:sodium:${scVersion("sodium.compile.version")}")
+    compileOnly("maven.modrinth:iris:${scVersion("iris.compile.version")}")
     compileOnly(libs.kotlinStdlib)
     compileOnly(
         "maven.modrinth:cloth-config:" + (scVersions.getOrNull("cloth.config.forge").takeIf { usesLegacyForge }
@@ -55,6 +57,9 @@ dependencies {
 if (usesLegacyForge) {
     configure<net.neoforged.moddevgradle.legacyforge.dsl.LegacyForgeExtension> {
         enable { mcpVersion = scVersion("minecraft.version") }
+        accessTransformers.from(
+            rootProject.file("platform/client/forge/src/main/resources/META-INF/accesstransformer.cfg"),
+        )
     }
     dependencies {
         compileOnly("net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7")

@@ -68,12 +68,6 @@ internal object PlacedDisplays {
         return stored.box.distanceTo(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5, transform)
     }
 
-    /** Writes the world-space bounding sphere of [screen] into [out]. */
-    fun boundingSphere(screen: DisplayScreen, out: DoubleArray) {
-        val transform = screenTransform(screen, partialTick())
-        if (transform == null) screen.box.boundingSphere(out) else screen.box.boundingSphere(out, transform)
-    }
-
     /** The sound source in world space for [screen] moved by [transform]. */
     fun sourcePlane(screen: DisplayScreen, transform: DisplayTransform): SourcePlane {
         val box = screen.box

@@ -58,7 +58,11 @@ fun scVersion(name: String): String = scVersions.get(name)
 fun mainSourceSetOf(path: String): SourceSet =
     project(path).extensions.getByType(SourceSetContainer::class.java).getByName("main")
 
-fun kotlinForForgeVersion(): String = if (scVersion("minecraft.version") == "1.21.1") "5.12.0" else "6.3.0"
+fun kotlinForForgeVersion(): String = when (scVersion("minecraft.version")) {
+    "1.21.1" -> "5.12.0"
+    "26.3" -> "6.5.0"
+    else -> "6.3.0"
+}
 
 val vendoredLibraries: Configuration = configurations.create("vendoredLibraries") {
     isCanBeConsumed = false
@@ -213,10 +217,13 @@ tasks.processResources {
     inputs.property("minecraftRange", minecraftRange)
     inputs.property("javaVersion", javaVersion)
     inputs.property("stripOitMixin", stripOitMixin)
+    val iconKey = if (scVersion("minecraft.version") == "26.3") "iconFile" else "logoFile"
+    inputs.property("iconKey", iconKey)
     filesMatching("META-INF/neoforge.mods.toml") {
         expand(
             mapOf(
                 "version" to projectVersion,
+                "iconKey" to iconKey,
                 "neoforgeLoaderRange" to neoForgeLoaderRange,
                 "minecraftRange" to minecraftRange,
             )

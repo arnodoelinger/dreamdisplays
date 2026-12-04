@@ -13,8 +13,8 @@ import com.dreamdisplays.platform.client.net.compat.CustomPacketPayload
 import com.dreamdisplays.core.overlay.CrosshairPolicy
 import com.dreamdisplays.core.overlay.OverlayManager
 import com.dreamdisplays.platform.client.platform.ForgePlatformIntegrationProvider
-import com.dreamdisplays.platform.client.render.ScreenRenderer
-import com.dreamdisplays.platform.client.render.UnshadedDisplayPass
+import com.dreamdisplays.platform.client.render.screen.ScreenRenderer
+import com.dreamdisplays.platform.client.render.unshaded.UnshadedDisplayPass
 import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
 import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
 import com.dreamdisplays.platform.client.ui.config.ClothConfigScreen
@@ -42,6 +42,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent
 import net.minecraftforge.eventbus.api.SubscribeEvent
 import net.minecraftforge.fml.ModList
 import net.minecraftforge.fml.ModLoadingContext
+import com.dreamdisplays.platform.client.render.backend.ModPresence
 
 /** `Forge` client side, brought up by `ForgeServer` on the client dist. */
 object Client : Mod {
@@ -55,6 +56,7 @@ object Client : Mod {
 
     /** Registers the client side. */
     fun init() {
+        ModPresence.install { ModList.get().isLoaded(it) }
         if (ModList.get().isLoaded("cloth_config")) {
             ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory::class.java) {
                 ConfigScreenHandler.ConfigScreenFactory { _, parent -> ClothConfigScreen.create(parent) }

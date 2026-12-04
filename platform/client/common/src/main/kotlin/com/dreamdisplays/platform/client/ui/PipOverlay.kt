@@ -23,10 +23,10 @@ import net.minecraft.resources.Identifier
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.render.AsyncTextureUploader
+import com.dreamdisplays.platform.client.render.upload.AsyncTextureUploader
 import com.dreamdisplays.platform.client.storage.ClientStores
-import com.dreamdisplays.platform.client.render.TextureUploadUtil
-import com.dreamdisplays.platform.client.render.UploadPixelFormat
+import com.dreamdisplays.platform.client.compat.render.texture.TextureUploadCompat
+import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.drawOutline
 import com.dreamdisplays.platform.client.ui.kit.scaleAlpha
@@ -47,9 +47,8 @@ import com.dreamdisplays.platform.client.ui.compat.GuiGraphics
 */
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
-import net.minecraft.sounds.SoundEvents
+import com.dreamdisplays.platform.client.render.upload.FrameDoubleBuffer
 import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.util.*
 
 /**
@@ -62,9 +61,7 @@ class PipOverlay(
     private val interactive: Boolean = true,
     initialSizeFraction: Float = 0.33f,
 ) : Overlay {
-    @Volatile
-    private var frontBuf: ByteBuffer = EMPTY_DIRECT
-    private var backBuf: ByteBuffer = EMPTY_DIRECT
+    private val frames = FrameDoubleBuffer()
 
     @Volatile
     var frameW = 0
@@ -164,22 +161,7 @@ class PipOverlay(
     ) {
         val size = w * h * format.bytesPerPixel
         if (size <= 0 || buf.remaining() < size) return
-        var back = backBuf
-        if (back.capacity() < size) {
-            back = ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
-        }
-        back.clear()
-        val savedLimit = buf.limit()
-        val savedPos = buf.position()
-        buf.limit(savedPos + size)
-        back.put(buf)
-        buf.limit(savedLimit)
-        buf.position(savedPos)
-        back.flip()
-
-        val prev = frontBuf
-        frontBuf = back
-        backBuf = if (prev.capacity() >= size) prev else ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
+        frames.publish(buf, size)
         contentAspect = aspect
         frameFormat = format
         frameW = w; frameH = h
@@ -191,7 +173,7 @@ class PipOverlay(
         val fh = frameH
         val v = frameVersion
         if (v == uploadedVersion) return
-        val buf = frontBuf
+        val buf = frames.front
         val format = frameFormat
         val size = fw * fh * format.bytesPerPixel
         if (fw <= 0 || fh <= 0 || buf.remaining() < size) return
@@ -213,7 +195,7 @@ class PipOverlay(
             dynamicTexture = tex; texW = fw; texH = fh
         }
 
-        TextureUploadUtil.uploadDynamicTexture(
+        TextureUploadCompat.uploadDynamicTexture(
             texture = tex,
             src = buf,
             w = fw,
@@ -573,7 +555,6 @@ class PipOverlay(
     }
 
     companion object {
-        private val EMPTY_DIRECT: ByteBuffer = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder())
         private const val MARGIN = 12
         private const val DRAG_THRESHOLD = 4
         private const val MIN_SIZE_FRAC = 0.12f
