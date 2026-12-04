@@ -13,7 +13,7 @@ import java.util.*
  */
 internal class DisplayFrameUploader(private val uuid: UUID) {
 
-    private var shaderPackYuvFallbackRequested = false
+    private var yuvRebuildRequested = false
 
     /**
      * Uploads the latest decoded frame(s) from [mp] into [tex], invoking [onRendered]
@@ -22,22 +22,22 @@ internal class DisplayFrameUploader(private val uuid: UUID) {
      * Render thread only.
      */
     fun upload(mp: MediaPlayer, tex: DisplayTextureResource, onRendered: () -> Unit) {
-        if (tex.isYuv && !DisplayRenderTypes.active) {
-            if (!shaderPackYuvFallbackRequested) {
-                shaderPackYuvFallbackRequested = true
+        if (!DisplayRenderTypes.stillDraws(tex.yuvMode)) {
+            if (!yuvRebuildRequested) {
+                yuvRebuildRequested = true
                 mp.restartVideoPipeline()
             }
             return
         }
-        if (!tex.isYuv) shaderPackYuvFallbackRequested = false
+        yuvRebuildRequested = false
 
         runCatching {
-            if (uploadLive(mp, tex)) onRendered()
+            if (uploadLive(mp, tex) && tex.convertCurrent()) onRendered()
 
             // Quality switch: the new resolution warms up in a parallel channel. Feed its frames into
             // the staged texture; the instant the first one lands, promote channel and texture together
             // so the picture snaps to the new quality with no freeze and no blank.
-            val canPromote = tex.hasPending && mp.hasIncomingVideo() && uploadIncoming(mp, tex)
+            val canPromote = tex.hasPending && mp.hasIncomingVideo() && uploadIncoming(mp, tex) && tex.convertPending()
             if (canPromote) {
                 if (mp.promoteIncomingVideo()) {
                     tex.promotePending()

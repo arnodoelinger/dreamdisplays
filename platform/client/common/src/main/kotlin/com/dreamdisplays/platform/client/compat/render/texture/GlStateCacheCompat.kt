@@ -11,7 +11,7 @@ import com.mojang.blaze3d.opengl.GlTexture
 //? if <1.21.11 {
 import com.mojang.blaze3d.platform.GlStateManager
 //?}
-import net.minecraft.client.renderer.texture.DynamicTexture
+import net.minecraft.client.renderer.texture.AbstractTexture
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL15
 
@@ -64,7 +64,7 @@ internal fun bindTexture2D(stateCache: Boolean, id: Int) {
 /**
  * GL texture ID behind [this] texture, or `null` when the backend does not expose one.
  */
-internal fun DynamicTexture.glTextureId(): Int? =
+internal fun AbstractTexture.glTextureId(): Int? =
     //? if >=1.21.11 {
     (getTexture() as? GlTexture)?.glId()
 //?} else

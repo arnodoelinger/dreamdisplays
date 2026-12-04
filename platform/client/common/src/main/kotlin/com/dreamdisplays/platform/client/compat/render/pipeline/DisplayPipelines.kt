@@ -21,6 +21,8 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import net.minecraft.client.renderer.rendertype.RenderSetup
 import java.util.OptionalDouble
 //? if >=26.3 {
+import com.mojang.renderpearl.api.GpuFormat
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout
 import com.mojang.renderpearl.api.pipeline.ColorTargetState
 import com.mojang.renderpearl.api.pipeline.CompareOp
 import com.mojang.renderpearl.api.pipeline.DepthStencilState
@@ -63,7 +65,7 @@ import net.minecraft.client.renderer.RenderStateShard*/
  * The display pipelines per Minecraft version.
  */
 internal object DisplayPipelines {
-    //? if >=1.21.11 <26.3 {
+    //? if >=1.21.11 {
     const val yuvAvailable = true
     //?} else
     /*const val yuvAvailable = false*/
@@ -149,7 +151,6 @@ internal object DisplayPipelines {
         }
     }
 
-    //? if <26.3 {
     private val planeSampler: GpuSampler by lazy {
         RenderSystem.getDevice().createSampler(
             AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, 1, OptionalDouble.empty(),
@@ -157,29 +158,33 @@ internal object DisplayPipelines {
     }
 
     /** One single-channel plane texture of a [width] x [height] I420 frame. */
-    fun planeTexture(label: String, width: Int, height: Int): AbstractTexture = object : AbstractTexture() {
+    fun planeTexture(label: String, width: Int, height: Int): AbstractTexture = gpuTexture(label, width, height, rgba = false)
+
+    /** An RGBA texture of [width] x [height] that a GPU pass can render into. */
+    fun targetTexture(label: String, width: Int, height: Int): AbstractTexture = gpuTexture(label, width, height, rgba = true)
+
+    private fun gpuTexture(label: String, width: Int, height: Int, rgba: Boolean): AbstractTexture = object : AbstractTexture() {
         init {
             val device = RenderSystem.getDevice()
             //? if >=26.2 {
-            val format = GpuFormat.R8_UNORM
+            val format = if (rgba) GpuFormat.RGBA8_UNORM else GpuFormat.R8_UNORM
             //?} else
-            /*val format = TextureFormat.RED8*/
-            texture = device.createTexture(label, GpuTexture.USAGE_TEXTURE_BINDING or GpuTexture.USAGE_COPY_DST, format, width, height, 1, 1)
+            /*val format = if (rgba) TextureFormat.RGBA8 else TextureFormat.RED8*/
+            val usage = GpuTexture.USAGE_TEXTURE_BINDING or GpuTexture.USAGE_COPY_DST or
+                (if (rgba) GpuTexture.USAGE_RENDER_ATTACHMENT else 0)
+            texture = device.createTexture(label, usage, format, width, height, 1, 1)
             textureView = device.createTextureView(texture!!)
             sampler = planeSampler
         }
     }
-    //?}
-    //? if >=26.2 <26.3 {
-    private fun samplerLayout(samplers: List<String>): BindGroupLayout =
-        BindGroupLayout.builder().apply { samplers.forEach { withSampler(it) } }.build()
-    //?}
-    //? if >=26.3 {
-    private val planeSampler: GpuSampler get() = error("GPU YUV is not available on this version.")
+    //? if >=26.2 {
 
-    private fun samplerLayout(samplers: List<String>): Nothing = error("GPU YUV is not available on this version.")
-
-    fun planeTexture(label: String, width: Int, height: Int): AbstractTexture = error("GPU YUV is not available on this version.")
+    private fun samplerLayout(samplers: List<String>): BindGroupLayout = BindGroupLayout.builder().apply {
+        //? if >=26.3 {
+        samplers.forEach { withUniform(it, UniformType.COMBINED_IMAGE_SAMPLER) }
+        //?} else
+        /*samplers.forEach { withSampler(it) }*/
+    }.build()
     //?}
     //?} else
     /*fun unlit(name: String, id: Identifier): RenderType {
@@ -199,6 +204,8 @@ internal object DisplayPipelines {
     fun yuv(y: Identifier, u: Identifier, v: Identifier): RenderType = error("GPU YUV needs Minecraft 1.21.11 or newer.")
 
     fun planeTexture(label: String, width: Int, height: Int): AbstractTexture = error("GPU YUV needs Minecraft 1.21.11 or newer.")
+
+    fun targetTexture(label: String, width: Int, height: Int): AbstractTexture = error("GPU YUV needs Minecraft 1.21.11 or newer.")
 
     private object LegacyShards : RenderType(
         "dreamdisplays_legacy_shards", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS,

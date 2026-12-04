@@ -8,6 +8,7 @@ import com.dreamdisplays.platform.client.compat.render.RenderType
 import com.dreamdisplays.platform.client.compat.render.texture.newDynamicTexture
 import com.dreamdisplays.platform.client.compat.render.texture.setPixelAbgr
 import com.dreamdisplays.platform.client.render.backend.ShaderPackCompat
+import com.dreamdisplays.platform.client.render.texture.YuvConversionPass
 import com.dreamdisplays.platform.client.utils.identifier
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Minecraft
@@ -16,10 +17,24 @@ import net.minecraft.client.Minecraft
  * A collection of display render types that the game can use to draw display pipelines.
  */
 object DisplayRenderTypes {
-    val active: Boolean get() = DisplayPipelines.yuvAvailable && NativeMedia.isAvailable && !ShaderPackCompat.isShaderPackActive
-
     @Volatile
     private var solid: RenderType? = null
+
+    val active: Boolean get() = yuvMode != YuvMode.OFF
+
+    val yuvMode: YuvMode get() = when {
+        !DisplayPipelines.yuvAvailable || !NativeMedia.isAvailable -> YuvMode.OFF
+        !ShaderPackCompat.isShaderPackActive -> YuvMode.DIRECT
+        YuvConversionPass.isUsable -> YuvMode.CONVERTED
+        else -> YuvMode.OFF
+    }
+
+    /** Whether textures built for [mode] still draw correctly now. */
+    fun stillDraws(mode: YuvMode): Boolean = when (mode) {
+        YuvMode.OFF -> true
+        YuvMode.DIRECT -> yuvMode == YuvMode.DIRECT
+        YuvMode.CONVERTED -> YuvConversionPass.isUsable
+    }
 
     /** An unlit render type named [name] sampling texture [id]. */
     fun unlit(name: String, id: Identifier): RenderType = DisplaySolidPhase.mark(DisplayPipelines.unlit(name, id))
