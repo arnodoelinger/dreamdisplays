@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.ui.menu
 
-import com.dreamdisplays.platform.client.utils.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
 import com.dreamdisplays.core.ui.UiRect

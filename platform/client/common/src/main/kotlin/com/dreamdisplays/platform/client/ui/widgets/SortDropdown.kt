@@ -2,7 +2,7 @@ package com.dreamdisplays.platform.client.ui.widgets
 
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.utils.buttonClickUiSound
+import com.dreamdisplays.platform.client.compat.minecraft.sound.buttonClickUiSound
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
 import com.dreamdisplays.platform.client.ui.kit.*

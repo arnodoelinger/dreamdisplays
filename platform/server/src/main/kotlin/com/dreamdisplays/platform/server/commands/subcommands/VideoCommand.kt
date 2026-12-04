@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.server.commands.subcommands
 
-import com.dreamdisplays.platform.client.utils.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.api.media.source.MediaSource
 import com.dreamdisplays.shared.playback.PlaybackPermissions

@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.ui
 
-import com.dreamdisplays.platform.client.utils.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 

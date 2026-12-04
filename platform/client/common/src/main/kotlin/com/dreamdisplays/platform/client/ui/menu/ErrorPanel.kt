@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.ui.menu
 
-import com.dreamdisplays.platform.client.utils.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.api.media.model.DreamMediaException
 import com.dreamdisplays.api.media.model.MediaFailureKind

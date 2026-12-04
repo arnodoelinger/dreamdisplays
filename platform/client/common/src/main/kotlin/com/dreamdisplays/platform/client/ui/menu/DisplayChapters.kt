@@ -4,7 +4,7 @@ import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.api.media.search.MediaChapter
 import com.dreamdisplays.media.source.youtube.cache.YouTubeChapterCache
 import com.dreamdisplays.platform.client.runtime.DreamServices
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 
 /**
  * Chapter markers for a display's current video. YouTube-only by construction: every other source

@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.ui.widgets
 
-import com.dreamdisplays.platform.client.storage.ClientStores
+import com.dreamdisplays.platform.client.runtime.Stores
 
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.core.runtime.CoreServices
@@ -47,9 +47,9 @@ class SuggestionsController {
             SortOption.POPULARITY -> cards.sortedByDescending { it.viewCount ?: -1L }
             SortOption.NEWEST -> cards.sortedBy { it.publishedDaysAgo ?: Int.MAX_VALUE }
             SortOption.STREAMS -> cards.filter { it.isLive }
-            SortOption.UNWATCHED -> cards.filterNot { ClientStores.watched.isWatched(it.id) }
-            SortOption.WATCHED -> cards.filter { ClientStores.watched.isWatched(it.id) }
-            SortOption.MY_LINKS -> ClientStores.custom.asResults()
+            SortOption.UNWATCHED -> cards.filterNot { Stores.watched.isWatched(it.id) }
+            SortOption.WATCHED -> cards.filter { Stores.watched.isWatched(it.id) }
+            SortOption.MY_LINKS -> Stores.custom.asResults()
         }
 
     /**
@@ -59,7 +59,7 @@ class SuggestionsController {
      */
     val statusKey: String?
         get() = if (sortOption.isOwnList) {
-            if (ClientStores.custom.isEmpty()) KEY_NO_LINKS else null
+            if (Stores.custom.isEmpty()) KEY_NO_LINKS else null
         } else {
             loadStatusKey
         }
@@ -122,11 +122,11 @@ class SuggestionsController {
     /**
      * Forgets a remembered custom link. Only meaningful while [SortOption.MY_LINKS] shows the local
      * list; a no-op for anything else, since only custom results back a forgettable entry. The list
-     * is read live from [ClientStores.custom], so dropping it there is all the refresh the panel needs.
+     * is read live from [Stores.custom], so dropping it there is all the refresh the panel needs.
      */
     fun forgetCustom(result: MediaSearchResult): Boolean {
         if (!result.isCustom) return false
-        ClientStores.custom.forget(result.getWatchUrl())
+        Stores.custom.forget(result.getWatchUrl())
         onResults()
         return true
     }

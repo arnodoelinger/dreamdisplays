@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.render.screen.layer
 
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 
 /**
  * The video frame, faded in on first appearance; YUV frames also carry the screen's brightness.

@@ -1,7 +1,7 @@
 package com.dreamdisplays.platform.client.render.screen.surface
 
 import com.dreamdisplays.api.display.model.property.DisplayFacing
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.shared.geometry.ConformQuad
 import com.dreamdisplays.shared.geometry.ConformVertex
 

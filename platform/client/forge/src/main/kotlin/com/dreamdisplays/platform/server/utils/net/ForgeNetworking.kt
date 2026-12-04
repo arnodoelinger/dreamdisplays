@@ -6,12 +6,12 @@ import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.core.protocol.common.PacketRegistry
 import com.dreamdisplays.core.protocol.common.packets.*
 import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
-import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.net.legacy.LegacyProbe
-import com.dreamdisplays.platform.client.net.ProxyPayload
-import com.dreamdisplays.platform.client.net.V2Payload
-import com.dreamdisplays.platform.client.net.compat.CustomPacketPayload
-import com.dreamdisplays.platform.client.net.compat.CompatPayloads
+import com.dreamdisplays.platform.client.DreamDisplaysInit
+import com.dreamdisplays.platform.client.network.legacy.LegacyWire
+import com.dreamdisplays.platform.client.network.protocol.ProxyPayload
+import com.dreamdisplays.platform.client.network.protocol.V2Payload
+import com.dreamdisplays.platform.client.compat.minecraft.network.CustomPacketPayload
+import com.dreamdisplays.platform.client.compat.minecraft.network.CompatPayloads
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.PlayerManager
@@ -41,8 +41,8 @@ object ForgeChannels {
     fun register() {
         channel(V2Payload.TYPE.id(), ::onV2)
         channel(ProxyPayload.TYPE.id(), ::onProxy)
-        channel(LegacyProbe.Version.PACKET_ID.id(), ::onLegacyVersion)
-        channel(LegacyProbe.Premium.PACKET_ID.id(), ::onLegacyPremium)
+        channel(LegacyWire.Version.PACKET_ID.id(), ::onLegacyVersion)
+        channel(LegacyWire.Premium.PACKET_ID.id(), ::onLegacyPremium)
     }
 
     fun sendToPlayer(player: ServerPlayer, payload: CustomPacketPayload) {
@@ -75,7 +75,7 @@ object ForgeChannels {
                 PacketRegistry.decode(bytes, PacketDirection.CLIENT_TO_SERVER) ?: return,
             )
         } else if (isClientDist) {
-            Initializer.onV2Packet(bytes)
+            DreamDisplaysInit.onV2Packet(bytes)
         }
     }
 
@@ -91,7 +91,7 @@ object ForgeChannels {
     }
 
     private fun onLegacyPremium(bytes: ByteArray, context: NetworkEvent.Context) {
-        if (context.direction == NetworkDirection.PLAY_TO_CLIENT && isClientDist) Initializer.onLegacyServerDetected()
+        if (context.direction == NetworkDirection.PLAY_TO_CLIENT && isClientDist) DreamDisplaysInit.onLegacyServerDetected()
     }
 }
 

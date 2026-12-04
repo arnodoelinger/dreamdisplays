@@ -10,8 +10,8 @@ import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.shared.protocol.PacketDirection
 import com.dreamdisplays.core.protocol.common.PacketRegistry
 import com.dreamdisplays.core.protocol.common.packets.*
-import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.net.V2Payload
+import com.dreamdisplays.platform.client.DreamDisplaysInit
+import com.dreamdisplays.platform.client.network.protocol.V2Payload
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.PlayerManager
@@ -60,7 +60,7 @@ object NeoForgeV2Networking {
                     PacketFailureLog.report(sender.uuid, sender.name.string, e)
                 }
             },
-            clientHandler { payload, _ -> Initializer.onV2Packet(payload.bytes) },
+            clientHandler { payload, _ -> DreamDisplaysInit.onV2Packet(payload.bytes) },
         )
         //?} else
         /*registrar.playBidirectional(V2Payload.TYPE, V2Payload.CODEC) { payload, context ->
@@ -77,7 +77,7 @@ object NeoForgeV2Networking {
                     PacketFailureLog.report(sender.uuid, sender.name.string, e)
                 }
             } else if (isClientDist) {
-                Initializer.onV2Packet(payload.bytes)
+                DreamDisplaysInit.onV2Packet(payload.bytes)
             }
         }*/
     }

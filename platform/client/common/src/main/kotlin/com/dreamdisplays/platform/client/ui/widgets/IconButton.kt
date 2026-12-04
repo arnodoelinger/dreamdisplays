@@ -1,9 +1,9 @@
 package com.dreamdisplays.platform.client.ui.widgets
 
-import com.dreamdisplays.platform.client.utils.emptyText
-import com.dreamdisplays.platform.client.utils.identifier
-import com.dreamdisplays.platform.client.utils.vanillaIdentifier
-import com.dreamdisplays.platform.client.Initializer
+import com.dreamdisplays.platform.client.compat.minecraft.text.emptyText
+import com.dreamdisplays.platform.client.compat.minecraft.resource.identifier
+import com.dreamdisplays.platform.client.compat.minecraft.resource.vanillaIdentifier
+import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
 //? if >=1.21.11 {
@@ -100,12 +100,12 @@ class IconButton(
 
         /** Red variant used for destructive actions (delete, report). */
         val RED_SPRITES = WidgetSprites(
-            identifier(Initializer.MOD_ID, "widgets/red_button"),
-            identifier(Initializer.MOD_ID, "widgets/red_button_disabled"),
-            identifier(Initializer.MOD_ID, "widgets/red_button_highlighted"),
+            identifier(DreamDisplaysInit.MOD_ID, "widgets/red_button"),
+            identifier(DreamDisplaysInit.MOD_ID, "widgets/red_button_disabled"),
+            identifier(DreamDisplaysInit.MOD_ID, "widgets/red_button_highlighted"),
         )
 
         /** Resolves a mod-namespaced icon sprite by [name]. */
-        fun modIcon(name: String): Identifier = identifier(Initializer.MOD_ID, name)
+        fun modIcon(name: String): Identifier = identifier(DreamDisplaysInit.MOD_ID, name)
     }
 }

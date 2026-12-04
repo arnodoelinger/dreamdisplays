@@ -1,7 +1,7 @@
 package com.dreamdisplays.platform.client.render.screen.layer
 
 import com.dreamdisplays.platform.client.compat.render.RenderType
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.render.screen.QuadBatch
 import com.dreamdisplays.platform.client.render.screen.ScreenPlacement
 import com.dreamdisplays.platform.client.render.screen.surface.DisplaySurface

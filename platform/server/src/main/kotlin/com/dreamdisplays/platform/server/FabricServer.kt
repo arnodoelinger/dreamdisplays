@@ -1,8 +1,8 @@
 package com.dreamdisplays.platform.server
 
-import com.dreamdisplays.platform.client.net.legacy.LegacyProbe
-import com.dreamdisplays.platform.client.net.ProxyPayload
-import com.dreamdisplays.platform.client.net.V2Payload
+import com.dreamdisplays.platform.client.network.legacy.LegacyWire
+import com.dreamdisplays.platform.client.network.protocol.ProxyPayload
+import com.dreamdisplays.platform.client.network.protocol.V2Payload
 import com.dreamdisplays.platform.server.listeners.FabricPlayerListener
 import com.dreamdisplays.platform.server.listeners.FabricProtectionListener
 import com.dreamdisplays.platform.server.listeners.FabricSelectionListener
@@ -78,13 +78,13 @@ class Server : ModInitializer {
             payloadRegistry("clientboundPlay", "playS2C").let { clientbound ->
                 registerPayload(clientbound, V2Payload.TYPE, V2Payload.CODEC)
                 registerPayload(clientbound, ProxyPayload.TYPE, ProxyPayload.CODEC)
-                registerPayload(clientbound, LegacyProbe.Premium.PACKET_ID, LegacyProbe.Premium.PACKET_CODEC)
+                registerPayload(clientbound, LegacyWire.Premium.PACKET_ID, LegacyWire.Premium.PACKET_CODEC)
             }
 
             payloadRegistry("serverboundPlay", "playC2S").let { serverbound ->
                 registerPayload(serverbound, V2Payload.TYPE, V2Payload.CODEC)
                 registerPayload(serverbound, ProxyPayload.TYPE, ProxyPayload.CODEC)
-                registerPayload(serverbound, LegacyProbe.Version.PACKET_ID, LegacyProbe.Version.PACKET_CODEC)
+                registerPayload(serverbound, LegacyWire.Version.PACKET_ID, LegacyWire.Version.PACKET_CODEC)
             }
         }.onFailure { e ->
             logger.error("Failed to register payload types.", e)

@@ -1,7 +1,7 @@
 package com.dreamdisplays.platform.server
 
 import com.dreamdisplays.platform.client.Client
-import com.dreamdisplays.platform.client.Initializer
+import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.server.listeners.ForgePlayerConnectionListener
 import com.dreamdisplays.platform.server.listeners.ForgeProtectionListener
 import com.dreamdisplays.platform.server.listeners.ForgeSelectionListener
@@ -24,7 +24,7 @@ import net.minecraftforge.fml.loading.FMLPaths
 import org.slf4j.LoggerFactory
 
 /** `Forge` server entrypoint. */
-@Mod(Initializer.MOD_ID)
+@Mod(DreamDisplaysInit.MOD_ID)
 class ForgeServer {
     init {
         logger.info("Initializing server-side mod...")

@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.render.screen.surface
 
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.render.conform.ConformingWorldMesh
 import com.dreamdisplays.shared.geometry.ConformQuad
 import java.util.WeakHashMap

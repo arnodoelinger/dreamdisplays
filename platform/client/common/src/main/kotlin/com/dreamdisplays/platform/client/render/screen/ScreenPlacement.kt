@@ -2,7 +2,7 @@ package com.dreamdisplays.platform.client.render.screen
 
 import com.dreamdisplays.api.display.geometry.DisplayTransform
 import com.dreamdisplays.platform.client.compat.render.RenderType
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.shared.geometry.ConformQuad
 import com.dreamdisplays.shared.geometry.ConformVertex
 import net.minecraft.world.phys.Vec3

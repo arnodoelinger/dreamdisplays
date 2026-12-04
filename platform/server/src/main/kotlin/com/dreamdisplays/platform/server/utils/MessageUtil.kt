@@ -2,9 +2,9 @@ package com.dreamdisplays.platform.server.utils
 
 import com.dreamdisplays.core.server.utils.ServerMessage
 
-import com.dreamdisplays.platform.client.utils.literalText
-import com.dreamdisplays.platform.client.utils.translatableText
-import com.dreamdisplays.platform.client.utils.emptyText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.text.emptyText
 import com.dreamdisplays.platform.server.PaperServer
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.util.toJsonString

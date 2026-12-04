@@ -1,8 +1,8 @@
 package com.dreamdisplays.platform.server.utils.net
 
 import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
-import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.net.legacy.LegacyProbe
+import com.dreamdisplays.platform.client.DreamDisplaysInit
+import com.dreamdisplays.platform.client.network.legacy.LegacyWire
 import io.github.arnodoelinger.platformweaver.FabricOnly
 import io.github.arnodoelinger.platformweaver.NeoForgeOnly
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
@@ -23,11 +23,11 @@ object VanillaServerPacketHandler {
     @FabricOnly
     fun registerReceivers() {
         //? if >=1.20.5 {
-        ServerPlayNetworking.registerGlobalReceiver(LegacyProbe.Version.PACKET_ID) { _, context ->
+        ServerPlayNetworking.registerGlobalReceiver(LegacyWire.Version.PACKET_ID) { _, context ->
             onLegacyVersion(context.player())
         }
         //?} else
-        /*ServerPlayNetworking.registerGlobalReceiver(LegacyProbe.Version.PACKET_ID.id()) { server, player, _, _, _ ->
+        /*ServerPlayNetworking.registerGlobalReceiver(LegacyWire.Version.PACKET_ID.id()) { server, player, _, _, _ ->
             server.execute { onLegacyVersion(player) }
         }*/
     }
@@ -42,11 +42,11 @@ object VanillaServerPacketHandler {
      */
     @NeoForgeOnly
     fun registerReceivers(registrar: PayloadRegistrar) {
-        registrar.playToServer(LegacyProbe.Version.PACKET_ID, LegacyProbe.Version.PACKET_CODEC) { _, context ->
+        registrar.playToServer(LegacyWire.Version.PACKET_ID, LegacyWire.Version.PACKET_CODEC) { _, context ->
             onLegacyVersion(context.player() as ServerPlayer)
         }
-        registrar.playToClient(LegacyProbe.Premium.PACKET_ID, LegacyProbe.Premium.PACKET_CODEC) { _, _ ->
-            Initializer.onLegacyServerDetected()
+        registrar.playToClient(LegacyWire.Premium.PACKET_ID, LegacyWire.Premium.PACKET_CODEC) { _, _ ->
+            DreamDisplaysInit.onLegacyServerDetected()
         }
     }
     //?}

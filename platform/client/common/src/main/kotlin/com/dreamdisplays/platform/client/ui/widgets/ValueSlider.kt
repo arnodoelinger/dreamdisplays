@@ -1,11 +1,11 @@
 package com.dreamdisplays.platform.client.ui.widgets
 
-import com.dreamdisplays.platform.client.utils.translatableText
-import com.dreamdisplays.platform.client.utils.emptyText
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.text.emptyText
 //? if <1.20.2 {
 import com.dreamdisplays.platform.client.ui.blitSprite
 //?}
-import com.dreamdisplays.platform.client.utils.vanillaIdentifier
+import com.dreamdisplays.platform.client.compat.minecraft.resource.vanillaIdentifier
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
 //? if >=1.21.11 {

@@ -1,11 +1,11 @@
 package com.dreamdisplays.platform.client.render.texture
 
 import com.dreamdisplays.platform.client.compat.render.texture.registerTexture
-import com.dreamdisplays.platform.client.Initializer
+import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.compat.render.Identifier
 import com.dreamdisplays.platform.client.compat.render.texture.newDynamicTexture
 import com.dreamdisplays.platform.client.compat.render.texture.applyBilinearFilter
-import com.dreamdisplays.platform.client.utils.identifier
+import com.dreamdisplays.platform.client.compat.minecraft.resource.identifier
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Minecraft
 //? if >=26.4 {
@@ -30,7 +30,7 @@ class RegisteredTexture<T : AbstractTexture>(val texture: T, val id: Identifier)
     companion object {
         /** Registers [texture] under `dreamdisplays:[path]`. */
         fun <T : AbstractTexture> of(path: String, texture: T): RegisteredTexture<T> {
-            val id = identifier(Initializer.MOD_ID, path)
+            val id = identifier(DreamDisplaysInit.MOD_ID, path)
             registerTexture(id, texture)
             return RegisteredTexture(texture, id)
         }

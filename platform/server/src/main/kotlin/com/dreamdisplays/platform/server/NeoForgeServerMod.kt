@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.server
 
-import com.dreamdisplays.platform.client.Initializer
+import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.server.listeners.NeoForgePlayerConnectionListener
 import com.dreamdisplays.platform.server.listeners.NeoForgeProtectionListener
 import com.dreamdisplays.platform.server.listeners.NeoForgeSelectionListener
@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory
  * mirror and `VanillaBootstrap.kt` for the storage / playback bring-up shared by both.
  */
 @NeoForgeOnly
-@Mod(Initializer.MOD_ID)
+@Mod(DreamDisplaysInit.MOD_ID)
 class NeoForgeServer(modEventBus: IEventBus) {
     init {
         logger.info("Initializing server-side mod...")
@@ -50,7 +50,7 @@ class NeoForgeServer(modEventBus: IEventBus) {
     }
 
     private fun registerPayloads(event: RegisterPayloadHandlersEvent) {
-        val registrar = event.registrar(Initializer.MOD_ID).optional().versioned("1")
+        val registrar = event.registrar(DreamDisplaysInit.MOD_ID).optional().versioned("1")
         NeoForgeV2Networking.registerReceivers(registrar)
         NeoForgeProxyNetworking.registerReceivers(registrar)
         VanillaServerPacketHandler.registerReceivers(registrar)

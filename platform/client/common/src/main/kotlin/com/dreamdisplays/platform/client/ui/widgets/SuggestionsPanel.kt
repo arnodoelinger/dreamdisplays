@@ -3,11 +3,11 @@ package com.dreamdisplays.platform.client.ui.widgets
 import com.dreamdisplays.core.ui.UiRect
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.utils.buttonClickUiSound
-import com.dreamdisplays.platform.client.utils.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.sound.buttonClickUiSound
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.api.media.search.MediaSearchResult
-import com.dreamdisplays.platform.client.input.MouseButtons
+import com.dreamdisplays.platform.client.compat.minecraft.input.MouseButtons
 import com.dreamdisplays.platform.client.render.thumbnail.Thumbnails
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText

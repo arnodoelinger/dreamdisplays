@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.server.utils.net
 
-import com.dreamdisplays.platform.client.net.ProxyPayload
+import com.dreamdisplays.platform.client.network.protocol.ProxyPayload
 import com.dreamdisplays.platform.server.proxy.VanillaProxyBridge
 import io.github.arnodoelinger.platformweaver.FabricOnly
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking

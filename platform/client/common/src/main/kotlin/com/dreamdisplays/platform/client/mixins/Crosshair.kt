@@ -1,9 +1,9 @@
 package com.dreamdisplays.platform.client.mixins
 
-import com.dreamdisplays.platform.client.runtime.ClientServices
+import com.dreamdisplays.platform.client.runtime.ServiceKeys
 
 import com.dreamdisplays.platform.client.runtime.DreamServices
-import com.dreamdisplays.platform.client.managers.ClientStateManager
+import com.dreamdisplays.platform.client.runtime.ClientState
 //? if >=1.21.1 {
 import net.minecraft.client.DeltaTracker
 //?}
@@ -54,9 +54,9 @@ open class Crosshair {
             //?}
             ci: CallbackInfo
         ) {*/
-        val suppress = DreamServices.registry.getOrNull(ClientServices.CROSSHAIR)
+        val suppress = DreamServices.registry.getOrNull(ServiceKeys.CROSSHAIR)
             ?.shouldSuppressCrosshair()
-            ?: ClientStateManager.isOnScreen
+            ?: ClientState.current.isOnScreen
         if (suppress) {
             ci.cancel()
         }
