@@ -2,6 +2,7 @@ package com.dreamdisplays.platform.client.render.screen.visibility
 
 import com.dreamdisplays.platform.client.compat.render.view.cameraForward
 import com.dreamdisplays.platform.client.compat.render.view.configuredFovDegrees
+import com.dreamdisplays.platform.client.displays.DisplayScreen
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.world.phys.Vec3
@@ -56,7 +57,7 @@ internal object FrustumTest : VisibilityTest {
         active = true
     }
 
-    override fun isVisible(sphere: DoubleArray): Boolean {
+    override fun isVisible(screen: DisplayScreen, sphere: DoubleArray, transformed: Boolean): Boolean {
         if (!active) return true
         val dx = sphere[0] - camX
         val dy = sphere[1] - camY

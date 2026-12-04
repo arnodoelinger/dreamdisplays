@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.client.render.screen.visibility
 
+import com.dreamdisplays.platform.client.displays.DisplayScreen
 import net.minecraft.client.Camera
 import net.minecraft.world.phys.Vec3
 
@@ -8,14 +9,14 @@ import net.minecraft.world.phys.Vec3
  */
 internal interface VisibilityTest {
     /**
-     * Captures what the test needs for the frame seen from
-     * [camera] at [cameraPos].
+     * Captures the camera's position and view direction for this frame.
+     *
+     * Must be called before [isVisible].
      */
     fun begin(camera: Camera, cameraPos: Vec3)
 
     /**
-     * `false` only when the bounding [sphere] (center x / y / z, radius) surely cannot
-     * be seen this frame.
+     * Checks whether [screen] is visible from the camera captured in [begin].
      */
-    fun isVisible(sphere: DoubleArray): Boolean
+    fun isVisible(screen: DisplayScreen, sphere: DoubleArray, transformed: Boolean): Boolean
 }

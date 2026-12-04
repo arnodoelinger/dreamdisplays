@@ -2,6 +2,7 @@ package com.dreamdisplays.platform.client.render.screen
 
 import com.dreamdisplays.platform.client.compat.render.view.cameraPosition
 import com.dreamdisplays.platform.client.displays.DisplayRegistry
+import com.dreamdisplays.platform.client.displays.DisplayScreen
 import com.dreamdisplays.platform.client.displays.PlacedDisplays
 import com.dreamdisplays.platform.client.render.backend.ShaderPackCompat
 import com.dreamdisplays.platform.client.render.screen.draw.DrawTarget
@@ -13,6 +14,7 @@ import com.dreamdisplays.platform.client.render.screen.layer.ScreenLayer
 import com.dreamdisplays.platform.client.render.screen.layer.SubtitleLayer
 import com.dreamdisplays.platform.client.render.screen.surface.DisplaySurface
 import com.dreamdisplays.platform.client.render.screen.visibility.FrustumTest
+import com.dreamdisplays.platform.client.render.screen.visibility.OcclusionTest
 import com.dreamdisplays.platform.client.render.screen.visibility.VisibilityTest
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.Camera
@@ -23,7 +25,7 @@ import net.minecraft.client.Camera
  */
 object ScreenRenderer {
     private val layers: List<ScreenLayer> = [PictureLayer, PlaceholderLayer, SubtitleLayer]
-    private val visibility: List<VisibilityTest> = [FrustumTest]
+    private val visibility: List<VisibilityTest> = [FrustumTest, OcclusionTest]
     private val batch = QuadBatch()
     private val placement = ScreenPlacement()
     private val canvas = LayerCanvas(batch, placement)
@@ -64,7 +66,7 @@ object ScreenRenderer {
             if (screen.isDormant || !screen.hasTexture) continue
             val transform = PlacedDisplays.screenTransform(screen, partialTick)
             if (transform == null) screen.box.boundingSphere(sphere) else screen.box.boundingSphere(sphere, transform)
-            if (!visible()) {
+            if (!visible(screen, transform != null)) {
                 if (!replay) screen.fitTextureWhileHidden()
                 continue
             }
@@ -77,8 +79,8 @@ object ScreenRenderer {
         }
     }
 
-    private fun visible(): Boolean {
-        for (i in visibility.indices) if (!visibility[i].isVisible(sphere)) return false
+    private fun visible(screen: DisplayScreen, transformed: Boolean): Boolean {
+        for (i in visibility.indices) if (!visibility[i].isVisible(screen, sphere, transformed)) return false
         return true
     }
 }

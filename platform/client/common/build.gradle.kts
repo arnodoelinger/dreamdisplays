@@ -55,6 +55,9 @@ dependencies {
 if (usesLegacyForge) {
     configure<net.neoforged.moddevgradle.legacyforge.dsl.LegacyForgeExtension> {
         enable { mcpVersion = scVersion("minecraft.version") }
+        accessTransformers.from(
+            rootProject.file("platform/client/forge/src/main/resources/META-INF/accesstransformer.cfg"),
+        )
     }
     dependencies {
         compileOnly("net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7")

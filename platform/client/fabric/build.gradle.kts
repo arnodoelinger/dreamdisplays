@@ -55,8 +55,13 @@ val hasNeoForge = scVersions.getOrNull("neoforge.version") != null
 val clothConfigFabric = scVersions.getOrNull("cloth.config.fabric") ?: "${scVersion("cloth.config.version")}+fabric"
 
 // The rendertype package only exists from 1.21.11
-val hasRenderTypePackage = (scVersion("minecraft.version").split(".").map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0))
-    .let { (major, minor, patch) -> major * 1_000_000 + minor * 1_000 + patch >= 1_021_011 }
+val mcVersionNumber = (scVersion("minecraft.version").split(".").map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0))
+    .let { (major, minor, patch) -> major * 1_000_000 + minor * 1_000 + patch }
+val hasRenderTypePackage = mcVersionNumber >= 1_021_011
+
+// Display occlusion widens the private visible-section list of versions without a public getter
+val hasRenderChunkInfo = mcVersionNumber < 1_020_002
+val hasPrivateVisibleSections = mcVersionNumber in 1_020_002 until 1_021_011
 
 fun fancyModLoaderVersion(neoForgeVersion: String): String = when (neoForgeVersion) {
     "21.1.233" -> "4.0.42"
@@ -94,6 +99,8 @@ val generatedClassTweaker = layout.buildDirectory.file("generated/classtweaker/d
 run {
     val rewritten = sourceClassTweaker.readText().lineSequence()
         .filter { hasRenderTypePackage || "net/minecraft/client/renderer/rendertype/" !in it }
+        .filter { hasRenderChunkInfo || ("renderChunksInFrustum" !in it && "RenderChunkInfo" !in it) }
+        .filter { hasPrivateVisibleSections || "LevelRenderer visibleSections" !in it }
         .joinToString("\n") { line ->
             if (line.startsWith("classTweaker v1 ")) "classTweaker v1 $classTweakerNamespace" else line
         }
