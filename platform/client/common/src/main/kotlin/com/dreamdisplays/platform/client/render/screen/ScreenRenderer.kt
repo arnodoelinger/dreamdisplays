@@ -39,24 +39,25 @@ object ScreenRenderer {
     /**
      * Draws all displays right away through [stack].
      */
-    fun render(stack: PoseStack, camera: Camera, replay: Boolean = false) {
+    fun render(stack: PoseStack, camera: Camera, pass: DisplayPass = DisplayPass.MAIN) {
         immediate.pose = stack.last()
-        render(camera, immediate, replay)
+        render(camera, immediate, pass)
     }
 
     /**
      * Draws all displays into [target], one draw per render type.
      */
-    fun render(camera: Camera, target: DrawTarget, replay: Boolean = false) {
+    fun render(camera: Camera, target: DrawTarget, pass: DisplayPass = DisplayPass.MAIN) {
         try {
-            collect(camera, replay)
+            collect(camera, pass)
             batch.flush(target)
         } finally {
             target.finish()
         }
     }
 
-    private fun collect(camera: Camera, replay: Boolean) {
+    private fun collect(camera: Camera, pass: DisplayPass) {
+        val replay = pass == DisplayPass.REPLAY
         val cameraPos = cameraPosition(camera)
         val partialTick = PlacedDisplays.partialTick()
         val clearance = (if (ShaderPackCompat.isShaderPackActive) SHADER_SURFACE_CLEARANCE else SURFACE_CLEARANCE) +

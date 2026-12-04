@@ -19,7 +19,7 @@ import kotlin.math.max
  */
 internal object OcclusionTest : VisibilityTest {
     private val sections = LongOpenHashSet()
-    private var sectionsState = SECTIONS_UNREAD
+    private var sectionsState = SectionsState.UNREAD
     private var camX = 0
     private var camY = 0
     private var camZ = 0
@@ -27,12 +27,9 @@ internal object OcclusionTest : VisibilityTest {
 
     private const val PAD = 1
     private const val EDGE_MARGIN = 2
-    private const val SECTIONS_UNREAD = 0
-    private const val SECTIONS_READ = 1
-    private const val SECTIONS_UNKNOWN = 2
 
     override fun begin(camera: Camera, cameraPos: Vec3) {
-        sectionsState = SECTIONS_UNREAD
+        sectionsState = SectionsState.UNREAD
         camX = floor(cameraPos.x).toInt() shr 4
         camY = floor(cameraPos.y).toInt() shr 4
         camZ = floor(cameraPos.z).toInt() shr 4
@@ -72,10 +69,10 @@ internal object OcclusionTest : VisibilityTest {
     }
 
     private fun readSections(): Boolean {
-        if (sectionsState == SECTIONS_UNREAD) {
+        if (sectionsState == SectionsState.UNREAD) {
             sections.clear()
-            sectionsState = if (forEachVisibleSection { sections.add(it) }) SECTIONS_READ else SECTIONS_UNKNOWN
+            sectionsState = if (forEachVisibleSection { sections.add(it) }) SectionsState.READ else SectionsState.UNKNOWN
         }
-        return sectionsState == SECTIONS_READ
+        return sectionsState == SectionsState.READ
     }
 }

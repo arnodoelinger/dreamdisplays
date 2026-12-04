@@ -1,7 +1,7 @@
 package com.dreamdisplays.platform.client.render.screen.layer
 
 import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.render.screen.surface.DisplaySurface
+import com.dreamdisplays.platform.client.render.screen.surface.ClipSlot
 
 /**
  * The current subtitle line, centered near the bottom of the picture
@@ -28,7 +28,7 @@ internal object SubtitleLayer : ScreenLayer {
         val u1 = 0.5f + w / 2f
         val v0 = 1f - (MARGIN + h)
         val v1 = 1f - MARGIN
-        val pieces = canvas.surface.clipped(DisplaySurface.SLOT_SUBTITLE, u0, v0, u1, v1)
+        val pieces = canvas.surface.clipped(ClipSlot.SUBTITLE, u0, v0, u1, v1)
         canvas.emit(type, pieces, canvas.overlayLift, WHITE, u0 = u0, v0 = v0, u1 = u1, v1 = v1)
     }
 }

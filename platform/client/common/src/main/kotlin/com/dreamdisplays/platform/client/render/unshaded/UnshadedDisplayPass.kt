@@ -5,6 +5,7 @@ import com.dreamdisplays.platform.client.compat.render.view.captureModelView
 import com.dreamdisplays.platform.client.compat.render.view.runWithModelView
 import com.dreamdisplays.platform.client.managers.ClientStateManager
 import com.dreamdisplays.platform.client.render.backend.ShaderPackCompat
+import com.dreamdisplays.platform.client.render.screen.DisplayPass
 import com.dreamdisplays.platform.client.render.screen.ScreenRenderer
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.Camera
@@ -56,7 +57,7 @@ object UnshadedDisplayPass {
         if (Minecraft.getInstance().level == null) return
 
         runWithModelView(pendingView) {
-            ScreenRenderer.render(PoseStack(), camera, replay = true)
+            ScreenRenderer.render(PoseStack(), camera, DisplayPass.REPLAY)
         }
     }
 }

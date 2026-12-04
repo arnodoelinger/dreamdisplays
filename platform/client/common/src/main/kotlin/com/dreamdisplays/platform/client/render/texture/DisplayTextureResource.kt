@@ -63,22 +63,30 @@ class DisplayTextureResource(private val uuid: UUID) {
          */
         fun convert(): Boolean {
             if (mode != YuvMode.CONVERTED || released) return true
-            val y = textures[0].glTextureId() ?: return false
-            val u = textures[1].glTextureId() ?: return false
-            val v = textures[2].glTextureId() ?: return false
-            val target = textures[3].glTextureId() ?: return false
+            val y = this[TextureSlot.Y].glTextureId() ?: return false
+            val u = this[TextureSlot.U].glTextureId() ?: return false
+            val v = this[TextureSlot.V].glTextureId() ?: return false
+            val target = this[TextureSlot.CONVERTED].glTextureId() ?: return false
             return YuvConversionPass.convert(y, u, v, target, width, height)
         }
 
         /**
          * @return the RGBA texture, or `null` on the YUV path.
          */
-        fun rgba(): DynamicTexture? = if (isYuv) null else textures[0] as DynamicTexture
+        fun rgba(): DynamicTexture? = if (isYuv) null else this[TextureSlot.RGBA] as DynamicTexture
 
         /**
-         * @return the YUV plane texture at the given index, or `null` on the RGBA path.
+         * @return the YUV plane texture in [slot], or `null` on the RGBA path.
          */
-        fun plane(i: Int): AbstractTexture? = if (isYuv) textures[i] else null
+        fun plane(slot: TextureSlot): AbstractTexture? = if (isYuv) this[slot] else null
+
+        /**
+         * @return the texture in [slot]; never `null`.
+         */
+        operator fun get(slot: TextureSlot): AbstractTexture = textures[slot.index]
+
+        /** The registered ID of the texture in [slot]. */
+        fun id(slot: TextureSlot): Identifier = ids[slot.index]
     }
 
     @Volatile
@@ -94,11 +102,11 @@ class DisplayTextureResource(private val uuid: UUID) {
     var height: Int = 0; private set
 
     val texture: DynamicTexture? get() = current?.rgba()
-    val textureId: Identifier? get() = current?.takeUnless { it.isYuv }?.ids?.get(0)
+    val textureId: Identifier? get() = current?.takeUnless { it.isYuv }?.id(TextureSlot.RGBA)
     val renderType: RenderType? get() = current?.renderType
-    val yPlane: AbstractTexture? get() = current?.plane(0)
-    val uPlane: AbstractTexture? get() = current?.plane(1)
-    val vPlane: AbstractTexture? get() = current?.plane(2)
+    val yPlane: AbstractTexture? get() = current?.plane(TextureSlot.Y)
+    val uPlane: AbstractTexture? get() = current?.plane(TextureSlot.U)
+    val vPlane: AbstractTexture? get() = current?.plane(TextureSlot.V)
     val isYuv: Boolean get() = current?.isYuv == true
     val yuvMode: YuvMode get() = current?.mode ?: YuvMode.OFF
     val hasTexture: Boolean get() = current != null
@@ -106,9 +114,9 @@ class DisplayTextureResource(private val uuid: UUID) {
     val pendingWidth: Int get() = pending?.width ?: 0
     val pendingHeight: Int get() = pending?.height ?: 0
     val pendingTexture: DynamicTexture? get() = pending?.rgba()
-    val pendingYPlane: AbstractTexture? get() = pending?.plane(0)
-    val pendingUPlane: AbstractTexture? get() = pending?.plane(1)
-    val pendingVPlane: AbstractTexture? get() = pending?.plane(2)
+    val pendingYPlane: AbstractTexture? get() = pending?.plane(TextureSlot.Y)
+    val pendingUPlane: AbstractTexture? get() = pending?.plane(TextureSlot.U)
+    val pendingVPlane: AbstractTexture? get() = pending?.plane(TextureSlot.V)
 
     /**
      * Converts the planes of the live allocation after a frame landed in them;
@@ -247,11 +255,12 @@ class DisplayTextureResource(private val uuid: UUID) {
         val names: List<String> = ["screen-y-plane", "screen-u-plane", "screen-v-plane", "screen-converted-texture"]
         if (mode != YuvMode.CONVERTED) {
             val ids = names.zip(planes) { name, plane -> register(name, plane) }
-            return Allocation(w, h, planes, ids, DisplayRenderTypes.yuv(ids[0], ids[1], ids[2]), mode)
+            val yuv = DisplayRenderTypes.yuv(ids[TextureSlot.Y.index], ids[TextureSlot.U.index], ids[TextureSlot.V.index])
+            return Allocation(w, h, planes, ids, yuv, mode)
         }
         val textures = planes + DisplayPipelines.targetTexture("dreamdisplays converted $uuid.", w, h)
         val ids = names.zip(textures) { name, texture -> register(name, texture) }
-        return Allocation(w, h, textures, ids, DisplayRenderTypes.unlit("dream-displays", ids[3]), mode)
+        return Allocation(w, h, textures, ids, DisplayRenderTypes.unlit("dream-displays", ids[TextureSlot.CONVERTED.index]), mode)
     }
 
     private fun register(name: String, texture: AbstractTexture): Identifier =

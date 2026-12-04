@@ -1,7 +1,7 @@
 package com.dreamdisplays.platform.client.render.screen.layer
 
 import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.render.screen.surface.DisplaySurface
+import com.dreamdisplays.platform.client.render.screen.surface.ClipSlot
 import com.dreamdisplays.platform.client.render.types.DisplayRenderTypes
 import com.dreamdisplays.shared.geometry.clipToUvRect
 import kotlin.math.sin
@@ -35,7 +35,7 @@ internal object PlaceholderLayer : ScreenLayer {
         }
         canvas.emit(type, surface.quads, 0f, backdrop, solid = true)
 
-        val track = surface.clipped(DisplaySurface.SLOT_TRACK, TRACK_U0, TRACK_V0, TRACK_U1, TRACK_V1)
+        val track = surface.clipped(ClipSlot.TRACK, TRACK_U0, TRACK_V0, TRACK_U1, TRACK_V1)
         canvas.emit(type, track, lift, if (screen.errored) ERROR_TRACK else TRACK, solid = true)
         if (screen.errored) return
 

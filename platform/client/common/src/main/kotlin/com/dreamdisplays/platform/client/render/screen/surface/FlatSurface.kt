@@ -17,7 +17,7 @@ internal class FlatSurface : DisplaySurface {
 
     override val overlayLift: Float get() = OVERLAY_LIFT
 
-    override fun clipped(slot: Int, u0: Float, v0: Float, u1: Float, v1: Float): List<ConformQuad> =
+    override fun clipped(slot: ClipSlot, u0: Float, v0: Float, u1: Float, v1: Float): List<ConformQuad> =
         clips.clip(quads, slot, u0, v0, u1, v1)
 
     /** Rebuilds the quad when the facing, rotation or size of [screen] changed. */
