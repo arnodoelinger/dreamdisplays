@@ -46,3 +46,17 @@ type = "optional"
 versionRange = "*"
 ordering = "NONE"
 side = "CLIENT"
+
+[[dependencies.dreamdisplays]]
+modId = "iris"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.dreamdisplays]]
+modId = "sodium"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"

@@ -140,17 +140,6 @@ internal object DisplayPipelines {
         return builder.build()
     }
 
-    /** Lets Iris draw the unlit pipeline with its plain textured program instead of guessing one. */
-    private fun assignIrisTexturedProgram(pipeline: RenderPipeline) {
-        runCatching {
-            val apiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi")
-            val programClass = Class.forName("net.irisshaders.iris.api.v0.IrisProgram")
-            val textured = programClass.enumConstants.first { (it as Enum<*>).name == "TEXTURED" }
-            apiClass.getMethod("assignPipeline", RenderPipeline::class.java, programClass)
-                .invoke(apiClass.getMethod("getInstance").invoke(null), pipeline, textured)
-        }
-    }
-
     private val planeSampler: GpuSampler by lazy {
         RenderSystem.getDevice().createSampler(
             AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, 1, OptionalDouble.empty(),

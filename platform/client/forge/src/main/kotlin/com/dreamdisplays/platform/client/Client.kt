@@ -42,6 +42,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent
 import net.minecraftforge.eventbus.api.SubscribeEvent
 import net.minecraftforge.fml.ModList
 import net.minecraftforge.fml.ModLoadingContext
+import com.dreamdisplays.platform.client.render.backend.ModPresence
 
 /** `Forge` client side, brought up by `ForgeServer` on the client dist. */
 object Client : Mod {
@@ -55,6 +56,7 @@ object Client : Mod {
 
     /** Registers the client side. */
     fun init() {
+        ModPresence.install { ModList.get().isLoaded(it) }
         if (ModList.get().isLoaded("cloth_config")) {
             ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory::class.java) {
                 ConfigScreenHandler.ConfigScreenFactory { _, parent -> ClothConfigScreen.create(parent) }

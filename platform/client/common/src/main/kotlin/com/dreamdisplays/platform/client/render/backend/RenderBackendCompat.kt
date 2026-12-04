@@ -11,9 +11,7 @@ import com.dreamdisplays.platform.client.compat.render.texture.backendFingerprin
  */
 internal object RenderBackendCompat {
     @Suppress("MemberVisibilityCanBePrivate")
-    val isVulkanModLoaded: Boolean by lazy {
-        isFabricModLoaded("vulkanmod") || isNeoForgeModLoaded("vulkanmod")
-    }
+    val isVulkanModLoaded: Boolean get() = ModPresence.isLoaded("vulkanmod")
 
     @Volatile
     private var fingerprint: String? = null
@@ -44,18 +42,4 @@ internal object RenderBackendCompat {
 
     private fun isOpenGl(value: String): Boolean =
         "opengl" in value || "lwjgl" in value || value.substringAfterLast('.').startsWith("gl")
-
-    @Suppress("SameParameterValue")
-    private fun isFabricModLoaded(id: String): Boolean = runCatching {
-        val loaderClass = Class.forName("net.fabricmc.loader.api.FabricLoader")
-        val loader = loaderClass.getMethod("getInstance").invoke(null)
-        loaderClass.getMethod("isModLoaded", String::class.java).invoke(loader, id) as Boolean
-    }.getOrDefault(false)
-
-    @Suppress("SameParameterValue")
-    private fun isNeoForgeModLoaded(id: String): Boolean = runCatching {
-        val modListClass = Class.forName("net.neoforged.fml.ModList")
-        val modList = modListClass.getMethod("get").invoke(null)
-        modListClass.getMethod("isLoaded", String::class.java).invoke(modList, id) as Boolean
-    }.getOrDefault(false)
 }

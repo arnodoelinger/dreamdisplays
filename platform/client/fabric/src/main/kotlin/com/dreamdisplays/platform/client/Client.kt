@@ -59,9 +59,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 //?} else
 /*import com.dreamdisplays.platform.client.net.compat.CompatPayloads
 import com.dreamdisplays.platform.client.net.compat.CustomPacketPayload*/
+import net.fabricmc.loader.api.FabricLoader
+import com.dreamdisplays.platform.client.render.backend.ModPresence
 
 class Client : ClientModInitializer, Mod {
     override fun onInitializeClient() {
+        ModPresence.install { FabricLoader.getInstance().isModLoaded(it) }
+
         // The Platform must be in the registry before onModInit so Initializer
         // can start the module runtime during bootstrap.
         DreamServices.registry.register(CoreServices.PLATFORM, FabricPlatformIntegrationProvider.create())

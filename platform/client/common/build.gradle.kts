@@ -38,6 +38,8 @@ dependencies {
     api(libs.newpipeExtractor)
     api(libs.kotlinxCoroutinesCore)
     scVersions.getOrNull("joml.version")?.let { api("org.joml:joml:$it") }
+    compileOnly("maven.modrinth:sodium:${scVersion("sodium.compile.version")}")
+    compileOnly("maven.modrinth:iris:${scVersion("iris.compile.version")}")
     compileOnly(libs.kotlinStdlib)
     compileOnly(
         "maven.modrinth:cloth-config:" + (scVersions.getOrNull("cloth.config.forge").takeIf { usesLegacyForge }

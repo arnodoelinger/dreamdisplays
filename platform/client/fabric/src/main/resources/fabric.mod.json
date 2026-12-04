@@ -38,7 +38,9 @@
   "suggests": {
     "luckperms": "*",
     "cloth-config": "*",
-    "modmenu": "*"
+    "modmenu": "*",
+    "iris": "*",
+    "sodium": "*"
   },
   "icon": "assets/dreamdisplays/icon.png"
 }

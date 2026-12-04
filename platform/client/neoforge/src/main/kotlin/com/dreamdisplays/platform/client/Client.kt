@@ -33,10 +33,12 @@ import net.neoforged.neoforge.client.event.lifecycle.ClientStoppingEvent
 //?} else
 /*import net.neoforged.neoforge.client.event.RenderHighlightEvent*/
 import net.neoforged.neoforge.common.NeoForge
+import com.dreamdisplays.platform.client.render.backend.ModPresence
 
 @Mod(value = Initializer.MOD_ID, dist = [Dist.CLIENT])
 class Client(modEventBus: IEventBus, container: ModContainer) : DreamMod {
     init {
+        ModPresence.install { ModList.get().isLoaded(it) }
         if (ModList.get().isLoaded("cloth_config")) {
             container.registerExtensionPoint(
                 IConfigScreenFactory::class.java,
