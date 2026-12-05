@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.client.ui
 
+import com.dreamdisplays.platform.client.display.mode.isPoppedOut
 import com.dreamdisplays.platform.client.ui.kit.shown
 import com.dreamdisplays.core.popout.WindowConfig
 import com.dreamdisplays.platform.client.runtime.ServiceKeys
@@ -248,14 +249,14 @@ class DisplayMenu private constructor(
         muteButton.visibleWhen = notErrored
 
         popoutButton = addUi(IconButton("popout") {
-            if (ds.isPopoutActive) {
+            if (ds.displayMode.isPoppedOut) {
                 popout.close(displayId)
                 dropdown.hide()
             } else {
                 dropdown.toggle()
             }
         })
-        popoutButton.enabledWhen = { videoReady() && (ds.canPopoutHere || ds.isPopoutActive) }
+        popoutButton.enabledWhen = { videoReady() && (ds.canPopoutHere || ds.displayMode.isPoppedOut) }
         popoutButton.visibleWhen = notErrored
 
         audioTrackButton = addUi(IconButton("lang") { audioTrackDropdown.toggle() })
@@ -613,7 +614,7 @@ class DisplayMenu private constructor(
             }
             KEY_P -> {
                 if (!videoReady) return false
-                if (ds.isPopoutActive) popout.close(displayId)
+                if (ds.displayMode.isPoppedOut) popout.close(displayId)
                 else if (ds.canPopoutHere) popout.openPip(displayId)
                 else return false
                 dropdown.hide()

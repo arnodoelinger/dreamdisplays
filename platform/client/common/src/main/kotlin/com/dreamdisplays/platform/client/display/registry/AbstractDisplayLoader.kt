@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.client.display.registry
 
+import com.dreamdisplays.platform.client.display.mode.isPoppedOut
 import com.dreamdisplays.api.display.geometry.DisplayBox
 import com.dreamdisplays.api.display.model.property.DisplayFacing
 import com.dreamdisplays.api.display.model.property.DisplayId
@@ -26,7 +27,7 @@ abstract class AbstractDisplayLoader : DisplayLoader {
     override fun overBudget(playerPos: BlockPos): Set<DisplayScreen> {
         val max = ClientState.current.config.maxActiveDisplays
         if (max <= 0) return emptySet()
-        val counted = displays.getScreens().filter { !it.isPopoutActive && !it.virtual }
+        val counted = displays.getScreens().filter { !it.displayMode.isPoppedOut && !it.virtual }
         if (counted.size <= max) return emptySet()
         return counted
             .sortedBy { it.getDistanceToScreen(playerPos) + if (it.isDormant) BUDGET_HYSTERESIS_BLOCKS else 0 }
@@ -42,7 +43,7 @@ abstract class AbstractDisplayLoader : DisplayLoader {
         val max = ClientState.current.config.maxActiveDisplays
         if (max <= 0) return true
         val playing = displays.getScreens()
-            .filter { !it.isPopoutActive && !it.virtual && !it.isDormant }
+            .filter { !it.displayMode.isPoppedOut && !it.virtual && !it.isDormant }
             .map { it.getDistanceToScreen(playerPos) }
         return playing.size < max || distance + BUDGET_HYSTERESIS_BLOCKS < playing.max()
     }

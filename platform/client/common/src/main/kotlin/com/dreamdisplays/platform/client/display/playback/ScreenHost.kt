@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.client.display.playback
 
+import com.dreamdisplays.platform.client.display.mode.DisplayMode
 import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.api.media.model.DreamMediaException
 import com.dreamdisplays.api.media.model.VideoQuality
@@ -27,7 +28,7 @@ class ScreenHost(private val screen: DisplayScreen) : PlaybackHost {
 
     override val effectiveMode: PlaybackMode get() = screen.effectiveMode
 
-    override val shouldLoopOnEnd: Boolean get() = !(screen.isFullscreenActive && !screen.isFullscreenLoop)
+    override val shouldLoopOnEnd: Boolean get() = (screen.displayMode as? DisplayMode.Fullscreen)?.loop != false
 
     override var videoContentAspect: Double
         get() = screen.videoContentAspect

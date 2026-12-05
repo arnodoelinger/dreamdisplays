@@ -3,6 +3,8 @@
 package com.dreamdisplays.platform.client.display.screen
 
 import com.dreamdisplays.platform.client.compat.minecraft.client.ClientCompat
+import com.dreamdisplays.platform.client.display.mode.DisplayMode
+import com.dreamdisplays.platform.client.display.mode.isPoppedOut
 import com.dreamdisplays.platform.client.display.placement.MovedDisplays
 import com.dreamdisplays.platform.client.display.playback.CLIENT_DISTANCE_QUALITY_TUNING
 import com.dreamdisplays.platform.client.display.playback.CLIENT_TIMELINE_TUNING
@@ -133,7 +135,6 @@ class DisplayScreen(
 
     private val frameUploader = FramePump(uuid)
     private val onRendered: () -> Unit = ::markRendered
-    private var fullscreenLoop = false
     private var dormantSinceNanos = 0L
 
     @Transient
@@ -174,7 +175,6 @@ class DisplayScreen(
     internal val playbackQuality: VideoQuality get() = effectiveQuality()
     internal val isWaitingForInitialTimeline: Boolean get() = stillWaitingForInitialTimeline()
     internal val mediaGeneration: Long get() = media.generationNow
-    internal val isFullscreenLoop: Boolean get() = fullscreenLoop
     var videoUrl: String? = null; private set
     var lang: String? = null; private set
     val canSetVideoHere: Boolean get() = PlaybackPermissions.canSetVideo(ctx())
@@ -228,7 +228,7 @@ class DisplayScreen(
     val canSetModeHere: Boolean get() = PlaybackPermissions.canSetMode(ctx())
     val currentTimeNanos: Long get() = mediaPlayer?.getResumePositionNanos() ?: 0L
     val pos: BlockPos; get() = blockPos ?: BlockPos(x, y, z).also { blockPos = it }
-    val isPopoutActive: Boolean; get() = popoutManager.isActive
+    val displayMode: DisplayMode get() = popoutManager.mode
     val renderDistance: Int get() = clientRenderDistanceBlocks()
     var acousticsEnabled: Boolean = savedSettings.acousticsEnabled
 
@@ -259,7 +259,6 @@ class DisplayScreen(
     @Volatile
     var isDormant: Boolean = false; private set
 
-    val isFullscreenActive: Boolean get() = popoutManager.isFullscreenActive
     val effectiveMode: PlaybackMode get() = if (watchParty != null) PlaybackMode.WATCH_PARTY else mode
     val audioTrackList: List<MediaStream> get() = mediaPlayer?.getAvailableAudioTracks() ?: []
     val currentAudioTrackUrl: String get() = mediaPlayer?.getCurrentAudioTrack() ?: ""
@@ -616,13 +615,13 @@ class DisplayScreen(
      * Called every game tick to update distance-based volume attenuation from [pos].
      */
     fun tick(pos: BlockPos) {
-        val maxRadius = if (isPopoutActive) Double.MAX_VALUE else audibleRadius()
+        val maxRadius = if (displayMode.isPoppedOut) Double.MAX_VALUE else audibleRadius()
         val distance = getDistanceToScreen(pos)
         mediaPlayer?.tick(distance, maxRadius)
         restoreAudioTrackIfPending()
         restoreSubtitleTrackIfPending()
         publishStartedFlip()
-        if (isPopoutActive) {
+        if (displayMode.isPoppedOut) {
             if (distanceQuality.reset()) reloadQuality()
         } else {
             updateDistanceQuality((distance / renderDistance.coerceAtLeast(1)).toFloat())
@@ -631,7 +630,7 @@ class DisplayScreen(
         val plane = sourcePlane()
         val probed = acousticTracker.update(
             tier = ClientState.current.config.audioAcoustics,
-            enabled = !isPopoutActive && acousticsEnabled,
+            enabled = !displayMode.isPoppedOut && acousticsEnabled,
             silent = muted || focusMuted || volume <= 0f,
             distance = distance,
         ) { resolveProbe(plane) }
@@ -641,7 +640,7 @@ class DisplayScreen(
                 plane = plane,
                 userVolume = volume,
                 muted = muted || focusMuted,
-                bypassSpatial = isPopoutActive,
+                bypassSpatial = displayMode.isPoppedOut,
                 acousticsEnabled = acousticsEnabled,
                 environment = probed,
             ),
@@ -765,8 +764,7 @@ class DisplayScreen(
     ) {
         if (!canPopoutHere && !forced) return
         val mp = mediaPlayer ?: return
-        fullscreenLoop = loop
-        popoutManager.activateFullscreenMode(mp, mode, forced, sessionId) { videoContentAspect }
+        popoutManager.activateFullscreenMode(mp, mode, forced, sessionId, loop) { videoContentAspect }
     }
 
     /**
@@ -885,7 +883,8 @@ class DisplayScreen(
      * also auto-closes a non-looping fullscreen overlay.
      */
     internal fun onPlaybackEnded(positionNanos: Long) {
-        if (isFullscreenActive && !fullscreenLoop) deactivateFullscreen()
+        val shown = displayMode
+        if (shown is DisplayMode.Fullscreen && !shown.loop) deactivateFullscreen()
 
         if (effectiveMode != PlaybackMode.LOCAL) return
         savedTimeNanos = positionNanos.coerceAtLeast(0L)
@@ -919,7 +918,7 @@ class DisplayScreen(
      */
     internal fun primeNewPlayerVolume(mp: MediaPlayer) {
         val player = Minecraft.getInstance().player ?: return
-        val maxRadius = if (isPopoutActive) Double.MAX_VALUE else audibleRadius()
+        val maxRadius = if (displayMode.isPoppedOut) Double.MAX_VALUE else audibleRadius()
         mp.primeVolume(if (muted || focusMuted) 0f else volume, getDistanceToScreen(player.blockPosition()), maxRadius)
     }
 

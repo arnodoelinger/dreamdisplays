@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.client.feature.popout
 
+import com.dreamdisplays.platform.client.display.mode.window
+import com.dreamdisplays.platform.client.display.mode.DisplayMode
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.media.sink.VideoFrameSink
 import com.dreamdisplays.core.popout.WindowConfig
@@ -37,19 +39,16 @@ class DefaultPopouts : AbstractPopouts() {
         screen(displayId)?.deactivateFullscreen()
     }
 
-    override fun isFullscreenOpen(displayId: DisplayId): Boolean = screen(displayId)?.isFullscreenActive == true
+    override fun isFullscreenOpen(displayId: DisplayId): Boolean = screen(displayId)?.displayMode is DisplayMode.Fullscreen
 
     override fun closeAll() {
         LiveDisplays.current.getScreens().forEach { it.deactivatePopout() }
         PipOverlays.current.closeAll()
     }
 
-    override fun isWindowOpen(displayId: DisplayId): Boolean {
-        val screen = screen(displayId) ?: return false
-        return screen.isPopoutActive && !isPipOpen(displayId) && !isFullscreenOpen(displayId)
-    }
+    override fun isWindowOpen(displayId: DisplayId): Boolean = screen(displayId)?.displayMode?.window != null
 
-    override fun isPipOpen(displayId: DisplayId): Boolean = PipOverlays.current.getOverlay(displayId) != null
+    override fun isPipOpen(displayId: DisplayId): Boolean = screen(displayId)?.displayMode is DisplayMode.Pip
 
     private fun screen(displayId: DisplayId) = LiveDisplays.current.screens[displayId.uuid]
 
