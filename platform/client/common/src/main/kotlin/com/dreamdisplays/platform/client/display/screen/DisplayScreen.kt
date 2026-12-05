@@ -153,18 +153,14 @@ class DisplayScreen(
 
     private var publishedVideoStarted = false
     private var cachedPlane: SourcePlane? = null
-    private var planeX = 0
-    private var planeY = 0
-    private var planeZ = 0
-    private var planeWidth = 0
-    private var planeHeight = 0
-    private var planeDepth = 0
-    private var planeFacing: DisplayFacing? = null
+    private var planeKey: StoredDisplay? = null
 
     @Transient
     private var storedCache: StoredDisplay? = null
 
     private val effectiveLocked: Boolean get() = PlaybackPermissions.isEffectivelyLocked(effectiveMode, lockedForMe())
+    private val effectiveVolume: Float get() = if (muted || focusMuted) 0f else volume
+
     internal var paused: Boolean = savedSettings.paused
     internal val timelineFollower = TimelineFollower(ScreenTimeline(this), CLIENT_TIMELINE_TUNING)
     internal val videoStarted: Boolean get() = media.videoStarted
@@ -175,6 +171,7 @@ class DisplayScreen(
     internal val playbackQuality: VideoQuality get() = effectiveQuality()
     internal val isWaitingForInitialTimeline: Boolean get() = stillWaitingForInitialTimeline()
     internal val mediaGeneration: Long get() = media.generationNow
+
     var videoUrl: String? = null; private set
     var lang: String? = null; private set
     val canSetVideoHere: Boolean get() = PlaybackPermissions.canSetVideo(ctx())
@@ -186,7 +183,7 @@ class DisplayScreen(
     var inRegion: Boolean = false
     var scheduledStartEpochMillis: Long = 0
     var scheduledAction: Int = -1
-    var owner: Boolean = Minecraft.getInstance().player?.gameProfile?.id?.toString() == ownerUuid.toString()
+    var owner: Boolean = isLocalPlayer(ownerUuid)
     var savedTimeNanos: Long = 0
 
     @Volatile
@@ -203,8 +200,7 @@ class DisplayScreen(
         set(value) {
             field = value
             mediaPlayer?.setQuality(effectiveQuality(value), userInitiated = qualityWriteIsViewerAction)
-            Stores.settings.updateSettings(uuid, volume, value, brightness, muted, paused)
-            LiveDisplays.current.recordScreen(this)
+            persistSettings()
         }
 
     var muted: Boolean = savedSettings.muted
@@ -213,16 +209,14 @@ class DisplayScreen(
         set(value) {
             field = value
             applyEffectiveVolume()
-            Stores.settings.updateSettings(uuid, value, quality, brightness, muted, paused)
-            LiveDisplays.current.recordScreen(this)
+            persistSettings()
         }
 
     var brightness: Float = savedSettings.brightness
         set(value) {
             field = value.coerceIn(0f, 2f)
             mediaPlayer?.setBrightness(field)
-            Stores.settings.updateSettings(uuid, volume, quality, field, muted, paused)
-            LiveDisplays.current.recordScreen(this)
+            persistSettings()
         }
 
     val canSetModeHere: Boolean get() = PlaybackPermissions.canSetMode(ctx())
@@ -321,7 +315,7 @@ class DisplayScreen(
      */
     fun loadVideo(videoUrl: String, lang: String) {
         if (!clientUrlOverride) Stores.settings.setUrlOverride(uuid, null, null)
-        loadVideoInternal(videoUrl, lang, true)
+        media.load(videoUrl, lang, preservePausedState = true)
     }
 
     /**
@@ -330,7 +324,7 @@ class DisplayScreen(
     fun retryVideo() {
         val url = videoUrl ?: return
         lastRetryMark = TimeSource.Monotonic.markNow()
-        loadVideoInternal(url, lang ?: "", preservePausedState = true)
+        media.load(url, lang ?: "", preservePausedState = true)
     }
 
     /**
@@ -382,12 +376,8 @@ class DisplayScreen(
         depth = packet.depth.coerceAtLeast(1)
         conforming = packet.conforming
 
-        val nextMode = if (packet.mode == PlaybackMode.LOCAL.wire && packet.isSync) {
-            PlaybackMode.SYNCED
-        } else {
-            PlaybackMode.fromWire(packet.mode)
-        }
-        mode = nextMode
+        mode = if (packet.mode == PlaybackMode.LOCAL.wire && packet.isSync) PlaybackMode.SYNCED
+        else PlaybackMode.fromWire(packet.mode)
 
         qualityCap = packet.qualityCap
         isLocked = packet.isLocked
@@ -396,7 +386,7 @@ class DisplayScreen(
         viewerInRegion = packet.viewerInRegion
         scheduledStartEpochMillis = packet.scheduledStartEpochMillis
         scheduledAction = packet.scheduledAction
-        owner = Minecraft.getInstance().player?.gameProfile?.id?.toString() == packet.ownerId.toString()
+        owner = isLocalPlayer(packet.ownerId)
 
         if (videoUrl != packet.url || lastPacketLang != packet.lang) {
             val previousUrl = videoUrl
@@ -520,8 +510,7 @@ class DisplayScreen(
         if (muted == status) return
         muted = status
         applyEffectiveVolume()
-        Stores.settings.updateSettings(uuid, volume, quality, brightness, muted, paused)
-        LiveDisplays.current.recordScreen(this)
+        persistSettings()
     }
 
     /**
@@ -615,9 +604,8 @@ class DisplayScreen(
      * Called every game tick to update distance-based volume attenuation from [pos].
      */
     fun tick(pos: BlockPos) {
-        val maxRadius = if (displayMode.isPoppedOut) Double.MAX_VALUE else audibleRadius()
         val distance = getDistanceToScreen(pos)
-        mediaPlayer?.tick(distance, maxRadius)
+        mediaPlayer?.tick(distance, maxAudibleRadius())
         restoreAudioTrackIfPending()
         restoreSubtitleTrackIfPending()
         publishStartedFlip()
@@ -674,11 +662,6 @@ class DisplayScreen(
         firstFrameNanos = 0L
         textureResource.allocate(width, height, parseQualityOrDefault())
     }
-
-    /**
-     * Recreates the GPU texture (e.g. after a resolution change).
-     */
-    fun reloadTexture() = createTexture()
 
     /**
      * Uploads the latest decoded frame to the GPU texture(s).
@@ -846,7 +829,7 @@ class DisplayScreen(
      */
     internal fun beginPlaybackPaused(desiredPaused: Boolean) {
         paused = desiredPaused
-        startVideo()
+        media.start()
     }
 
     /**
@@ -890,8 +873,7 @@ class DisplayScreen(
         savedTimeNanos = positionNanos.coerceAtLeast(0L)
         if (paused) return
         paused = true
-        Stores.settings.updateSettings(uuid, volume, quality, brightness, muted, paused)
-        LiveDisplays.current.recordScreen(this)
+        persistSettings()
     }
 
     /**
@@ -910,7 +892,7 @@ class DisplayScreen(
      * Applies effective volume (0 if muted/unfocused, else user volume).
      */
     internal fun applyEffectiveVolume() {
-        setVideoVolume(if (muted || focusMuted) 0f else volume)
+        mediaPlayer?.setVolume(effectiveVolume)
     }
 
     /**
@@ -918,8 +900,7 @@ class DisplayScreen(
      */
     internal fun primeNewPlayerVolume(mp: MediaPlayer) {
         val player = Minecraft.getInstance().player ?: return
-        val maxRadius = if (displayMode.isPoppedOut) Double.MAX_VALUE else audibleRadius()
-        mp.primeVolume(if (muted || focusMuted) 0f else volume, getDistanceToScreen(player.blockPosition()), maxRadius)
+        mp.primeVolume(effectiveVolume, getDistanceToScreen(player.blockPosition()), maxAudibleRadius())
     }
 
     /**
@@ -970,9 +951,9 @@ class DisplayScreen(
         return ReplayCache.take(uuid, url, savedTimeNanos)
     }
 
-    @Suppress("SameParameterValue")
-    private fun loadVideoInternal(videoUrl: String, lang: String, preservePausedState: Boolean) {
-        media.load(videoUrl, lang, preservePausedState)
+    private fun persistSettings() {
+        Stores.settings.updateSettings(uuid, volume, quality, brightness, muted, paused)
+        LiveDisplays.current.recordScreen(this)
     }
 
     private fun requiresServerTimeline(): Boolean =
@@ -982,20 +963,17 @@ class DisplayScreen(
         DreamDisplaysInit.sendPacket(RequestSync(uuid))
     }
 
-    private fun startVideo() = media.start()
-
     private fun applyPausedLocal(paused: Boolean) {
         if (!videoStarted) {
             this.paused = paused
             LiveDisplays.current.recordScreen(this)
-            waitForMFInit { startVideo() }
+            waitForMFInit { media.start() }
             return
         }
         if (this.paused == paused) return
         this.paused = paused
         if (paused) mediaPlayer?.pause() else mediaPlayer?.play()
-        Stores.settings.updateSettings(uuid, volume, quality, brightness, muted, paused)
-        LiveDisplays.current.recordScreen(this)
+        persistSettings()
     }
 
     private fun emitPlaybackIntent(action: PlaybackAction, positionMs: Long = currentTimeNanos / 1_000_000L) {
@@ -1054,6 +1032,8 @@ class DisplayScreen(
         hasEverRendered = true
     }
 
+    private fun maxAudibleRadius(): Double = if (displayMode.isPoppedOut) Double.MAX_VALUE else audibleRadius()
+
     private fun effectiveQuality(requested: VideoQuality = quality): VideoQuality {
         val base = if (qualityCap > 0) VideoQuality.Fixed(qualityCap) else requested
         return distanceQuality.apply(base)
@@ -1065,19 +1045,12 @@ class DisplayScreen(
         if (distanceQuality.update(fraction)) reloadQuality()
     }
 
-    private fun setVideoVolume(volume: Float) {
-        mediaPlayer?.setVolume(volume)
-    }
-
     private fun sourcePlane(): SourcePlane {
         MovedDisplays.screenTransform(this, MovedDisplays.partialTick())
             ?.let { return MovedDisplays.sourcePlane(this, it) }
-        val cached = cachedPlane
-        if (cached != null && planeX == x && planeY == y && planeZ == z && planeWidth == width &&
-            planeHeight == height && planeDepth == depth && planeFacing == facing
-        ) return cached
-        planeX = x; planeY = y; planeZ = z
-        planeWidth = width; planeHeight = height; planeDepth = depth; planeFacing = facing
+        val key = stored
+        cachedPlane?.takeIf { planeKey === key }?.let { return it }
+        planeKey = key
         acousticTracker.onPlaneChanged()
         return toSourcePlane().also { cachedPlane = it }
     }
@@ -1121,10 +1094,12 @@ class DisplayScreen(
         mode = effectiveMode,
         isOwner = owner,
         isAdmin = isAdmin,
-        isLocked = PlaybackPermissions.isEffectivelyLocked(effectiveMode, lockedForMe()),
+        isLocked = effectiveLocked,
         hasActiveParty = watchParty != null,
         isPartyHost = watchParty?.isHost == true,
     )
+
+    private fun isLocalPlayer(id: UUID): Boolean = Minecraft.getInstance().player?.gameProfile?.id == id
 
     private fun lockedForMe(): Boolean = when (access) {
         DisplayAccess.EVERYONE -> false

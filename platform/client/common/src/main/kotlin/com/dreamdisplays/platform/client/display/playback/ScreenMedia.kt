@@ -80,7 +80,7 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
             reportDurationIfNeeded()
         }
 
-        scope.launch(MainThread) { screen.reloadTexture() }
+        scope.launch(MainThread) { screen.createTexture() }
     }
 
     /**

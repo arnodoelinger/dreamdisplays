@@ -48,7 +48,7 @@ class ScreenHost(private val screen: DisplayScreen) : PlaybackHost {
 
     override fun cancelQualityHandoff() = screen.cancelQualityHandoff()
 
-    override fun reloadTexture() = screen.reloadTexture()
+    override fun reloadTexture() = screen.createTexture()
 
     override fun onPlaybackEnded(positionNanos: Long) = screen.onPlaybackEnded(positionNanos)
 }
