@@ -88,6 +88,6 @@ Now it's your turn! Build your first display, invite your friends, and make disp
 - [Create your first display](https://github.com/arnodoelinger/dreamdisplays/wiki/%C2%A72.-Using-displays)
 - [Browse the full wiki](https://github.com/arnodoelinger/dreamdisplays/wiki)
 
----
+- - -
 
-<sub><img src="https://i.imgur.com/BDbw8NI.png" height="20" alt="Thanks to WHYSUMI for renders"></sub> ∙ Thanks to [@whysumi_official](https://t.me/whysumi_official) for renders.
+<sub><img src="https://i.imgur.com/BDbw8NI.png" height="20" alt="Thanks to WHYSUMI for renders"></sub> ∙ Thanks to [@WHYSUMI](https://namemc.com/profile/WHYSUMI.1) for renders.
