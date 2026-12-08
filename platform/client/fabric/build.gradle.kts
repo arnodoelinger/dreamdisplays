@@ -35,6 +35,7 @@ repositories {
     maven("https://jitpack.io")
     maven("https://maven.neoforged.net/releases")
     maven("https://prmaven.neoforged.net/NeoForge/pr3403")
+    maven("https://prmaven.neoforged.net/NeoForge/pr3748")
     maven("https://maven.enginehub.org/repo/")
     maven("https://maven.shedaniel.me/") {
         content { includeGroup("me.shedaniel.cloth") }

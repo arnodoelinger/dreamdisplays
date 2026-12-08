@@ -25,6 +25,7 @@ repositories {
     }
     maven("https://maven.enginehub.org/repo/")
     maven("https://prmaven.neoforged.net/NeoForge/pr3403")
+    maven("https://prmaven.neoforged.net/NeoForge/pr3748")
     maven("https://api.modrinth.com/maven") {
         content { includeGroup("maven.modrinth") }
     }

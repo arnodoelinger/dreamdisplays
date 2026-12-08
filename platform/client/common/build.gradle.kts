@@ -11,6 +11,7 @@ repositories {
     maven("https://jitpack.io")
     maven("https://maven.fabricmc.net/")
     maven("https://prmaven.neoforged.net/NeoForge/pr3403")
+    maven("https://prmaven.neoforged.net/NeoForge/pr3748")
     maven("https://libraries.minecraft.net") {
         content { includeGroup("org.lwjgl") }
     }

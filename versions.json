@@ -178,8 +178,8 @@
       "neoforge.loader.range": "[26.3.0,)",
       "neoforge.minecraft.range": "[26.3]"
     },
-    "26.4-rc-1": {
-      "minecraft.version": "26.4-rc-1",
+    "26.4-rc-2": {
+      "minecraft.version": "26.4-rc-2",
       "java.version": "25",
       "loom.version": "1.19.7",
       "moddev.version": "2.0.149",
@@ -190,12 +190,14 @@
       "sodium.compile.version": "mc26.3-0.9.3-fabric",
       "iris.compile.version": "1.11.7+26.3-neoforge",
       "modmenu.version": "22.0.0-alpha.8",
-      "fabric.minecraft.version": "26.4-rc-1",
+      "fabric.minecraft.version": "26.4-rc-2",
       "fabric.minecraft.dependency": "~26.4-",
-      "neoform.version": "26.4-rc-1-1",
-      "neoforge.compile.version": "26.3.0.119",
+      "neoform.version": "26.4-rc-2-1",
+      "neoforge.version": "26.4.0-alpha.0+rc-2.20261208.150636",
       "paper.api.version": "26.3.build.273-stable",
-      "paper.minecraft.api": "26.3"
+      "paper.minecraft.api": "26.3",
+      "neoforge.loader.range": "[26.4.0-alpha.0,)",
+      "neoforge.minecraft.range": "[26.4-rc-2,)"
     }
   }
 }
