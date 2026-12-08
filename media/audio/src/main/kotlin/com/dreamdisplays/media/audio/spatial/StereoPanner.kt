@@ -10,10 +10,6 @@ import kotlin.math.sin
  * mutable state.
  */
 class StereoPanner {
-    private companion object {
-        const val HALF_PI = (PI / 2.0)
-    }
-
     var lastL = 0f
     var lastR = 0f
 
@@ -25,5 +21,9 @@ class StereoPanner {
         val angle = t * HALF_PI
         lastL = (sample * cos(angle)).toFloat()
         lastR = (sample * sin(angle)).toFloat()
+    }
+
+    private companion object {
+        const val HALF_PI = (PI / 2.0)
     }
 }

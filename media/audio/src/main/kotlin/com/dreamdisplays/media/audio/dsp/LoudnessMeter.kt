@@ -11,8 +11,9 @@ import kotlin.math.pow
  *
  * Not a certified meter, just enough to normalize sources.
  *
- * Silence and passages far below the running level are gated out of the estimate, so a quiet stretch
- * or a pause holds the gain where it was instead of winding it up for the next loud moment.
+ * Silence and passages far below the running level are gated out of the estimate,
+ * so a quiet stretch or a pause holds the gain where it was instead of winding it
+ * up for the next loud moment.
  */
 class LoudnessMeter(private val sampleRate: Float) {
     private companion object {
