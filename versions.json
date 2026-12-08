@@ -1,5 +1,5 @@
 {
-  "active": "1.21.11",
+  "active": "26.4",
   "versions": {
     "1.18.2": {
       "minecraft.version": "1.18.2",
@@ -178,26 +178,26 @@
       "neoforge.loader.range": "[26.3.0,)",
       "neoforge.minecraft.range": "[26.3]"
     },
-    "26.4-rc-2": {
-      "minecraft.version": "26.4-rc-2",
+    "26.4": {
+      "minecraft.version": "26.4",
       "java.version": "25",
       "loom.version": "1.19.7",
       "moddev.version": "2.0.149",
       "fabric.loader.version": "0.20.1",
       "quilt.loader.version": "0.31.0-beta.6",
-      "fabric.api.version": "0.169.0+26.4",
-      "cloth.config.version": "26.3.159",
-      "sodium.compile.version": "mc26.3-0.9.3-fabric",
+      "fabric.api.version": "0.169.2+26.4",
+      "cloth.config.version": "26.4.9999",
+      "sodium.compile.version": "mc26.4-0.9.4-fabric",
       "iris.compile.version": "1.11.7+26.3-neoforge",
-      "modmenu.version": "22.0.0-alpha.8",
-      "fabric.minecraft.version": "26.4-rc-2",
+      "modmenu.version": "22.0.0-beta.2",
+      "fabric.minecraft.version": "26.4",
       "fabric.minecraft.dependency": "~26.4-",
-      "neoform.version": "26.4-rc-2-1",
-      "neoforge.version": "26.4.0-alpha.0+rc-2.20261208.150636",
-      "paper.api.version": "26.3.build.273-stable",
-      "paper.minecraft.api": "26.3",
-      "neoforge.loader.range": "[26.4.0-alpha.0,)",
-      "neoforge.minecraft.range": "[26.4-rc-2,)"
+      "neoform.version": "26.4-1",
+      "neoforge.version": "26.4.0.0-beta",
+      "paper.api.version": "26.4.build.50-alpha",
+      "paper.minecraft.api": "26.4",
+      "neoforge.loader.range": "[26.4.0.0-beta,)",
+      "neoforge.minecraft.range": "[26.4,)"
     }
   }
 }

@@ -13,6 +13,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 import net.neoforged.api.distmarker.Dist
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.bus.api.SubscribeEvent
+import com.dreamdisplays.platform.client.ui.config.ClothCompat
 import com.dreamdisplays.platform.client.ui.config.ClothConfigScreen
 import net.neoforged.fml.ModContainer
 import net.neoforged.fml.ModList
@@ -38,7 +39,8 @@ import com.dreamdisplays.platform.client.render.backend.ModPresence
 class Client(modEventBus: IEventBus, container: ModContainer) : DreamDisplaysMod {
     init {
         ModPresence.install { ModList.get().isLoaded(it) }
-        if (ModList.get().isLoaded("cloth_config")) {
+        val clothVersion = ModList.get().getModContainerById("cloth_config").map { it.modInfo.version.toString() }.orElse(null)
+        if (ClothCompat.usable(clothVersion)) {
             container.registerExtensionPoint(
                 IConfigScreenFactory::class.java,
                 IConfigScreenFactory { _, parent -> ClothConfigScreen.create(parent) },
@@ -156,7 +158,10 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamDisplaysMod
         DreamDisplaysInit.onRenderHud(
             Minecraft.getInstance(),
             event.guiGraphics,
-            event.partialTick.getGameTimeDeltaPartialTick(false)
+            //? if >=26.4 {
+            Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(false)
+            //?} else
+            /*event.partialTick.getGameTimeDeltaPartialTick(false)*/
         )
         LiveDisplays.current.getScreens().forEach { it.renderPopout() }
     }

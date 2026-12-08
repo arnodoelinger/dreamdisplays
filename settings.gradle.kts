@@ -19,7 +19,6 @@ pluginManagement {
         maven("https://oss.sonatype.org/content/repositories/snapshots")
         maven("https://maven.neoforged.net/releases")
         maven("https://prmaven.neoforged.net/NeoForge/pr3403")
-        maven("https://prmaven.neoforged.net/NeoForge/pr3748")
         maven("https://maven.minecraftforge.net/")
         maven("https://maven.fabricmc.net/")
         maven("https://maven.parchmentmc.org")
@@ -60,7 +59,6 @@ dependencyResolutionManagement {
         maven("https://oss.sonatype.org/content/groups/public/")
         maven("https://jitpack.io")
         maven("https://prmaven.neoforged.net/NeoForge/pr3403")
-        maven("https://prmaven.neoforged.net/NeoForge/pr3748")
     }
 }
 

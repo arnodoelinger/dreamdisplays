@@ -35,7 +35,6 @@ repositories {
     maven("https://jitpack.io")
     maven("https://maven.neoforged.net/releases")
     maven("https://prmaven.neoforged.net/NeoForge/pr3403")
-    maven("https://prmaven.neoforged.net/NeoForge/pr3748")
     maven("https://maven.enginehub.org/repo/")
     maven("https://maven.shedaniel.me/") {
         content { includeGroup("me.shedaniel.cloth") }
@@ -257,7 +256,6 @@ java {
 
 // Hack: it's a bug in Loom alpha where the validation task expects a named namespace but the classtweaker correctly uses
 // official namespaces, so we have to disable the validation until it's fixed.
-// TODO: when a stable Loom for 26.1.2/26.2 is released, this should be removed
 tasks.findByName("validateAccessWidener")?.enabled = false
 
 val trimmedSqliteJdbc = tasks.register<Zip>("trimmedSqliteJdbc") {

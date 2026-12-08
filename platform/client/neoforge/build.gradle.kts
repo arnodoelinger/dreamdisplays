@@ -25,7 +25,6 @@ repositories {
     }
     maven("https://maven.enginehub.org/repo/")
     maven("https://prmaven.neoforged.net/NeoForge/pr3403")
-    maven("https://prmaven.neoforged.net/NeoForge/pr3748")
     maven("https://api.modrinth.com/maven") {
         content { includeGroup("maven.modrinth") }
     }
@@ -59,9 +58,11 @@ fun scVersion(name: String): String = scVersions.get(name)
 fun mainSourceSetOf(path: String): SourceSet =
     project(path).extensions.getByType(SourceSetContainer::class.java).getByName("main")
 
+// TODO: 26.4 has no Kotlin for Forge release yet, replace in future
 fun kotlinForForgeVersion(): String = when (scVersion("minecraft.version")) {
     "1.21.1" -> "5.12.0"
     "26.3" -> "6.5.0"
+    "26.4" -> "[6.6.0,7)"
     else -> "6.3.0"
 }
 
@@ -126,7 +127,11 @@ dependencies {
         compileOnly("net.fabricmc.fabric-api:fabric-api:${scVersion("fabric.api.version")}")
     }
     implementation(project(":platform:client:common"))
-    implementation("thedarkcolour:kotlinforforge-neoforge:${kotlinForForgeVersion()}")
+    val kotlinForForge = "thedarkcolour:kotlinforforge-neoforge:${kotlinForForgeVersion()}"
+    val kotlinForForgeResolves = runCatching {
+        configurations.detachedConfiguration(dependencies.create(kotlinForForge)).apply { isTransitive = false }.resolve()
+    }.isSuccess
+    if (kotlinForForgeResolves) implementation(kotlinForForge) else implementation(libs.kotlinStdlib)
     implementation(libs.tomlj)
     implementation(libs.semver4j)
     implementation(libs.exposedCore)
@@ -218,7 +223,7 @@ tasks.processResources {
     inputs.property("minecraftRange", minecraftRange)
     inputs.property("javaVersion", javaVersion)
     inputs.property("stripOitMixin", stripOitMixin)
-    val iconKey = if (scVersion("minecraft.version") == "26.3") "iconFile" else "logoFile"
+    val iconKey = if (scVersion("minecraft.version").let { it == "26.3" || it == "26.4" }) "iconFile" else "logoFile"
     inputs.property("iconKey", iconKey)
     filesMatching("META-INF/neoforge.mods.toml") {
         expand(

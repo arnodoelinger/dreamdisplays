@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.client
 
+import com.dreamdisplays.platform.client.ui.config.ClothCompat
 import com.dreamdisplays.platform.client.ui.config.ClothConfigScreen
 import com.terraformersmc.modmenu.api.ConfigScreenFactory
 import com.terraformersmc.modmenu.api.ModMenuApi
@@ -10,7 +11,8 @@ import net.fabricmc.loader.api.FabricLoader
  */
 class ModMenuIntegration : ModMenuApi {
     override fun getModConfigScreenFactory(): ConfigScreenFactory<*> {
-        if (!FabricLoader.getInstance().isModLoaded("cloth-config")) return ConfigScreenFactory { null }
+        val cloth = FabricLoader.getInstance().getModContainer("cloth-config").orElse(null)
+        if (!ClothCompat.usable(cloth?.metadata?.version?.friendlyString)) return ConfigScreenFactory { null }
         return ConfigScreenFactory { parent -> ClothConfigScreen.create(parent) }
     }
 }
