@@ -24,7 +24,7 @@ fun JsonObject.obj(key: String): JsonObject? = this[key].asJsonObjectOrNull()
 fun JsonObject.array(key: String): JsonArray? = this[key].asJsonArrayOrNull()
 
 /**
- * @return the string value of [key], or `null` if absent, JSON-null, or not a primitive.
+ * @return the string value of [key], or `null` if absent, JSON-`null`, or not a primitive.
  */
 fun JsonObject.optString(key: String): String? {
     val value = this[key] ?: return null
@@ -33,7 +33,7 @@ fun JsonObject.optString(key: String): String? {
 }
 
 /**
- * @return the int value of [key], or `null` if absent, JSON-null, or not numeric.
+ * @return the int value of [key], or `null` if absent, JSON-`null`, or not numeric.
  */
 fun JsonObject.optInt(key: String): Int? {
     val value = this[key] ?: return null
@@ -42,7 +42,7 @@ fun JsonObject.optInt(key: String): Int? {
 }
 
 /**
- * @return the long value of [key], or `null` if absent, JSON-null, or not numeric.
+ * @return the long value of [key], or `null` if absent, JSON-`null`, or not numeric.
  */
 fun JsonObject.optLong(key: String): Long? {
     val value = this[key] ?: return null
@@ -51,7 +51,7 @@ fun JsonObject.optLong(key: String): Long? {
 }
 
 /**
- * @return the double value of [key], or `null` if absent, JSON-null, or not numeric.
+ * @return the double value of [key], or `null` if absent, JSON-`null`, or not numeric.
  */
 fun JsonObject.optDouble(key: String): Double? {
     val value = this[key] ?: return null
@@ -60,7 +60,7 @@ fun JsonObject.optDouble(key: String): Double? {
 }
 
 /**
- * @return the boolean value of [key], or [default] if absent, JSON-null, or not a boolean.
+ * @return the boolean value of [key], or [default] if absent, JSON-`null`, or not a boolean.
  */
 fun JsonObject.optBoolean(key: String, default: Boolean = false): Boolean {
     val value = this[key] ?: return default

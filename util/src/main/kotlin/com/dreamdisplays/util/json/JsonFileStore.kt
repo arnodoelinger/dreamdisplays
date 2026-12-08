@@ -17,11 +17,6 @@ import java.nio.file.StandardCopyOption
 class JsonFileStore(
     val dir: File = File("./config/dreamdisplays"),
 ) {
-    private companion object {
-        const val SCHEMA_VERSION_FIELD = "schemaVersion"
-        const val DATA_FIELD = "data"
-    }
-
     /**
      * Ensures [dir] exists, logging and returning false if it cannot be created.
      */
@@ -170,5 +165,10 @@ class JsonFileStore(
             if (e !is AtomicMoveNotSupportedException) throw e
             Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }.getOrThrow()
+    }
+
+    private companion object {
+        const val SCHEMA_VERSION_FIELD = "schemaVersion"
+        const val DATA_FIELD = "data"
     }
 }

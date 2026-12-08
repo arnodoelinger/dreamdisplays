@@ -11,7 +11,8 @@ object GeneralUtil {
     private val RELEASE_VERSION = Regex("""^[0-9]+(?:\.[0-9]+)*$""")
 
     /**
-     * Reads the classpath resource at [resourcePath] and returns its content as a UTF-8 string.
+     * Reads the classpath resource at [resourcePath] and returns its content
+     * as a UTF-8 string.
      */
     @Throws(IOException::class)
     fun readResource(resourcePath: String): String {
@@ -21,14 +22,15 @@ object GeneralUtil {
     }
 
     /**
-     * Returns the mod version string from `version.txt`, or "unknown" if the resource is missing.
+     * @return the mod version string from `version.txt`, or "unknown" if
+     * the resource is missing.
      */
     fun getModVersion(): String =
         runCatching { readResource("/assets/dreamdisplays/version.txt").trim() }
             .getOrDefault("unknown")
 
     /**
-     * Formats version to human-readable label: `1.8.5-dev` -> `1.8.5 Developer`, `1.9.0-preview` -> `1.9.0 Preview`.
+     * Formats version to human-readable label.
      */
     fun getPrettyModVersion(): String {
         val version = getModVersion()

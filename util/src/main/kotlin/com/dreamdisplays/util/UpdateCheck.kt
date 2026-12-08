@@ -7,7 +7,7 @@ import org.semver4j.Semver
 import org.slf4j.LoggerFactory
 
 /**
- * Checks mod updates against the latest stable GitHub release. *
+ * Checks mod updates against the latest stable GitHub release.
  */
 object UpdateCheck {
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -28,6 +28,12 @@ object UpdateCheck {
 
     fun isPreRelease(version: String): Boolean =
         version.contains("-dev", ignoreCase = true) || version.contains("-preview", ignoreCase = true)
+
+    internal fun compareVersions(a: String, b: String): Int {
+        val av = Semver.coerce(a) ?: return a.compareTo(b)
+        val bv = Semver.coerce(b) ?: return a.compareTo(b)
+        return av.compareTo(bv)
+    }
 
     @Synchronized
     private fun startCheck() {
@@ -68,11 +74,5 @@ object UpdateCheck {
         }.onFailure { e ->
             logger.warn("Update check failed: ${e.message}")
         }
-    }
-
-    internal fun compareVersions(a: String, b: String): Int {
-        val av = Semver.coerce(a) ?: return a.compareTo(b)
-        val bv = Semver.coerce(b) ?: return a.compareTo(b)
-        return av.compareTo(bv)
     }
 }
