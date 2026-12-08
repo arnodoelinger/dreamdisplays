@@ -2,6 +2,7 @@ package com.dreamdisplays.media.player.process
 
 import com.dreamdisplays.shared.policy.MediaHosts
 import java.io.IOException
+import java.net.HttpURLConnection
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -10,6 +11,8 @@ import java.net.http.HttpResponse
 /**
  * Puts googlevideo VOD URLs and Google Drive downloads that an `FFmpeg` process reads behind the
  * loopback [RangeProxyServer].
+ *
+ * Drive answers every request after about a second, so it is streamed in one response rather than in chunks.
  */
 internal object GoogleVideoRangeProxy {
     private const val GOOGLEVIDEO_SUFFIX = ".googlevideo.com"
@@ -23,7 +26,7 @@ internal object GoogleVideoRangeProxy {
             .build()
     }
 
-    private val server: RangeProxyServer by lazy { RangeProxyServer(::cachedFetch) }
+    private val server: RangeProxyServer by lazy { RangeProxyServer(::cachedFetch, streamer = ::open) }
 
     private val chunks = object : LinkedHashMap<String, UpstreamChunk>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, UpstreamChunk>?) = size > MAX_CACHED_CHUNKS
@@ -31,10 +34,12 @@ internal object GoogleVideoRangeProxy {
     private const val MAX_CACHED_CHUNKS = 24
     private const val CACHED_HEAD_BYTES = 1L shl 20
     private const val CACHED_TAIL_BYTES = 32L shl 20
+    private const val STREAM_CONNECT_TIMEOUT_MS = 10_000
+    private const val STREAM_READ_TIMEOUT_MS = 20_000
 
     fun wrap(url: String): String {
         if (!eligible(url)) return url
-        return server.register(url, contentLength(url)) ?: url
+        return server.register(url, contentLength(url), streaming = needsProxy(url)) ?: url
     }
 
     fun needsProxy(url: String): Boolean =
@@ -77,6 +82,48 @@ internal object GoogleVideoRangeProxy {
         val reusable = from < CACHED_HEAD_BYTES || (total != null && from >= total - CACHED_TAIL_BYTES)
         if (chunk.status == 206 && reusable) synchronized(chunks) { chunks[key] = chunk }
         return chunk
+    }
+
+    // TODO: enhance in future!!!!!!!!!!!!!
+    private fun open(url: String, from: Long, to: Long?): UpstreamStream {
+        val origin = URI(url)
+        var target = url
+        repeat(MAX_REDIRECTS + 1) {
+            val connection = URI(target).toURL().openConnection() as HttpURLConnection
+            connection.instanceFollowRedirects = false
+            connection.connectTimeout = STREAM_CONNECT_TIMEOUT_MS
+            connection.readTimeout = STREAM_READ_TIMEOUT_MS
+            connection.setRequestProperty("Range", "bytes=$from-${to ?: ""}")
+            connection.setRequestProperty("User-Agent", MediaProcess.USER_AGENT)
+            MediaHosts.refererFor(target)?.let { connection.setRequestProperty("Referer", it) }
+            val status = try {
+                connection.responseCode
+            } catch (e: IOException) {
+                connection.disconnect()
+                throw e
+            }
+            if (status in 300..399) {
+                val location = connection.getHeaderField("Location")
+                connection.disconnect()
+                if (location == null) throw IOException("Redirect without a location.")
+                val next = URI(target).resolve(location).toString()
+                if (!next.startsWith("https://", ignoreCase = true) ||
+                    !sameFamily(origin, URI(next).host)
+                ) throw IOException("Refusing redirect off-platform.")
+                target = next
+                return@repeat
+            }
+            val contentRange = connection.getHeaderField("Content-Range")
+            val start = contentRange?.substringAfter("bytes ", "")?.substringBefore('-')?.trim()?.toLongOrNull()
+            val total = contentRange?.substringAfterLast('/')?.trim()?.toLongOrNull()
+            val contentType = connection.contentType
+            if (status != 206) {
+                connection.disconnect()
+                return UpstreamStream(status, start, total, contentType, null)
+            }
+            return UpstreamStream(status, start, total, contentType, connection.inputStream, connection::disconnect)
+        }
+        throw IOException("Too many redirects.")
     }
 
     private fun fetch(url: String, from: Long, to: Long): UpstreamChunk {

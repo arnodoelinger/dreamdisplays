@@ -1,6 +1,9 @@
 package com.dreamdisplays.media.player.process
 
+import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
 import java.net.Socket
 import java.net.URI
 import java.util.concurrent.CopyOnWriteArrayList
@@ -16,6 +19,7 @@ class RangeProxyServerTest {
     private val file = ByteArray(1_000_003) { (it * 31 + it / 7).toByte() }
     private val requested = CopyOnWriteArrayList<LongRange>()
     private var statusOverride: Int? = null
+    private val opened = CopyOnWriteArrayList<Long>()
 
     private val server = RangeProxyServer(
         upstream = { _, from, to ->
@@ -100,6 +104,60 @@ class RangeProxyServerTest {
         val url = assertNotNull(server.register("https://example.invalid/media", file.size.toLong()))
         assertEquals("HTTP/1.1 404 Not Found", get(url.substringBeforeLast('/') + "/nope", null).first)
         assertEquals("HTTP/1.1 416 Range Not Satisfiable", get(url, "bytes=${file.size}-").first)
+    }
+
+    private fun streamingServer(breakAfter: Int? = null, status: Int = 206) = RangeProxyServer(
+        upstream = { _, _, _ -> error("A streaming entry must not be fetched in chunks.") },
+        streamer = { _, from, to ->
+            opened += from
+            if (status != 206) return@RangeProxyServer UpstreamStream(status, null, null, null, null)
+            val end = minOf(to ?: (file.size - 1L), file.size - 1L)
+            val bytes = file.copyOfRange(from.toInt(), end.toInt() + 1)
+            val body: InputStream = if (breakAfter == null) ByteArrayInputStream(bytes) else object : InputStream() {
+                private var served = 0
+                override fun read(): Int = throw UnsupportedOperationException()
+                override fun read(b: ByteArray, off: Int, len: Int): Int {
+                    if (served >= breakAfter) throw IOException("Connection reset.")
+                    val n = minOf(len, breakAfter - served, bytes.size - served)
+                    if (n <= 0) return -1
+                    System.arraycopy(bytes, served, b, off, n)
+                    served += n
+                    return n
+                }
+            }
+            UpstreamStream(206, from, file.size.toLong(), "video/mp4", body)
+        },
+        retryDelayMs = 1,
+    )
+
+    @Test
+    fun `a streaming entry is relayed from one upstream response`() {
+        streamingServer().use { server ->
+            val url = assertNotNull(server.register("https://example.invalid/media", null, streaming = true))
+            val (status, headers, body) = get(url, "bytes=1000-")
+            assertEquals("HTTP/1.1 206 Partial Content", status)
+            assertEquals("bytes 1000-${file.size - 1}/${file.size}", headers["content-range"])
+            assertContentEquals(file.copyOfRange(1000, file.size), body)
+            assertEquals([1000L], opened.toList())
+        }
+    }
+
+    @Test
+    fun `a streaming entry resumes where a broken upstream stopped`() {
+        streamingServer(breakAfter = 300_000).use { server ->
+            val url = assertNotNull(server.register("https://example.invalid/media", null, streaming = true))
+            val (_, _, body) = get(url, "bytes=0-")
+            assertContentEquals(file, body)
+            assertEquals([0L, 300_000L, 600_000L, 900_000L], opened.toList())
+        }
+    }
+
+    @Test
+    fun `a streaming entry mirrors upstream refusals`() {
+        streamingServer(status = 403).use { server ->
+            val url = assertNotNull(server.register("https://example.invalid/media", null, streaming = true))
+            assertEquals("HTTP/1.1 403 Forbidden", get(url, "bytes=0-").first)
+        }
     }
 
     @Test

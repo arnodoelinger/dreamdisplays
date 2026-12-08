@@ -115,6 +115,12 @@ object DirectStreamResolver : MediaResolverService {
         firstParty: Boolean,
     ) {
         if (probe.isHtml) {
+            if (CustomMediaUrls.hostOf(probe.finalUrl)?.endsWith("google.com") == true) {
+                throw DreamMediaException.NotFound(
+                    "Google Drive did not hand out this file. Share it as \"Anyone with the link\"; " +
+                        "if it already is, Drive has hit its download limit for it, so try again later.",
+                )
+            }
             throw DreamMediaException.NotFound(
                 "This link opens a web page, not a video file. Use the link to the file itself.",
             )
@@ -163,7 +169,7 @@ object DirectStreamResolver : MediaResolverService {
             throw DreamMediaException.NotFound("DASH manifests need the extractor chain, not the direct player.")
         }
         val durationNanos = if (probe.acceptsRanges) {
-            DirectMediaDuration.probe(probe.finalUrl, CustomMediaUrls.extensionOf(originalUrl), probe.contentLength)
+            DirectMediaDuration.probe(probe.finalUrl, containerExtension(probe, originalUrl), probe.contentLength)
         } else {
             null
         }
@@ -179,6 +185,15 @@ object DirectStreamResolver : MediaResolverService {
             isSeekable = probe.acceptsRanges,
         )
     }
+
+    internal fun containerExtension(probe: DirectMediaProbe.Result, originalUrl: String): String? =
+        CustomMediaUrls.extensionOf(originalUrl)
+            ?: probe.fileName?.substringAfterLast('.', "")?.lowercase()?.takeIf { it.isNotEmpty() }
+            ?: when (probe.contentType) {
+                "video/mp4", "audio/mp4", "video/quicktime", "video/x-m4v" -> "mp4"
+                "video/webm", "audio/webm", "video/x-matroska" -> "mkv"
+                else -> null
+            }
 
     private fun resolveHls(playlistUrl: String): ResolvedMedia {
         val text = fetchPlaylist(playlistUrl)
