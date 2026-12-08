@@ -3,7 +3,7 @@ package com.dreamdisplays.shared.playback
 import kotlinx.serialization.Serializable
 
 /**
- * Persisted record of one player pinning one display to their `Picture-in-Picture` overlay.
+ * Persisted record of one player pinning one display to their picture-in-picture overlay.
  */
 @Serializable
 data class PipPinSession(

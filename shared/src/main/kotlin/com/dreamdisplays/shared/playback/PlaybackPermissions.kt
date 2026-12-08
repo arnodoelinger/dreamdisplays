@@ -10,12 +10,13 @@ object PlaybackPermissions {
     private fun isEditor(c: PlaybackContext): Boolean = c.isOwner || c.isAdmin || !c.isLocked
 
     /**
-     * Max video height for [BROADCAST] displays; never exceeded, not even by the owner.
+     * Max video height for broadcast displays; never exceeded, not even by the owner.
      */
     const val BROADCAST_QUALITY_CAP: Int = 720
 
     /**
-     * Play / pause the timeline. Locked displays only allow owner / admin controls, even in `Local`.
+     * Play / pause the timeline. Locked displays only allow owner / admin controls,
+     * even in local display mode.
      */
     fun canPlayPause(c: PlaybackContext): Boolean = when (c.mode) {
         LOCAL -> isEditor(c)
@@ -39,25 +40,25 @@ object PlaybackPermissions {
     }
 
     /**
-     * Change the persistent base mode. Forbidden while a `Watch party` is live.
+     * Change the persistent base mode. Forbidden while a watch party is live.
      */
     fun canSetMode(c: PlaybackContext): Boolean =
         (c.isOwner || c.isAdmin || !c.isLocked) && !c.hasActiveParty
 
     /**
-     * Toggle the base lock. Impossible in `Watch party` / `Broadcast` (forced-locked there).
+     * Toggle the base lock. Impossible in watch party / broadcast (forced-locked there).
      */
     fun canToggleLock(c: PlaybackContext): Boolean =
         (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
 
     /**
-     * Change the (personal) video quality. `Broadcast` is hard-capped and cannot be changed.
+     * Change the (personal) video quality. broadcast is hard-capped and cannot be changed.
      */
     fun canChangeQuality(c: PlaybackContext): Boolean =
         c.mode != BROADCAST
 
     /**
-     * Open the `Picture-in-Picture` / `Windowed` popout. Forbidden in `Broadcast` for everyone
+     * Open the picture-in-Picture / windowed popout. Forbidden in broadcast for everyone
      * (owner / admin included).
      */
     fun canPopout(c: PlaybackContext): Boolean =
@@ -82,7 +83,7 @@ object PlaybackPermissions {
         c.isPartyHost || c.isOwner || c.isAdmin
 
     /**
-     * The lock the world actually sees: the base lock, or forced on by `Watch party` / `Broadcast`.
+     * The lock the world actually sees: the base lock, or forced on by watch party / broadcast.
      */
     fun isEffectivelyLocked(mode: PlaybackMode, baseLocked: Boolean): Boolean =
         baseLocked || mode == WATCH_PARTY || mode == BROADCAST

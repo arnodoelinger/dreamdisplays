@@ -65,7 +65,7 @@ interface ClientSettingsStorage {
     fun setSavedTimeNanos(displayUuid: UUID, nanos: Long)
 
     /**
-     * Sets whether [displayUuid] is pinned to a `Picture-in-Picture` overlay
+     * Sets whether [displayUuid] is pinned to a picture-in-picture overlay
      * and saves.
      */
     fun setPipOpen(displayUuid: UUID, open: Boolean)

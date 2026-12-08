@@ -26,35 +26,15 @@ object CustomMediaPolicy {
      * Outcome of [evaluate]; every non-[ALLOWED] value maps to its own player-facing message.
      */
     enum class Verdict {
-        /**
-         * The URL may be applied to the display.
-         */
         ALLOWED,
-
-        /**
-         * Custom links are switched off on this server.
-         */
         DISABLED,
-
-        /**
-         * The URL's host is on the server's blocklist.
-         */
         HOST_BLOCKED,
-
-        /**
-         * The server runs an allowlist and this host is not on it.
-         */
         HOST_NOT_ALLOWED,
-
-        /**
-         * The URL carries no parseable host, so no host rule can be applied
-         * to it.
-         */
         MALFORMED,
     }
 
     /**
-     * True when [url] is a custom link rather than supported platforms
+     * `true` when [url] is a custom link rather than supported platforms
      * (YouTube, Twitch, Vimeo, Kick, Bilibili).
      */
     fun isCustom(url: String): Boolean {

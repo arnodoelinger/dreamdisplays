@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Tracks which displays each player has pinned to a `Picture-in-Picture` overlay, so a pinned display's updates keep
+ * Tracks which displays each player has pinned to a picture-in-picture overlay, so a pinned display's updates keep
  * reaching them out of range.
  */
 object PipPinManager {

@@ -53,8 +53,9 @@ data class ShapedBlock(
 /**
  * One corner of a screen quad, positions relative to the display's minimum corner.
  *
- * [ox], [oy], [oz] is where the corner moves per unit of lift off the blocks. On a fold it is the sum of both
- * faces' normals, so lifted faces still meet on the edge instead of sinking into each other and eating the picture.
+ * [ox], [oy], [oz] is where the corner moves per unit of lift off the blocks.
+ * On a fold it is the sum of both faces' normals, so lifted faces still meet on
+ * the edge instead of sinking into each other and eating the picture.
  */
 data class ConformVertex(
     val x: Float,
@@ -80,13 +81,10 @@ data class ConformQuad(
     val ny: Float,
     val nz: Float,
 ) {
-    /**
-     * The four corners in winding order.
-     */
     val vertices: List<ConformVertex> get() = [v0, v1, v2, v3]
 
     /**
-     * Returns a copy with `u` and `v` replaced on every corner.
+     * @return a copy with `u` and `v` replaced on every corner.
      */
     fun mapUv(transform: (u: Float, v: Float) -> Pair<Float, Float>): ConformQuad {
         fun ConformVertex.mapped(): ConformVertex {
@@ -108,10 +106,12 @@ fun blockSpans(width: Int, height: Int, depth: Int, facing: DisplayFacing): Trip
 }
 
 /**
- * Builds the quads of a screen wrapped onto [blocks]. Coordinates are relative to the minimum corner of the display.
+ * Builds the quads of a screen wrapped onto [blocks]. Coordinates are relative to
+ * the minimum corner of the display.
  *
- * Every face the viewer can see from the front gets picture: fronts, risers, treads, side walls of a step,
- * the ceiling of a pocket. Faces on the rim of the volume are the screen's edge and stay bare, same as a flat screen.
+ * Every face the viewer can see from the front gets picture: fronts, risers, treads,
+ * side walls of a step, the ceiling of a pocket. Faces on the rim of the volume are
+ * the screen's edge and stay bare, same as a flat screen.
  */
 fun buildConformingMesh(
     blocks: List<ShapedBlock>,

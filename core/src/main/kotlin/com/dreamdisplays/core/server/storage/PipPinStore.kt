@@ -6,7 +6,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import org.slf4j.LoggerFactory
 
 /**
- * JSON persistence for player-to-display Picture-in-Picture pins.
+ * JSON persistence for player-to-display picture-in-picture pins.
  */
 class PipPinStore(
     private val files: JsonFileStore,

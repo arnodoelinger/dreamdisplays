@@ -3,8 +3,8 @@ package com.dreamdisplays.shared.playback
 import kotlinx.serialization.Serializable
 
 /**
- * Persisted snapshot of one non-transient server-forced fullscreen broadcast session, enough to
- * recreate it (or its synthetic virtual display) after a server restart.
+ * Persisted snapshot of one non-transient server-forced fullscreen broadcast session,
+ * enough to recreate it (or its synthetic virtual display) after a server restart.
  */
 @Serializable
 data class FullscreenSession(

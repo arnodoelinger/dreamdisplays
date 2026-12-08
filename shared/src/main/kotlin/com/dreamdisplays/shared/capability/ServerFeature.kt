@@ -23,8 +23,8 @@ enum class ServerFeature(override val wire: String) : WireEnum {
     BROADCAST("broadcast"),
 
     /**
-     * Server can resolve region membership (i.e. `WorldGuard` is installed), so the region access
-     * level is a real choice.
+     * Server can resolve region membership (i.e. `WorldGuard` is installed),
+     * so the region access level is a real choice.
      */
     REGION_ACCESS("region_access");
 
