@@ -28,7 +28,7 @@ on:
         value: ${{ jobs.metadata.outputs.required_native_platforms }}
 
 env:
-  BTBN_FFMPEG_TAG: autobuild-2026-11-21-12-37
+  BTBN_FFMPEG_TAG: latest
 
 permissions:
   contents: read
@@ -287,7 +287,7 @@ jobs:
           path = sys.argv[1]
           arch = os.environ["FFMPEG_ARCH"]
           ext = os.environ["FFMPEG_EXT"]
-          pattern = re.compile(rf"^ffmpeg-n9\..*-{re.escape(arch)}-lgpl-shared-9\.0\.{re.escape(ext)}$")
+          pattern = re.compile(rf"^ffmpeg-n9\..*-{re.escape(arch)}-lgpl-shared-9\.1\.{re.escape(ext)}$")
           with open(path, encoding="utf-8") as f:
               release = json.load(f)
           url = next(
@@ -346,7 +346,7 @@ jobs:
           path = sys.argv[1]
           arch = os.environ["FFMPEG_ARCH"]
           ext = os.environ["FFMPEG_EXT"]
-          pattern = re.compile(rf"^ffmpeg-n9\..*-{re.escape(arch)}-lgpl-shared-9\.0\.{re.escape(ext)}$")
+          pattern = re.compile(rf"^ffmpeg-n9\..*-{re.escape(arch)}-lgpl-shared-9\.1\.{re.escape(ext)}$")
           with open(path, encoding="utf-8") as f:
               release = json.load(f)
           url = next(

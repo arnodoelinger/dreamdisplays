@@ -16,10 +16,8 @@ object FFmpegBinary {
     private val logger = LoggerFactory.getLogger(javaClass)
     private const val CACHE_ROOT = "./dreamdisplays/ffmpeg"
     internal const val BTBN_RELEASES = "https://github.com/BtbN/FFmpeg-Builds/releases/download"
-    internal const val BTBN_PINNED_TAG = "autobuild-2026-11-21-12-37"
-    internal const val BTBN_PINNED_BUILD = "n9.0.2-61-gd59078794d"
 
-    private const val FFMPEG_VERSION = "9.0"
+    private const val FFMPEG_VERSION = "9.1"
 
     @Volatile
     private var cachedPath: String? = null
@@ -105,17 +103,16 @@ object FFmpegBinary {
     }
 
     private fun detectPlatform(): Platform? {
-        val btbn = { arch: String, ext: String, sha256: String ->
+        val btbn = { arch: String, ext: String ->
             [
-                "$BTBN_RELEASES/$BTBN_PINNED_TAG/ffmpeg-$BTBN_PINNED_BUILD-$arch-gpl-$FFMPEG_VERSION.$ext" to sha256,
-                "$BTBN_RELEASES/latest/ffmpeg-n9.1-latest-$arch-gpl-9.1.$ext" to null,
+                "$BTBN_RELEASES/latest/ffmpeg-n$FFMPEG_VERSION-latest-$arch-gpl-$FFMPEG_VERSION.$ext" to null,
                 "$BTBN_RELEASES/latest/ffmpeg-master-latest-$arch-gpl.$ext" to null,
             ]
         }
         return when {
             OsInfo.isWindows -> if (OsInfo.isArm) null else Platform(
                 "windows-x64",
-                btbn("win64", "zip", "af402c660610929e7bb795013372aef22da756f10b3c0c785aa62fabd328e237"),
+                btbn("win64", "zip"),
                 "ffmpeg.exe",
                 "/bin/ffmpeg.exe",
             )
@@ -143,13 +140,13 @@ object FFmpegBinary {
             }
             OsInfo.isArm -> Platform(
                 "linux-aarch64",
-                btbn("linuxarm64", "tar.xz", "beed6cce0226be087e78c691c15ec91e48f78ab2ca6aca0a017365ad9b19eb92"),
+                btbn("linuxarm64", "tar.xz"),
                 "ffmpeg",
                 "/bin/ffmpeg",
             )
             else -> Platform(
                 "linux-x64",
-                btbn("linux64", "tar.xz", "010499a8a9855e477b1a0ebfa9602832526ec80eb306b58213a2b6cda7149607"),
+                btbn("linux64", "tar.xz"),
                 "ffmpeg",
                 "/bin/ffmpeg",
             )
