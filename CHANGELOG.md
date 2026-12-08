@@ -1,3 +1,54 @@
+# 1.10.12 Release
+
+## Highlights
+
+- Added experimental support for Minecraft 26.4
+- New rendering system: it's faster, more stable, and supports more shader packs
+- Displays near the edge of the display distance stay silent
+- Fixed minor audio and packet issues
+- Fixed Google Drive issues
+- Codebase improvements
+
+## Client
+
+### Features
+
+- Added experimental support for Minecraft 26.4
+- Displays hidden behind terrain are no longer drawn, which saves performance with many displays around
+- GPU video conversion now also works on Minecraft 26.3 and with `Iris` / `Oculus` shader packs
+- Displays near the edge of the display distance are now silent and fade in as you get closer, so you no longer hear every display around you at once
+
+### Improvements
+
+- New rendering system
+- Direct support for `Iris`, `Oculus`, `Sodium`, `Embeddium` and `Rubidium`
+- `NeoForge` 26.3 now runs on the stable `NeoForge` release
+- Google Drive now shows a clear error when it refuses to serve a file
+- Codebase improvements
+
+### Fixes
+
+- Fixed no audio on some Linux setups where `Java` picked the wrong output device ([#130](https://github.com/arnodoelinger/dreamdisplays/issues/130))
+- Fixed 3D audio coming from the opposite side on 1.20.1 and below ([#289](https://github.com/arnodoelinger/dreamdisplays/issues/289))
+- Fixed Google Drive videos buffering, freezing or stopping after a minute, especially large files ([#290](https://github.com/arnodoelinger/dreamdisplays/issues/290))
+- Fixed Google Drive videos showing 0:00 as their length and not being seekable
+- The mod now retries its handshake if the server misses it, so it is detected reliably ([#294](https://github.com/arnodoelinger/dreamdisplays/issues/294))
+- Switched on stable `FFmpeg` 9.1 release ([#292](https://github.com/arnodoelinger/dreamdisplays/issues/292))
+
+## Server
+
+### Features
+
+- Added experimental support for Minecraft 26.4
+
+### Improvements
+
+- Codebase improvements
+
+### Fixes
+
+- Fixed players with the mod sometimes being told to install it ([#294](https://github.com/arnodoelinger/dreamdisplays/issues/294))
+
 # 1.10.11 Release
 
 ## Highlights
