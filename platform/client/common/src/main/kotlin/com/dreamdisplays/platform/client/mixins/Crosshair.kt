@@ -36,7 +36,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 //?} else
 /*@Mixin(targets = ["net.minecraft.client.gui.Gui"])*/
 open class Crosshair {
-    /** Cancels crosshair extraction when the player is targeting a display surface. */
+    /**
+     * Cancels crosshair extraction when the player is targeting a display
+     * surface.
+     */
     //? if >=26 {
     @Inject(method = ["extractCrosshair"], at = [At("HEAD")], cancellable = true, require = 0)
     open fun extractCrosshair(ci: CallbackInfo) {

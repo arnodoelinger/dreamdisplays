@@ -9,7 +9,9 @@ import java.util.concurrent.ConcurrentHashMap
  * tracks membership across backends.
  */
 object NetworkWatchPartyManager {
-    /** One live network watch party. */
+    /**
+     * One live network watch party.
+     */
     class Party(
         val partyId: String,
         val sharedDisplayId: UUID,
@@ -18,13 +20,17 @@ object NetworkWatchPartyManager {
         val url: String,
         val lang: String,
     ) {
-        /** Member player id -> the backend they're currently on. */
+        /**
+         * Member player id -> the backend they're currently on.
+         */
         val members: MutableMap<UUID, String> = ConcurrentHashMap()
     }
 
     private val parties = ConcurrentHashMap<String, Party>()
 
-    /** Starts a new party from a [request] forwarded by the host's backend, [hostServer]. */
+    /**
+     * Starts a new party from a [request] forwarded by the host's backend, [hostServer].
+     */
     fun start(request: StartNetworkWatchParty, hostServer: String): Party {
         val party = Party(
             partyId = generatePartyId(),
@@ -38,21 +44,29 @@ object NetworkWatchPartyManager {
         return party
     }
 
-    /** The live party [partyId], if any. */
+    /**
+     * The live party [partyId], if any.
+     */
     fun party(partyId: String): Party? = parties[partyId]
 
-    /** Registers [playerId] as a member of [partyId], currently on [serverName]. */
+    /**
+     * Registers [playerId] as a member of [partyId], currently on [serverName].
+     */
     fun addMember(partyId: String, playerId: UUID, serverName: String) {
         parties[partyId]?.members?.set(playerId, serverName)
     }
 
-    /** Every backend (besides the host's own) currently hosting a member of [partyId]. */
+    /**
+     * Every backend (besides the host's own) currently hosting a member of [partyId].
+     */
     fun relayTargets(partyId: String): Set<String> {
         val party = parties[partyId] ?: return emptySet()
         return party.members.values.toSet() - party.hostServer
     }
 
-    /** Stops and forgets [partyId]; returns the removed party, or null if it wasn't live. */
+    /**
+     * Stops and forgets [partyId]; returns the removed party, or null if it wasn't live.
+     */
     fun stop(partyId: String): Party? = parties.remove(partyId)
 
     private fun generatePartyId(): String {

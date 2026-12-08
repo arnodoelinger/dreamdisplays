@@ -281,12 +281,16 @@ class ListCommand : SubCommand {
     }
 }
 
-/** Shared `Fabric` / `NeoForge` implementation of the `/display list` command. */
+/**
+ * Shared `Fabric` / `NeoForge` implementation of the `/display list` command.
+ */
 @ModLoaderOnly
 object VanillaListCommand {
     private const val PAGE_SIZE = 10
 
-    /** Renders a paged, filterable listing of all displays; supports `mine`, `world`, `owner`, and `sync` filters. */
+    /**
+     * Renders a paged, filterable listing of all displays; supports `mine`, `world`, `owner`, and `sync` filters.
+     */
     fun execute(
         ctx: CommandContext<CommandSourceStack>,
         filter: String? = null,

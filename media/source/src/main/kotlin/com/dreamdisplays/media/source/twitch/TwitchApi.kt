@@ -11,7 +11,9 @@ import kotlinx.serialization.json.jsonObject
 import org.slf4j.LoggerFactory
 import java.nio.charset.StandardCharsets
 
-/** A single piece of Twitch metadata resolved for a channel, VOD, or clip. */
+/**
+ * A single piece of Twitch metadata resolved for a channel, VOD, or clip.
+ */
 data class TwitchMetadata(
     val title: String?,
     val channelName: String?,
@@ -22,23 +24,33 @@ data class TwitchMetadata(
     val channelAvatarUrl: String? = null,
 )
 
-/** An usher playback access token: [value] is the token blob, [signature] authenticates it. */
+/**
+ * An usher playback access token: [value] is the token blob, [signature] authenticates it.
+ */
 data class TwitchAccessToken(val value: String, val signature: String)
 
-/** Live-channel playback lookup: metadata plus the usher access token, from one GQL round trip. */
+/**
+ * Live-channel playback lookup: metadata plus the usher access token, from one GQL round trip.
+ */
 data class TwitchLivePlayback(val metadata: TwitchMetadata, val token: TwitchAccessToken)
 
-/** VOD playback lookup: metadata, usher access token, and the VOD length. */
+/**
+ * VOD playback lookup: metadata, usher access token, and the VOD length.
+ */
 data class TwitchVodPlayback(
     val metadata: TwitchMetadata,
     val token: TwitchAccessToken,
     val durationSeconds: Long,
 )
 
-/** One downloadable clip rendition, as reported by the clip's `videoQualities` list. */
+/**
+ * One downloadable clip rendition, as reported by the clip's `videoQualities` list.
+ */
 data class TwitchClipQuality(val quality: String, val frameRate: Double?, val sourceUrl: String)
 
-/** One channel hit from a Twitch keyword channel search. */
+/**
+ * One channel hit from a Twitch keyword channel search.
+ */
 data class TwitchSearchItem(
     val login: String,
     val displayName: String?,
@@ -51,7 +63,9 @@ data class TwitchSearchItem(
     val gameName: String?,
 )
 
-/** Clip playback lookup: metadata, the token that signs the mp4 URLs, duration, and renditions. */
+/**
+ * Clip playback lookup: metadata, the token that signs the mp4 URLs, duration, and renditions.
+ */
 data class TwitchClipPlayback(
     val metadata: TwitchMetadata,
     val token: TwitchAccessToken,
@@ -74,7 +88,9 @@ object TwitchApi {
     private const val LIVE_TOKEN_PARAMS =
         """params:{platform:"web",playerBackend:"mediaplayer",playerType:"popout"}"""
 
-    /** Resolves metadata for [source], preferring the GQL fast path over the yt-dlp fallback. */
+    /**
+     * Resolves metadata for [source], preferring the GQL fast path over the yt-dlp fallback.
+     */
     fun resolve(source: MediaSource.Twitch): TwitchMetadata? =
         resolveViaGql(source) ?: resolveViaStreams(source)
 
@@ -150,7 +166,9 @@ object TwitchApi {
             logger.debug("Twitch GQL lookup failed for {}: {}.", source.url, e.message)
         }.getOrNull()
 
-    /** Fetches channel metadata (title, viewers, live status) for [login], or null if the channel doesn't exist. */
+    /**
+     * Fetches channel metadata (title, viewers, live status) for [login], or null if the channel doesn't exist.
+     */
     fun queryChannel(login: String): TwitchMetadata? {
         val user = gql(
             """{user(login:"${escape(login)}"){displayName profileImageURL(width:70) broadcastSettings{title} """ +

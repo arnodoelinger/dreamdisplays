@@ -2,7 +2,9 @@ package com.dreamdisplays.platform.client.acoustics
 
 import com.dreamdisplays.core.audio.AcousticProbeTuning
 
-/** Client values for the voxel acoustic probe. */
+/**
+ * Client values for the voxel acoustic probe.
+ */
 internal val CLIENT_ACOUSTIC_PROBE_TUNING = AcousticProbeTuning(
     reverbRays = 24,
     reverbMaxDistance = 24.0,

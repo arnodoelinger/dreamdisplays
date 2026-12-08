@@ -24,7 +24,9 @@ object VanillaPlaybackTransport : PlaybackTransport {
     @Volatile
     private var server: MinecraftServer? = null
 
-    /** Binds the running server; called from `SERVER_STARTED` / `ServerStartedEvent`. */
+    /**
+     * Binds the running server; called from `SERVER_STARTED` / `ServerStartedEvent`.
+     */
     fun bind(server: MinecraftServer) {
         this.server = server
     }

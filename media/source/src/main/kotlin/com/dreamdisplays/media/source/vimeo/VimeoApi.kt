@@ -20,7 +20,9 @@ object VimeoApi {
         "Referer" to "https://vimeo.com/",
     )
 
-    /** Fetches and parses the player config for [source], or null when it is unavailable. */
+    /**
+     * Fetches and parses the player config for [source], or null when it is unavailable.
+     */
     fun resolve(source: MediaSource.Vimeo): PlatformPlayback? {
         val config = fetchConfig(source.videoId, source.hash) ?: return null
         val request = config.obj("request")
@@ -78,7 +80,9 @@ object VimeoApi {
         )
     }
 
-    /** Metadata-only lookup for the cache: the same config call, without building streams. */
+    /**
+     * Metadata-only lookup for the cache: the same config call, without building streams.
+     */
     fun metadata(source: MediaSource.Vimeo): PlatformVideoMetadata? = resolve(source)?.metadata
 
     private fun fetchConfig(videoId: String, hash: String?): JsonObject? =

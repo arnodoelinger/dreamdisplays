@@ -6,15 +6,18 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /**
- * One-time probe of optional `FFmpeg` features (hardware scale filters etc.) for a given binary. Building the process's
- * filter list is expensive, so results are cached per path.
+ * One-time probe of optional `FFmpeg` features (hardware scale filters etc.) for
+ * a given binary. Building the process's filter list is expensive, so results
+ * are cached per path.
  */
 internal object FFmpegCapabilities {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val filterCache = ConcurrentHashMap<String, Set<String>>()
     private val PROBED_FILTERS = setOf("scale_vt", "scale_cuda", "scale_vaapi")
 
-    /** True when [ffmpeg] supports filter [name] (e.g. `scale_vt`). */
+    /**
+     * `true` when [ffmpeg] supports filter [name] (e.g. `scale_vt`).
+     */
     fun hasFilter(ffmpeg: String, name: String): Boolean = probedFilters(ffmpeg).contains(name)
 
     private fun probedFilters(ffmpeg: String): Set<String> =

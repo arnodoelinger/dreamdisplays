@@ -11,7 +11,6 @@ data class DisplayId(val uuid: UUID) {
     override fun toString(): String = uuid.toString()
 
     companion object {
-        /** Creates a display ID from the given string. Throws an exception if the string is not a valid UUID. */
         fun from(string: String): DisplayId = DisplayId(UUID.fromString(string))
     }
 }

@@ -8,7 +8,9 @@ import org.slf4j.LoggerFactory
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** [Packets] handler table keyed by packet class, plus the bound sender. */
+/**
+ * [Packets] handler table keyed by packet class, plus the bound sender.
+ */
 abstract class AbstractPackets : Packets {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val handlers = ConcurrentHashMap<Class<*>, CopyOnWriteArrayList<PacketHandler<*>>>()

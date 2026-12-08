@@ -18,7 +18,9 @@ import org.bukkit.entity.Player
 
 /**
  * Prints the help message listing every `/display` subcommand.
- * Used for providing a quick reference to players for the available commands and their usage.
+ *
+ * Used for providing a quick reference to players for the available
+ * commands and their usage.
  */
 @PaperOnly
 class HelpCommand : SubCommand {
@@ -60,12 +62,17 @@ class HelpCommand : SubCommand {
  */
 @ModLoaderOnly
 object VanillaHelpCommand {
-    /** Prints the help message listing every `/display` subcommand. */
+    /**
+     * Prints the help message listing every `/display` subcommand.
+     */
     fun execute(ctx: CommandContext<CommandSourceStack>) {
         val player = ctx.source.entity as? ServerPlayer
         val config = VanillaServerState.config
 
-        /** Prints the localized message for [key] to the player, or to the command source if not a player. */
+        /**
+         * Prints the localized message for [key] to the player, or to
+         * the command source if not a player.
+         */
         fun line(key: String) {
             val msg = config.getMessageForPlayer(player, key)
             MessageUtil.sendColoredMessage(player ?: return, msg)

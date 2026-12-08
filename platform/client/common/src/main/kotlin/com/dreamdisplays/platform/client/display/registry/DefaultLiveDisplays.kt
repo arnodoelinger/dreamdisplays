@@ -19,7 +19,10 @@ import com.dreamdisplays.platform.client.runtime.Stores
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-/** [LiveDisplays] backed by the display system, the acoustics engine and the display stores. */
+/**
+ * [LiveDisplays] backed by the display system, the acoustics engine and
+ * the display stores.
+ */
 class DefaultLiveDisplays : AbstractLiveDisplays() {
     private val displaySystem: DisplaySystem? get() = DreamServices.registry.getOrNull(ServiceKeys.DISPLAY_SYSTEM)
     private val awaitingReconfirm = ConcurrentHashMap<UUID, Long>()

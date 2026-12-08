@@ -6,7 +6,9 @@ import kotlin.math.max
 import kotlin.math.pow
 
 /**
- * Real-time loudness estimator and slow makeup-gain controller, in the spirit of ITU-R BS.1770 / EBU R128.
+ * Real-time loudness estimator and slow makeup-gain controller,
+ * in the spirit of ITU-R BS.1770 / EBU R128.
+ *
  * Not a certified meter, just enough to normalize sources.
  *
  * Silence and passages far below the running level are gated out of the estimate, so a quiet stretch
@@ -32,7 +34,10 @@ class LoudnessMeter(private val sampleRate: Float) {
     private var heardSeconds = 0f
     private val gainDbSmoother = ParamSmoother(0.5f)
 
-    /** Filters one K-weighted sample into the running loudness estimate; does not alter the signal. */
+    /**
+     * Filters one K-weighted sample into the running loudness estimate;
+     * does not alter the signal.
+     */
     fun observe(sampleL: Float, sampleR: Float, dtPerSample: Float) {
         val mono = (sampleL + sampleR) * 0.5f
         val weighted = highPass.process(shelf.process(mono))
@@ -45,12 +50,15 @@ class LoudnessMeter(private val sampleRate: Float) {
         meanSquare += (square - meanSquare) * alpha
     }
 
-    /** Current integrated loudness estimate in LUFS. */
+    /**
+     * Current integrated loudness estimate in LUFS.
+     */
     fun loudnessLufs(): Float = -0.691f + 10f * log10(max(meanSquare, 1e-9f))
 
     /**
-     * Computes the makeup gain (linear multiplier) needed to move the current estimate toward [targetLufs],
-     * clamping both the correction range and the per-second slew rate.
+     * Computes the makeup gain (linear multiplier) needed to move
+     * the current estimate toward [targetLufs], clamping both
+     * the correction range and the per-second slew rate.
      */
     fun makeupGain(
         targetLufs: Float,
@@ -71,9 +79,11 @@ class LoudnessMeter(private val sampleRate: Float) {
     }
 
     /**
-     * Starts the estimate over but keeps the gain (call on session reset). After a seek the same
-     * video measures the same and the gain stays put; a new video is measured afresh and the gain
-     * settles on it quickly, without first jumping back to unity.
+     * Starts the estimate over but keeps the gain (call on session reset).
+     *
+     * After a seek the same video measures the same and the gain stays put;
+     * a new video is measured afresh and the gain settles on it quickly, without
+     * first jumping back to unity.
      */
     fun restart() {
         shelf.reset(); highPass.reset()
@@ -82,7 +92,10 @@ class LoudnessMeter(private val sampleRate: Float) {
         heardSeconds = 0f
     }
 
-    /** Resets the K-weighting filter state, the integrated estimate and the gain. */
+    /**
+     * Resets the K-weighting filter state, the integrated estimate
+     * and the gain.
+     */
     fun reset() {
         restart()
         gainDbSmoother.snap(0f)

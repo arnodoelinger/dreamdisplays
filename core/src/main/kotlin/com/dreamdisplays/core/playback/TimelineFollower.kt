@@ -25,7 +25,9 @@ class TimelineFollower(
         val receivedAtNanos: Long,
     )
 
-    /** Clears follow state when a new video loads. */
+    /**
+     * Clears follow state when a new video loads.
+     */
     fun reset() {
         lastSeekNanos = 0L
         missStreak = 0

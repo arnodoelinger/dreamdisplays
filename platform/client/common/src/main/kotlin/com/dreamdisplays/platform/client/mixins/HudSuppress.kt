@@ -28,7 +28,9 @@ import org.spongepowered.asm.mixin.injection.Redirect
 //?}
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 
-/** Mixin that cancels individual vanilla HUD pieces. */
+/**
+ * Mixin that cancels individual vanilla HUD pieces.
+ */
 @Suppress("NonJavaMixin")
 @Pseudo
 //? if >=26.2 {

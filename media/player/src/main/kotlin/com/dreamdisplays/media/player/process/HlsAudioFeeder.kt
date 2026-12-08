@@ -10,8 +10,9 @@ import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Downloads a live HLS audio rendition on the JVM and pipes its segments (MPEG-TS, or fragmented MP4 behind
- * their `EXT-X-MAP` init segment) into the audio `FFmpeg` process's stdin, so `FFmpeg` only demuxes and decodes.
+ * Downloads a live HLS audio rendition on the JVM and pipes its segments
+ * (MPEG-TS, or fragmented MP4 behind their `EXT-X-MAP` init segment) into
+ * the audio `FFmpeg` process's stdin, so `FFmpeg` only demuxes and decodes.
  */
 internal class HlsAudioFeeder(
     private val playlistUrl: String,
@@ -47,7 +48,10 @@ internal class HlsAudioFeeder(
         @JvmField val endList: Boolean,
     )
 
-    /** Starts the feeder thread. The thread exits on stop/terminate, sink failure, or `#EXT-X-ENDLIST`. */
+    /**
+     * Starts the feeder thread. The thread exits on stop / terminate,
+     * sink failure, or `#EXT-X-ENDLIST`.
+     */
     fun start(): Thread = daemon(::run, "MediaPlayer-audio-hls").also { it.start() }
 
     private fun run() {

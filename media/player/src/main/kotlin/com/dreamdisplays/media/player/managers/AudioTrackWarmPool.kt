@@ -7,12 +7,15 @@ import com.dreamdisplays.media.player.util.daemon
 import org.slf4j.LoggerFactory
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** An audio track eligible for pre-warming, and how its process has to reach a position. */
+/**
+ * An audio track eligible for pre-warming, and how its process has to reach
+ * a position.
+ */
 internal data class WarmTrack(val url: String, val seekByDecoding: Boolean)
 
 /**
- * Keeps `FFmpeg` processes running for the audio tracks the viewer has not selected, so picking a
- * different dub promotes an already-decoding line.
+ * Keeps `FFmpeg` processes running for the audio tracks the viewer has not
+ * selected, so picking a different dub promotes an already-decoding line.
  */
 internal class AudioTrackWarmPool(
     private val debugLabel: String,
@@ -22,14 +25,6 @@ internal class AudioTrackWarmPool(
 
     private val eligible: () -> Boolean,
 ) {
-    /** A shadow process, holding PCM that begins at [contentStartNanos]. */
-    class Warm(
-        val url: String,
-        val process: Process,
-        val stop: AtomicBoolean,
-        val contentStartNanos: Long,
-    )
-
     private val logger = LoggerFactory.getLogger(javaClass)
     private val lock = Any()
     private val warm = LinkedHashMap<String, Warm>()
@@ -37,7 +32,20 @@ internal class AudioTrackWarmPool(
     private var refresher: Thread? = null
     private val closed = AtomicBoolean(false)
 
-    /** Declares the tracks to keep warm; the one currently playing must not be among them. */
+    /**
+     * A shadow process, holding PCM that begins at [contentStartNanos].
+     */
+    class Warm(
+        val url: String,
+        val process: Process,
+        val stop: AtomicBoolean,
+        val contentStartNanos: Long,
+    )
+
+    /**
+     * Declares the tracks to keep warm; the one currently playing must not be
+     * among them.
+     */
     fun setTracks(tracks: List<WarmTrack>) {
         if (closed.get()) return
         val capped = tracks.take(MAX_WARM)
@@ -51,9 +59,12 @@ internal class AudioTrackWarmPool(
     }
 
     /**
-     * Hands the warm line for [url] over to the caller, which takes ownership of its process and stop
-     * flag, or returns null when nothing usable is pooled. A shadow that died, has not produced any PCM
-     * yet, or sits on the wrong side of a seek is dropped instead of returned.
+     * Hands the warm line for [url] over to the caller, which takes ownership
+     * of its process and stop flag, or returns `null` when nothing usable is
+     * pooled.
+     *
+     * A shadow that died, has not produced any PCM yet, or sits on the wrong side
+     * of a seek is dropped instead of returned.
      */
     fun take(url: String): Warm? {
         val w = synchronized(lock) { warm.remove(url) } ?: return null
@@ -68,10 +79,15 @@ internal class AudioTrackWarmPool(
         return w
     }
 
-    /** Drops every shadow; call whenever the playhead jumps or the session stops or parks. */
+    /**
+     * Drops every shadow; call whenever the playhead jumps or the session
+     * stops or parks.
+     */
     fun invalidateAll() = dropAll()
 
-    /** Permanently shuts the pool down. */
+    /**
+     * Permanently shuts the pool down.
+     */
     fun close() {
         if (!closed.compareAndSet(false, true)) return
         val t = synchronized(lock) {
@@ -170,16 +186,9 @@ internal class AudioTrackWarmPool(
     }
 
     private companion object {
-        /** Most shadows held at once; each is an idle FFmpeg holding a socket and a pipe buffer. */
         const val MAX_WARM = 3
-
-        /** How often the refresh pass runs. */
         const val TICK_MS = 2_000L
-
-        /** Drift past which a shadow is respawned at the current playhead. */
         const val MAX_STALENESS_NANOS = 10_000_000_000L
-
-        /** Drift a switch still accepts; past it burning through the gap costs more than a cold spawn. */
         const val MAX_TAKE_DRIFT_NANOS = 20_000_000_000L
     }
 }

@@ -7,11 +7,15 @@ import kotlin.math.exp
  * so a source's geometry update cadence never produces an audible zipper step in the DSP chain.
  */
 class ParamSmoother(private val timeConstantSeconds: Float, initial: Float = 0f) {
-    /** Current smoothed value. */
+    /**
+     * Current smoothed value.
+     */
     var value: Float = initial
         private set
 
-    /** Advances the smoother toward [target] over [dtSeconds] and returns the new [value]. */
+    /**
+     * Advances the smoother toward [target] over [dtSeconds] and returns the new [value].
+     */
     fun next(target: Float, dtSeconds: Float): Float {
         if (dtSeconds <= 0f) return value
         val alpha = 1f - exp(-dtSeconds / timeConstantSeconds)
@@ -19,7 +23,9 @@ class ParamSmoother(private val timeConstantSeconds: Float, initial: Float = 0f)
         return value
     }
 
-    /** Jumps directly to [v] with no ramp, e.g. on session reset. */
+    /**
+     * Jumps directly to [v] with no ramp, e.g. on session reset.
+     */
     fun snap(v: Float) {
         value = v
     }

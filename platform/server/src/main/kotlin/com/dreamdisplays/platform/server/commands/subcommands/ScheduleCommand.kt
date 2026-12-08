@@ -55,7 +55,9 @@ class ScheduleCommand : SubCommand {
     }
 }
 
-/** Shared `Fabric` / `NeoForge` implementation of the `/display schedule` command. */
+/**
+ * Shared `Fabric` / `NeoForge` implementation of the `/display schedule` command.
+ */
 @ModLoaderOnly
 object VanillaScheduleCommand {
     fun execute(ctx: CommandContext<CommandSourceStack>, token: String, action: String?, time: String?): Int {

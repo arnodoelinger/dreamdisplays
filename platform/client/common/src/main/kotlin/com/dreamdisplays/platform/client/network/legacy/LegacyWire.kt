@@ -8,7 +8,9 @@ import com.dreamdisplays.platform.client.compat.minecraft.network.RegistryFriend
 import com.dreamdisplays.platform.client.compat.minecraft.network.StreamCodec
 import com.dreamdisplays.platform.client.compat.minecraft.resource.Identifier
 
-/** The only protocol-v1 wire formats left, kept purely to detect outdated peers. */
+/**
+ * The only protocol-v1 wire formats left, kept purely to detect outdated peers.
+ */
 object LegacyWire {
     private fun <T : CustomPacketPayload> createType(path: String): PayloadType<T> =
         PayloadType(identifier(DreamDisplaysInit.MOD_ID, path))

@@ -52,7 +52,9 @@ class StatsCommand : SubCommand {
  */
 @ModLoaderOnly
 object VanillaStatsCommand {
-    /** Prints a per-mod-version breakdown of currently connected players that have reported their client version. */
+    /**
+     * Prints a per-mod-version breakdown of currently connected players that have reported their client version.
+     */
     fun execute(ctx: CommandContext<CommandSourceStack>): Int {
         val player = ctx.source.entity as? ServerPlayer
 

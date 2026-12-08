@@ -18,7 +18,9 @@ import net.minecraftforge.event.world.ExplosionEvent
 import net.minecraftforge.event.world.PistonEvent*/
 import net.minecraftforge.eventbus.api.SubscribeEvent
 
-/** `Forge` event-subscription adapter for [VanillaPlayerListener]. */
+/**
+ * `Forge` event-subscription adapter for [VanillaPlayerListener].
+ */
 object ForgePlayerConnectionListener {
     @SubscribeEvent
     fun onLogin(event: PlayerEvent.PlayerLoggedInEvent) {
@@ -33,7 +35,9 @@ object ForgePlayerConnectionListener {
     }
 }
 
-/** `Forge` event adapter for [VanillaProtectionListener]. */
+/**
+ * `Forge` event adapter for [VanillaProtectionListener].
+ */
 object ForgeProtectionListener {
     @SubscribeEvent
     fun onBreak(event: BlockEvent.BreakEvent) {

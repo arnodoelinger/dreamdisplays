@@ -12,7 +12,9 @@ import org.bukkit.Bukkit
  */
 @PaperOnly
 object ListenerRegistrar {
-    /** Registers selection, protection, and player listeners with `Bukkit`. */
+    /**
+     * Registers selection, protection, and player listeners with `Bukkit`.
+     */
     fun registerListeners(plugin: PaperServer) {
         val pm = Bukkit.getPluginManager()
         pm.registerEvents(SelectionListener(plugin), plugin)

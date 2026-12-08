@@ -11,7 +11,9 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.protobuf.ProtoBuf
 import kotlinx.serialization.protobuf.ProtoNumber
 
-/** Wire frame for the `dreamdisplays:v2` channel: a type ID plus the encoded packet bytes. */
+/**
+ * Wire frame for the `dreamdisplays:v2` channel: a type ID plus the encoded packet bytes.
+ */
 @Serializable
 data class Envelope(
     @ProtoNumber(1) val type: Int = 0,
@@ -23,7 +25,9 @@ data class Envelope(
     override fun hashCode(): Int = 31 * type + payload.contentHashCode()
 }
 
-/** Wraps [DreamPacket]s into [Envelope] frames for the `dreamdisplays:v2` channel. */
+/**
+ * Wraps [DreamPacket]s into [Envelope] frames for the `dreamdisplays:v2` channel.
+ */
 object PacketRegistry {
     private val proto = ProtoBuf { encodeDefaults = false }
     private val codec = PacketCodec(PacketType.entries.toTypedArray(), proto)

@@ -5,7 +5,9 @@ import com.dreamdisplays.api.media.sink.VideoFrameSink
 import com.dreamdisplays.core.popout.PopoutEvent
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** [Popouts] event fan-out; frames are drawn by each display, so there is no sink. */
+/**
+ * [Popouts] event fan-out; frames are drawn by each display, so there is no sink.
+ */
 abstract class AbstractPopouts : Popouts {
     private val listeners = CopyOnWriteArrayList<(PopoutEvent) -> Unit>()
 

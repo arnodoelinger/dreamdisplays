@@ -34,7 +34,9 @@ import org.slf4j.LoggerFactory
 object FabricV2Networking {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    /** Encodes [packet] once and sends it to every player in [players]. */
+    /**
+     * Encodes [packet] once and sends it to every player in [players].
+     */
     fun send(players: List<ServerPlayer>, packet: DreamPacket) {
         if (players.isEmpty()) return
         val bytes = runCatching { PacketRegistry.encode(packet) }
@@ -48,7 +50,9 @@ object FabricV2Networking {
         }
     }
 
-    /** Registers the single v2 envelope receiver. */
+    /**
+     * Registers the single v2 envelope receiver.
+     */
     fun registerReceivers() {
         //? if >=1.20.5 {
         ServerPlayNetworking.registerGlobalReceiver(V2Payload.TYPE) { payload, context ->

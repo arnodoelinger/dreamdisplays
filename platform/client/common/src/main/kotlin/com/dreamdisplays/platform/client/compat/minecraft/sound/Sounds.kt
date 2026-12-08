@@ -13,7 +13,9 @@ fun buttonClickSound(): SoundEvent =
     //?} else
     /*SoundEvents.UI_BUTTON_CLICK*/
 
-/** A UI click sound instance at [pitch]. */
+/**
+ * A UI click sound instance at [pitch].
+ */
 fun buttonClickUiSound(pitch: Float): SimpleSoundInstance =
     //? if >=26.4 {
     SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch, 0.25f)

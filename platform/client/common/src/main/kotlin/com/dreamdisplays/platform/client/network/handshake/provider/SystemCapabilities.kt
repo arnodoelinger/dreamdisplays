@@ -7,7 +7,9 @@ import com.dreamdisplays.platform.client.platform.MemoryProbe
 import java.time.Instant
 import java.time.ZoneId
 
-/** Memory, warm-display limit and the local time zone offset. */
+/**
+ * Memory, warm-display limit and the local time zone offset.
+ */
 object SystemCapabilities : CapabilityProvider {
     override fun contribute(hello: ClientHello): ClientHello {
         val memory = MemoryProbe.detected

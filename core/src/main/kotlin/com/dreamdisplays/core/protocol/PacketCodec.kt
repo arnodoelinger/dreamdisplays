@@ -6,7 +6,9 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.protobuf.ProtoBuf
 
-/** Looks up the [PacketKind] of a message and encodes or decodes its payload. */
+/**
+ * Looks up the [PacketKind] of a message and encodes or decodes its payload.
+ */
 class PacketCodec<P : Any, D, K : PacketKind<P, D>>(
     kinds: Array<K>,
     private val proto: ProtoBuf,

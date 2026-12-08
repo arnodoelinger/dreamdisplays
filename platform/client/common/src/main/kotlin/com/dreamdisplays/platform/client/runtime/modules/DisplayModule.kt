@@ -12,7 +12,9 @@ import com.dreamdisplays.core.display.StoredDisplayLookup
 import com.dreamdisplays.platform.client.display.registry.LiveDisplays
 import com.dreamdisplays.platform.client.display.command.ScreenCommands
 
-/** Installs the client-side display system and its public [DisplayService]. */
+/**
+ * Installs the client-side display system and its public [DisplayService].
+ */
 object DisplayModule : DreamDisplaysModule {
     override val id: String = "dreamdisplays:core_display"
 

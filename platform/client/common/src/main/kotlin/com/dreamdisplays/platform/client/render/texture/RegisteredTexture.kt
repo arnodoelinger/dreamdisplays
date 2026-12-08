@@ -21,14 +21,18 @@ import net.minecraft.client.renderer.texture.DynamicTexture*/
  * Render thread only.
  */
 class RegisteredTexture<T : AbstractTexture>(val texture: T, val id: Identifier) {
-    /** Closes the texture and unregisters [id]; safe to call twice. */
+    /**
+     * Closes the texture and unregisters [id]; safe to call twice.
+     */
     fun release() {
         texture.close()
         release(id)
     }
 
     companion object {
-        /** Registers [texture] under `dreamdisplays:[path]`. */
+        /**
+         * Registers [texture] under `dreamdisplays:[path]`.
+         */
         fun <T : AbstractTexture> of(path: String, texture: T): RegisteredTexture<T> {
             val id = identifier(DreamDisplaysInit.MOD_ID, path)
             registerTexture(id, texture)
@@ -44,7 +48,9 @@ class RegisteredTexture<T : AbstractTexture>(val texture: T, val id: Identifier)
                 if (bilinear) it.texture.applyBilinearFilter()
             }
 
-        /** Unregisters [id], closing whatever texture it held. */
+        /**
+         * Unregisters [id], closing whatever texture it held.
+         */
         fun release(id: Identifier) {
             runCatching { Minecraft.getInstance().textureManager.release(id) }
         }

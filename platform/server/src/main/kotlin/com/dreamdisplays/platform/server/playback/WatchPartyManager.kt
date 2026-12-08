@@ -14,7 +14,10 @@ import com.dreamdisplays.core.server.proxy.TransferTracker
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
-/** Runs the ephemeral watch-party state machine, one session per display. Only the host drives playback; nearby players just receive updates. */
+/**
+ * Runs the ephemeral watch-party state machine, one session per display. Only the host drives playback; nearby players
+ * just receive updates.
+ */
 // TODO: release in 1.11.0
 object WatchPartyManager {
     private const val COUNTDOWN_MS = 3_000L
@@ -25,10 +28,16 @@ object WatchPartyManager {
     private lateinit var transport: PlaybackTransport
     private val sessions = ConcurrentHashMap<UUID, Session>()
 
-    /** Fired whenever a `virtual` (network) session's state changes, with the up-to-date snapshot — the seam the proxy uses to fan updates out network-wide. */
+    /**
+     * Fired whenever a `virtual` (network) session's state changes, with the up-to-date snapshot — the seam the proxy
+     * uses to fan updates out network-wide.
+     */
     var onVirtualBroadcast: ((displayId: UUID, snapshot: WatchPartyState) -> Unit)? = null
 
-    /** Fired when a `virtual` session is closed, with its `sessionId` (the network party id) - the seam that lets [com.dreamdisplays.platform.server.proxy.ProxyBridge] fan a `CloseNetworkWatchParty` out. */
+    /**
+     * Fired when a `virtual` session is closed, with its `sessionId` (the network party id) - the seam that lets
+     * [com.dreamdisplays.platform.server.proxy.ProxyBridge] fan a `CloseNetworkWatchParty` out.
+     */
     var onVirtualClosed: ((partyId: String) -> Unit)? = null
 
     private class Session(
@@ -48,18 +57,27 @@ object WatchPartyManager {
         var lastBroadcast: Long = 0,
     )
 
-    /** Wires the platform transport. */
+    /**
+     * Wires the platform transport.
+     */
     fun init(transport: PlaybackTransport) {
         this.transport = transport
     }
 
-    /** True if a session is currently live on [displayId]. */
+    /**
+     * True if a session is currently live on [displayId].
+     */
     fun hasSession(displayId: UUID): Boolean = sessions.containsKey(displayId)
 
-    /** True if [playerId] hosts the live session on [displayId]. */
+    /**
+     * True if [playerId] hosts the live session on [displayId].
+     */
     fun isHost(displayId: UUID, playerId: UUID): Boolean = sessions[displayId]?.hostId == playerId
 
-    /** Starts a session on [display] with [hostId] as host. Returns false if a session already exists or the player lacks permission. */
+    /**
+     * Starts a session on [display] with [hostId] as host. Returns false if a session already exists or the player
+     * lacks permission.
+     */
     fun start(display: DisplayData, hostId: UUID, url: String, lang: String, virtual: Boolean = false): Boolean {
         if (hasSession(display.id)) return false
         val ctx = PlaybackContexts.of(
@@ -87,7 +105,9 @@ object WatchPartyManager {
         return true
     }
 
-    /** Adds [playerId] as a member of the `virtual` network party on [displayId] (the host's own backend session only). */
+    /**
+     * Adds [playerId] as a member of the `virtual` network party on [displayId] (the host's own backend session only).
+     */
     fun addMember(displayId: UUID, playerId: UUID): Boolean {
         val session = sessions[displayId] ?: return false
         if (!session.virtual) return false
@@ -174,43 +194,62 @@ object WatchPartyManager {
         return true
     }
 
-    /** Sends the current session snapshot to one player (late-join catch-up). */
+    /**
+     * Sends the current session snapshot to one player (late-join catch-up).
+     */
     fun sendCurrent(display: DisplayData, playerId: UUID) {
         val session = sessions[display.id] ?: return
         transport.sendTo(playerId, snapshot(session, transport.nowMs()))
     }
 
-    /** Whether [displayId] hosts a `virtual` (network-party host side) session. */
+    /**
+     * Whether [displayId] hosts a `virtual` (network-party host side) session.
+     */
     fun isVirtual(displayId: UUID): Boolean = sessions[displayId]?.virtual == true
 
-    /** Starts the host side of a network watch party: creates the shared virtual display for [displayId] and starts the local session on it. */
+    /**
+     * Starts the host side of a network watch party: creates the shared virtual display for [displayId] and starts the
+     * local session on it.
+     */
     fun startVirtual(displayId: UUID, hostId: UUID, url: String, lang: String): Boolean {
         val display = transport.createVirtualDisplay(displayId, hostId) ?: return false
         return start(display, hostId, url, lang, virtual = true)
     }
 
-    /** Closes the host-side network party session identified by [partyId] (the manager's own `sessionId`), if one is live here. */
+    /**
+     * Closes the host-side network party session identified by [partyId] (the manager's own `sessionId`), if one is
+     * live here.
+     */
     fun closeVirtual(partyId: String): Boolean {
         val entry = sessions.entries.firstOrNull { it.value.virtual && it.value.sessionId == partyId } ?: return false
         close(entry.value.display ?: return false)
         return true
     }
 
-    /** Creates (or, if already made, returns) the local virtual display a follower backend needs for a network party. */
+    /**
+     * Creates (or, if already made, returns) the local virtual display a follower backend needs for a network party.
+     */
     fun createFollowerDisplay(displayId: UUID, hostId: UUID): DisplayData? =
         transport.createVirtualDisplay(displayId, hostId)
 
-    /** Delivers `DisplayInfo` for a follower's virtual [display] to one [playerId]. */
+    /**
+     * Delivers `DisplayInfo` for a follower's virtual [display] to one [playerId].
+     */
     fun sendFollowerDisplayInfo(display: DisplayData, playerId: UUID) {
         transport.sendDisplayInfo(playerId, display, forced = false)
     }
 
-    /** Forwards an already-built wire packet straight to [playerId] — used by the follower relay to pass through relayed state and teardown. */
+    /**
+     * Forwards an already-built wire packet straight to [playerId] — used by the follower relay to pass through relayed
+     * state and teardown.
+     */
     fun sendToMember(playerId: UUID, packet: com.dreamdisplays.core.protocol.common.packets.DreamPacket) {
         transport.sendTo(playerId, packet)
     }
 
-    /** Starts the host grace timer when the host disconnects; pauses a live timeline meanwhile. */
+    /**
+     * Starts the host grace timer when the host disconnects; pauses a live timeline meanwhile.
+     */
     fun onPlayerQuit(playerId: UUID) {
         // A proxy switch fires this backend's own quit event too, don't start the host-disconnect
         // grace timer for a host who's merely transferring (matters once cross-server watch party
@@ -240,7 +279,9 @@ object WatchPartyManager {
         }
     }
 
-    /** Ends and removes the session on [display], handing the display back to its base mode. */
+    /**
+     * Ends and removes the session on [display], handing the display back to its base mode.
+     */
     fun close(display: DisplayData) {
         val session = sessions.remove(display.id) ?: return
         // Clearing the session: empty sessionId tells clients to drop it and revert to the base mode
@@ -257,12 +298,16 @@ object WatchPartyManager {
         }
     }
 
-    /** Forgets a session when its display is deleted. */
+    /**
+     * Forgets a session when its display is deleted.
+     */
     fun remove(displayId: UUID) {
         sessions.remove(displayId)
     }
 
-    /** Resolves countdowns, expires dead hosts, and refreshes live sessions. Called once per second. */
+    /**
+     * Resolves countdowns, expires dead hosts, and refreshes live sessions. Called once per second.
+     */
     fun tick() {
         if (sessions.isEmpty()) return
         val now = transport.nowMs()

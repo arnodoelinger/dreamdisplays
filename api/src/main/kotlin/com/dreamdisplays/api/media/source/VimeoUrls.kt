@@ -25,10 +25,14 @@ object VimeoUrls {
     private val VIDEO_ID = Regex("^\\d{6,12}$")
     private val HASH = Regex("^[0-9a-fA-F]{6,16}$")
 
-    /** True when [url] points at a Vimeo video (`vimeo.com` or `player.vimeo.com`). */
+    /**
+     * True when [url] points at a Vimeo video (`vimeo.com` or `player.vimeo.com`).
+     */
     fun isVimeo(url: String): Boolean = parse(url) != null
 
-    /** Parses [url] into `(videoId, hash?)` or `null` if unrecognizable; hash must directly follow ID. */
+    /**
+     * Parses [url] into `(videoId, hash?)` or `null` if unrecognizable; hash must directly follow ID.
+     */
     fun parse(url: String): MediaSource.Vimeo? {
         val parsed = MediaHttpUrl.parse(url) ?: MediaHttpUrl.parse("https://${url.trim()}") ?: return null
         val host = parsed.uri.host?.lowercase(Locale.ROOT)?.removePrefix("www.") ?: return null

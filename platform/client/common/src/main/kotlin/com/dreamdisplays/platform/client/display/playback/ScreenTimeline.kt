@@ -3,7 +3,9 @@ package com.dreamdisplays.platform.client.display.playback
 import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.core.playback.TimelineTarget
 
-/** [TimelineTarget] over a [DisplayScreen]. */
+/**
+ * [TimelineTarget] over a [DisplayScreen].
+ */
 internal class ScreenTimeline(private val screen: DisplayScreen) : TimelineTarget {
     override val mediaGeneration: Long get() = screen.mediaGeneration
     override val isWaitingForInitialTimeline: Boolean get() = screen.isWaitingForInitialTimeline

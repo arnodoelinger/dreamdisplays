@@ -8,7 +8,9 @@ import com.dreamdisplays.core.runtime.ModuleContext
 import com.dreamdisplays.core.playback.DefaultPlaybackService
 import com.dreamdisplays.core.watchparty.DefaultWatchPartyService
 
-/** Installs playback and watch-party services backed by the core display ports. */
+/**
+ * Installs playback and watch-party services backed by the core display ports.
+ */
 object PlaybackModule : DreamDisplaysModule {
     override val id: String = "dreamdisplays:core_playback"
 

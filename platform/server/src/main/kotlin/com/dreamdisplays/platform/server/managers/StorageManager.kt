@@ -51,37 +51,59 @@ import kotlin.time.Instant
  * the schema compact across both `Paper` and `Fabric` server variants.
  */
 class DisplaysTable(prefix: String = "") : Table("${prefix}displays") {
-    /** Unique identifier for the display. */
+    /**
+     * Unique identifier for the display.
+     */
     val id = binary("id", 16)
 
-    /** Unique identifier for the owner of the display. */
+    /**
+     * Unique identifier for the owner of the display.
+     */
     val ownerId = binary("ownerId", 16)
 
-    /** Video code or URL associated with the display. */
+    /**
+     * Video code or URL associated with the display.
+     */
     val videoCode = varchar("videoCode", MediaUrlPolicy.MAX_URL_LENGTH).default("")
 
-    /** Name of the world where the display is located. */
+    /**
+     * Name of the world where the display is located.
+     */
     val world = varchar("world", 255)
 
-    /** Packed long representing the first corner of the display area. */
+    /**
+     * Packed long representing the first corner of the display area.
+     */
     val pos1 = long("pos1")
 
-    /** Packed long representing the opposite corner of the display area. */
+    /**
+     * Packed long representing the opposite corner of the display area.
+     */
     val pos2 = long("pos2")
 
-    /** Packed long representing the width and height of the display. */
+    /**
+     * Packed long representing the width and height of the display.
+     */
     val size = long("size")
 
-    /** Integer representing the facing direction and rotation of the display. */
+    /**
+     * Integer representing the facing direction and rotation of the display.
+     */
     val facing = integer("facing")
 
-    /** Boolean indicating whether the display is synchronized across clients. */
+    /**
+     * Boolean indicating whether the display is synchronized across clients.
+     */
     val isSync = bool("isSync")
 
-    /** Nullable long representing the duration of the video associated with the display. */
+    /**
+     * Nullable long representing the duration of the video associated with the display.
+     */
     val duration = long("duration").nullable()
 
-    /** String representing the language code of the video associated with the display. */
+    /**
+     * String representing the language code of the video associated with the display.
+     */
     val lang = varchar("lang", 255).default("")
 
     /**
@@ -97,19 +119,29 @@ class DisplaysTable(prefix: String = "") : Table("${prefix}displays") {
      */
     val access = integer("access").nullable()
 
-    /** Integer representing the playback mode of the display. */
+    /**
+     * Integer representing the playback mode of the display.
+     */
     val mode = integer("mode").default(PlaybackMode.LOCAL.wire)
 
-    /** Optional, space-free alias usable anywhere a display id is accepted; unique across displays. */
+    /**
+     * Optional, space-free alias usable anywhere a display id is accepted; unique across displays.
+     */
     val name = varchar("name", 32).nullable()
 
-    /** Data addons keep on the display. */
+    /**
+     * Data addons keep on the display.
+     */
     val customData = text("customData").nullable()
 
-    /** Epoch millis of a pending scheduled-playback start, or null when no schedule is set. */
+    /**
+     * Epoch millis of a pending scheduled-playback start, or null when no schedule is set.
+     */
     val scheduledStart = long("scheduledStart").nullable()
 
-    /** Wire ordinal of the [com.dreamdisplays.api.playback.model.PlaybackAction] [scheduledStart] will apply, or null. */
+    /**
+     * Wire ordinal of the [com.dreamdisplays.api.playback.model.PlaybackAction] [scheduledStart] will apply, or null.
+     */
     val scheduledAction = integer("scheduledAction").nullable()
 
     override val primaryKey = PrimaryKey(id)
@@ -168,19 +200,25 @@ class StorageManager(
         }
     }
 
-    /** Persists all in-memory displays and closes the database connection on plugin shutdown. */
+    /**
+     * Persists all in-memory displays and closes the database connection on plugin shutdown.
+     */
     fun disconnect() {
         dataSource.close()
         isolatedSqlite?.close()
     }
 
-    /** Load all displays from the database, returning a list of [DisplayData] objects. */
+    /**
+     * Load all displays from the database, returning a list of [DisplayData] objects.
+     */
     @PaperOnly
     fun loadAllPaperDisplays(): List<PaperDisplayData> = transaction(db) {
         table.selectAll().mapNotNull(::rowToPaper)
     }
 
-    /** Upserts the full row for [data] into the displays table. */
+    /**
+     * Upserts the full row for [data] into the displays table.
+     */
     @PaperOnly
     fun saveDisplay(data: PaperDisplayData) {
         val worldName = data.pos1.world?.name ?: run {
@@ -195,7 +233,9 @@ class StorageManager(
         )
     }
 
-    /** Deletes the display with the given [data] from the displays table. */
+    /**
+     * Deletes the display with the given [data] from the displays table.
+     */
     fun deleteDisplay(data: DisplayData) = delete(data.id)
 
     @PaperOnly
@@ -223,12 +263,16 @@ class StorageManager(
         ).applyCommon(row)
     }
 
-    /** Load all displays from the database, returning a list of [VanillaDisplayData] objects. */
+    /**
+     * Load all displays from the database, returning a list of [VanillaDisplayData] objects.
+     */
     fun loadAllVanillaDisplays(): List<VanillaDisplayData> = transaction(db) {
         table.selectAll().mapNotNull(::rowToVanilla)
     }
 
-    /** Upserts the full row for [data] into the displays table. */
+    /**
+     * Upserts the full row for [data] into the displays table.
+     */
     fun saveDisplay(data: VanillaDisplayData) {
         upsert(
             data, data.worldKey,

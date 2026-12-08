@@ -31,7 +31,9 @@ internal fun DisplayScreen.toDisplay(): DisplayInfo = DisplayInfo(
     customData = customData,
 )
 
-/** Derives the current [DisplayState] from the screen's media / error / playback state. */
+/**
+ * Derives the current [DisplayState] from the screen's media / error / playback state.
+ */
 internal fun DisplayScreen.toRuntimeState(): DisplayState = when {
     mediaError != null -> DisplayState.Failed(mediaError!!)
     videoUrl.isNullOrEmpty() -> DisplayState.Idle
@@ -44,7 +46,9 @@ internal fun DisplayScreen.toRuntimeState(): DisplayState = when {
     )
 }
 
-/** Captures the full persistable snapshot of this screen for the server display registry. */
+/**
+ * Captures the full persistable snapshot of this screen for the server display registry.
+ */
 internal fun DisplayScreen.toFullDisplayData(): DisplayData = DisplayData(
     uuid = uuid,
     x = pos.x,

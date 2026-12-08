@@ -19,7 +19,9 @@ import net.minecraft.server.level.ServerPlayer
 object VanillaServerPacketHandler {
     // Forge registers its channels in :platform:client:forge
 
-    /** Registers the v1 `version` probe receiver for `Fabric` servers. */
+    /**
+     * Registers the v1 `version` probe receiver for `Fabric` servers.
+     */
     @FabricOnly
     fun registerReceivers() {
         //? if >=1.20.5 {
@@ -51,7 +53,9 @@ object VanillaServerPacketHandler {
     }
     //?}
 
-    /** Handles a v1 `version` packet from [player]; shared by every loader's receiver. */
+    /**
+     * Handles a v1 `version` packet from [player]; shared by every loader's receiver.
+     */
     fun onLegacyVersion(player: ServerPlayer) {
         if (V2PlayerTracker.isV2(player.uuid)) return
         VanillaDisplayActions.notifyOutdatedClient(player)

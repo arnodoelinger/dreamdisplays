@@ -9,7 +9,9 @@ import com.dreamdisplays.api.server.ServerDisplayEvent
 import org.slf4j.LoggerFactory
 import java.util.function.Consumer
 
-/** Binds `@OnDisplayCreated`, `@OnDisplayRemoved` and `@OnUrlChanged` on the server. */
+/**
+ * Binds `@OnDisplayCreated`, `@OnDisplayRemoved` and `@OnUrlChanged` on the server.
+ */
 class ServerAddonBinder(private val events: (Consumer<ServerDisplayEvent>) -> AutoCloseable) : AddonBinder {
     private val logger = LoggerFactory.getLogger(ServerAddonBinder::class.java)
 

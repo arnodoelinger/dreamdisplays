@@ -4,7 +4,9 @@ import com.dreamdisplays.api.DisplayBudget
 import com.dreamdisplays.platform.client.config.DreamDisplaysConfig
 import com.dreamdisplays.platform.client.runtime.ClientState
 
-/** [DisplayBudget] backed by the client config. */
+/**
+ * [DisplayBudget] backed by the client config.
+ */
 object ConfiguredBudget : DisplayBudget {
     override var maxActive: Int
         get() = ClientState.current.config.maxActiveDisplays

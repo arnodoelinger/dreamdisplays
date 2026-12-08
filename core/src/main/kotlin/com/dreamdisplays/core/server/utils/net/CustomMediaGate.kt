@@ -44,7 +44,6 @@ object CustomMediaGate {
         return if (recordAndCheck(playerId, System.currentTimeMillis())) null else KEY_TOO_FAST
     }
 
-    /** Records one custom link for [playerId] at [nowMillis]. */
     private fun recordAndCheck(playerId: UUID, nowMillis: Long): Boolean {
         if (recentCustomLinks.size > MAX_TRACKED_PLAYERS) recentCustomLinks.clear()
         val stamps = recentCustomLinks.computeIfAbsent(playerId) { ArrayDeque() }

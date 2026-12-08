@@ -12,15 +12,15 @@ import java.util.concurrent.TimeUnit
 internal object LibvaCompat {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    private const val LIBRARY = "libva.so.2"
-    private const val REQUIRED_SYMBOL = "vaMapBuffer2"
-    private const val MAX_LIBRARY_BYTES = 16L shl 20
     private val LIBRARY_DIRS = [
         "/usr/lib/x86_64-linux-gnu", "/usr/lib/aarch64-linux-gnu", "/lib/x86_64-linux-gnu", "/lib/aarch64-linux-gnu",
         "/usr/lib64", "/usr/lib", "/lib64", "/lib",
     ]
 
-    /** `true` when VAAPI decoding through the bundled `FFmpeg` won't abort on this machine's `libva`. */
+    private const val LIBRARY = "libva.so.2"
+    private const val REQUIRED_SYMBOL = "vaMapBuffer2"
+    private const val MAX_LIBRARY_BYTES = 16L shl 20
+
     val vaapiUsable: Boolean by lazy {
         if (!OsInfo.isLinux) return@lazy false
         val library = locate() ?: run {

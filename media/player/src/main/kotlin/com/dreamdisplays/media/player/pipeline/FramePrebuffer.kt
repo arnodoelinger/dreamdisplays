@@ -11,8 +11,9 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Optional jitter buffer that decouples decoding from playout, eliminating the cold-start / network-stall freeze by
- * prefilling frames before playout begins.
+ * Optional jitter buffer that decouples decoding from playout, eliminating
+ * the cold-start / network-stall freeze by prefilling frames before playout
+ * begins.
  */
 internal class FramePrebuffer(
     private val surface: FrameSurface,
@@ -63,31 +64,39 @@ internal class FramePrebuffer(
     private var consumer: Thread? = null
     private val pending = AtomicReference<Timed?>(null)
 
-    /**
-     * Invoked on the consumer thread for each frame right after it passes pacing and before it is presented, with the raw
-     * decoded buffer (e.g. to feed a popout).
-     */
     @Volatile
     var onPresent: ((ByteBuffer) -> Unit)? = null
 
-    /** Starts the consumer thread. Call once, before the first [submit]. */
+    private val displayLeadNs = frameNs.coerceIn(MIN_DISPLAY_LEAD_NS, MAX_DISPLAY_LEAD_NS)
+    private var pacingAbortedByPark = false
+
+    private val pacingAbort: () -> Boolean = {
+        flushRequested || !alive() || parked().also { if (it) pacingAbortedByPark = true }
+    }
+
+    private val pacingDropWhenBehind: () -> Boolean = { !tolerateLateness || queue.isNotEmpty() }
+
+    private var statPresented = 0L
+    private var statPresentedLate = 0L
+    private var statDroppedLate = 0L
+    private var statWorstLateNs = 0L
+    private var statWindowStartNs = System.nanoTime()
+
+    /**
+     * Starts the consumer thread.
+     *
+     * Call once, before the first [submit].
+     */
     fun start() {
         FrameMemoryBudget.acquire()
         consumer = daemon(::consumeCounted, "MediaPlayer-prebuffer-$debugLabel").also { it.start() }
     }
 
-    private fun consumeCounted() {
-        try {
-            consume()
-        } finally {
-            FrameMemoryBudget.release()
-        }
-    }
-
     /**
-     * Producer hand-off: enqueues [frame] (tagged with [pts]) for paced playout, blocking while the queue
-     * is full so the reader can't outrun playout. Returns a fresh spare buffer of at least [nextSize] bytes
-     * for the reader to fill next. On teardown the frame is recycled and a spare returned without blocking.
+     * Submits a decoded [frame] with presentation timestamp [pts] to the prebuffer.
+     *
+     * @return a buffer for the next decoded frame, which may be the same as [frame]
+     * if the prebuffer is not full.
      */
     fun submit(frame: ByteBuffer, pts: Long, nextSize: Int): ByteBuffer {
         var blockedSinceNs = 0L
@@ -111,18 +120,9 @@ internal class FramePrebuffer(
         return surface.takeOrAllocate(nextSize)
     }
 
-    private fun logSlowSubmit(blockedSinceNs: Long) {
-        if (blockedSinceNs == 0L) return
-        val blockedMs = (System.nanoTime() - blockedSinceNs) / 1_000_000
-        if (blockedMs >= 1_000) {
-            logger.warn(
-                "$debugLabel Producer blocked $blockedMs ms in submit " +
-                        "(queue=${queue.size}/$capacityFrames, primed=$primed, flush=$flushRequested)."
-            )
-        }
-    }
-
-    /** Marks the producer finished (normal EOS); the consumer drains the remaining tail, then exits. */
+    /**
+     * Marks the producer finished (normal EOS); the consumer drains the remaining tail, then exits.
+     */
     fun finish() {
         inputClosed = true
         primed = true
@@ -156,7 +156,9 @@ internal class FramePrebuffer(
         flushRequested = false
     }
 
-    /** Hard teardown: stops the consumer immediately, recycles queued frames, and joins the thread. */
+    /**
+     * Hard teardown: stops the consumer immediately, recycles queued frames, and joins the thread.
+     */
     fun abort() {
         aborted = true
         consumer?.interrupt()
@@ -164,20 +166,32 @@ internal class FramePrebuffer(
         drainAndRecycle()
     }
 
-    /** Drops queued raw frames while keeping the prebuffer alive for a later un-park. */
+    /**
+     * Drops queued raw frames while keeping the prebuffer alive for a later un-park.
+     */
     fun trimForPark() {
         drainAndRecycle()
         primed = firstFramePresented.get()
     }
 
-    private val displayLeadNs = frameNs.coerceIn(MIN_DISPLAY_LEAD_NS, MAX_DISPLAY_LEAD_NS)
-    private var pacingAbortedByPark = false
-
-    private val pacingAbort: () -> Boolean = {
-        flushRequested || !alive() || parked().also { if (it) pacingAbortedByPark = true }
+    private fun logSlowSubmit(blockedSinceNs: Long) {
+        if (blockedSinceNs == 0L) return
+        val blockedMs = (System.nanoTime() - blockedSinceNs) / 1_000_000
+        if (blockedMs >= 1_000) {
+            logger.warn(
+                "$debugLabel Producer blocked $blockedMs ms in submit " +
+                        "(queue=${queue.size}/$capacityFrames, primed=$primed, flush=$flushRequested)."
+            )
+        }
     }
 
-    private val pacingDropWhenBehind: () -> Boolean = { !tolerateLateness || queue.isNotEmpty() }
+    private fun consumeCounted() {
+        try {
+            consume()
+        } finally {
+            FrameMemoryBudget.release()
+        }
+    }
 
     private fun alive(): Boolean = !aborted && !terminated.get() && !stopFlag.get()
 
@@ -260,7 +274,7 @@ internal class FramePrebuffer(
                     surface.recycleFrameBuffer(tf.buf)
                     continue
                 }
-                // Playout begins with this frame, so start the clock (and open the audio gate) *before* pacing
+                // Playout begins with this frame, so start the clock (and open the audio gate) (!) before pacing
                 // it, not after presenting it: the cushion just filled is meant to be playout lead, and a clock
                 // armed at decode time instead burns all of it as lateness before anything is ever shown — the
                 // whole queue then arrives past the drop threshold and the pipe plays on with no cushion at all.
@@ -304,12 +318,6 @@ internal class FramePrebuffer(
         }
         drainAndRecycle()
     }
-
-    private var statPresented = 0L
-    private var statPresentedLate = 0L
-    private var statDroppedLate = 0L
-    private var statWorstLateNs = 0L
-    private var statWindowStartNs = System.nanoTime()
 
     private fun recordFrame(lateNs: Long, presentedIt: Boolean) {
         if (presentedIt) {
@@ -365,15 +373,9 @@ internal class FramePrebuffer(
         private const val BEHIND_WARN_NANOS = 80_000_000L
         private const val PREBUFFER_MS = 400L
         private const val PRIME_DEADLINE_NANOS = 800_000_000L
-
         private const val OUTSIDE_QUEUE_FRAMES = 2 + FrameSurface.MAX_DISPLAY_QUEUE
         private const val MIN_BUDGET_CAPACITY = 6
 
-        /**
-         * Builds a started prebuffer sized for [frameNs] (one frame's duration).
-         * Capacity is the prefill plus headroom so the producer keeps a little slack above the prefill mark.
-         * With [frameBytes] known, the queue is also held to this playback's share of [FrameMemoryBudget].
-         */
         fun create(
             surface: FrameSurface, frameNs: Long,
             getAudioClock: () -> Long, onFirstFrame: () -> Unit,

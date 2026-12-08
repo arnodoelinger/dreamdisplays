@@ -31,14 +31,18 @@ data class ShapeBox(
     val maxY: Double,
     val maxZ: Double,
 ) {
-    /** Shifts this box by a block offset so it shares a coordinate space with the rest of the selection. */
+    /**
+     * Shifts this box by a block offset so it shares a coordinate space with the rest of the selection.
+     */
     fun translated(dx: Int, dy: Int, dz: Int): ShapeBox = ShapeBox(
         minX + dx, minY + dy, minZ + dz,
         maxX + dx, maxY + dy, maxZ + dz,
     )
 }
 
-/** A block inside the display volume and the boxes that make up its outline. */
+/**
+ * A block inside the display volume and the boxes that make up its outline.
+ */
 data class ShapedBlock(
     val x: Int,
     val y: Int,
@@ -76,10 +80,14 @@ data class ConformQuad(
     val ny: Float,
     val nz: Float,
 ) {
-    /** The four corners in winding order. */
+    /**
+     * The four corners in winding order.
+     */
     val vertices: List<ConformVertex> get() = [v0, v1, v2, v3]
 
-    /** Returns a copy with `u` and `v` replaced on every corner. */
+    /**
+     * Returns a copy with `u` and `v` replaced on every corner.
+     */
     fun mapUv(transform: (u: Float, v: Float) -> Pair<Float, Float>): ConformQuad {
         fun ConformVertex.mapped(): ConformVertex {
             val (nu, nv) = transform(u, v)

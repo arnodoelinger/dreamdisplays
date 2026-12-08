@@ -22,7 +22,9 @@ internal class ScreenPlacement {
     private val basis = Matrix3f()
     private val rotation = Quaternionf()
 
-    /** Places [screen] for a camera at [camera], moved by [transform] when it has one. */
+    /**
+     * Places [screen] for a camera at [camera], moved by [transform] when it has one.
+     */
     fun set(screen: DisplayScreen, transform: DisplayTransform?, camera: Vec3) {
         if (transform == null) {
             val pos = screen.pos

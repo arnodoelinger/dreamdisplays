@@ -34,7 +34,9 @@ import kotlin.coroutines.cancellation.CancellationException
  * request sequence number. Holds no rendering state, so the panel widget stays a pure view.
  */
 class SuggestionsController {
-    /** Current result cards, mutated only on the client thread. */
+    /**
+     * Current result cards, mutated only on the client thread.
+     */
     val cards = ArrayList<MediaSearchResult>()
 
     /**
@@ -66,10 +68,14 @@ class SuggestionsController {
 
     private var loadStatusKey: String? = null
 
-    /** Wall-clock start of the in-flight load, for the elapsed-seconds suffix on the loading message. */
+    /**
+     * Wall-clock start of the in-flight load, for the elapsed-seconds suffix on the loading message.
+     */
     var loadStartedAtMs: Long = 0L; private set
 
-    /** Currently selected sort/filter; see [setSort]. */
+    /**
+     * Currently selected sort/filter; see [setSort].
+     */
     var sortOption: SortOption = SortOption.RELEVANCE; private set
 
     private val requestSeq = atomic(0)
@@ -79,13 +85,19 @@ class SuggestionsController {
     private var continuationToken: String? = null
     private var loadingMore = false
 
-    /** Reload hook the panel uses to reset scroll when new results land. */
+    /**
+     * Reload hook the panel uses to reset scroll when new results land.
+     */
     var onResults: () -> Unit = {}
 
-    /** True while the status line is the animated loading message. */
+    /**
+     * True while the status line is the animated loading message.
+     */
     val isLoading: Boolean get() = loadStatusKey == KEY_LOADING
 
-    /** True while a background "load more" request is in flight (distinct from the initial [isLoading]). */
+    /**
+     * True while a background "load more" request is in flight (distinct from the initial [isLoading]).
+     */
     val isLoadingMore: Boolean get() = loadingMore
 
     private sealed class MoreMode {
@@ -93,7 +105,9 @@ class SuggestionsController {
         data class Related(val videoId: String) : MoreMode()
     }
 
-    /** Shows videos related to [videoId]; clears the panel when null/empty; no-op if already shown. */
+    /**
+     * Shows videos related to [videoId]; clears the panel when null/empty; no-op if already shown.
+     */
     fun setRelatedTo(videoId: String?) {
         if (videoId.isNullOrEmpty()) {
             currentVideoId = null
@@ -109,7 +123,8 @@ class SuggestionsController {
     }
 
     /**
-     * Changes the active sort / filter. [SortOption.UNWATCHED]/[SortOption.WATCHED] take effect purely through [visibleCards];
+     * Changes the active sort / filter. [SortOption.UNWATCHED]/[SortOption.WATCHED] take effect purely through
+     * [visibleCards];
      * others may re-fetch.
      */
     fun setSort(option: SortOption) {
@@ -379,11 +394,12 @@ class SuggestionsController {
 
     /**
      * Spreads every non-empty list in [lists] through the combined output so a mixed-platform search
-     * reads as one shuffled list rather than "all YouTube, then all Bilibili, then all Twitch...". Each
-     * list is entitled to a share of the output proportional to its [weight] rather than its own size —
-     * e.g. weight 0.8 keeps claiming a slot roughly 4x as often as weight 0.1, regardless of how many
-     * items either list actually has. A list that runs out early just stops competing; it does not
-     * inflate the others' share.
+     * reads as one shuffled list rather than "all YouTube, then all Bilibili, then all Twitch...".
+     *
+     * Each list gets a share of the output proportional to its weight, not its size: weight 0.8 claims
+     * a slot roughly 4x as often as weight 0.1, however many items either list has.
+     *
+     * A list that runs out early just stops competing; it does not inflate the others' share.
      */
     private fun weightedInterleave(lists: List<Pair<List<MediaSearchResult>, Double>>): List<MediaSearchResult> {
         val sources = lists.filter { it.first.isNotEmpty() }
@@ -616,7 +632,9 @@ class SuggestionsController {
     )
 
     companion object {
-        /** Results fetched per page; the panel loads another page as the user scrolls near the end. */
+        /**
+         * Results fetched per page; the panel loads another page as the user scrolls near the end.
+         */
         const val PAGE_SIZE = 15
 
         private val KEY_LOADING = ClientMessage.SUGGESTIONS_LOADING.key

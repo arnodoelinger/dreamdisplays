@@ -18,7 +18,9 @@ import com.dreamdisplays.platform.client.network.packet.DefaultPackets
  * Constructors here must not read [DreamServices].
  */
 internal object BuiltInServices {
-    /** Binds every default into [registry]; an addon may rebind a key afterwards. */
+    /**
+     * Binds every default into [registry]; an addon may rebind a key afterwards.
+     */
     fun install(registry: ServiceRegistry) {
         registry.register(ServiceKeys.CLIENT_STATE, DefaultClientState())
         registry.register(ServiceKeys.PACKETS, DefaultPackets())

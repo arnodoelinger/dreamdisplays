@@ -33,12 +33,16 @@ fun mapLocaleToLang(locale: String): String {
     }
 }
 
-/** Language section of the config. */
+/**
+ * Language section of the config.
+ */
 data class LanguageSection(
     val default_language: String = "en",
 )
 
-/** Settings section of the config. */
+/**
+ * Settings section of the config.
+ */
 data class SettingsSection(
     val reports: ReportsConfig = ReportsConfig(),
     val updates: UpdatesConfig = UpdatesConfig(),
@@ -88,20 +92,26 @@ data class SettingsSection(
         get() = runCatching { FullscreenMode.valueOf(fullscreen.default_mode.uppercase()) }
             .getOrDefault(FullscreenMode.STANDARD)
 
-    /** Reports section. */
+    /**
+     * Reports section.
+     */
     data class ReportsConfig(
         val webhook_url: String = "",
         val cooldown: Int = 15,
     )
 
-    /** Updates section. */
+    /**
+     * Updates section.
+     */
     data class UpdatesConfig(
         val enabled: Boolean = true,
         val repo_name: String = "dreamdisplays",
         val repo_owner: String = "arnodoelinger",
     )
 
-    /** Display section. */
+    /**
+     * Display section.
+     */
     data class DisplayConfig(
         val selection_material: String = "minecraft:diamond_axe",
         val base_material: String = "minecraft:black_concrete",
@@ -117,14 +127,18 @@ data class SettingsSection(
         val max_displays_per_player: Int = 100,
     )
 
-    /** Custom-media section. */
+    /**
+     * Custom-media section.
+     */
     data class CustomMediaConfig(
         val enabled: Boolean = true,
         val allowed_hosts: List<String> = [],
         val blocked_hosts: List<String> = [],
     )
 
-    /** Fullscreen broadcast section. */
+    /**
+     * Fullscreen broadcast section.
+     */
     data class FullscreenConfig(
         val default_mode: String = "STANDARD",
         val allow_forced: Boolean = true,
@@ -132,7 +146,9 @@ data class SettingsSection(
     )
 }
 
-/** Storage section of the config. */
+/**
+ * Storage section of the config.
+ */
 data class StorageSection(
     val storage: StorageConfig = StorageConfig(),
 ) {
@@ -157,7 +173,9 @@ data class StorageSection(
     )
 }
 
-/** Permissions section of the config. */
+/**
+ * Permissions section of the config.
+ */
 data class PermissionsSection(
     val permissions: PermissionsConfig = PermissionsConfig(),
 ) {
@@ -222,13 +240,17 @@ data class PermissionsSection(
     )
 }
 
-/** Proxy section. */
+/**
+ * Proxy section.
+ */
 data class ProxySection(
     val enabled: Boolean = false,
     val clock_sync_interval: Int = 5,
 )
 
-/** Parsed result of a `config.toml`. */
+/**
+ * Parsed result of a `config.toml`.
+ */
 data class ParsedServerConfig(
     val language: LanguageSection,
     val settings: SettingsSection,
@@ -397,7 +419,9 @@ class LanguageStore(
         messages.putAll(languages["en"] ?: emptyMap())
     }
 
-    /** Resolves [key] in [locale], then in [defaultLocale], then in the English fallback. */
+    /**
+     * Resolves [key] in [locale], then in [defaultLocale], then in the English fallback.
+     */
     fun getMessage(locale: String, defaultLocale: String, key: String): Any? {
         val langCode = mapLocaleToLang(locale)
         val defaultLangCode = mapLocaleToLang(defaultLocale)

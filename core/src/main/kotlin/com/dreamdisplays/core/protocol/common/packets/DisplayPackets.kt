@@ -12,7 +12,9 @@ import kotlinx.serialization.protobuf.ProtoNumber
 import kotlinx.serialization.protobuf.ProtoType
 import java.util.*
 
-/** Full description of a single display. */
+/**
+ * Full description of a single display.
+ */
 @Serializable
 data class DisplayInfo(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
@@ -42,13 +44,19 @@ data class DisplayInfo(
     @ProtoNumber(25) val customData: Map<String, ByteArray> = emptyMap(),
 ) : DreamPacket
 
-/** Removes a display (server broadcast) or requests its deletion (client action). */
+/**
+ * Removes a display (server broadcast) or requests its deletion
+ * (client action).
+ */
 @Serializable
 data class DisplayDelete(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
 ) : DreamPacket
 
-/** Authoritative playback timeline for a display, pushed by server; [currentTimeMs] is position anchor. */
+/**
+ * Authoritative playback timeline for a display, pushed by server;
+ * [currentTimeMs] is position anchor.
+ */
 @Serializable
 data class DisplaySync(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
@@ -61,13 +69,17 @@ data class DisplaySync(
     @ProtoNumber(8) val mode: Int = 0,
 ) : DreamPacket
 
-/** Client asks the server for the authoritative playback state of a display. */
+/**
+ * Client asks the server for the authoritative playback state of a display.
+ */
 @Serializable
 data class RequestSync(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
 ) : DreamPacket
 
-/** Client applies a new media URL / audio language to a display. */
+/**
+ * Client applies a new media URL / audio language to a display.
+ */
 @Serializable
 data class SetVideo(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
@@ -76,8 +88,9 @@ data class SetVideo(
 ) : DreamPacket
 
 /**
- * Client changes who may use a display it owns. [locked] is what pre-1.10 clients send and all this
- * packet could once express; [access] carries the full level and wins whenever it is present.
+ * Client changes who may use a display it owns. [locked] is what pre-1.10
+ * clients send and all this packet could once express; [access] carries
+ * the full level and wins whenever it is present.
  */
 @Serializable
 data class SetLocked(
@@ -87,25 +100,33 @@ data class SetLocked(
 ) : DreamPacket
 
 /**
- * The access level [SetLocked] asks for: its own [SetLocked.access] when the sending client knows
- * about levels, otherwise the level its [SetLocked.locked] boolean maps onto.
+ * The access level [SetLocked] asks for: its own [SetLocked.access] when
+ * the sending client knows about levels, otherwise the level its
+ * [SetLocked.locked] boolean maps onto.
  */
 fun SetLocked.accessLevel(): DisplayAccess =
     if (access >= 0) DisplayAccess.fromWire(access) else DisplayAccess.fromLegacyLocked(locked)
 
-/** Client reports a display to the server's configured webhook. */
+/**
+ * Client reports a display to the server's configured webhook.
+ */
 @Serializable
 data class ReportDisplay(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
 ) : DreamPacket
 
-/** Display rendering toggle: bidirectional preference / admin control. */
+/**
+ * Display rendering toggle: bidirectional preference / admin control.
+ */
 @Serializable
 data class SetDisplaysEnabled(
     @ProtoNumber(1) val enabled: Boolean = true,
 ) : DreamPacket
 
-/** Server asks admin's client to render / hide fullscreen-broadcast radius preview. */
+/**
+ * Server asks admin's client to render / hide fullscreen-broadcast
+ * radius preview.
+ */
 @Serializable
 data class RadiusPreview(
     @ProtoNumber(1) val x: Double = 0.0,

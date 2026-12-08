@@ -3,7 +3,9 @@ package com.dreamdisplays.platform.client.platform
 import com.dreamdisplays.api.platform.capability.PlatformLogger
 import org.slf4j.LoggerFactory
 
-/** [PlatformLogger] over `SLF4J`; [child] loggers nest names as `parent/child`. */
+/**
+ * [PlatformLogger] over `SLF4J`; [child] loggers nest names as `parent/child`.
+ */
 class Slf4jLogger(private val name: String) : PlatformLogger {
     private val delegate = LoggerFactory.getLogger(name)
 

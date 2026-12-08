@@ -23,7 +23,9 @@ object PlatformBadge {
     private val BILIBILI = Badge(ClientMessage.UI_BILIBILI.key, UiTheme.ACCENT_BILIBILI_TAG, DARK_TEXT)
     private val CUSTOM = Badge(ClientMessage.UI_CUSTOM.key, UiTheme.ACCENT_CUSTOM_TAG, UiTheme.TEXT_PRIMARY)
 
-    /** The badge for [platform], or null when it needs none (a plain YouTube / long-tail result). */
+    /**
+     * The badge for [platform], or null when it needs none (a plain YouTube / long-tail result).
+     */
     fun forPlatform(platform: MediaPlatform): Badge? = when (platform) {
         MediaPlatform.TWITCH -> TWITCH
         MediaPlatform.VIMEO -> VIMEO
@@ -33,7 +35,9 @@ object PlatformBadge {
         MediaPlatform.YOUTUBE, MediaPlatform.OTHER -> null
     }
 
-    /** The badge for a search-result card, honoring the legacy `isTwitch` / `isCustom` flags too. */
+    /**
+     * The badge for a search-result card, honoring the legacy `isTwitch` / `isCustom` flags too.
+     */
     fun forResult(info: MediaSearchResult): Badge? = when {
         info.isCustom -> CUSTOM
         info.isTwitch -> TWITCH

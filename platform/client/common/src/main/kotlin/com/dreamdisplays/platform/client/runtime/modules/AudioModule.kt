@@ -15,7 +15,9 @@ object AudioModule : DreamDisplaysModule {
 
     override val id: String = "dreamdisplays:client_audio"
 
-    /** Applies a changed loudness normalization setting to every display at once. */
+    /**
+     * Applies a changed loudness normalization setting to every display at once.
+     */
     fun setLoudnessNormalization(enabled: Boolean) {
         engine?.setLoudnessNormalization(enabled)
     }

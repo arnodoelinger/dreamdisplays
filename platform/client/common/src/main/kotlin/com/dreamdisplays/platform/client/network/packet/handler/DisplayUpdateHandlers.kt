@@ -6,7 +6,9 @@ import com.dreamdisplays.core.protocol.common.packets.WatchPartyState
 import com.dreamdisplays.platform.client.display.registry.LiveDisplays
 import com.dreamdisplays.platform.client.network.packet.PacketHandler
 
-/** Built-in handlers that update a loaded display in place. */
+/**
+ * Built-in handlers that update a loaded display in place.
+ */
 object DisplayUpdateHandlers {
     val Sync = PacketHandler<DisplaySync> { packet ->
         val displays = LiveDisplays.current

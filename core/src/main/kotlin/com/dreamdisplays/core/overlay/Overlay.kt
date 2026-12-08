@@ -2,7 +2,9 @@ package com.dreamdisplays.core.overlay
 
 import com.dreamdisplays.api.display.model.property.DisplayId
 
-/** Represents an overlay that can be rendered on top of a display. */
+/**
+ * Represents an overlay that can be rendered on top of a display.
+ */
 interface Overlay {
     val displayId: DisplayId
     val isVisible: Boolean

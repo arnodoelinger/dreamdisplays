@@ -11,7 +11,9 @@ import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Instant
 
-/** Shared display data. */
+/**
+ * Shared display data.
+ */
 interface DisplayData {
     val id: UUID
     val ownerId: UUID
@@ -30,7 +32,6 @@ interface DisplayData {
     var mode: PlaybackMode
     var access: DisplayAccess
 
-    /** Boolean view of [access]: `true` unless everyone may use the display. */
     var isLocked: Boolean
         get() = access != DisplayAccess.EVERYONE
         set(value) {
@@ -40,20 +41,15 @@ interface DisplayData {
     var duration: Long?
     var scheduledStart: Instant?
     var scheduledAction: PlaybackAction?
-
-    /** Boolean view of [mode]: `true` only when the mode is [PlaybackMode.SYNCED]. */
     val isSync: Boolean get() = mode == PlaybackMode.SYNCED
-
-    /** Max video height clients must not exceed (0 = uncapped, 360 for [PlaybackMode.BROADCAST]). */
     val qualityCap: Int; get() = if (mode == PlaybackMode.BROADCAST) PlaybackPermissions.BROADCAST_QUALITY_CAP else 0
 }
 
-/**
- * Short, human-facing label for a display: its [DisplayData.name] when set (via `/display name`),
- * otherwise the first 8 hex characters of its [DisplayData.id].
- */
 val DisplayData.shortLabel: String get() = name ?: id.toString().take(8)
 
+/**
+ * Display data.
+ */
 abstract class BaseDisplayData(override val virtual: Boolean = false) : DisplayData {
     override var url: String = ""
     override val customData: MutableMap<String, ByteArray> = ConcurrentHashMap()

@@ -6,29 +6,43 @@ package com.dreamdisplays.api.media.model
  * @since 1.8.x
  */
 sealed interface VideoQuality {
-    /** Quality is chosen automatically from the available streams. */
+    /**
+     * Quality is chosen automatically from the available streams.
+     */
     data object Auto : VideoQuality
 
-    /** A specific target height in pixels (e.g. 720, 1080). [height] is always positive. */
+    /**
+     * A specific target height in pixels (e.g. 720, 1080). [height] is always positive.
+     */
     data class Fixed(val height: Int) : VideoQuality
 
-    /** Target height in pixels, or `null` for [Auto]. */
+    /**
+     * Target height in pixels, or `null` for [Auto].
+     */
     val targetHeight: Int? get() = (this as? Fixed)?.height
 
-    /** Serializes to the persisted / label form. */
+    /**
+     * Serializes to the persisted / label form.
+     */
     fun serialize(): String = when (this) {
         Auto -> AUTO_LABEL
         is Fixed -> height.toString()
     }
 
     companion object {
-        /** Label used for [Auto] in config, persistence, and the public API. */
+        /**
+         * Label used for [Auto] in config, persistence, and the public API.
+         */
         const val AUTO_LABEL = "auto"
 
-        /** Client default when nothing is persisted. */
+        /**
+         * Client default when nothing is persisted.
+         */
         val DEFAULT: VideoQuality = Fixed(1080)
 
-        /** Parses a label into [VideoQuality]. */
+        /**
+         * Parses a label into [VideoQuality].
+         */
         fun parse(raw: String?): VideoQuality {
             if (raw == null) return Auto
             val trimmed = raw.trim()

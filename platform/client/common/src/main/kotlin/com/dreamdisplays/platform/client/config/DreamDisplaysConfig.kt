@@ -9,7 +9,9 @@ import com.dreamdisplays.media.source.youtube.cookie.CookieSource
 import java.io.File
 import kotlin.math.roundToInt
 
-/** Client configuration. */
+/**
+ * Client configuration.
+ */
 class DreamDisplaysConfig(private val baseDir: File) {
     private val file = File(baseDir, "config.yml")
 
@@ -34,10 +36,14 @@ class DreamDisplaysConfig(private val baseDir: File) {
         load()
     }
 
-    /** Re-reads values from disk, replacing any in-memory state. */
+    /**
+     * Re-reads values from disk, replacing any in-memory state.
+     */
     fun reload() = load()
 
-    /** Persists the current configuration values to disk. */
+    /**
+     * Persists the current configuration values to disk.
+     */
     fun save() {
         baseDir.mkdirs()
         file.writeText(buildString {

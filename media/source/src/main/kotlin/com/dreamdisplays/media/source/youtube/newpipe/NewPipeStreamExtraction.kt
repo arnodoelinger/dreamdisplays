@@ -14,7 +14,10 @@ import org.schabi.newpipe.extractor.stream.SubtitlesStream
 import org.schabi.newpipe.extractor.stream.VideoStream
 import org.slf4j.LoggerFactory
 
-/** Fully resolved video, shared between [com.dreamdisplays.media.source.youtube.NewPipeResolver]'s resolve and fetch entry points. */
+/**
+ * Fully resolved video, shared between [com.dreamdisplays.media.source.youtube.NewPipeResolver]'s resolve and fetch
+ * entry points.
+ */
 class NewPipeResolved(
     val streams: List<YtStream>,
     val title: String?,
@@ -36,7 +39,9 @@ class NewPipeResolved(
 object NewPipeStreamExtraction {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    /** Drives [StreamExtractor] directly: single fetchPage() + reads from live stream. */
+    /**
+     * Drives [StreamExtractor] directly: single fetchPage() + reads from live stream.
+     */
     fun extract(url: String): NewPipeResolved? {
         return runCatching {
             val service = NewPipe.getServiceByUrl(url)

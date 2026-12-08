@@ -17,7 +17,9 @@ object ProtocolRouter {
     @Volatile
     var v2Negotiated: Boolean = false; private set
 
-    /** Sends [packet] over v2; dropped until the server has negotiated v2. */
+    /**
+     * Sends [packet] over v2; dropped until the server has negotiated v2.
+     */
     fun send(packet: DreamPacket) {
         if (v2Negotiated) sendV2(packet)
         else logger.debug("Dropping {}: protocol v2 not negotiated.", packet::class.simpleName)
@@ -46,7 +48,9 @@ object ProtocolRouter {
         Packets.current.handle(packet)
     }
 
-    /** Resets negotiation state on disconnect. */
+    /**
+     * Resets negotiation state on disconnect.
+     */
     fun reset() {
         v2Negotiated = false
         LegacyServers.reset()

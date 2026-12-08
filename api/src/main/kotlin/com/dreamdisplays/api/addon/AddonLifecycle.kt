@@ -1,22 +1,27 @@
 package com.dreamdisplays.api.addon
 
 /**
- * Optional lifecycle hooks for an addon. An addon works without it when it only needs annotated
- * handlers.
+ * Optional lifecycle hooks for an addon. An addon works without it when it only
+ * needs annotated handlers.
  *
  * @since 1.10.x
  */
 interface AddonLifecycle {
-    /** Called when the addon is enabled. Everything started through [context] ends on [onDisable]. */
+    /**
+     * Called when the addon is enabled. Everything started through [context]
+     * ends on [onDisable].
+     */
     fun onEnable(context: AddonContext) {}
 
-    /** Called when the addon is disabled, before its subscriptions are closed. */
+    /**
+     * Called when the addon is disabled, before its subscriptions are closed.
+     */
     fun onDisable() {}
 }
 
 /**
- * Optional lifecycle hooks for an addon. An addon works without it when it only needs annotated
- * handlers.
+ * Optional lifecycle hooks for an addon. An addon works without it when it only
+ * needs annotated handlers.
  *
  * *Deprecated. Use [AddonLifecycle].*
  *
@@ -34,10 +39,14 @@ interface DreamDisplaysAddon : AddonLifecycle
  * @since 1.10.x
  */
 interface AddonContext {
-    /** The addon ID. */
+    /**
+     * The addon ID.
+     */
     val id: String
 
-    /** Where this addon runs now: [AddonSide.CLIENT] or [AddonSide.SERVER]. */
+    /**
+     * Where this addon runs now: [AddonSide.CLIENT] or [AddonSide.SERVER].
+     */
     val side: AddonSide
 
     /**

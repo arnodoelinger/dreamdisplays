@@ -49,7 +49,10 @@ import java.util.concurrent.TimeUnit
 private const val PROXY_CHANNEL = "dreamdisplays:proxy"
 private const val PRUNE_INTERVAL_MS = 5L * 60L * 1000L
 
-/** `Velocity` proxy coordinator plugin entry point; manages plugin messages and network state. */
+/**
+ * `Velocity` proxy coordinator plugin entry point; manages plugin messages
+ * and network state.
+ */
 @VelocityOnly
 @Plugin(
     id = "dreamdisplays-proxy",
@@ -220,7 +223,9 @@ class DreamDisplaysVelocity @Inject constructor(
         }
     }
 
-    /** Notifies the old backend when a player switches servers. */
+    /**
+     * Notifies the old backend when a player switches servers.
+     */
     @Subscribe
     fun onServerPreConnect(event: ServerPreConnectEvent) {
         val fromServer = event.player.currentServer.orElse(null)?.serverInfo?.name ?: return
@@ -233,7 +238,9 @@ class DreamDisplaysVelocity @Inject constructor(
         }
     }
 
-    /** Notifies the last backend when a player leaves the proxy entirely. */
+    /**
+     * Notifies the last backend when a player leaves the proxy entirely.
+     */
     @Subscribe
     fun onDisconnect(event: DisconnectEvent) {
         val lastServer = event.player.currentServer.orElse(null)?.serverInfo?.name ?: return

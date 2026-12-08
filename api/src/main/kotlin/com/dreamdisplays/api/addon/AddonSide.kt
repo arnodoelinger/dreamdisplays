@@ -6,12 +6,18 @@ package com.dreamdisplays.api.addon
  * @since 1.10.x
  */
 enum class AddonSide {
-    /** In the game client (`Fabric` / `NeoForge`). */
+    /**
+     * In the game client (`Fabric` / `NeoForge`).
+     */
     CLIENT,
 
-    /** On the server (`Paper` plugin). */
+    /**
+     * On the server (`Paper` plugin).
+     */
     SERVER,
 
-    /** On both; it is enabled wherever `Dream Displays` runs. */
+    /**
+     * On both; it is enabled wherever `Dream Displays` runs.
+     */
     BOTH,
 }

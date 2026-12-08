@@ -2,7 +2,9 @@ package com.dreamdisplays.platform.client.compat.minecraft.input
 
 import net.minecraft.client.Minecraft
 
-/** The cursor position in the coordinate spaces the client code needs. */
+/**
+ * The cursor position in the coordinate spaces the client code needs.
+ */
 object MousePosition {
     fun guiX(mc: Minecraft): Int =
         //? if >=1.21.11 {

@@ -5,7 +5,9 @@ import com.dreamdisplays.core.overlay.Overlay
 import com.dreamdisplays.platform.client.display.registry.LiveDisplays
 import com.dreamdisplays.platform.client.ui.PipOverlay
 
-/** [PipOverlays] that opens overlays for displays loaded in [LiveDisplays]. */
+/**
+ * [PipOverlays] that opens overlays for displays loaded in [LiveDisplays].
+ */
 class DefaultPipOverlays : AbstractPipOverlays() {
     override fun openPip(displayId: DisplayId): Overlay? {
         getOverlay(displayId)?.let { return it }

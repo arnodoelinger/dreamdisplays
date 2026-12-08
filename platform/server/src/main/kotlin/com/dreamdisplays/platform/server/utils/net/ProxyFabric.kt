@@ -14,7 +14,9 @@ import org.slf4j.LoggerFactory
 object FabricProxyNetworking {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    /** Registers the single proxy envelope receiver. */
+    /**
+     * Registers the single proxy envelope receiver.
+     */
     fun registerReceivers() {
         //? if >=1.20.5 {
         ServerPlayNetworking.registerGlobalReceiver(ProxyPayload.TYPE) { payload, context ->

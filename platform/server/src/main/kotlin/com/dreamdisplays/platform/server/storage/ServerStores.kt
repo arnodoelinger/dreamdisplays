@@ -5,7 +5,9 @@ import com.dreamdisplays.core.server.storage.PipPinStore
 import com.dreamdisplays.core.server.storage.ServerDisplayStore
 import com.dreamdisplays.util.json.JsonFileStore
 
-/** Server JSON stores, bound to their files under the server's data directory. */
+/**
+ * Server JSON stores, bound to their files under the server's data directory.
+ */
 object ServerStores {
     private val files = JsonFileStore()
     val displays = ServerDisplayStore(

@@ -34,19 +34,25 @@ class ScreenPopout(
     var mode: DisplayMode = DisplayMode.InWorld
         private set
 
-    /** Re-attaches the current mode's frame sinks to [player] after a player swap. */
+    /**
+     * Re-attaches the current mode's frame sinks to [player] after a player swap.
+     */
     fun attachTo(player: MediaPlayer, contentAspect: () -> Double) {
         currentPlayer = player
         this.contentAspect = contentAspect
         rewireSink()
     }
 
-    /** Draws the latest frame into the popout window, if one is open. */
+    /**
+     * Draws the latest frame into the popout window, if one is open.
+     */
     fun renderFrame() {
         popoutWindow?.renderFrame()
     }
 
-    /** Opens (or re-sizes) the OS window; replaces PiP, and stays behind an open fullscreen. */
+    /**
+     * Opens (or re-sizes) the OS window; replaces PiP, and stays behind an open fullscreen.
+     */
     fun activateWindowMode(player: MediaPlayer, textureWidth: Int, textureHeight: Int, contentAspect: () -> Double) {
         if (!VideoPopoutWindow.isAvailable) return
         currentPlayer = player
@@ -74,7 +80,9 @@ class ScreenPopout(
         rewireSink()
     }
 
-    /** Opens a PiP overlay at [corner], closing any window and fullscreen first. */
+    /**
+     * Opens a PiP overlay at [corner], closing any window and fullscreen first.
+     */
     fun activatePipMode(
         player: MediaPlayer,
         corner: PipCorner = PipCorner.BOTTOM_RIGHT,
@@ -95,7 +103,9 @@ class ScreenPopout(
         rewireSink()
     }
 
-    /** Opens the fullscreen overlay over any open window, replacing PiP or an older fullscreen. */
+    /**
+     * Opens the fullscreen overlay over any open window, replacing PiP or an older fullscreen.
+     */
     fun activateFullscreenMode(
         player: MediaPlayer,
         mode: FullscreenMode,
@@ -118,7 +128,9 @@ class ScreenPopout(
         emit(PopoutEvent.Opened(displayScreen.uuid.toString()))
     }
 
-    /** Closes the fullscreen overlay, going back to the window it covered, if any. */
+    /**
+     * Closes the fullscreen overlay, going back to the window it covered, if any.
+     */
     fun deactivateFullscreen(player: MediaPlayer?) {
         player?.let { currentPlayer = it }
         val current = mode as? DisplayMode.Fullscreen ?: return
@@ -127,20 +139,26 @@ class ScreenPopout(
         rewireSink()
     }
 
-    /** Swaps fullscreen for a PiP overlay in one step. */
+    /**
+     * Swaps fullscreen for a PiP overlay in one step.
+     */
     fun minimizeFullscreenToPip(player: MediaPlayer?, interactive: Boolean = true) {
         val mp = player ?: currentPlayer ?: return
         if (mode !is DisplayMode.Fullscreen) return
         activatePipMode(mp, PipCorner.BOTTOM_RIGHT, interactive, initialSizeFraction = 0.33f, contentAspect = contentAspect)
     }
 
-    /** Back to [DisplayMode.InWorld], closing every surface and detaching the frame sink. */
+    /**
+     * Back to [DisplayMode.InWorld], closing every surface and detaching the frame sink.
+     */
     fun deactivate(player: MediaPlayer?) {
         player?.setPopoutSink(null)
         closeAll()
     }
 
-    /** Tears down every surface without close animations when the display is unregistered. */
+    /**
+     * Tears down every surface without close animations when the display is unregistered.
+     */
     fun unregister(player: MediaPlayer?) {
         player?.setPopoutSink(null)
         popoutWindow?.let { if (it.isOpen) it.close() }

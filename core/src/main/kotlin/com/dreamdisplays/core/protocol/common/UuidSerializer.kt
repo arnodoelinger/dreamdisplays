@@ -22,7 +22,9 @@ private data class UuidSurrogate(
     @ProtoNumber(2) @ProtoType(ProtoIntegerType.FIXED) val lsb: Long = 0L,
 )
 
-/** Serializes [UUID]. */
+/**
+ * Serializes [UUID].
+ */
 object UuidSerializer : KSerializer<UUID> {
     override val descriptor: SerialDescriptor = UuidSurrogate.serializer().descriptor
 

@@ -23,7 +23,9 @@ import net.minecraftforge.fml.loading.FMLEnvironment
 import net.minecraftforge.fml.loading.FMLPaths
 import org.slf4j.LoggerFactory
 
-/** `Forge` server entrypoint. */
+/**
+ * `Forge` server entrypoint.
+ */
 @Mod(DreamDisplaysInit.MOD_ID)
 class ForgeServer {
     init {

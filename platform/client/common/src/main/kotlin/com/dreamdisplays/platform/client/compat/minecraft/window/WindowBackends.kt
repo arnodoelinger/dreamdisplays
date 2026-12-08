@@ -3,7 +3,9 @@ package com.dreamdisplays.platform.client.compat.minecraft.window
 import com.dreamdisplays.core.popout.WindowBackend
 import com.dreamdisplays.util.OsInfo
 
-/** Platform choice of the default popout [WindowBackend]. */
+/**
+ * Platform choice of the default popout [WindowBackend].
+ */
 object WindowBackends {
     /**
      * Picks [WindowBackend.GLFW] on macOS and [WindowBackend.AWT] everywhere else;

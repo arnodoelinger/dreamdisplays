@@ -4,7 +4,10 @@ import com.dreamdisplays.core.protocol.common.packets.ServerHello
 import com.dreamdisplays.core.protocol.common.packets.SetDisplaysEnabled
 import com.dreamdisplays.platform.client.DreamDisplaysInit
 
-/** [ClientState] that forwards server capabilities and saves the displays flag to config. */
+/**
+ * [ClientState] that forwards server capabilities and saves the displays
+ * flag to config.
+ */
 class DefaultClientState : AbstractClientState() {
     override fun applyServerHello(hello: ServerHello) {
         isPremium = hello.isPremium

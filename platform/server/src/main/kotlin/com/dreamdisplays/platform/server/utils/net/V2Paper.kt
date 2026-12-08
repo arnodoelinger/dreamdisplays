@@ -23,7 +23,9 @@ import org.bukkit.plugin.messaging.PluginMessageListener
 import org.jspecify.annotations.NullMarked
 import org.slf4j.LoggerFactory
 
-/** The single protocol-v2 plugin-message channel. */
+/**
+ * The single protocol-v2 plugin-message channel.
+ */
 const val V2_CHANNEL: String = "dreamdisplays:v2"
 
 /**
@@ -37,7 +39,9 @@ object PaperV2Networking : PluginMessageListener {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val plugin: PaperServer by lazy { PaperServer.getInstance() }
 
-    /** Encodes [packet] once and sends it to every non-null player in [players]. */
+    /**
+     * Encodes [packet] once and sends it to every non-null player in [players].
+     */
     fun send(players: List<Player?>, packet: DreamPacket) {
         val bytes = runCatching { PacketRegistry.encode(packet) }
             .onFailure { logger.warn("Failed to encode v2 packet", it) }
@@ -48,7 +52,9 @@ object PaperV2Networking : PluginMessageListener {
         }
     }
 
-    /** The capability snapshot for [player], rebuilt from permissions and config. */
+    /**
+     * The capability snapshot for [player], rebuilt from permissions and config.
+     */
     fun buildServerHello(player: Player): ServerHello = ServerHello(
         isPremium = player.hasPermission(PaperServer.config.permissions.premium),
         isAdmin = player.hasPermission(PaperServer.config.permissions.deleteOthers),

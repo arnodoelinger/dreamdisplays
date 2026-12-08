@@ -1,6 +1,8 @@
 package com.dreamdisplays.core.popout
 
-/** Lifecycle events for popout surfaces. */
+/**
+ * Lifecycle events for popout surfaces.
+ */
 sealed interface PopoutEvent {
     val displayId: String
 

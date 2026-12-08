@@ -7,18 +7,28 @@ package com.dreamdisplays.api.media.stream
  * @since 1.6.x
  */
 enum class MediaStreamType {
-    /** Video track only (no audio). */
+    /**
+     * Video track only (no audio).
+     */
     VIDEO,
 
-    /** Audio track only (no video). */
+    /**
+     * Audio track only (no video).
+     */
     AUDIO,
 
-    /** A single muxed stream carrying both video and audio. */
+    /**
+     * A single muxed stream carrying both video and audio.
+     */
     VIDEO_AUDIO;
 
-    /** True for [VIDEO] or [VIDEO_AUDIO]. */
+    /**
+     * True for [VIDEO] or [VIDEO_AUDIO].
+     */
     val hasVideo: Boolean get() = this == VIDEO || this == VIDEO_AUDIO
 
-    /** True for [AUDIO] or [VIDEO_AUDIO]. */
+    /**
+     * True for [AUDIO] or [VIDEO_AUDIO].
+     */
     val hasAudio: Boolean get() = this == AUDIO || this == VIDEO_AUDIO
 }

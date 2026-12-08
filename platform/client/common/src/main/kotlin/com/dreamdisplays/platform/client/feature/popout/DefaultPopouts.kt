@@ -12,7 +12,10 @@ import com.dreamdisplays.platform.client.feature.pip.PipOverlays
 import com.dreamdisplays.platform.client.runtime.Stores
 import com.dreamdisplays.shared.playback.FullscreenMode
 
-/** [Popouts] that delegates to the [ScreenPopout] of each display and pins PiP state on the server. */
+/**
+ * [Popouts] that delegates to the [ScreenPopout] of each display and pins
+ * PiP state on the server.
+ */
 class DefaultPopouts : AbstractPopouts() {
     override fun openWindow(displayId: DisplayId, config: WindowConfig): VideoFrameSink? {
         screen(displayId)?.activateWindowMode()

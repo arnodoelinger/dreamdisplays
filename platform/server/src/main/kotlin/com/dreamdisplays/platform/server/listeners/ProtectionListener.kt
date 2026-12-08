@@ -86,7 +86,9 @@ class ProtectionListener : Listener {
         cancelIfProtected(event.block.location, event)
     }
 
-    /** Cancels fire burning through a protected block. */
+    /**
+     * Cancels fire burning through a protected block.
+     */
     @EventHandler
     fun onBlockBurn(event: BlockBurnEvent) = cancelIfProtected(event.block.location, event)
 
@@ -121,7 +123,9 @@ class ProtectionListener : Listener {
  */
 @ModLoaderOnly
 object VanillaProtectionListener {
-    /** Returns true if the break at [pos] in [worldKey] should be cancelled; warns [player] if known. */
+    /**
+     * Returns true if the break at [pos] in [worldKey] should be cancelled; warns [player] if known.
+     */
     fun handleBreak(worldKey: String, pos: BlockPos, player: ServerPlayer?): Boolean {
         val isProtected = DisplayManager.isContains(worldKey, pos) != null
 
@@ -131,7 +135,9 @@ object VanillaProtectionListener {
         return isProtected
     }
 
-    /** Removes every protected position in [worldKey] from an explosion's destruction list. */
+    /**
+     * Removes every protected position in [worldKey] from an explosion's destruction list.
+     */
     fun filterExplosionBlocks(worldKey: String, positions: MutableList<BlockPos>) {
         positions.removeIf { pos ->
             DisplayManager.isContains(worldKey, pos) != null
@@ -141,11 +147,14 @@ object VanillaProtectionListener {
 
 // Forge adapter lives in :platform:client:forge
 
-/** `Fabric` event adapter for [VanillaProtectionListener]. */
+/**
+ * `Fabric` event adapter for [VanillaProtectionListener].
+ */
 @FabricOnly
 object FabricProtectionListener {
     /**
-     * Registers the protection listener. In `Fabric`, this is done automatically by the `Fabric API`, so we don't need to
+     * Registers the protection listener. In `Fabric`, this is done automatically by the `Fabric API`, so we don't need
+     * to
      * register it, yey.
      */
     fun register() {
@@ -157,10 +166,14 @@ object FabricProtectionListener {
 }
 
 //? if >=1.21.1 {
-/** `NeoForge` event adapter for [VanillaProtectionListener]. */
+/**
+ * `NeoForge` event adapter for [VanillaProtectionListener].
+ */
 @NeoForgeOnly
 object NeoForgeProtectionListener {
-    /** Cancels the break and (for known players) warns them when the block is inside a protected area. */
+    /**
+     * Cancels the break and (for known players) warns them when the block is inside a protected area.
+     */
     @SubscribeEvent
     fun onBreak(event: NeoForgeBreakEvent) {
         val level = event.level as? ServerLevel ?: return

@@ -41,7 +41,9 @@ internal class RangeProxyServer(
     @Volatile
     private var server: ServerSocket? = null
 
-    /** Registers [url] (of [total] bytes when known) and returns the loopback URL serving it, or null if unavailable. */
+    /**
+     * Registers [url] (of [total] bytes when known) and returns the loopback URL serving it, or null if unavailable.
+     */
     fun register(url: String, total: Long?): String? {
         val port = ensureStarted() ?: return null
         val token = HexFormat.of().formatHex(ByteArray(TOKEN_BYTES).also(random::nextBytes))
@@ -49,7 +51,9 @@ internal class RangeProxyServer(
         return "http://$LOOPBACK_HOST:$port/$token"
     }
 
-    /** The registered entry behind [token], for tests. */
+    /**
+     * The registered entry behind [token], for tests.
+     */
     internal fun entry(token: String): Entry? = synchronized(entries) { entries[token] }
 
     override fun close() {

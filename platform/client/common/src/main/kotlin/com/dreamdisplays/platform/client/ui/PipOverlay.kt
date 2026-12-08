@@ -112,7 +112,9 @@ class PipOverlay(
 
     private var animProgress = 0f
 
-    /** True once the fade-out started; such an overlay no longer reserves its anchor. */
+    /**
+     * True once the fade-out started; such an overlay no longer reserves its anchor.
+     */
     var closing = false
         private set
 
@@ -217,7 +219,9 @@ class PipOverlay(
         uploadedVersion = v
     }
 
-    /** Returns false when the close animation has finished – caller should discard. */
+    /**
+     * Returns false when the close animation has finished – caller should discard.
+     */
     fun render(
         mc: Minecraft,
         //? if >=26 {

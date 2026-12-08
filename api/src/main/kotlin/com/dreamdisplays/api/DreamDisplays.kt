@@ -33,7 +33,9 @@ object DreamDisplays {
         get() = ApiHolder.current
             ?: error("Dream Displays API is not available yet. Use DreamDisplays.onReady { ... } or check \"isAvailable\".")
 
-    /** True once `Dream Displays` has finished loading and the API can be used. */
+    /**
+     * True once `Dream Displays` has finished loading and the API can be used.
+     */
     @JvmStatic
     val isAvailable: Boolean get() = ApiHolder.current != null
 
@@ -53,7 +55,9 @@ object DreamDisplays {
     @JvmStatic
     fun register(addon: Any): Unit = ApiHolder.whenReady { it.registerAddon(addon) }
 
-    /** The display with [id], or `null` when there is no such display right now. */
+    /**
+     * The display with [id], or `null` when there is no such display right now.
+     */
     @JvmStatic
     fun display(id: DisplayId): Display? = backend.display(id)
 
@@ -64,11 +68,15 @@ object DreamDisplays {
     @JvmStatic
     fun display(id: String): Display? = runCatching { DisplayId.from(id) }.getOrNull()?.let(::display)
 
-    /** All displays, as a view you can narrow and act on as a group. */
+    /**
+     * All displays, as a view you can narrow and act on as a group.
+     */
     @JvmStatic
     val displays: Displays get() = backend.displays
 
-    /** Events of every display. Narrower scopes are `Display.events` and `Session.events`. */
+    /**
+     * Events of every display. Narrower scopes are `Display.events` and `Session.events`.
+     */
     @JvmStatic
     val events: Events get() = backend.events
 
@@ -79,7 +87,9 @@ object DreamDisplays {
     @JvmStatic
     fun session(name: String): Session = backend.session(name)
 
-    /** Runs [block] inside a session and closes it afterwards. */
+    /**
+     * Runs [block] inside a session and closes it afterwards.
+     */
     inline fun <T> session(name: String, block: Session.() -> T): T = session(name).use(block)
 
     /**
@@ -99,23 +109,33 @@ object DreamDisplays {
     @JvmStatic
     val placements: DisplayPlacements get() = LegacyPlacements(backend.transforms)
 
-    /** Limits for how many displays play at once. */
+    /**
+     * Limits for how many displays play at once.
+     */
     @JvmStatic
     val budget: DisplayBudget get() = backend.budget
 
-    /** `Watch party`: shared playback with other players. */
+    /**
+     * `Watch party`: shared playback with other players.
+     */
     @JvmStatic
     val watchParty: WatchPartyService get() = backend.watchParty
 
-    /** Searches videos on the supported platforms. */
+    /**
+     * Searches videos on the supported platforms.
+     */
     @JvmStatic
     val search: MediaSearchService get() = backend.search
 
-    /** Turns a pasted link into a playable video. */
+    /**
+     * Turns a pasted link into a playable video.
+     */
     @JvmStatic
     val resolvers: MediaResolverRegistry get() = backend.resolvers
 
-    /** The loader and Minecraft version `Dream Displays` is running on. */
+    /**
+     * The loader and Minecraft version `Dream Displays` is running on.
+     */
     @JvmStatic
     val platform: Platform get() = backend.platform
 }

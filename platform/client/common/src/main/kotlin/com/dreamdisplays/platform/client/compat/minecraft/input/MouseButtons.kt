@@ -8,7 +8,9 @@ import org.lwjgl.system.MemoryStack
 //?} else
 /*import org.lwjgl.glfw.GLFW*/
 
-/** Mouse-button indices. */
+/**
+ * Mouse-button indices.
+ */
 object MouseButtons {
     val RIGHT: Int =
         //? if >=26.3 {

@@ -38,7 +38,9 @@ internal object ConformingWorldMesh {
 
     private val cache = HashMap<UUID, Entry>()
 
-    /** Drops the cached mesh for a display that just went away. */
+    /**
+     * Drops the cached mesh for a display that just went away.
+     */
     fun forget(id: UUID) {
         cache.remove(id)
     }

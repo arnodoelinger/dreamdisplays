@@ -2,10 +2,15 @@ package com.dreamdisplays.platform.server.registrar
 
 import io.github.arnodoelinger.platformweaver.FabricOnly
 
-/** `Fabric` event-registration adapter for [VanillaCommandTree]. */
+/**
+ * `Fabric` event-registration adapter for [VanillaCommandTree].
+ */
 @FabricOnly
 object FabricCommandRegistrar {
-    /** Registers the `/display` command tree with `Fabric`'s command dispatcher. */
+    /**
+     * Registers the `/display` command tree with `Fabric`'s command
+     * dispatcher.
+     */
     fun register() {
         //? if >=1.19 {
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register { dispatcher, _, _ ->

@@ -10,7 +10,8 @@ import net.kyori.adventure.text.`object`.ObjectContents
 import org.bukkit.Material
 
 /**
- * Renders an inline item-sprite icon with an item tooltip using the Adventure object / sprite hover API introduced in 1.21.11.
+ * Renders an inline item-sprite icon with an item tooltip using the Adventure object / sprite hover API introduced in
+ * 1.21.11.
  */
 @PaperOnly
 internal object SpriteHoverRenderer {

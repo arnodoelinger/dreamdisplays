@@ -4,7 +4,10 @@ import com.dreamdisplays.core.protocol.common.packets.ClientHello
 import com.dreamdisplays.platform.client.runtime.extension.AbstractExtensionPoint
 import org.slf4j.LoggerFactory
 
-/** [CapabilityProviders] fold that skips a failing provider instead of failing the handshake. */
+/**
+ * [CapabilityProviders] fold that skips a failing provider instead of failing
+ * the handshake.
+ */
 abstract class AbstractCapabilityProviders : AbstractExtensionPoint<CapabilityProvider>(), CapabilityProviders {
     private val logger = LoggerFactory.getLogger(javaClass)
 

@@ -18,12 +18,17 @@ object LegacyServers {
     @Volatile
     private var outdatedServerReported: Boolean = false
 
-    /** Sends the v1 `version` probe; only v1-only servers answer it. */
+    /**
+     * Sends the v1 `version` probe; only v1-only servers answer it.
+     */
     fun sendProbe(modVersion: String) {
         Packets.current.send(LegacyWire.Version(modVersion))
     }
 
-    /** A v1 reply arrived: the server's `Dream Displays` is too old, so tell the player once. */
+    /**
+     * A v1 reply arrived: the server's `Dream Displays` is too old,
+     * so tell the player once.
+     */
     fun onServerDetected() {
         if (ProtocolRouter.v2Negotiated || outdatedServerReported) return
         outdatedServerReported = true
@@ -36,7 +41,9 @@ object LegacyServers {
         }
     }
 
-    /** Clears the once-per-connection flag on disconnect. */
+    /**
+     * Clears the once-per-connection flag on disconnect.
+     */
     fun reset() {
         outdatedServerReported = false
     }

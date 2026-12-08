@@ -2,7 +2,9 @@ package com.dreamdisplays.core.server.storage
 
 import java.util.*
 
-/** Supported storage backends. */
+/**
+ * Supported storage backends.
+ */
 enum class StorageBackend {
     SQLITE,
     MYSQL,

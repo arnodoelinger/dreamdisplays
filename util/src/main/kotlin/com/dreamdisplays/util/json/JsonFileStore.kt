@@ -12,21 +12,19 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 /**
- * Shared atomic JSON file helper for small Dream Displays stores.
+ * Shared atomic JSON file helper for small `Dream Displays` stores.
  */
 class JsonFileStore(
-    /** Root directory for store files. */
     val dir: File = File("./config/dreamdisplays"),
 ) {
     private companion object {
-        /** Store file format version. */
         const val SCHEMA_VERSION_FIELD = "schemaVersion"
-
-        /** Store file payload field. */
         const val DATA_FIELD = "data"
     }
 
-    /** Ensures [dir] exists, logging and returning false if it cannot be created. */
+    /**
+     * Ensures [dir] exists, logging and returning false if it cannot be created.
+     */
     fun ensureDir(logger: Logger): Boolean {
         if (!dir.exists() && !dir.mkdirs()) {
             logger.error("Failed to create JSON store directory.")
@@ -35,18 +33,24 @@ class JsonFileStore(
         return true
     }
 
-    /** Resolves [name] against [dir]. */
+    /**
+     * Resolves [name] against [dir].
+     */
     fun file(name: String): File = File(dir, name)
 
-    /** Reads and deserializes [file], returning null if the file is absent or unreadable. */
+    /**
+     * Reads and deserializes [file], returning `null` if the file is
+     * absent or unreadable.
+     */
     fun <T> read(file: File, deserializer: DeserializationStrategy<T>, logger: Logger): T? {
         val element = readJsonElement(file, logger) ?: return null
         return decode(file, deserializer, element, logger)
     }
 
     /**
-     * Reads a versioned store file. Files without the version envelope are treated as legacy payloads
-     * and decoded directly, so existing user settings migrate on the next save.
+     * Reads a versioned store file. Files without the version envelope
+     * are treated as legacy payloads and decoded directly, so existing
+     * user settings migrate on the next save.
      */
     fun <T> readVersioned(
         file: File,
@@ -59,7 +63,9 @@ class JsonFileStore(
         return decode(file, deserializer, payload, logger)
     }
 
-    /** Writes [value] to [file] through a temporary file and atomic replace. */
+    /**
+     * Writes [value] to [file] through a temporary file and atomic replace.
+     */
     fun <T> write(file: File, serializer: SerializationStrategy<T>, value: T, logger: Logger) {
         val element = runCatching {
             DreamJson.pretty.encodeToJsonElement(serializer, value)
@@ -69,7 +75,9 @@ class JsonFileStore(
         writeJsonElement(file, element, logger)
     }
 
-    /** Writes [value] to [file] through a versioned envelope and atomic replace. */
+    /**
+     * Writes [value] to [file] through a versioned envelope and atomic replace.
+     */
     fun <T> writeVersioned(
         file: File,
         serializer: SerializationStrategy<T>,

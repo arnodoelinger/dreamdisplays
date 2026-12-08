@@ -21,7 +21,9 @@ object ClientLifecycle {
     @Volatile
     var phase: ClientPhase = ClientPhase.CREATED; private set
 
-    /** Adds a built-in [system]; only before [start]. */
+    /**
+     * Adds a built-in [system]; only before [start].
+     */
     fun install(system: ClientSystem) {
         check(phase == ClientPhase.CREATED) { "Cannot install $system in phase $phase." }
         systems += system
@@ -34,12 +36,16 @@ object ClientLifecycle {
         listeners += listener
     }
 
-    /** Removes a listener added by [register]. */
+    /**
+     * Removes a listener added by [register].
+     */
     fun unregister(listener: ClientListener) {
         listeners -= listener
     }
 
-    /** Adds an [observer] of phase changes. */
+    /**
+     * Adds an [observer] of phase changes.
+     */
     fun observe(observer: PhaseObserver) {
         observers += observer
     }
@@ -65,7 +71,9 @@ object ClientLifecycle {
         moveTo(ClientPhase.RUNNING)
     }
 
-    /** The player joined the server [serverId]. */
+    /**
+     * The player joined the server [serverId].
+     */
     @Synchronized
     fun joinWorld(serverId: String) {
         if (!moveTo(ClientPhase.IN_WORLD)) return
@@ -89,7 +97,9 @@ object ClientLifecycle {
         }
     }
 
-    /** One client tick; ignored outside the live phases. */
+    /**
+     * One client tick; ignored outside the live phases.
+     */
     fun tick(minecraft: Minecraft) {
         if (!phase.isLive) return
         for (listener in forward()) {

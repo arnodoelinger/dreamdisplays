@@ -11,7 +11,9 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-/** What a platform answers for one source. */
+/**
+ * What a platform answers for one source.
+ */
 data class PlatformPlayback(
     val streams: List<MediaStream>,
     val metadata: PlatformVideoMetadata,
@@ -37,7 +39,9 @@ abstract class Platform<S : MediaSource, M : Any>(
     // Live URLs carry short-lived session tokens, so they are re-minted far sooner than a VOD's
     private val cache = MediaCache<String, ResolvedMedia>(name, maxCached, MediaCache.liveAware(ResolvedMedia::isLive, live = 25.seconds, static = staticTtl))
 
-    /** Resolves [source] from the platform itself (blocking); throws a [DreamMediaException] when nothing plays. */
+    /**
+     * Resolves [source] from the platform itself (blocking); throws a [DreamMediaException] when nothing plays.
+     */
     protected abstract fun resolveUncached(source: S): ResolvedMedia
 
     override fun canResolve(source: MediaSource): Boolean = sourceType.isInstance(source)
@@ -51,7 +55,9 @@ abstract class Platform<S : MediaSource, M : Any>(
         return cache.get(key) ?: resolveUncached(typed).also { cache.put(key, it) }
     }
 
-    /** Drops [url]'s cached resolution so stall recovery re-mints a dead playlist instead of re-serving it. */
+    /**
+     * Drops [url]'s cached resolution so stall recovery re-mints a dead playlist instead of re-serving it.
+     */
     fun invalidate(url: String) {
         val source = MediaSource.from(url).takeIf(::canResolve)?.let(sourceType::cast) ?: return
         metadata.cacheKey(source)?.let(cache::invalidate)

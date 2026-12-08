@@ -2,9 +2,13 @@ package com.dreamdisplays.core.display
 
 import com.dreamdisplays.api.media.model.VideoQuality
 
-/** Steps a display's quality down as the viewer moves away. */
+/**
+ * Steps a display's quality down as the viewer moves away.
+ */
 class DistanceQualityLadder(private val tuning: DistanceQualityTuning) {
-    /** Number of ladder steps currently applied (0 = full requested quality). */
+    /**
+     * Number of ladder steps currently applied (0 = full requested quality).
+     */
     var steps: Int = 0; private set
 
     /**

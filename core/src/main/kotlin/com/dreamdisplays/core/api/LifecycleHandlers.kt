@@ -6,7 +6,9 @@ import com.dreamdisplays.api.display.model.property.DisplayState
 import com.dreamdisplays.api.media.model.DreamMediaException
 import java.util.function.Consumer
 
-/** Routes display events to handlers. */
+/**
+ * Routes display events to handlers.
+ */
 internal class LifecycleHandlers : DisplayLifecycle {
     private val playing = ArrayList<Consumer<DisplayState.Playing>>()
     private val paused = ArrayList<Consumer<DisplayState.Paused>>()
@@ -33,7 +35,9 @@ internal class LifecycleHandlers : DisplayLifecycle {
 
     override fun onRemoved(action: Runnable) { removed += action }
 
-    /** Routes [event] to handlers. */
+    /**
+     * Routes [event] to handlers.
+     */
     fun dispatch(event: DisplayEvent) {
         when (event) {
             is DisplayEvent.StateChanged -> {

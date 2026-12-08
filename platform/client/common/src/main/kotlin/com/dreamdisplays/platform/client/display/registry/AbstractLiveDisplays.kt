@@ -8,7 +8,10 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentMap
 
-/** [LiveDisplays] state and read-only queries; subclasses decide how displays come and go. */
+/**
+ * [LiveDisplays] state and read-only queries; subclasses decide how displays
+ * come and go.
+ */
 abstract class AbstractLiveDisplays : LiveDisplays {
     override val screens: ConcurrentMap<UUID, DisplayScreen> = ConcurrentHashMap()
     override val unloadedScreens: ConcurrentMap<UUID, DisplayData> = ConcurrentHashMap()

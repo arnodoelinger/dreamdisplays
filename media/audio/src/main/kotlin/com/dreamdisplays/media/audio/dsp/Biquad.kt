@@ -6,7 +6,10 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Direct Form I biquad filter, coefficients computed from the RBJ Audio EQ Cookbook formulas. */
+/**
+ * Direct Form I biquad filter, coefficients computed from the RBJ Audio EQ
+ * Cookbook formulas.
+ */
 class Biquad {
     enum class Type { LOW_PASS, HIGH_PASS, HIGH_SHELF }
 
@@ -20,7 +23,10 @@ class Biquad {
     private var y1 = 0f
     private var y2 = 0f
 
-    /** Recomputes coefficients for [type] at [freqHz] / [sampleRate], with [q] and (shelf-only) [gainDb]. */
+    /**
+     * Recomputes coefficients for [type] at [freqHz] / [sampleRate],
+     * with [q] and (shelf-only) [gainDb].
+     */
     fun configure(type: Type, sampleRate: Float, freqHz: Float, q: Float, gainDb: Float = 0f) {
         val w0 = 2.0 * PI * (freqHz / sampleRate).coerceIn(0.0001f, 0.499f)
         val cosW0 = cos(w0)
@@ -60,7 +66,9 @@ class Biquad {
         a1 = (a1d / a0d).toFloat(); a2 = (a2d / a0d).toFloat()
     }
 
-    /** Filters one sample, updating internal state. */
+    /**
+     * Filters one sample, updating internal state.
+     */
     fun process(x: Float): Float {
         val y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
         x2 = x1; x1 = x
@@ -68,7 +76,10 @@ class Biquad {
         return y
     }
 
-    /** Clears filter history (call on every session reset to avoid a stale-state click). */
+    /**
+     * Clears filter history (call on every session reset to avoid a stale-state
+     * click).
+     */
     fun reset() {
         x1 = 0f; x2 = 0f; y1 = 0f; y2 = 0f
     }

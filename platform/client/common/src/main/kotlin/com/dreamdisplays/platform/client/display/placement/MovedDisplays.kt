@@ -32,13 +32,19 @@ internal object MovedDisplays {
      */
     class LocalProbe(val plane: SourcePlane, val listener: ListenerPose)
 
-    /** A moved display hit by [pick], [distance] blocks along the ray. */
+    /**
+     * A moved display hit by [pick], [distance] blocks along the ray.
+     */
     class Pick(val screen: DisplayScreen, val distance: Double)
 
-    /** Game-tick fraction for interpolating moving displays. */
+    /**
+     * Game-tick fraction for interpolating moving displays.
+     */
     fun partialTick(): Float = ClientCompat.partialTick(Minecraft.getInstance())
 
-    /** Where [stored] is at [partialTick], or `null` when it sits at its stored blocks. */
+    /**
+     * Where [stored] is at [partialTick], or `null` when it sits at its stored blocks.
+     */
     fun transformOf(stored: StoredDisplay, partialTick: Float = 1f): DisplayTransform? =
         if (hub.isEmpty) null else hub.transformOf(stored, partialTick)
 
@@ -58,7 +64,9 @@ internal object MovedDisplays {
         return stored.box.distanceTo(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5, transform)
     }
 
-    /** The sound source in world space for [screen] moved by [transform]. */
+    /**
+     * The sound source in world space for [screen] moved by [transform].
+     */
     fun sourcePlane(screen: DisplayScreen, transform: DisplayTransform): SourcePlane {
         val box = screen.box
         val pose = box.pose(transform)

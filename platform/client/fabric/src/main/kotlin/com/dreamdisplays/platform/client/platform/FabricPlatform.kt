@@ -12,7 +12,10 @@ import net.fabricmc.loader.api.FabricLoader
 import java.nio.file.Path
 import kotlin.jvm.optionals.getOrNull
 
-/** Fabric client [Platform]. Versions and paths come from [FabricLoader] metadata. */
+/**
+ * Fabric client [Platform]. Versions and paths come from [FabricLoader]
+ * metadata.
+ */
 object FabricPlatform : Platform {
 
     override val platformId: PlatformId = PlatformId.FABRIC

@@ -8,7 +8,10 @@ import com.dreamdisplays.core.capabilities.DefaultCapabilityNegotiationService
 import com.dreamdisplays.platform.client.network.handshake.HandshakeChannel
 import com.dreamdisplays.platform.client.network.handshake.LocalCapabilities
 
-/** Installs local capability detection and server capability negotiation services. */
+/**
+ * Installs local capability detection and server capability negotiation
+ * services.
+ */
 object CapabilityModule : DreamDisplaysModule {
     override val id: String = "dreamdisplays:client_capability"
 

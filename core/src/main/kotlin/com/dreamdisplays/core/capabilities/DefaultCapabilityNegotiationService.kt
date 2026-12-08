@@ -7,7 +7,9 @@ import com.dreamdisplays.core.protocol.common.hasFeature
 import com.dreamdisplays.util.GeneralUtil
 import org.slf4j.LoggerFactory
 
-/** Default [CapabilityNegotiationService]. */
+/**
+ * Default [CapabilityNegotiationService].
+ */
 class DefaultCapabilityNegotiationService(
     private val detector: ClientCapabilityDetector,
     private val transport: CapabilityTransport,

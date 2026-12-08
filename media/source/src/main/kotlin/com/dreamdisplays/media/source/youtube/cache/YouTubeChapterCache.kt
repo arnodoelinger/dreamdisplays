@@ -13,10 +13,14 @@ import kotlin.time.Duration.Companion.minutes
 object YouTubeChapterCache {
     private val cache = MediaCache<String, List<MediaChapter>>("YouTube chapters", 200, MediaCache.fixed(30.minutes))
 
-    /** Chapters for [videoId], or null while they have not been fetched yet. */
+    /**
+     * Chapters for [videoId], or null while they have not been fetched yet.
+     */
     fun get(videoId: String): List<MediaChapter>? = cache.get(videoId)
 
-    /** Fetches chapters for [videoId] in the background unless they are cached or already in flight. */
+    /**
+     * Fetches chapters for [videoId] in the background unless they are cached or already in flight.
+     */
     fun requestAsync(videoId: String) {
         if (videoId.isNotEmpty()) cache.requestAsync(videoId) { YouTubeInnerTube.chapters(videoId) }
     }

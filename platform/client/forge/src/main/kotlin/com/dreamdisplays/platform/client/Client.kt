@@ -44,7 +44,9 @@ import net.minecraftforge.fml.ModList
 import net.minecraftforge.fml.ModLoadingContext
 import com.dreamdisplays.platform.client.render.backend.ModPresence
 
-/** `Forge` client side, brought up by `ForgeServer` on the client dist. */
+/**
+ * `Forge` client side, brought up by `ForgeServer` on the client dist.
+ */
 object Client : DreamDisplaysMod {
     private val hiddenHudOverlays = listOf(
         VanillaGuiOverlay.HOTBAR, VanillaGuiOverlay.ARMOR_LEVEL, VanillaGuiOverlay.FOOD_LEVEL,
@@ -54,7 +56,9 @@ object Client : DreamDisplaysMod {
         VanillaGuiOverlay.BOSS_EVENT_PROGRESS,
     ).map { it.id() }.toSet()
 
-    /** Registers the client side. */
+    /**
+     * Registers the client side.
+     */
     fun init() {
         ModPresence.install { ModList.get().isLoaded(it) }
         if (ModList.get().isLoaded("cloth_config")) {
@@ -69,7 +73,9 @@ object Client : DreamDisplaysMod {
         MinecraftForge.EVENT_BUS.register(this)
     }
 
-    /** On server join event. */
+    /**
+     * On server join event.
+     */
     @SubscribeEvent
     fun onLogin(event: ClientPlayerNetworkEvent.LoggingIn) {
         val mc = Minecraft.getInstance()
@@ -80,18 +86,25 @@ object Client : DreamDisplaysMod {
         }
     }
 
-    /** On server leave event. */
+    /**
+     * On server leave event.
+     */
     @SubscribeEvent
     fun onDisconnect(event: ClientPlayerNetworkEvent.LoggingOut) {
         DreamDisplaysInit.onServerLeft()
     }
 
-    /** On client shutdown. */
+    /**
+     * On client shutdown.
+     */
     @SubscribeEvent
     fun onShutdown(event: GameShuttingDownEvent) {
         DreamDisplaysInit.onStop()
     }
 
+    /**
+     * On level rendering.
+     */
     @SubscribeEvent
     fun onRenderLevel(event: RenderLevelStageEvent) {
         val mc = Minecraft.getInstance()
@@ -109,6 +122,9 @@ object Client : DreamDisplaysMod {
         }
     }
 
+    /**
+     * On block highlight.
+     */
     @SubscribeEvent
     fun onRenderBlockHighlight(event: RenderHighlightEvent.Block) {
         if (isDisplayBlock(event.target.blockPos)) {
@@ -116,6 +132,9 @@ object Client : DreamDisplaysMod {
         }
     }
 
+    /**
+     * On block use.
+     */
     @SubscribeEvent
     fun onUseBlock(event: PlayerInteractEvent.RightClickBlock) {
         if (!event.level.isClientSide) return
@@ -125,14 +144,17 @@ object Client : DreamDisplaysMod {
         }
     }
 
-    private fun isDisplayBlock(pos: BlockPos): Boolean =
-        LiveDisplays.current.getScreens().any { it.isInScreen(pos) }
-
+    /**
+     * On client tick.
+     */
     @SubscribeEvent
     fun onClientTick(event: TickEvent.ClientTickEvent) {
         if (event.phase == TickEvent.Phase.END) DreamDisplaysInit.onEndTick(Minecraft.getInstance())
     }
 
+    /**
+     * On GUI rendering.
+     */
     @SubscribeEvent
     fun onRenderGui(event: RenderGuiEvent.Post) {
         //? if >=1.20 {
@@ -142,6 +164,9 @@ object Client : DreamDisplaysMod {
         LiveDisplays.current.getScreens().forEach { it.renderPopout() }
     }
 
+    /**
+     * On overlay rendering.
+     */
     @SubscribeEvent
     fun onRenderOverlay(event: RenderGuiOverlayEvent.Pre) {
         val id = event.overlay.id()
@@ -155,6 +180,9 @@ object Client : DreamDisplaysMod {
         }
     }
 
+    /**
+     * On screen pre-rendering.
+     */
     @SubscribeEvent
     fun onScreenRenderPre(event: ScreenEvent.Render.Pre) {
         if (FullscreenOverlays.current.isEmpty) return
@@ -168,6 +196,9 @@ object Client : DreamDisplaysMod {
         /*FullscreenOverlays.current.renderAll(mc, GuiGraphics(event.poseStack), event.partialTick)*/
     }
 
+    /**
+     * On screen render post.
+     */
     @SubscribeEvent
     fun onScreenRenderPost(event: ScreenEvent.Render.Post) {
         val mc = Minecraft.getInstance()
@@ -192,5 +223,8 @@ object Client : DreamDisplaysMod {
     override fun sendPacket(packet: CustomPacketPayload) {
         Minecraft.getInstance().connection?.send(ServerboundCustomPayloadPacket(packet.type().id(), CompatPayloads.encode(packet)))
     }
+
+    private fun isDisplayBlock(pos: BlockPos): Boolean =
+        LiveDisplays.current.getScreens().any { it.isInScreen(pos) }
 }
 //?}

@@ -67,7 +67,9 @@ class SeekBar(
         private var lastText: String? = source?.invoke()
         private var reveal = if (lastText != null) 1f else 0f
 
-        /** Samples the source for this frame and eases the reveal toward it. */
+        /**
+         * Samples the source for this frame and eases the reveal toward it.
+         */
         fun advance() {
             val now = source?.invoke()
             if (now != null) lastText = now
@@ -76,7 +78,9 @@ class SeekBar(
             if (reveal > 0.99f) reveal = 1f
         }
 
-        /** Appends however much of the suffix is revealed this frame to [base], which it may return as-is. */
+        /**
+         * Appends however much of the suffix is revealed this frame to [base], which it may return as-is.
+         */
         fun appendTo(base: MutableComponent): MutableComponent {
             val text = lastText
             if (reveal <= 0f || text == null) return base
@@ -289,7 +293,9 @@ class SeekBar(
         dragTargetNanos = positionFromMouse(mouseX, dur)
     }*/
 
-    /** Commits an in-flight drag as a seek; returns true if a drag was active. Call from `mouseReleased`. */
+    /**
+     * Commits an in-flight drag as a seek; returns true if a drag was active. Call from `mouseReleased`.
+     */
     fun commitDragIfActive(): Boolean {
         if (!dragging) return false
         dragging = false

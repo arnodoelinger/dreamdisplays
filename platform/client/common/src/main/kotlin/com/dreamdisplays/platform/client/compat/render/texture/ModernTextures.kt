@@ -27,7 +27,9 @@ abstract class AbstractTexture : TextureHandle, AutoCloseable {
     protected var gpuTextureView: GpuTextureView? = null
     protected var gpuSampler: GpuSampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)
 
-    /** The backing GPU texture; throws once closed. */
+    /**
+     * The backing GPU texture; throws once closed.
+     */
     fun getTexture(): GpuTexture = checkNotNull(gpuTexture) { "Texture does not exist, can't get it before something initializes it." }
 
     override fun textureView(): GpuTextureView = checkNotNull(gpuTextureView) { "Texture view does not exist." }
@@ -58,7 +60,9 @@ class DynamicTexture(label: Supplier<String>, private var pixels: NativeImage) :
         upload()
     }
 
-    /** Copies [pixels] into the GPU texture. */
+    /**
+     * Copies [pixels] into the GPU texture.
+     */
     fun upload() {
         val texture = gpuTexture ?: return
         pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), texture)

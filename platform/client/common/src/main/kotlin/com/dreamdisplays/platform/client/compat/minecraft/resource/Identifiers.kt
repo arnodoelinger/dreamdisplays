@@ -1,6 +1,8 @@
 package com.dreamdisplays.platform.client.compat.minecraft.resource
 
-/** A namespaced resource id; `ResourceLocation` before 1.21.11. */
+/**
+ * A namespaced resource ID; `ResourceLocation` before 1.21.11.
+ */
 //? if >=1.21.11 {
 typealias Identifier = net.minecraft.resources.Identifier
 //?} else

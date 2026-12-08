@@ -139,7 +139,9 @@ private fun canonicalUrl(raw: String): String? {
  */
 @ModLoaderOnly
 object VanillaVideoCommand {
-    /** Assigns a YouTube URL (and optional language) to the targeted display, after validating ownership. */
+    /**
+     * Assigns a YouTube URL (and optional language) to the targeted display, after validating ownership.
+     */
     fun execute(ctx: CommandContext<CommandSourceStack>, token: String, urlAndLang: String): Int {
         val player = ctx.source.entity as? ServerPlayer
             ?: return ctx.source.sendFailure(literalText("Players only.")).let { 0 }

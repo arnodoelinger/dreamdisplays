@@ -5,7 +5,8 @@ import org.slf4j.LoggerFactory
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Watches whether frames are arriving. If no frame arrives within the applicable threshold, calls [onStall] and stops itself;
+ * Watches whether frames are arriving. If no frame arrives within the applicable threshold, calls [onStall] and stops
+ * itself;
  * the caller decides how to recover.
  */
 internal class StreamWatchdog(
@@ -26,7 +27,9 @@ internal class StreamWatchdog(
     private var silentSinceNanos = 0L
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineName("MediaPlayer-watchdog"))
 
-    /** Start watchdog. */
+    /**
+     * Start watchdog.
+     */
     fun start() {
         stop()
         deliveredAFrame = false
@@ -41,7 +44,9 @@ internal class StreamWatchdog(
         }
     }
 
-    /** Stop watchdog. */
+    /**
+     * Stop watchdog.
+     */
     fun stop() {
         job?.cancel()
         job = null

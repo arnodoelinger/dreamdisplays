@@ -20,16 +20,24 @@ interface PipOverlays : OverlayManager {
      */
     fun add(overlay: PipOverlay): Boolean
 
-    /** Starts closing the overlay of [ds], if any. */
+    /**
+     * Starts closing the overlay of [ds], if any.
+     */
     fun remove(ds: DisplayScreen)
 
-    /** `true` if [anchor] is free or already owned by [overlay]. */
+    /**
+     * `true` if [anchor] is free or already owned by [overlay].
+     */
     fun canUseAnchor(overlay: PipOverlay, anchor: PipAnchor): Boolean
 
-    /** Draws every overlay and forwards mouse state for in-overlay input. */
+    /**
+     * Draws every overlay and forwards mouse state for in-overlay input.
+     */
     fun renderAll(mc: Minecraft, graphics: GuiGraphicsCompat, mouseX: Int, mouseY: Int, leftPressed: Boolean, partialTick: Float)
 
-    /** Destroys every overlay without animation. */
+    /**
+     * Destroys every overlay without animation.
+     */
     fun clear()
 
     companion object {

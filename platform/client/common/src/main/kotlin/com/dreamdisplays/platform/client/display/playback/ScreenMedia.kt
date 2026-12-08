@@ -21,7 +21,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-/** Owns the media / player lifecycle for a single [DisplayScreen]. */
+/**
+ * Owns the media / player lifecycle for a single [DisplayScreen].
+ */
 internal class ScreenMedia(private val screen: DisplayScreen) {
     private val generation = atomic(0L)
 
@@ -120,7 +122,9 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
         return current
     }
 
-    /** Runs [action] once the current player is initialized; guards against stale generations. */
+    /**
+     * Runs [action] once the current player is initialized; guards against stale generations.
+     */
     fun whenInitialized(action: () -> Unit) = whenInitialized(generation.value, action)
 
     private fun whenInitialized(expectedGeneration: Long, action: () -> Unit) {

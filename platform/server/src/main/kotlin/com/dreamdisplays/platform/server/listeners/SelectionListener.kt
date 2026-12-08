@@ -35,7 +35,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent as NeoForg
 //?}
 
 /**
- * Listener for player interactions to manage selection points for display creation. Players can set selection points via item interaction.
+ * Listener for player interactions to manage selection points for display creation. Players can set selection points
+ * via item interaction.
  */
 @PaperOnly
 class SelectionListener(plugin: PaperServer) : Listener {
@@ -43,7 +44,9 @@ class SelectionListener(plugin: PaperServer) : Listener {
         SelectionVisualizer.startParticleTask(plugin)
     }
 
-    /** Handles material interactions: left-click sets pos1, right-click sets pos2, shift-right resets. */
+    /**
+     * Handles material interactions: left-click sets pos1, right-click sets pos2, shift-right resets.
+     */
     @EventHandler
     fun onPlayerInteract(event: PlayerInteractEvent) {
         if (event.hand != EquipmentSlot.HAND) return
@@ -80,7 +83,9 @@ class SelectionListener(plugin: PaperServer) : Listener {
  */
 @ModLoaderOnly
 object VanillaSelectionListener {
-    /** Left-click: sets pos1 if holding the selection tool over the base material. Returns true if handled. */
+    /**
+     * Left-click: sets pos1 if holding the selection tool over the base material. Returns true if handled.
+     */
     fun handleLeftClick(player: ServerPlayer, world: ServerLevel, pos: BlockPos, face: Direction): Boolean {
         val config = VanillaServerState.config
         val selMaterialKey = config.settings.selectionMaterialId
@@ -97,7 +102,9 @@ object VanillaSelectionListener {
         return true
     }
 
-    /** Right-click: sets pos2, or resets when sneaking. Returns true if handled. */
+    /**
+     * Right-click: sets pos2, or resets when sneaking. Returns true if handled.
+     */
     fun handleRightClick(player: ServerPlayer, world: ServerLevel, pos: BlockPos): Boolean {
         val config = VanillaServerState.config
         val selMaterialKey = config.settings.selectionMaterialId
@@ -126,10 +133,14 @@ object VanillaSelectionListener {
 
 // Forge adapter lives in :platform:client:forge
 
-/** `Fabric` event adapter for [VanillaSelectionListener]. */
+/**
+ * `Fabric` event adapter for [VanillaSelectionListener].
+ */
 @FabricOnly
 object FabricSelectionListener {
-    /** Registers the selection listener. */
+    /**
+     * Registers the selection listener.
+     */
     fun register() {
         AttackBlockCallback.EVENT.register { player, world, hand, pos, direction ->
             if (hand != InteractionHand.MAIN_HAND) return@register InteractionResult.PASS
@@ -152,10 +163,14 @@ object FabricSelectionListener {
 }
 
 //? if >=1.21.1 {
-/** `NeoForge` event adapter for [VanillaSelectionListener]. */
+/**
+ * `NeoForge` event adapter for [VanillaSelectionListener].
+ */
 @NeoForgeOnly
 object NeoForgeSelectionListener {
-    /** Left-click sets pos1. */
+    /**
+     * Left-click sets pos1.
+     */
     @SubscribeEvent
     fun onLeftClick(event: NeoForgePlayerInteractEvent.LeftClickBlock) {
         if (event.action != NeoForgePlayerInteractEvent.LeftClickBlock.Action.START) return
@@ -167,7 +182,9 @@ object NeoForgeSelectionListener {
         if (VanillaSelectionListener.handleLeftClick(player, world, event.pos, face)) event.setCanceled(true)
     }
 
-    /** Right-click sets pos2; sneak + right-click resets. */
+    /**
+     * Right-click sets pos2; sneak + right-click resets.
+     */
     @SubscribeEvent
     fun onRightClick(event: NeoForgePlayerInteractEvent.RightClickBlock) {
         if (event.hand != InteractionHand.MAIN_HAND) return

@@ -3,7 +3,9 @@ package com.dreamdisplays.platform.client.compat.minecraft.client
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 
-/** Utilities for accessing and setting the current Minecraft screen. */
+/**
+ * Utilities for accessing and setting the current Minecraft screen.
+ */
 object Screens {
     //? if >=26 {
     private val getScreen: (Minecraft) -> Screen?
@@ -34,7 +36,9 @@ object Screens {
         "LevelLoadingScreen", "ReceivingLevelScreen", "GenericMessageScreen", "GenericWaitingScreen",
     )
 
-    /** Get the current screen, or `null` if none. */
+    /**
+     * Get the current screen, or `null` if none.
+     */
     fun currentScreen(mc: Minecraft): Screen? {
         //? if >=26 {
         return getScreen(mc)
@@ -42,7 +46,9 @@ object Screens {
         /*return mc.screen*/
     }
 
-    /** Set the current screen, or `null` to close the current screen. */
+    /**
+     * Set the current screen, or `null` to close the current screen.
+     */
     fun setScreen(mc: Minecraft, screen: Screen?) {
         //? if >=26 {
         setScreenFn(mc, screen)

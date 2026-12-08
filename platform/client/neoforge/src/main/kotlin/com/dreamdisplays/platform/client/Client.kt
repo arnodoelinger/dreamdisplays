@@ -44,21 +44,14 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamDisplaysMod
                 IConfigScreenFactory { _, parent -> ClothConfigScreen.create(parent) },
             )
         }
-
-        // The Platform must be in the registry before onModInit, so DreamDisplaysInit
-        // can start the module runtime during bootstrap.
         DreamServices.registry.register(CoreServices.PLATFORM, NeoForgePlatformIntegrationProvider.create())
         DreamDisplaysInit.onModInit(this)
-
-        // Payload registration lives entirely in NeoForgeServer.registerPayloads (see
-        // platform/server/.../Main.kt): that class loads unconditionally on every dist, unlike this
-        // one (dist = [Dist.CLIENT]), and NeoForge rejects registering the same payload id twice,
-        // so there can only be one registrar per mod, not one per @Mod class.
-
         NeoForge.EVENT_BUS.register(this)
     }
 
-    /** On server join / leave events. */
+    /**
+     * On server join / leave events.
+     */
     @SubscribeEvent
     fun onLogin(event: ClientPlayerNetworkEvent.LoggingIn) {
         val mc = Minecraft.getInstance()
@@ -69,14 +62,18 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamDisplaysMod
         }
     }
 
-    /** On server join / leave events. */
+    /**
+     * On server join / leave events.
+     */
     @SubscribeEvent
     fun onDisconnect(event: ClientPlayerNetworkEvent.LoggingOut) {
         DreamDisplaysInit.onServerLeft()
     }
 
     //? if >=1.21.11 {
-    /** On client shutdown. */
+    /**
+     * On client shutdown.
+     */
     @SubscribeEvent
     fun onClientStopping(event: ClientStoppingEvent) {
         DreamDisplaysInit.onStop()
@@ -143,6 +140,31 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamDisplaysMod
     }
     */
 
+    /**
+     * On tick events.
+     */
+    @SubscribeEvent
+    fun onEndTick(event: ClientTickEvent.Post) {
+        DreamDisplaysInit.onEndTick(Minecraft.getInstance())
+    }
+
+    /**
+     * On render events.
+     */
+    @SubscribeEvent
+    fun onRenderGui(event: RenderGuiEvent.Post) {
+        DreamDisplaysInit.onRenderHud(
+            Minecraft.getInstance(),
+            event.guiGraphics,
+            event.partialTick.getGameTimeDeltaPartialTick(false)
+        )
+        LiveDisplays.current.getScreens().forEach { it.renderPopout() }
+    }
+
+    override fun sendPacket(packet: CustomPacketPayload) {
+        Minecraft.getInstance().connection?.send(packet)
+    }
+
     private fun isDisplayBlock(pos: BlockPos): Boolean =
         LiveDisplays.current.getScreens().any { it.isInScreen(pos) }
 
@@ -151,29 +173,5 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamDisplaysMod
         return mc.gameRenderer.mainCamera()
         //?} else
         /*return mc.gameRenderer.getMainCamera()*/
-    }
-
-    /** On tick events. */
-    @SubscribeEvent
-    fun onEndTick(event: ClientTickEvent.Post) {
-        DreamDisplaysInit.onEndTick(Minecraft.getInstance())
-    }
-
-    /** On render events. */
-    @SubscribeEvent
-    fun onRenderGui(event: RenderGuiEvent.Post) {
-        DreamDisplaysInit.onRenderHud(
-            Minecraft.getInstance(),
-            event.guiGraphics,
-            event.partialTick.getGameTimeDeltaPartialTick(false)
-        )
-        // Render popout windows after all Minecraft/mod rendering is submitted,
-        // so any GL-context switch (macOS GLFW backend) does not disturb in-flight commands.
-        LiveDisplays.current.getScreens().forEach { it.renderPopout() }
-    }
-
-    override fun sendPacket(packet: CustomPacketPayload) {
-        /** Packet sender. */
-        Minecraft.getInstance().connection?.send(packet)
     }
 }

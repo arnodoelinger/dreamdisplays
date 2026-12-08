@@ -1,6 +1,8 @@
 package com.dreamdisplays.core.focus
 
-/** Platform access the focus-mute thread needs. */
+/**
+ * Platform access the focus-mute thread needs.
+ */
 interface FocusMuteHost {
     val muteOnAltTab: Boolean
 
@@ -10,6 +12,8 @@ interface FocusMuteHost {
      */
     fun isWindowFocused(): Boolean?
 
-    /** Applies [muted] to every active display. */
+    /**
+     * Applies [muted] to every active display.
+     */
     fun setScreensFocusMuted(muted: Boolean)
 }

@@ -8,13 +8,19 @@ import io.netty.buffer.Unpooled
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.resources.ResourceLocation
 
-/** Pre-1.20.5 stand-in for vanilla's `RegistryFriendlyByteBuf`. */
+/**
+ * Pre-1.20.5 stand-in for vanilla's `RegistryFriendlyByteBuf`.
+ */
 typealias RegistryFriendlyByteBuf = FriendlyByteBuf
 
-/** [CustomPacketPayload.Type], under the name shared with 1.20.5+. */
+/**
+ * [CustomPacketPayload.Type], under the name shared with 1.20.5+.
+ */
 typealias PayloadType<T> = CustomPacketPayload.Type<T>
 
-/** Pre-1.20.5 stand-in for vanilla's `CustomPacketPayload`. */
+/**
+ * Pre-1.20.5 stand-in for vanilla's `CustomPacketPayload`.
+ */
 interface CustomPacketPayload {
     fun type(): Type<out CustomPacketPayload>
 
@@ -23,7 +29,9 @@ interface CustomPacketPayload {
     }
 }
 
-/** Pre-1.20.5 stand-in for vanilla's `StreamCodec`. */
+/**
+ * Pre-1.20.5 stand-in for vanilla's `StreamCodec`.
+ */
 interface StreamCodec<B, V> {
     fun encode(buf: B, value: V)
 

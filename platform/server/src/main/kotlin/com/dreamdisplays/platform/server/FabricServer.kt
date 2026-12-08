@@ -109,10 +109,14 @@ class Server : ModInitializer {
     //?}
 
     companion object {
-        /** Logger. */
+        /**
+         * Logger.
+         */
         val logger = LoggerFactory.getLogger(javaClass)
 
-        /** The mod version string, resolved from the `Fabric` mod container. */
+        /**
+         * The mod version string, resolved from the `Fabric` mod container.
+         */
         val serverVersion: String? by lazy {
             runCatching {
                 FabricLoader.getInstance()

@@ -10,9 +10,15 @@ import com.dreamdisplays.platform.client.compat.render.view.cameraPosition
 import com.dreamdisplays.platform.client.compat.render.view.cameraUp
 import net.minecraft.client.Minecraft
 
-/** Reads the current game camera pose for the acoustics engine's shared listener state. */
+/**
+ * Reads the current game camera pose for the acoustics engine's shared
+ * listener state.
+ */
 internal object CameraListener {
-    /** @return the current camera pose, or [ListenerPose.IDENTITY] before a camera exists. */
+    /**
+     * @return the current camera pose, or [ListenerPose.IDENTITY] before
+     * a camera exists.
+     */
     fun currentPose(minecraft: Minecraft): ListenerPose {
         val camera = runCatching { ClientCompat.mainCamera(minecraft) }.getOrNull() ?: return ListenerPose.IDENTITY
         val pos = cameraPosition(camera)

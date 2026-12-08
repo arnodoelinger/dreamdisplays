@@ -2,7 +2,9 @@ package com.dreamdisplays.core.overlay
 
 import com.dreamdisplays.api.display.model.property.DisplayId
 
-/** Manages overlays for displays. */
+/**
+ * Manages overlays for displays.
+ */
 interface OverlayManager {
     val isEmpty: Boolean
 
@@ -26,7 +28,9 @@ interface OverlayManager {
      */
     fun getOverlay(displayId: DisplayId): Overlay?
 
-    /** @return a list of all currently open overlays. */
+    /**
+     * @return a list of all currently open overlays.
+     */
     fun listOverlays(): List<Overlay>
 
     /**
@@ -43,6 +47,8 @@ interface OverlayManager {
      */
     fun dispatchEvent(event: OverlayEvent, atX: Float, atY: Float): Boolean
 
-    /** Closes all open overlays. */
+    /**
+     * Closes all open overlays.
+     */
     fun closeAll()
 }

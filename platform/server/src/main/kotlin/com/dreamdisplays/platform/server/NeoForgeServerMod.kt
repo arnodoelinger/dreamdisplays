@@ -56,7 +56,9 @@ class NeoForgeServer(modEventBus: IEventBus) {
         VanillaServerPacketHandler.registerReceivers(registrar)
     }
 
-    /** Storage bring-up, display registration, and repeating tasks; covers dedicated + integrated servers alike. */
+    /**
+     * Storage bring-up, display registration, and repeating tasks; covers dedicated + integrated servers alike.
+     */
     @SubscribeEvent
     fun onServerStarted(event: ServerStartedEvent) {
         val server = event.server
@@ -69,7 +71,9 @@ class NeoForgeServer(modEventBus: IEventBus) {
         logger.info("Server started. Storage connected.")
     }
 
-    /** Persists state and tears down resources. */
+    /**
+     * Persists state and tears down resources.
+     */
     @SubscribeEvent
     fun onServerStopping(event: ServerStoppingEvent) {
         logger.info("Server stopping. Saving displays...")
@@ -77,10 +81,14 @@ class NeoForgeServer(modEventBus: IEventBus) {
     }
 
     companion object {
-        /** Logger. */
+        /**
+         * Logger.
+         */
         val logger = LoggerFactory.getLogger(javaClass)
 
-        /** The mod version string, read from the bundled, Gradle-templated `version.txt` resource. */
+        /**
+         * The mod version string, read from the bundled, Gradle-templated `version.txt` resource.
+         */
         val serverVersion: String? by lazy {
             runCatching {
                 NeoForgeServer::class.java.classLoader

@@ -3,7 +3,9 @@ package com.dreamdisplays.core.display
 import com.dreamdisplays.core.capabilities.ClientMemoryInfo
 import kotlin.math.max
 
-/** Adaptive budget for displays kept fully warm versus compressed into replay snapshots. */
+/**
+ * Adaptive budget for displays kept fully warm versus compressed into replay snapshots.
+ */
 class WarmParkPolicy(
     private val memory: ClientMemoryInfo,
     private val tuning: WarmParkTuning,

@@ -6,15 +6,23 @@ package com.dreamdisplays.api.media.search
  * @since 1.9.x
  */
 enum class SortOrder(val spParam: String?) {
-    /** Default relevance ranking; no `params` field is sent. */
+    /**
+     * Default relevance ranking; no `params` field is sent.
+     */
     RELEVANCE(null),
 
-    /** Sort by upload date, newest first. Decodes to protobuf `{1: 2}`. */
+    /**
+     * Sort by upload date, newest first. Decodes to protobuf `{1: 2}`.
+     */
     UPLOAD_DATE("CAI="),
 
-    /** Sort by view count, highest first. Decodes to protobuf `{1: 3}`. */
+    /**
+     * Sort by view count, highest first. Decodes to protobuf `{1: 3}`.
+     */
     VIEW_COUNT("CAM="),
 
-    /** Filter to currently-live streams only. Decodes to protobuf `{2: {8: 1}}`. */
+    /**
+     * Filter to currently-live streams only. Decodes to protobuf `{2: {8: 1}}`.
+     */
     LIVE("EgJAAQ=="),
 }

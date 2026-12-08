@@ -72,7 +72,9 @@ internal class VideoFramePipe(
 
     override fun cleanup() = surface.cleanup()
 
-    /** Starts the video reader thread and returns it (already running). */
+    /**
+     * Starts the video reader thread and returns it (already running).
+     */
     fun start(
         proc: Process, w: Int, h: Int, seekOffsetNanos: Long, sourceFps: Double, stopFlag: AtomicBoolean,
         terminated: AtomicBoolean, getAudioClock: () -> Long, onFirstFrame: () -> Unit, getBrightness: () -> Double,

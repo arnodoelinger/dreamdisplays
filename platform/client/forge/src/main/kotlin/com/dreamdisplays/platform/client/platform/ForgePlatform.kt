@@ -14,7 +14,9 @@ import net.minecraftforge.fml.loading.FMLEnvironment
 import net.minecraftforge.fml.loading.FMLPaths
 import java.nio.file.Path
 
-/** `Forge` client [Platform]. Versions come from [ModList]; paths from [FMLPaths]. */
+/**
+ * `Forge` client [Platform]. Versions come from [ModList]; paths from [FMLPaths].
+ */
 object ForgePlatform : Platform {
 
     override val platformId: PlatformId = PlatformId.FORGE
@@ -46,7 +48,9 @@ object ForgePlatform : Platform {
     override val isDevEnvironment: Boolean get() = !FMLEnvironment.production
 }
 
-/** Supplies the `Forge` [Platform] adapter. */
+/**
+ * Supplies the `Forge` [Platform] adapter.
+ */
 object ForgePlatformIntegrationProvider : PlatformService {
     override fun create(): Platform = ForgePlatform
 }

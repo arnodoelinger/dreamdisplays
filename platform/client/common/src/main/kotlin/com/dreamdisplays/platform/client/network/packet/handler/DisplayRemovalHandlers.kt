@@ -11,7 +11,9 @@ import com.dreamdisplays.platform.client.runtime.ServiceKeys
 import org.slf4j.LoggerFactory
 import java.util.UUID
 
-/** Built-in handlers that drop displays from memory and saved data. */
+/**
+ * Built-in handlers that drop displays from memory and saved data.
+ */
 object DisplayRemovalHandlers {
     private val logger = LoggerFactory.getLogger(javaClass)
 

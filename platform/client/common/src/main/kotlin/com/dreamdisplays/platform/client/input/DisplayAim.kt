@@ -15,7 +15,10 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** Minecraft-backed display interaction service via ray-casting from the player's eye. */
+/**
+ * Minecraft-backed display interaction service via ray-casting from
+ * the player's eye.
+ */
 object DisplayAim : DisplayInteractionService {
     private val listeners = CopyOnWriteArrayList<(DisplayInteraction) -> Unit>()
 

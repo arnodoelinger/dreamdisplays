@@ -13,7 +13,9 @@ import net.neoforged.fml.loading.FMLEnvironment
 import net.neoforged.fml.loading.FMLPaths
 import java.nio.file.Path
 
-/** `NeoForge` client [Platform]. Versions come from [ModList]; paths from [FMLPaths]. */
+/**
+ * `NeoForge` client [Platform]. Versions come from [ModList]; paths from [FMLPaths].
+ */
 object NeoForgePlatform : Platform {
 
     override val platformId: PlatformId = PlatformId.NEOFORGE

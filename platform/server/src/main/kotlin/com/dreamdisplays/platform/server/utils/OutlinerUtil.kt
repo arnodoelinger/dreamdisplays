@@ -9,7 +9,9 @@ import org.bukkit.Particle
 import org.bukkit.entity.Player
 import org.jspecify.annotations.NullMarked
 
-/** Outlines a selected area with dust particles. */
+/**
+ * Outlines a selected area with dust particles.
+ */
 @PaperOnly
 @NullMarked
 object OutlinerUtil {
@@ -19,7 +21,9 @@ object OutlinerUtil {
     //?} else
     /*private val DUST = Particle.REDSTONE*/
 
-    /** Draws the outline of the region between [pos1] and [pos2] to [player] once, in the [rgb] (`0xRRGGBB`) color. */
+    /**
+     * Draws the outline of the region between [pos1] and [pos2] to [player] once, in the [rgb] (`0xRRGGBB`) color.
+     */
     fun showOutline(player: Player, pos1: Location, pos2: Location, rgb: Int) {
         val world = pos1.world ?: return
         val region = RegionUtil.calculateRegion(pos1, pos2)

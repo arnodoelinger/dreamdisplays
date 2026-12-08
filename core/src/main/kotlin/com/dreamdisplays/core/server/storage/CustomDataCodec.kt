@@ -7,12 +7,16 @@ import kotlinx.serialization.json.Json
 import org.slf4j.LoggerFactory
 import java.util.Base64
 
-/** Stores a display's addon data. */
+/**
+ * Stores a display's addon data.
+ */
 object CustomDataCodec {
     private val logger = LoggerFactory.getLogger(CustomDataCodec::class.java)
     private val serializer = MapSerializer(String.serializer(), String.serializer())
 
-    /** The column value for [data], or `null` when there is nothing to store. */
+    /**
+     * The column value for [data], or `null` when there is nothing to store.
+     */
     fun encode(data: Map<String, ByteArray>): String? {
         if (data.isEmpty()) return null
         val encoded = data.mapValues { Base64.getEncoder().encodeToString(it.value) }

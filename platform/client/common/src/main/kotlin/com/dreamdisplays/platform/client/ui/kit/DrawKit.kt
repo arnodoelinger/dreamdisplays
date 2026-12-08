@@ -41,7 +41,9 @@ import kotlin.math.max
  * gated here once so screen and widget code stays branch-free.
  */
 
-/** Draws a 1px [color] outline just inside [r]. */
+/**
+ * Draws a 1px [color] outline just inside [r].
+ */
 fun GuiGraphicsCompat.drawOutline(r: UiRect, color: Int) {
     fill(r.x, r.y, r.right, r.y + 1, color)
     fill(r.x, r.bottom - 1, r.right, r.bottom, color)
@@ -85,7 +87,9 @@ fun GuiGraphicsCompat.drawShimmer(x1: Int, y1: Int, x2: Int, y2: Int, base: Int,
     }
 }
 
-/** Linear ARGB interpolation between [a] and [b] at [t] in 0..1. */
+/**
+ * Linear ARGB interpolation between [a] and [b] at [t] in 0..1.
+ */
 fun lerpArgb(a: Int, b: Int, t: Float): Int {
     val ct = t.coerceIn(0f, 1f)
     fun ch(shift: Int): Int {
@@ -96,13 +100,17 @@ fun lerpArgb(a: Int, b: Int, t: Float): Int {
     return (ch(24) shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
 }
 
-/** Returns [color] with its alpha channel multiplied by [factor] (0..1). */
+/**
+ * Returns [color] with its alpha channel multiplied by [factor] (0..1).
+ */
 fun scaleAlpha(color: Int, factor: Float): Int {
     val a = (((color ushr 24) and 0xFF) * factor.coerceIn(0f, 1f)).toInt() and 0xFF
     return (a shl 24) or (color and 0x00FFFFFF)
 }
 
-/** Returns [color] with its RGB channels scaled by [factor] (alpha preserved); used for dimming. */
+/**
+ * Returns [color] with its RGB channels scaled by [factor] (alpha preserved); used for dimming.
+ */
 fun darkenRgb(color: Int, factor: Float): Int {
     val f = factor.coerceIn(0f, 1f)
     val r = (((color ushr 16) and 0xFF) * f).toInt() and 0xFF
@@ -111,7 +119,9 @@ fun darkenRgb(color: Int, factor: Float): Int {
     return (color and 0xFF000000.toInt()) or (r shl 16) or (g shl 8) or b
 }
 
-/** Returns [color] mixed toward white by [factor] (0..1), forced fully opaque; used for accent tints. */
+/**
+ * Returns [color] mixed toward white by [factor] (0..1), forced fully opaque; used for accent tints.
+ */
 fun lightenRgb(color: Int, factor: Float): Int {
     val f = factor.coerceIn(0f, 1f)
     fun ch(shift: Int): Int {
@@ -144,10 +154,14 @@ fun GuiGraphicsCompat.drawVerifiedBadge(x: Int, y: Int, size: Int, badgeColor: I
     }
 }
 
-/** Nine-slice panel background sprite; see textures/gui/sprites/widgets/panel.png. */
+/**
+ * Nine-slice panel background sprite; see textures/gui/sprites/widgets/panel.png.
+ */
 val PANEL_SPRITE: Identifier = identifier(DreamDisplaysInit.MOD_ID, "widgets/panel")
 
-/** Nine-slice dropdown background sprite; see textures/gui/sprites/widgets/dropdown.png. */
+/**
+ * Nine-slice dropdown background sprite; see textures/gui/sprites/widgets/dropdown.png.
+ */
 val DROPDOWN_SPRITE: Identifier = identifier(DreamDisplaysInit.MOD_ID, "widgets/dropdown")
 
 /**
@@ -161,7 +175,9 @@ fun GuiGraphicsCompat.drawPanelSprite(r: UiRect, sprite: Identifier = PANEL_SPRI
     /*blitSprite(sprite, r.x, r.y, r.w, r.h)*/
 }
 
-/** Draws a nine-slice panel background filling [r] and [title] in the top-left padding corner. */
+/**
+ * Draws a nine-slice panel background filling [r] and [title] in the top-left padding corner.
+ */
 fun GuiGraphicsCompat.drawPanel(font: Font, r: UiRect, title: String) {
     drawPanelSprite(r)
     drawText(font, title, r.x + UiTheme.PANEL_PADDING_X, r.y + UiTheme.PANEL_PADDING_Y, UiTheme.TEXT_PRIMARY, false)

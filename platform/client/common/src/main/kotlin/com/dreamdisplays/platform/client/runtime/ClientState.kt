@@ -3,7 +3,9 @@ package com.dreamdisplays.platform.client.runtime
 import com.dreamdisplays.core.protocol.common.packets.ServerHello
 import com.dreamdisplays.platform.client.config.DreamDisplaysConfig
 
-/** Client state shared by UI, playback, packet handlers and render hooks. */
+/**
+ * Client state shared by UI, playback, packet handlers and render hooks.
+ */
 interface ClientState {
     val config: DreamDisplaysConfig
     var isOnScreen: Boolean
@@ -19,7 +21,9 @@ interface ClientState {
      */
     fun applyServerHello(hello: ServerHello)
 
-    /** Applies and persists a server-sent displays-enabled flag. */
+    /**
+     * Applies and persists a server-sent displays-enabled flag.
+     */
     fun applyDisplaysEnabled(enabled: Boolean)
 
     companion object {

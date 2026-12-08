@@ -14,19 +14,29 @@ import com.dreamdisplays.platform.client.runtime.ServiceKeys
 interface Packets {
     val serverSnapshot: ServerHello
 
-    /** Binds the platform [DreamDisplaysMod] used to send packets. */
+    /**
+     * Binds the platform [DreamDisplaysMod] used to send packets.
+     */
     fun bind(mod: DreamDisplaysMod)
 
-    /** Sends a raw payload through the platform networking implementation. */
+    /**
+     * Sends a raw payload through the platform networking implementation.
+     */
     fun send(packet: CustomPacketPayload)
 
-    /** Adds [handler] for packets of exactly [type]; closing the result removes it. */
+    /**
+     * Adds [handler] for packets of exactly [type]; closing the result removes it.
+     */
     fun <P : DreamPacket> register(type: Class<P>, handler: PacketHandler<P>): AutoCloseable
 
-    /** Runs every handler registered for the type of [packet]. */
+    /**
+     * Runs every handler registered for the type of [packet].
+     */
     fun handle(packet: DreamPacket)
 
-    /** Drops per-server negotiation state on disconnect. */
+    /**
+     * Drops per-server negotiation state on disconnect.
+     */
     fun reset()
 
     companion object {
@@ -34,6 +44,8 @@ interface Packets {
     }
 }
 
-/** `Kotlin` shorthand for [Packets.register]. */
+/**
+ * `Kotlin` shorthand for [Packets.register].
+ */
 inline fun <reified P : DreamPacket> Packets.on(handler: PacketHandler<P>): AutoCloseable =
     register(P::class.java, handler)

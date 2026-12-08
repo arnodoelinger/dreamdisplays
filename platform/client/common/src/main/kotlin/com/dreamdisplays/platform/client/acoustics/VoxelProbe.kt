@@ -27,7 +27,9 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Platform-side voxel raytracer. */
+/**
+ * Platform-side voxel raytracer.
+ */
 class VoxelProbe(private val tuning: AcousticProbeTuning) : AcousticProbePort {
     private val TRANSPARENT_TAGS: Set<TagKey<Block>> = [BlockTags.LEAVES]
 

@@ -10,19 +10,23 @@ import com.dreamdisplays.api.media.stream.StreamSelector
 import com.dreamdisplays.media.player.stream.ActiveStreams
 
 /**
- * Resolves stream metadata via [MediaResolverRegistry], selects the best tracks via [StreamSelector],
- * and returns a [PreparedMedia] ready for playback. Runs on a background thread.
+ * Resolves stream metadata via [MediaResolverRegistry], selects the best
+ * tracks via [StreamSelector], and returns a [PreparedMedia] ready
+ * for playback.
+ *
+ * Runs on a background thread.
  */
 internal object MediaPreparationService {
 
-    /** Resolves [url] through the registry's [MediaResolverRegistry], selects tracks via [StreamSelector], and returns a [PreparedMedia] ready for playback. */
+    /**
+     * Resolves [url] through the registry's [MediaResolverRegistry], selects tracks via
+     * [StreamSelector], and returns a [PreparedMedia] ready for playback.
+     */
     fun prepare(url: String, lang: String, quality: VideoQuality, env: PlaybackEnvironment): PreparedMedia {
         val chain: MediaResolverRegistry = env.resolverChain()
         val selector: StreamSelector = env.streamSelector()
         val source = MediaSource.from(url)
         val resolved = chain.resolve(source)
-
-        if (resolved.streams.isEmpty()) throw DreamMediaException.NotFound("No streams available for $url.")
 
         val prefs = StreamPreferences(
             maxHeight = (quality.targetHeight ?: 1080).takeIf { it > 0 },
@@ -43,6 +47,8 @@ internal object MediaPreparationService {
             ?: throw DreamMediaException.NotFound("No usable audio stream for $url.")
 
         val durationNanos = resolved.metadata.durationMs?.times(1_000_000L) ?: 0L
+
+        if (resolved.streams.isEmpty()) throw DreamMediaException.NotFound("No streams available for $url.")
 
         return PreparedMedia(
             streamSet = ActiveStreams(

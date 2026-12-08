@@ -6,7 +6,9 @@ import com.dreamdisplays.util.net.DreamHttpClient
 import kotlinx.serialization.json.JsonObject
 import org.slf4j.LoggerFactory
 
-/** HTTP helpers shared by the platform APIs. */
+/**
+ * HTTP helpers shared by the platform APIs.
+ */
 object PlatformHttp {
     private val logger = LoggerFactory.getLogger(javaClass)
 

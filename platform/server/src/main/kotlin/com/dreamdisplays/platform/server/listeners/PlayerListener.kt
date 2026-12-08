@@ -67,7 +67,9 @@ class PlayerListener : Listener {
         }
     }
 
-    /** Drops cached per-player state when a player disconnects. */
+    /**
+     * Drops cached per-player state when a player disconnects.
+     */
     @EventHandler
     fun onPlayerLeave(event: PlayerQuitEvent) {
         PlayerManager.removeVersion(event.player)
@@ -113,7 +115,9 @@ object VanillaPlayerListener {
         }
     }
 
-    /** Drops cached per-player state when a player disconnects. */
+    /**
+     * Drops cached per-player state when a player disconnects.
+     */
     fun onLeave(playerId: UUID) {
         PlayerManager.removePlayer(playerId)
         V2PlayerTracker.clear(playerId)
@@ -125,7 +129,9 @@ object VanillaPlayerListener {
 
 // Forge adapter lives in :platform:client:forge
 
-/** `Fabric` event-subscription adapter for [VanillaPlayerListener]. */
+/**
+ * `Fabric` event-subscription adapter for [VanillaPlayerListener].
+ */
 @FabricOnly
 object FabricPlayerListener {
     fun register() {
@@ -139,7 +145,9 @@ object FabricPlayerListener {
 }
 
 //? if >=1.21.1 {
-/** `NeoForge` event-subscription adapter for [VanillaPlayerListener]. */
+/**
+ * `NeoForge` event-subscription adapter for [VanillaPlayerListener].
+ */
 @NeoForgeOnly
 object NeoForgePlayerConnectionListener {
     @SubscribeEvent

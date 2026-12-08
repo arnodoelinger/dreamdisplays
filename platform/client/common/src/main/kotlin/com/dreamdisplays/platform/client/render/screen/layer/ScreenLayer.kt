@@ -14,7 +14,9 @@ import com.dreamdisplays.shared.geometry.ConformQuad
  * a layer that does not apply right now draws nothing.
  */
 internal interface ScreenLayer {
-    /** Adds this layer of [screen] to [canvas]. */
+    /**
+     * Adds this layer of [screen] to [canvas].
+     */
     fun draw(screen: DisplayScreen, canvas: LayerCanvas)
 }
 
@@ -28,7 +30,9 @@ internal class LayerCanvas(private val batch: QuadBatch, private val placement: 
 
     val overlayLift: Float get() = surface.overlayLift
 
-    /** Points the canvas at [surface], [clearance] blocks off the screen's blocks. */
+    /**
+     * Points the canvas at [surface], [clearance] blocks off the screen's blocks.
+     */
     fun set(surface: DisplaySurface, clearance: Float) {
         this.surface = surface
         this.clearance = clearance
@@ -44,9 +48,13 @@ internal class LayerCanvas(private val batch: QuadBatch, private val placement: 
     ) = placement.emit(batch, type, quads, clearance + lift, rgb, solid, u0, v0, u1, v1)
 }
 
-/** `true` while [this] screen shows its video rather than the placeholder. */
+/**
+ * `true` while [this] screen shows its video rather than the placeholder.
+ */
 internal val DisplayScreen.showsPicture: Boolean
     get() = isVideoStarted && hasTexture && renderType != null
 
-/** An opaque gray `0xRRGGBB` of brightness [v] (0..255). */
+/**
+ * An opaque gray `0xRRGGBB` of brightness [v] (0..255).
+ */
 internal fun gray(v: Int): Int = (v shl 16) or (v shl 8) or v

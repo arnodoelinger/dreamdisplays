@@ -5,12 +5,18 @@ package com.dreamdisplays.shared.protocol
  * validation; never serialized.
  */
 enum class PacketDirection {
-    /** Sent by the client, handled on the server. */
+    /**
+     * Sent by the client, handled on the server.
+     */
     CLIENT_TO_SERVER,
 
-    /** Sent by the server, handled on the client. */
+    /**
+     * Sent by the server, handled on the client.
+     */
     SERVER_TO_CLIENT,
 
-    /** Valid in both directions. */
+    /**
+     * Valid in both directions.
+     */
     BIDIRECTIONAL,
 }

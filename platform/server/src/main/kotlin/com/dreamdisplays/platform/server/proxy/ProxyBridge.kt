@@ -50,7 +50,9 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
-/** The single `dreamdisplays:proxy` plugin-message channel, backend<->proxy only. */
+/**
+ * The single `dreamdisplays:proxy` plugin-message channel, backend<->proxy only.
+ */
 const val PROXY_CHANNEL: String = "dreamdisplays:proxy"
 
 /**
@@ -64,7 +66,9 @@ object ProxyBridge : PluginMessageListener {
     private val helloSent = AtomicBoolean(false)
     private val lastClockProbeMs = AtomicLong(0L)
 
-    /** Whether the `[proxy]` section is enabled in the active config; gates channel registration. */
+    /**
+     * Whether the `[proxy]` section is enabled in the active config; gates channel registration.
+     */
     var enabled: Boolean = false
         private set
 
@@ -86,7 +90,9 @@ object ProxyBridge : PluginMessageListener {
 
     private val pendingStarts = ConcurrentHashMap<String, PendingNetworkStart>()
 
-    /** Called from [com.dreamdisplays.platform.server.PaperServer.doEnable]. Resets per-session state. */
+    /**
+     * Called from [com.dreamdisplays.platform.server.PaperServer.doEnable]. Resets per-session state.
+     */
     fun init(enabled: Boolean, clockSyncIntervalSeconds: Int = 5) {
         this.enabled = enabled
         this.clockSyncIntervalMs = clockSyncIntervalSeconds.coerceAtLeast(1) * 1_000L
@@ -99,7 +105,9 @@ object ProxyBridge : PluginMessageListener {
         }
     }
 
-    /** Called from the v2 handshake when a player finishes negotiation; sends hello and display index. */
+    /**
+     * Called from the v2 handshake when a player finishes negotiation; sends hello and display index.
+     */
     fun onPlayerReady(player: Player) {
         if (!enabled) return
         if (helloSent.compareAndSet(false, true)) {
@@ -172,7 +180,9 @@ object ProxyBridge : PluginMessageListener {
             ),
         )
 
-    /** Starts a network fullscreen for an unknown id; asks the network to resolve it first. */
+    /**
+     * Starts a network fullscreen for an unknown id; asks the network to resolve it first.
+     */
     fun startNetworkFullscreenByDisplayId(
         rider: Player?,
         ownerId: UUID,
@@ -203,12 +213,16 @@ object ProxyBridge : PluginMessageListener {
         return sendVia(rider, ResolveDisplayToken(requestId = requestId, token = token))
     }
 
-    /** Forwards `/display fullscreen stop <id>` to the proxy when [sessionId] isn't a live local session. */
+    /**
+     * Forwards `/display fullscreen stop <id>` to the proxy when [sessionId] isn't a live local session.
+     */
     fun stopNetworkFullscreen(player: Player, sessionId: String) {
         send(player, StopNetworkFullscreen(sessionId))
     }
 
-    /** Requests a new network-wide watch party, hosted by [player]. The proxy replies with [ApplyNetworkWatchParty]. */
+    /**
+     * Requests a new network-wide watch party, hosted by [player]. The proxy replies with [ApplyNetworkWatchParty].
+     */
     fun startNetworkWatchParty(player: Player, url: String, lang: String) {
         send(player, StartNetworkWatchParty(hostId = player.uniqueId.toString(), url = url, lang = lang))
     }
@@ -248,7 +262,9 @@ object ProxyBridge : PluginMessageListener {
         }
     }
 
-    /** Requests a fresh [NetworkSessionList], refreshing [ProxyNetwork.networkSessions] for the next `/display fullscreen list`. */
+    /**
+     * Requests a fresh [NetworkSessionList], refreshing [ProxyNetwork.networkSessions] for the next `/display fullscreen list`.
+     */
     fun requestNetworkSessions(player: Player) {
         send(player, ListNetworkSessions())
     }
@@ -435,7 +451,9 @@ object ProxyBridge : PluginMessageListener {
         }
     }
 
-    /** Per-tick upkeep: emits a [ClockProbe] every `clock_sync_interval` seconds, once connected. */
+    /**
+     * Per-tick upkeep: emits a [ClockProbe] every `clock_sync_interval` seconds, once connected.
+     */
     fun tick() {
         if (!enabled || !helloSent.get()) return
         val now = System.currentTimeMillis()

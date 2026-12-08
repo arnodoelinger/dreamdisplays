@@ -33,10 +33,14 @@ class WatchedVideoStore(
         }
     }
 
-    /** @return `true` if [videoId] has been marked watched. */
+    /**
+     * @return `true` if [videoId] has been marked watched.
+     */
     fun isWatched(videoId: String): Boolean = synchronized(lock) { videoId in watched }
 
-    /** Marks [videoId] watched. */
+    /**
+     * Marks [videoId] watched.
+     */
     fun markWatched(videoId: String) {
         if (videoId.isBlank()) return
         val snapshot = synchronized(lock) {

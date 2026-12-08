@@ -5,7 +5,9 @@ import com.dreamdisplays.core.storage.CustomVideoStore
 import com.dreamdisplays.core.storage.WatchedVideoStore
 import com.dreamdisplays.util.json.JsonFileStore
 
-/** Client stores, bound to their files under the game's config directory. */
+/**
+ * Client stores, bound to their files under the game's config directory.
+ */
 object Stores {
     private val files = JsonFileStore()
     val watched = WatchedVideoStore(files, "watched-videos.json")

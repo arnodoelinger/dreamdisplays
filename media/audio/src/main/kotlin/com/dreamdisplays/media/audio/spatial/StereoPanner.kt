@@ -17,7 +17,9 @@ class StereoPanner {
     var lastL = 0f
     var lastR = 0f
 
-    /** Pans a mono [sample] to `[left, right]` given [azimuthRad], storing result in [lastL] and [lastR]. */
+    /**
+     * Pans a mono [sample] to `[left, right]` given [azimuthRad], storing result in [lastL] and [lastR].
+     */
     fun pan(sample: Float, azimuthRad: Double) {
         val t = (azimuthRad.coerceIn(-HALF_PI, HALF_PI) / HALF_PI + 1.0) / 2.0 // 0 = left ..1 = right
         val angle = t * HALF_PI

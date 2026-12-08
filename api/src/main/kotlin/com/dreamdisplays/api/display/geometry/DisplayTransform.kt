@@ -31,22 +31,34 @@ import kotlin.math.sqrt
  * @since 1.10.x
  */
 class DisplayTransform @JvmOverloads constructor(
-    /** X of the stored-space point the transform turns around. */
+    /**
+     * X of the stored-space point the transform turns around.
+     */
     val pivotX: Double,
 
-    /** Y of the stored-space point the transform turns around. */
+    /**
+     * Y of the stored-space point the transform turns around.
+     */
     val pivotY: Double,
 
-    /** Z of the stored-space point the transform turns around. */
+    /**
+     * Z of the stored-space point the transform turns around.
+     */
     val pivotZ: Double,
 
-    /** World X of the pivot. */
+    /**
+     * World X of the pivot.
+     */
     val positionX: Double,
 
-    /** World Y of the pivot. */
+    /**
+     * World Y of the pivot.
+     */
     val positionY: Double,
 
-    /** World Z of the pivot. */
+    /**
+     * World Z of the pivot.
+     */
     val positionZ: Double,
 
     rotationX: Double = 0.0,
@@ -54,25 +66,39 @@ class DisplayTransform @JvmOverloads constructor(
     rotationZ: Double = 0.0,
     rotationW: Double = 1.0,
 
-    /** Scale along the stored X axis, applied before the rotation. */
+    /**
+     * Scale along the stored X axis, applied before the rotation.
+     */
     val scaleX: Double = 1.0,
 
-    /** Scale along the stored Y axis, applied before the rotation. */
+    /**
+     * Scale along the stored Y axis, applied before the rotation.
+     */
     val scaleY: Double = 1.0,
 
-    /** Scale along the stored Z axis, applied before the rotation. */
+    /**
+     * Scale along the stored Z axis, applied before the rotation.
+     */
     val scaleZ: Double = 1.0,
 ) {
-    /** X of the rotation quaternion. */
+    /**
+     * X of the rotation quaternion.
+     */
     val rotationX: Double
 
-    /** Y of the rotation quaternion. */
+    /**
+     * Y of the rotation quaternion.
+     */
     val rotationY: Double
 
-    /** Z of the rotation quaternion. */
+    /**
+     * Z of the rotation quaternion.
+     */
     val rotationZ: Double
 
-    /** W of the rotation quaternion. */
+    /**
+     * W of the rotation quaternion.
+     */
     val rotationW: Double
 
     init {
@@ -97,45 +123,64 @@ class DisplayTransform @JvmOverloads constructor(
         }
     }
 
-    /** `true` when the transform leaves every point where it is. */
+    /**
+     * `true` when the transform leaves every point where it is.
+     */
     val isIdentity: Boolean
         get() = rotationX == 0.0 && rotationY == 0.0 && rotationZ == 0.0 && abs(rotationW) == 1.0 &&
             scaleX == 1.0 && scaleY == 1.0 && scaleZ == 1.0 &&
             positionX == pivotX && positionY == pivotY && positionZ == pivotZ
 
-    /** The world position of the stored-space point ([x], [y], [z]). */
+    /**
+     * The world position of the stored-space point ([x], [y], [z]).
+     */
     fun toWorld(x: Double, y: Double, z: Double): Vector3 =
         rotateBy((x - pivotX) * scaleX, (y - pivotY) * scaleY, (z - pivotZ) * scaleZ, rotationX, rotationY, rotationZ, rotationW) { rx, ry, rz ->
             Vector3(positionX + rx, positionY + ry, positionZ + rz)
         }
 
-    /** The stored-space position of the world point ([x], [y], [z]); undoes [toWorld]. */
+    /**
+     * The stored-space position of the world point ([x], [y], [z]); undoes [toWorld].
+     */
     fun toLocal(x: Double, y: Double, z: Double): Vector3 =
         rotateBy(x - positionX, y - positionY, z - positionZ, -rotationX, -rotationY, -rotationZ, rotationW) { rx, ry, rz ->
             Vector3(pivotX + rx / scaleX, pivotY + ry / scaleY, pivotZ + rz / scaleZ)
         }
 
-    /** Turns the direction ([x], [y], [z]) by the rotation only (no move, no scale). */
+    /**
+     * Turns the direction ([x], [y], [z]) by the rotation only (no move, no scale).
+     */
     fun rotate(x: Double, y: Double, z: Double): Vector3 =
         rotateBy(x, y, z, rotationX, rotationY, rotationZ, rotationW) { rx, ry, rz -> Vector3(rx, ry, rz) }
 
-    /** Undoes [rotate]. */
+    /**
+     * Undoes [rotate].
+     */
     fun inverseRotate(x: Double, y: Double, z: Double): Vector3 =
         rotateBy(x, y, z, -rotationX, -rotationY, -rotationZ, rotationW) { rx, ry, rz -> Vector3(rx, ry, rz) }
 
-    /** A copy turning around the stored-space point ([x], [y], [z]) instead. */
+    /**
+     * A copy turning around the stored-space point ([x], [y], [z]) instead.
+     */
     fun withPivot(x: Double, y: Double, z: Double): DisplayTransform =
         DisplayTransform(x, y, z, positionX, positionY, positionZ, rotationX, rotationY, rotationZ, rotationW, scaleX, scaleY, scaleZ)
 
-    /** A copy that puts the pivot at the world point ([x], [y], [z]) instead. */
+    /**
+     * A copy that puts the pivot at the world point ([x], [y], [z]) instead.
+     */
     fun withPosition(x: Double, y: Double, z: Double): DisplayTransform =
         DisplayTransform(pivotX, pivotY, pivotZ, x, y, z, rotationX, rotationY, rotationZ, rotationW, scaleX, scaleY, scaleZ)
 
-    /** A copy with the rotation quaternion ([x], [y], [z], [w]) instead. */
+    /**
+     * A copy with the rotation quaternion ([x], [y], [z], [w]) instead.
+     */
     fun withRotation(x: Double, y: Double, z: Double, w: Double): DisplayTransform =
         DisplayTransform(pivotX, pivotY, pivotZ, positionX, positionY, positionZ, x, y, z, w, scaleX, scaleY, scaleZ)
 
-    /** A copy turned [radians] around the axis ([axisX], [axisY], [axisZ]) instead of its own rotation. */
+    /**
+     * A copy turned [radians] around the axis ([axisX], [axisY], [axisZ])
+     * instead of its own rotation.
+     */
     fun withAxisAngle(axisX: Double, axisY: Double, axisZ: Double, radians: Double): DisplayTransform {
         val length = sqrt(axisX * axisX + axisY * axisY + axisZ * axisZ)
         require(length > 0.0) { "Rotation axis must not be zero." }
@@ -143,11 +188,15 @@ class DisplayTransform @JvmOverloads constructor(
         return withRotation(axisX * s, axisY * s, axisZ * s, cos(radians / 2))
     }
 
-    /** A copy with the per-axis scale ([x], [y], [z]) instead. */
+    /**
+     * A copy with the per-axis scale ([x], [y], [z]) instead.
+     */
     fun withScale(x: Double, y: Double, z: Double): DisplayTransform =
         DisplayTransform(pivotX, pivotY, pivotZ, positionX, positionY, positionZ, rotationX, rotationY, rotationZ, rotationW, x, y, z)
 
-    /** A copy scaled by [scale] on every axis instead. */
+    /**
+     * A copy scaled by [scale] on every axis instead.
+     */
     fun withScale(scale: Double): DisplayTransform = withScale(scale, scale, scale)
 
     /**
@@ -214,7 +263,10 @@ class DisplayTransform @JvmOverloads constructor(
     }
 }
 
-/** Rotates ([x], [y], [z]) by the unit quaternion ([qx], [qy], [qz], [qw]) and hands the result to [block]. */
+/**
+ * Rotates ([x], [y], [z]) by the unit quaternion ([qx], [qy], [qz], [qw])
+ * and hands the result to [block].
+ */
 internal inline fun <T> rotateBy(
     x: Double, y: Double, z: Double,
     qx: Double, qy: Double, qz: Double, qw: Double,

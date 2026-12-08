@@ -56,7 +56,9 @@ class PaperDisplayData(
 
     override val displayBox: DisplayBox get() = stored.box
 
-    /** Moves and resizes the display to the area between [pos1] and [pos2] facing [facing]. */
+    /**
+     * Moves and resizes the display to the area between [pos1] and [pos2] facing [facing].
+     */
     fun relocate(pos1: Location, pos2: Location, facing: BlockFace, width: Int, height: Int) {
         this.pos1 = pos1
         this.pos2 = pos2

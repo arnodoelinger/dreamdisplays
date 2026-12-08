@@ -20,7 +20,9 @@ sealed interface DisplayMode {
     data class Fullscreen(val overlay: FullscreenOverlay, val loop: Boolean, val behind: Window? = null) : DisplayMode
 }
 
-/** The open OS window in this mode, including one kept behind fullscreen. */
+/**
+ * The open OS window in this mode, including one kept behind fullscreen.
+ */
 val DisplayMode.window: VideoPopoutWindow?
     get() = when (this) {
         is DisplayMode.Window -> window

@@ -23,22 +23,36 @@ import java.util.function.Consumer
  * @since 1.10.x
  */
 sealed class DisplayVeto {
-    /** The player who asked, or `null` when the request came from an addon or the API. */
+    /**
+     * The player who asked, or `null` when the request came from
+     * an addon or the API.
+     */
     abstract val actor: UUID?
 
-    /** The reason of the first denial (may be empty), or `null` while nobody denied. */
+    /**
+     * The reason of the first denial (may be empty), or `null` while
+     * nobody denied.
+     */
     var denial: String? = null
         private set
 
-    /** `true` once a listener denied the request. */
+    /**
+     * `true` once a listener denied the request.
+     */
     val isDenied: Boolean get() = denial != null
 
-    /** Refuses the request. [reason] is shown to the player; the first denial wins. */
+    /**
+     * Refuses the request. [reason] is shown to the player; the first
+     * denial wins.
+     */
     fun deny(reason: String = "") {
         if (denial == null) denial = reason
     }
 
-    /** A player or an addon wants to change the video link of [display] to [url]. */
+    /**
+     * A player or an addon wants to change the video link of [display]
+     * to [url].
+     */
     class SetUrl(
         val display: ServerDisplay,
         val url: String,
@@ -47,24 +61,27 @@ sealed class DisplayVeto {
     ) : DisplayVeto()
 
     /**
-     * A display is about to be created. [display] is the candidate: it has its owner, place and
-     * size, but it does not exist yet ([ServerDisplay.isAlive] is `false`).
+     * A display is about to be created. [display] is the candidate:
+     * it has its owner, place and size, but it does not exist yet
+     * ([ServerDisplay.isAlive] is `false`).
      */
     class Create(
         val display: ServerDisplay,
         override val actor: UUID?,
     ) : DisplayVeto()
 
-    /** A player or an addon wants to remove [display]. */
+    /**
+     * A player or an addon wants to remove [display].
+     */
     class Delete(
         val display: ServerDisplay,
         override val actor: UUID?,
     ) : DisplayVeto()
 
     /**
-     * `Dream Displays` itself is about to remove [display] because none of its stored blocks
-     * is a display surface any more. For example, because they are carried by a structure that
-     * is not loaded.
+     * `Dream Displays` itself is about to remove [display] because none of
+     * its stored blocks is a display surface any more. For example, because
+     * they are carried by a structure that is not loaded.
      *
      * Deny to keep it.
      */

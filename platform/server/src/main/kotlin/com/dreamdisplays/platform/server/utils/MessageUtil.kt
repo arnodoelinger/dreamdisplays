@@ -45,7 +45,9 @@ import net.minecraft.network.chat.contents.ObjectContents as NmsObjectContents
 
 //?}
 
-/** Message utilities. Provides methods for sending localized and formatted messages to players and command senders. */
+/**
+ * Message utilities. Provides methods for sending localized and formatted messages to players and command senders.
+ */
 object MessageUtil {
     @PaperOnly
     private val legacySerializer = LegacyComponentSerializer.legacyAmpersand()
@@ -53,7 +55,9 @@ object MessageUtil {
     @PaperOnly
     private val jsonSerializer = GsonComponentSerializer.gson()
 
-    /** Sends a localized message identified by [messageKey] to [sender]. */
+    /**
+     * Sends a localized message identified by [messageKey] to [sender].
+     */
     @PaperOnly
     @NullMarked
     fun sendMessage(sender: CommandSender?, messageKey: String, vararg args: Any) {
@@ -62,13 +66,17 @@ object MessageUtil {
         sendColoredMessage(sender, message)
     }
 
-    /** Sends the localized [message] to [sender]. */
+    /**
+     * Sends the localized [message] to [sender].
+     */
     @PaperOnly
     @NullMarked
     fun sendMessage(sender: CommandSender?, message: ServerMessage, vararg args: Any) =
         sendMessage(sender, message.key, *args)
 
-    /** Sends [message] to [sender], auto-detecting Component / legacy string / JSON forms. */
+    /**
+     * Sends [message] to [sender], auto-detecting Component / legacy string / JSON forms.
+     */
     @PaperOnly
     @NullMarked
     fun sendColoredMessage(sender: CommandSender?, message: Any?) {
@@ -80,13 +88,17 @@ object MessageUtil {
         }
     }
 
-    /** Deserializes a JSON component represented as Map/List primitives using Kotlin serialization. */
+    /**
+     * Deserializes a JSON component represented as Map/List primitives using Kotlin serialization.
+     */
     @PaperOnly
     fun deserializeJsonComponent(message: Any?): Component =
         runCatching { jsonSerializer.deserialize(message.toJsonString()) }
             .getOrElse { Component.text(message.toString()) }
 
-    /** Sends an already-built `Adventure` [component] to [sender], silently ignoring nulls. */
+    /**
+     * Sends an already-built `Adventure` [component] to [sender], silently ignoring nulls.
+     */
     @PaperOnly
     @NullMarked
     fun sendComponent(sender: CommandSender?, component: Component?) {
@@ -94,33 +106,45 @@ object MessageUtil {
         sender.sendMessage(component)
     }
 
-    /** Returns the localized string for [key] in [sender]'s language, or [key] when missing. */
+    /**
+     * Returns the localized string for [key] in [sender]'s language, or [key] when missing.
+     */
     @PaperOnly
     fun messageFor(sender: CommandSender, key: String): String =
         PaperServer.config.getMessageForPlayer(sender as? Player, key) as? String ?: key
 
-    /** Returns the localized string for [message] in [sender]'s language. */
+    /**
+     * Returns the localized string for [message] in [sender]'s language.
+     */
     @PaperOnly
     fun messageFor(sender: CommandSender, message: ServerMessage): String = messageFor(sender, message.key)
 
-    /** Returns the localized string for [key], substituting `{0}`, `{1}`, ... with [values]. */
+    /**
+     * Returns the localized string for [key], substituting `{0}`, `{1}`, ... with [values].
+     */
     @PaperOnly
     fun formatIndexed(sender: CommandSender, key: String, vararg values: String): String =
         applyPlaceholders(messageFor(sender, key), *values)
 
-    /** Returns the localized [message], substituting `{0}`, `{1}`, ... with [values]. */
+    /**
+     * Returns the localized [message], substituting `{0}`, `{1}`, ... with [values].
+     */
     @PaperOnly
     fun formatIndexed(sender: CommandSender, message: ServerMessage, vararg values: String): String =
         formatIndexed(sender, message.key, *values)
 
-    /** Returns the localized string for [key], substituting `%s`/`%d`-style [values] via `String.format`. */
+    /**
+     * Returns the localized string for [key], substituting `%s`/`%d`-style [values] via `String.format`.
+     */
     @PaperOnly
     fun formatPrintf(sender: CommandSender, key: String, vararg values: Any): String {
         val template = messageFor(sender, key)
         return runCatching { String.format(template, *values) }.getOrElse { template }
     }
 
-    /** Returns the localized [message], substituting `%s`/`%d`-style [values] via `String.format`. */
+    /**
+     * Returns the localized [message], substituting `%s`/`%d`-style [values] via `String.format`.
+     */
     @PaperOnly
     fun formatPrintf(sender: CommandSender, message: ServerMessage, vararg values: Any): String =
         formatPrintf(sender, message.key, *values)
@@ -164,7 +188,9 @@ object MessageUtil {
         return Component.text(key).hoverEvent(HoverEvent.showText(Component.text(key)))
     }
 
-    /** Sends a localized message identified by [messageKey] to [player]. */
+    /**
+     * Sends a localized message identified by [messageKey] to [player].
+     */
     fun sendMessage(player: ServerPlayer?, messageKey: String, vararg args: Any) {
         val config = VanillaServerState.config
         val raw = config.getMessageForPlayer(player, messageKey)
@@ -172,7 +198,9 @@ object MessageUtil {
         sendColoredMessage(player, message)
     }
 
-    /** Sends the localized [message] to [player]. */
+    /**
+     * Sends the localized [message] to [player].
+     */
     fun sendMessage(player: ServerPlayer?, message: ServerMessage, vararg args: Any) =
         sendMessage(player, message.key, *args)
 
@@ -189,39 +217,55 @@ object MessageUtil {
         else -> message
     }
 
-    /** Returns the localized string for [key] in [player]'s language, or [key] when missing. */
+    /**
+     * Returns the localized string for [key] in [player]'s language, or [key] when missing.
+     */
     fun messageFor(player: ServerPlayer?, key: String): String =
         VanillaServerState.config.getMessageForPlayer(player, key) as? String ?: key
 
-    /** Returns the localized string for [message] in [player]'s language. */
+    /**
+     * Returns the localized string for [message] in [player]'s language.
+     */
     fun messageFor(player: ServerPlayer?, message: ServerMessage): String = messageFor(player, message.key)
 
-    /** Returns the localized string for [key], substituting `{0}`, `{1}`, ... with [values]. */
+    /**
+     * Returns the localized string for [key], substituting `{0}`, `{1}`, ... with [values].
+     */
     fun formatIndexed(player: ServerPlayer?, key: String, vararg values: String): String =
         applyPlaceholders(messageFor(player, key), *values)
 
-    /** Returns the localized [message], substituting `{0}`, `{1}`, ... with [values]. */
+    /**
+     * Returns the localized [message], substituting `{0}`, `{1}`, ... with [values].
+     */
     fun formatIndexed(player: ServerPlayer?, message: ServerMessage, vararg values: String): String =
         formatIndexed(player, message.key, *values)
 
-    /** Returns the localized string for [key], substituting `%s`/`%d`-style [values] via `String.format`. */
+    /**
+     * Returns the localized string for [key], substituting `%s`/`%d`-style [values] via `String.format`.
+     */
     fun formatPrintf(player: ServerPlayer?, key: String, vararg values: Any): String {
         val template = messageFor(player, key)
         return runCatching { String.format(template, *values) }.getOrElse { template }
     }
 
-    /** Returns the localized [message], substituting `%s`/`%d`-style [values] via `String.format`. */
+    /**
+     * Returns the localized [message], substituting `%s`/`%d`-style [values] via `String.format`.
+     */
     fun formatPrintf(player: ServerPlayer?, message: ServerMessage, vararg values: Any): String =
         formatPrintf(player, message.key, *values)
 
-    /** Replaces `{0}`, `{1}`, ... placeholders in [template] with the matching value from [values]. */
+    /**
+     * Replaces `{0}`, `{1}`, ... placeholders in [template] with the matching value from [values].
+     */
     fun applyPlaceholders(template: String, vararg values: String): String {
         var result = template
         values.forEachIndexed { index, value -> result = result.replace("{$index}", value) }
         return result
     }
 
-    /** Sends [message] to [player], converting strings / maps to `NMS Component`. */
+    /**
+     * Sends [message] to [player], converting strings / maps to `NMS Component`.
+     */
     fun sendColoredMessage(player: ServerPlayer?, message: Any?) {
         if (player == null || message == null) return
         player.sendSystemMessage(toNmsComponent(message))
@@ -411,10 +455,14 @@ object MessageUtil {
     }
 }
 
-/** Sends this message to [target]; shorthand for [MessageUtil.sendMessage]. */
+/**
+ * Sends this message to [target]; shorthand for [MessageUtil.sendMessage].
+ */
 @PaperOnly
 @NullMarked
 fun ServerMessage.sendTo(target: CommandSender?, vararg args: Any) = MessageUtil.sendMessage(target, this, *args)
 
-/** Sends this message to [target]; shorthand for [MessageUtil.sendMessage]. */
+/**
+ * Sends this message to [target]; shorthand for [MessageUtil.sendMessage].
+ */
 fun ServerMessage.sendTo(target: ServerPlayer?, vararg args: Any) = MessageUtil.sendMessage(target, this, *args)

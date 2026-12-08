@@ -1,6 +1,9 @@
 package com.dreamdisplays.platform.client.display.command
 
-/** Every command [ScreenCommands] applies to a display, as seen by [DisplayCommandHandler]s. */
+/**
+ * Every command [ScreenCommands] applies to a display, as seen by
+ * [DisplayCommandHandler]s.
+ */
 enum class DisplayCommand {
     UPDATE_SETTINGS,
     SET_URL,

@@ -10,7 +10,8 @@ import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * `Paper` plugin scheduler. Provides methods for running tasks asynchronously, synchronously, or with a delay, transparently
+ * `Paper` plugin scheduler. Provides methods for running tasks asynchronously, synchronously, or with a delay,
+ * transparently
  * dispatching to `Folia`'s region-aware schedulers when present.
  */
 @PaperOnly
@@ -21,7 +22,9 @@ object Scheduler {
     private val trackedNames: MutableMap<UUID, String> = ConcurrentHashMap()
     private val trackedAdmins: MutableMap<UUID, Boolean> = ConcurrentHashMap()
 
-    /** Binds the scheduler to its owning [plugin]. Must be called before any scheduling helper. */
+    /**
+     * Binds the scheduler to its owning [plugin]. Must be called before any scheduling helper.
+     */
     fun init(plugin: Plugin) {
         this.plugin = plugin
         trackedPlayers.clear()
@@ -30,43 +33,57 @@ object Scheduler {
         plugin.server.onlinePlayers.forEach(::trackPlayer)
     }
 
-    /** Runs [task] off the main / global thread. `Paper` only gained its own async scheduler in 1.20, alongside `Folia`. */
+    /**
+     * Runs [task] off the main / global thread. `Paper` only gained its own async scheduler in 1.20, alongside `Folia`.
+     */
     fun runAsync(task: Runnable) {
         if (isFolia) plugin.server.asyncScheduler.runNow(plugin) { task.run() }
         else plugin.server.scheduler.runTaskAsynchronously(plugin, task)
     }
 
-    /** Runs [task] on the main / global region thread. Do not touch region-owned entities from this helper on `Folia`. */
+    /**
+     * Runs [task] on the main / global region thread. Do not touch region-owned entities from this helper on `Folia`.
+     */
     fun runSync(task: Runnable) {
         if (isFolia) plugin.server.globalRegionScheduler.run(plugin) { task.run() }
         else plugin.server.scheduler.runTask(plugin, task)
     }
 
-    /** Runs [task] after [ticks] ticks on the main / global region thread. Prefer [runPlayerLater] for player work. */
+    /**
+     * Runs [task] after [ticks] ticks on the main / global region thread. Prefer [runPlayerLater] for player work.
+     */
     fun runLater(ticks: Long, task: Runnable) {
         if (isFolia) plugin.server.globalRegionScheduler.runDelayed(plugin, { task.run() }, ticks.coerceAtLeast(1L))
         else plugin.server.scheduler.runTaskLater(plugin, task, ticks)
     }
 
-    /** Adds or refreshes [player] in the `Folia`-safe tracked-player registry. */
+    /**
+     * Adds or refreshes [player] in the `Folia`-safe tracked-player registry.
+     */
     fun trackPlayer(player: Player) {
         trackedPlayers[player.uniqueId] = player
         refreshPlayerSnapshot(player)
     }
 
-    /** Removes [player] from the tracked-player registry. */
+    /**
+     * Removes [player] from the tracked-player registry.
+     */
     fun untrackPlayer(player: Player) {
         untrackPlayer(player.uniqueId)
     }
 
-    /** Removes a player by [playerId] from the tracked-player registry. */
+    /**
+     * Removes a player by [playerId] from the tracked-player registry.
+     */
     fun untrackPlayer(playerId: UUID) {
         trackedPlayers.remove(playerId)
         trackedNames.remove(playerId)
         trackedAdmins.remove(playerId)
     }
 
-    /** Runs [task] on [player]'s owning entity scheduler on `Folia`, or on the main thread on `Paper`. */
+    /**
+     * Runs [task] on [player]'s owning entity scheduler on `Folia`, or on the main thread on `Paper`.
+     */
     fun runPlayer(player: Player, task: Runnable) {
         if (isFolia) {
             player.scheduler.run(
@@ -89,7 +106,9 @@ object Scheduler {
         }
     }
 
-    /** Runs [task] on [player]'s owning entity scheduler after [ticks]. */
+    /**
+     * Runs [task] on [player]'s owning entity scheduler after [ticks].
+     */
     fun runPlayerLater(player: Player, ticks: Long, task: Runnable) {
         if (isFolia) {
             player.scheduler.runDelayed(
@@ -111,7 +130,9 @@ object Scheduler {
         }
     }
 
-    /** Runs [task] for the tracked player [playerId], returning false when the player is not online. */
+    /**
+     * Runs [task] for the tracked player [playerId], returning false when the player is not online.
+     */
     fun runTrackedPlayer(playerId: UUID, task: (Player) -> Unit): Boolean {
         val player = trackedPlayers[playerId]
             ?: if (isFolia) return false else plugin.server.getPlayer(playerId) ?: return false
@@ -120,16 +141,22 @@ object Scheduler {
         return true
     }
 
-    /** Runs [task] for every tracked online player. */
+    /**
+     * Runs [task] for every tracked online player.
+     */
     fun forEachTrackedPlayer(task: (Player) -> Unit) {
         val players = if (isFolia) trackedPlayers.values.toList() else plugin.server.onlinePlayers.toList()
         players.forEach { player -> runPlayer(player) { task(player) } }
     }
 
-    /** Cached player name safe to read from `Folia` global / async coordinators. */
+    /**
+     * Cached player name safe to read from `Folia` global / async coordinators.
+     */
     fun trackedPlayerName(playerId: UUID): String? = trackedNames[playerId]
 
-    /** Cached admin flag safe to read from `Folia` global / async coordinators. */
+    /**
+     * Cached admin flag safe to read from `Folia` global / async coordinators.
+     */
     fun trackedPlayerIsAdmin(playerId: UUID): Boolean = trackedAdmins[playerId] == true
 
     private fun refreshPlayerSnapshot(player: Player) {

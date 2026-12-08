@@ -20,7 +20,9 @@ object YtDlpSearchCache {
     private val searchMemo = AsyncMemo<String, List<MediaSearchResult>>(100, INFO_CACHE_TTL_MS, DreamCoroutines.clientIo, "search")
     private val relatedMemo = AsyncMemo<String, List<MediaSearchResult>>(200, INFO_CACHE_TTL_MS, DreamCoroutines.clientIo, "related")
 
-    /** Searches YouTube for [query] via InnerTube, returning up to [limit] results; uses a 30-minute in-memory cache. */
+    /**
+     * Searches YouTube for [query] via InnerTube, returning up to [limit] results; uses a 30-minute in-memory cache.
+     */
     @Throws(IOException::class)
     fun search(query: String, limit: Int): List<MediaSearchResult> {
         if (query.isBlank()) return ArrayList()
@@ -31,7 +33,9 @@ object YtDlpSearchCache {
         }
     }
 
-    /** Fetches up to [limit] related videos for [videoId] via InnerTube; falls back to title search if none found. */
+    /**
+     * Fetches up to [limit] related videos for [videoId] via InnerTube; falls back to title search if none found.
+     */
     @Throws(IOException::class)
     fun related(videoId: String, limit: Int): List<MediaSearchResult> {
         if (videoId.isBlank()) return ArrayList()
@@ -50,30 +54,42 @@ object YtDlpSearchCache {
         }
     }
 
-    /** Fetches the first page (up to [limit] results) matching [query] in [sortOrder]; a fresh network call each time (continuation isn't cacheable). */
+    /**
+     * Fetches the first page (up to [limit] results) matching [query] in [sortOrder]; a fresh network call each time
+     * (continuation isn't cacheable).
+     */
     @Throws(IOException::class)
     fun searchPage(query: String, limit: Int, sortOrder: SortOrder = SortOrder.RELEVANCE): MediaSearchPage {
         if (query.isBlank()) return MediaSearchPage([], null)
         return YouTubeInnerTube.searchPage(query.trim(), limit.coerceIn(1, 25), sortOrder)
     }
 
-    /** Fetches the page following [continuationToken] from a prior [searchPage]/[searchMore] call. */
+    /**
+     * Fetches the page following [continuationToken] from a prior [searchPage]/[searchMore] call.
+     */
     @Throws(IOException::class)
     fun searchMore(continuationToken: String, limit: Int): MediaSearchPage =
         YouTubeInnerTube.searchMore(continuationToken, limit.coerceIn(1, 25))
 
-    /** Fetches the first page (up to [limit] results) related to [videoId]. */
+    /**
+     * Fetches the first page (up to [limit] results) related to [videoId].
+     */
     @Throws(IOException::class)
     fun relatedPage(videoId: String, limit: Int): MediaSearchPage {
         if (videoId.isBlank()) return MediaSearchPage([], null)
         return YouTubeInnerTube.relatedPage(videoId, limit.coerceIn(1, 25))
     }
 
-    /** Fetches the page following [continuationToken] from a prior [relatedPage]/[relatedMore] call. */
+    /**
+     * Fetches the page following [continuationToken] from a prior [relatedPage]/[relatedMore] call.
+     */
     @Throws(IOException::class)
     fun relatedMore(continuationToken: String, limit: Int): MediaSearchPage =
         YouTubeInnerTube.relatedMore(continuationToken, limit.coerceIn(1, 25))
 
-    /** Extracts the 11-character YouTube video ID from a full URL, short URL, or bare ID. Returns null if not recognized. */
+    /**
+     * Extracts the 11-character YouTube video ID from a full URL, short URL, or bare ID. Returns null if not
+     * recognized.
+     */
     fun extractVideoId(url: String?): String? = YouTubeUrls.extractVideoId(url)
 }

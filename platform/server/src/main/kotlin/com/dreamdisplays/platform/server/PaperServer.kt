@@ -24,13 +24,16 @@ import org.jspecify.annotations.NullMarked
 import org.slf4j.LoggerFactory
 
 /**
- * Entry point of `Dream Displays` server-side plugin. `@PaperOnly` annotation is used when code relies on `Paper`-specific
+ * Entry point of `Dream Displays` server-side plugin. `@PaperOnly` annotation is used when code relies on
+ * `Paper`-specific
  * API not present on vanilla loaders.
  */
 @PaperOnly
 @NullMarked
 class PaperServer : JavaPlugin() {
-    /** Storage manager for persistent data. */
+    /**
+     * Storage manager for persistent data.
+     */
     lateinit var storage: StorageManager
 
     override fun onLoad() {
@@ -54,7 +57,9 @@ class PaperServer : JavaPlugin() {
         doDisable()
     }
 
-    /** Initializes scheduler, storage, listeners, channels, and metrics. Safe to call from a reload. */
+    /**
+     * Initializes scheduler, storage, listeners, channels, and metrics. Safe to call from a reload.
+     */
     fun doEnable() {
         ServerCoroutines.warmUp()
         TelemetryMetrics.warmUp()
@@ -115,16 +120,24 @@ class PaperServer : JavaPlugin() {
     }
 
     companion object {
-        /** Logger. */
+        /**
+         * Logger.
+         */
         val logger = LoggerFactory.getLogger(javaClass)
 
-        /** Mod config (`Fabric` server included). */
+        /**
+         * Mod config (`Fabric` server included).
+         */
         lateinit var config: Config
 
-        /** Returns the singleton plugin instance. */
+        /**
+         * Returns the singleton plugin instance.
+         */
         fun getInstance(): PaperServer = instance
 
-        /** Forces `Bukkit` to disable this plugin (used when fatal startup errors occur). */
+        /**
+         * Forces `Bukkit` to disable this plugin (used when fatal startup errors occur).
+         */
         fun disablePlugin() {
             instance.server.pluginManager.disablePlugin(instance)
         }

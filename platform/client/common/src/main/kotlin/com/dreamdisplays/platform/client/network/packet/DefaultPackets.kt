@@ -15,7 +15,9 @@ import com.dreamdisplays.platform.client.network.packet.handler.DisplayRemovalHa
 import com.dreamdisplays.platform.client.network.packet.handler.DisplayUpdateHandlers
 import com.dreamdisplays.platform.client.runtime.ClientState
 
-/** [Packets] with the built-in handlers for every client-bound packet. */
+/**
+ * [Packets] with the built-in handlers for every client-bound packet.
+ */
 class DefaultPackets : AbstractPackets() {
     init {
         on<ServerHello> { serverSnapshot = it; ClientState.current.applyServerHello(it) }

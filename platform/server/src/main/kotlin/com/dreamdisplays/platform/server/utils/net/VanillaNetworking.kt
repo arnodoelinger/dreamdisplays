@@ -15,23 +15,34 @@ import net.minecraft.server.level.ServerPlayer
 import net.neoforged.neoforge.network.PacketDistributor
 //?}
 
-/** The one genuinely loader-specific seam left after merging the rest of `Fabric` / `NeoForge` packet handling into shared code. */
+/**
+ * The one genuinely loader-specific seam left after merging the rest of `Fabric` / `NeoForge` packet handling into
+ * shared code.
+ */
 interface VanillaNetworkingAdapter {
-    /** Sends a v2 envelope [packet] to [players] via this loader's v2 channel. */
+    /**
+     * Sends a v2 envelope [packet] to [players] via this loader's v2 channel.
+     */
     fun sendV2(players: List<ServerPlayer>, packet: DreamPacket)
 
-    /** Sends a raw, non-envelope [packet] (e.g. the proxy channel) to a single [player]. */
+    /**
+     * Sends a raw, non-envelope [packet] (e.g. the proxy channel) to a single [player].
+     */
     fun sendRaw(player: ServerPlayer, packet: CustomPacketPayload)
 }
 
-/** Holds the active [VanillaNetworkingAdapter], set once by whichever vanilla loader is running. */
+/**
+ * Holds the active [VanillaNetworkingAdapter], set once by whichever vanilla loader is running.
+ */
 object VanillaNetworking {
     lateinit var adapter: VanillaNetworkingAdapter
 }
 
 // Forge adapter lives in :platform:client:forge
 
-/** `Fabric` [VanillaNetworkingAdapter]: v2 via [FabricV2Networking], raw payloads via `ServerPlayNetworking`. */
+/**
+ * `Fabric` [VanillaNetworkingAdapter]: v2 via [FabricV2Networking], raw payloads via `ServerPlayNetworking`.
+ */
 @FabricOnly
 object FabricNetworkingAdapter : VanillaNetworkingAdapter {
     override fun sendV2(players: List<ServerPlayer>, packet: DreamPacket) {
@@ -47,7 +58,9 @@ object FabricNetworkingAdapter : VanillaNetworkingAdapter {
 }
 
 //? if >=1.21.1 {
-/** `NeoForge` [VanillaNetworkingAdapter]: v2 via [NeoForgeV2Networking], raw payloads via `PacketDistributor`. */
+/**
+ * `NeoForge` [VanillaNetworkingAdapter]: v2 via [NeoForgeV2Networking], raw payloads via `PacketDistributor`.
+ */
 @NeoForgeOnly
 object NeoForgeNetworkingAdapter : VanillaNetworkingAdapter {
     override fun sendV2(players: List<ServerPlayer>, packet: DreamPacket) {

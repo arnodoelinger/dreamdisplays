@@ -18,32 +18,50 @@ object YouTubeUrls {
 
     private fun watchUrl(videoId: YouTubeVideoId): String = "https://www.youtube.com/watch?v=${videoId.value}"
 
-    /** @return the watch-page URL for [videoId]. */
+    /**
+     * @return the watch-page URL for [videoId].
+     */
     fun watchUrl(videoId: String): String = watchUrl(YouTubeVideoId.require(videoId))
 
-    /** @return the high-quality (480 x 360) thumbnail URL for [videoId]; always available, unlike sd / maxres. */
+    /**
+     * @return the high-quality (480 x 360) thumbnail URL for [videoId]; always available, unlike sd / maxres.
+     */
     fun thumbnailUrl(videoId: YouTubeVideoId): String = "https://i.ytimg.com/vi/${videoId.value}/hqdefault.jpg"
 
-    /** @return the high-quality (480 x 360) thumbnail URL for [videoId]; always available, unlike sd / maxres. */
+    /**
+     * @return the high-quality (480 x 360) thumbnail URL for [videoId]; always available, unlike sd / maxres.
+     */
     fun thumbnailUrl(videoId: String): String = thumbnailUrl(YouTubeVideoId.require(videoId))
 
-    /** @return the compact (320 x 180) thumbnail URL for [videoId]; clean 16:9 and always available. */
+    /**
+     * @return the compact (320 x 180) thumbnail URL for [videoId]; clean 16:9 and always available.
+     */
     fun mqThumbnailUrl(videoId: YouTubeVideoId): String = "https://i.ytimg.com/vi/${videoId.value}/mqdefault.jpg"
 
-    /** @return the compact (320 x 180) thumbnail URL for [videoId]; clean 16:9 and always available. */
+    /**
+     * @return the compact (320 x 180) thumbnail URL for [videoId]; clean 16:9 and always available.
+     */
     fun mqThumbnailUrl(videoId: String): String = mqThumbnailUrl(YouTubeVideoId.require(videoId))
 
-    /** @return max-res thumbnail URL; verify response since YouTube 200s with placeholder if missing. */
+    /**
+     * @return max-res thumbnail URL; verify response since YouTube 200s with placeholder if missing.
+     */
     fun maxResThumbnailUrl(videoId: YouTubeVideoId): String =
         "https://i.ytimg.com/vi/${videoId.value}/maxresdefault.jpg"
 
-    /** @return the max-resolution thumbnail URL for [videoId]; see the [YouTubeVideoId] overload for caveats. */
+    /**
+     * @return the max-resolution thumbnail URL for [videoId]; see the [YouTubeVideoId] overload for caveats.
+     */
     fun maxResThumbnailUrl(videoId: String): String = maxResThumbnailUrl(YouTubeVideoId.require(videoId))
 
-    /** Extracts video ID from URL (youtube.com/watch, youtu.be, shorts, embed, live) or bare ID. */
+    /**
+     * Extracts video ID from URL (youtube.com/watch, youtu.be, shorts, embed, live) or bare ID.
+     */
     fun extractVideoId(url: String?): String? = extractVideoIdTyped(url)?.value
 
-    /** Extracts typed video ID from full / schemeless URL or bare ID. */
+    /**
+     * Extracts typed video ID from full / schemeless URL or bare ID.
+     */
     fun extractVideoIdTyped(input: String?): YouTubeVideoId? {
         val value = input?.trim() ?: return null
         if (value.isEmpty()) return null

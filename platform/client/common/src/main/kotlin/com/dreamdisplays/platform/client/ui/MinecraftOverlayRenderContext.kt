@@ -17,7 +17,8 @@ import com.dreamdisplays.platform.client.ui.compat.GuiGraphics
 */
 
 /**
- * Minecraft-backed [OverlayRenderContext]. This is the platform adapter that lets the platform-agnostic [OverlayManager]
+ * Minecraft-backed [OverlayRenderContext]. This is the platform adapter that lets the platform-agnostic
+ * [OverlayManager]
  * draw against Minecraft's per-frame GUI draw target.
  */
 class MinecraftOverlayRenderContext(

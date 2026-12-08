@@ -17,10 +17,16 @@ import org.slf4j.LoggerFactory
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
-/** A player is targeted for radius-based fullscreen sessions when within [blocks] of (x, y, z) in [world]. */
+/**
+ * A player is targeted for radius-based fullscreen sessions when within
+ * [blocks] of (x, y, z) in [world].
+ */
 data class FullscreenRadiusTarget(val world: String, val x: Double, val y: Double, val z: Double, val blocks: Double)
 
-/** Manages server-forced fullscreen broadcast sessions targeting players by name or radius. */
+/**
+ * Manages server-forced fullscreen broadcast sessions targeting players
+ * by name or radius.
+ */
 object FullscreenBroadcastManager {
     private val logger = LoggerFactory.getLogger(javaClass)
     private const val TICK_MS = 1_000L
@@ -55,19 +61,31 @@ object FullscreenBroadcastManager {
         var lastTimelineResend: Long = 0,
     )
 
-    /** Wires the platform transport. */
+    var onMinimizedChanged: ((sessionId: String, playerId: UUID, minimized: Boolean) -> Unit)? = null
+
+    /**
+     * Wires the platform transport.
+     */
     fun init(transport: PlaybackTransport) {
         this.transport = transport
     }
 
-    /** True if a session with [sessionId] is currently live. */
+    /**
+     * True if a session with [sessionId] is currently live.
+     */
     fun hasSession(sessionId: String): Boolean = sessions.containsKey(sessionId)
 
-    /** The live session ids targeting a given real display, if any (a display can only host one). */
+    /**
+     * The live session ids targeting a given real display, if any
+     * (a display can only host one).
+     */
     fun sessionIdForDisplay(displayId: UUID): String? =
         sessions.values.firstOrNull { !it.virtual && it.display.id == displayId }?.sessionId
 
-    /** Resolves a display by id/prefix or creates a virtual one if the string looks like a URL. */
+    /**
+     * Resolves a display by id/prefix or creates a virtual one if the string
+     * looks like a URL.
+     */
     fun resolveOrCreateDisplay(
         idOrUrl: String,
         ownerId: UUID,
@@ -80,26 +98,24 @@ object FullscreenBroadcastManager {
         return virtual to true
     }
 
-    /** Resolves a network fullscreen target to its URL for broadcasting. */
+    /**
+     * Resolves a network fullscreen target to its URL for broadcasting.
+     */
     fun resolveNetworkFullscreenUrl(idOrUrl: String): String? {
         displayUrlByIdOrPrefix(idOrUrl)?.let { return it }
         if (!looksLikeUrl(idOrUrl)) return null
         return MediaSource.from(idOrUrl).toResolvableUrl() ?: idOrUrl
     }
 
-    /** Gets the video URL of a display by full id or unambiguous prefix. */
+    /**
+     * Gets the video URL of a display by full id or unambiguous prefix.
+     */
     fun displayUrlByIdOrPrefix(idOrPrefix: String): String? =
         resolveDisplayByIdOrPrefix(idOrPrefix)?.url?.takeIf(String::isNotBlank)
 
-    private fun resolveDisplayByIdOrPrefix(idOrPrefix: String): DisplayData? =
-        DisplayManager.resolveByIdOrPrefix(idOrPrefix)
-
-    private fun looksLikeUrl(value: String): Boolean =
-        Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://").containsMatchIn(value) ||
-                Regex("""^[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+(?:[/?#].*)?$""")
-                    .matches(value.trim())
-
-    /** Sends the current timeline to a player if a live session owns the display. */
+    /**
+     * Sends the current timeline to a player if a live session owns the display.
+     */
     fun sendCurrentTo(displayId: UUID, playerId: UUID): Boolean {
         val session = sessions.values.firstOrNull { it.display.id == displayId } ?: return false
         sendTimeline(session, playerId, transport.nowMs())
@@ -107,9 +123,7 @@ object FullscreenBroadcastManager {
     }
 
     /**
-     * Starts a new session. [namedTargets] and [radius] are combined by OR - at least one must be
-     * given. Returns the started session's id, or null if neither targeting condition was set, a
-     * session with [sessionId] already exists, or [display] already hosts a session.
+     * Starts a new session.
      */
     fun start(
         sessionId: String,
@@ -154,7 +168,11 @@ object FullscreenBroadcastManager {
         return sessionId
     }
 
-    /** Stops [sessionId], notifying every player it was shown to. Returns false if it doesn't exist. */
+    /**
+     * Stops [sessionId], notifying every player it was shown to.
+     *
+     * @return `false` if it doesn't exist.
+     */
     fun stop(sessionId: String): Boolean {
         val session = sessions.remove(sessionId) ?: return false
         teardown(session)
@@ -162,7 +180,9 @@ object FullscreenBroadcastManager {
         return true
     }
 
-    /** Snapshot of live sessions for the `list` subcommand: (sessionId, display id, title, reach count). */
+    /**
+     * Snapshot of live sessions for the `/display list` command.
+     */
     fun list(): List<FullscreenSessionInfo> = sessions.values.map { session ->
         FullscreenSessionInfo(
             session.sessionId,
@@ -174,8 +194,12 @@ object FullscreenBroadcastManager {
     }
 
     /**
-     * Applies a client's [FullscreenAckAction] for [sessionId]. Dismissing an unforced session (Esc)
-     * drops the player from its targets and means stop.
+     * Applies a client's [FullscreenAckAction] for [sessionId].
+     *
+     * Dismissing an unforced session (Esc) drops the player from its targets
+     * and means stop.
+     *
+     * @return `false` if the session doesn't exist.
      */
     fun handleAck(sessionId: String, playerId: UUID, action: FullscreenAckAction) {
         val session = sessions[sessionId] ?: return
@@ -203,12 +227,9 @@ object FullscreenBroadcastManager {
     }
 
     /**
-     * Fired when a viewer collapses a session to PiP or restores it, so
-     * [com.dreamdisplays.platform.server.proxy.NetworkFullscreenManager]-style listeners can track reach.
+     * Forgets sessions for a player who left, so a rejoin is treated as a fresh
+     * delivery (a past dismissal doesn't carry over either).
      */
-    var onMinimizedChanged: ((sessionId: String, playerId: UUID, minimized: Boolean) -> Unit)? = null
-
-    /** Forgets sessions for a player who left, so a rejoin is treated as a fresh delivery (a past dismissal doesn't carry over either). */
     fun onPlayerQuit(playerId: UUID) {
         sessions.values.forEach {
             forget(it, playerId)
@@ -216,14 +237,10 @@ object FullscreenBroadcastManager {
         }
     }
 
-    private fun forget(session: Session, playerId: UUID) {
-        session.shownTo.remove(playerId)
-        session.confirmedBy.remove(playerId)
-        session.deliveredAtMs.remove(playerId)
-        session.retryUntilMs.remove(playerId)
-    }
-
-    /** Re-sends every live session's state to [playerId] on join, in case they're still within a radius/selector. */
+    /**
+     * Re-sends every live session's state to [playerId] on join,
+     * in case they're still within a radius / selector.
+     */
     fun onPlayerJoin(playerId: UUID) {
         for (session in sessions.values) {
             if (isTargeted(session, playerId)) deliverTo(session, playerId)
@@ -231,8 +248,8 @@ object FullscreenBroadcastManager {
     }
 
     /**
-     * Adds [playerId] to [sessionId]'s frozen `named targets` and delivers immediately if they're online —
-     * `named` sessions don't re-scan for new targets.
+     * Adds [playerId] to [sessionId]'s frozen `named targets` and delivers immediately
+     * if they're online.
      */
     fun addTarget(sessionId: String, playerId: UUID, minimized: Boolean = false): Boolean {
         val session = sessions[sessionId] ?: return false
@@ -243,7 +260,10 @@ object FullscreenBroadcastManager {
         return true
     }
 
-    /** Forgets a removed display's session without persisting a stop-broadcast (display is already gone). */
+    /**
+     * Forgets a removed display's session without persisting a stop-broadcast
+     * (display is already gone).
+     */
     fun onDisplayRemoved(displayId: UUID) {
         sessions.values.filter { !it.virtual && it.display.id == displayId }.map { it.sessionId }.forEach {
             sessions.remove(it)
@@ -251,7 +271,11 @@ object FullscreenBroadcastManager {
         persist()
     }
 
-    /** Re-evaluates radius membership and refreshes drifting clients. Called once per second. */
+    /**
+     * Re-evaluates radius membership and refreshes drifting clients.
+     *
+     * Called once per second.
+     */
     fun tick() {
         if (sessions.isEmpty()) return
         val now = transport.nowMs()
@@ -262,7 +286,10 @@ object FullscreenBroadcastManager {
         }
     }
 
-    /** Restores persisted (non-transient) sessions from disk; call once worlds/displays are loaded. */
+    /**
+     * Restores persisted (non-transient) sessions from disk;
+     * call once worlds / displays are loaded.
+     */
     fun restore() {
         val records = ServerStores.fullscreen.load()
         if (records.isEmpty()) return
@@ -296,6 +323,21 @@ object FullscreenBroadcastManager {
             restored++
         }
         if (restored > 0) logger.info("Restored $restored persisted fullscreen session(s).")
+    }
+
+    private fun resolveDisplayByIdOrPrefix(idOrPrefix: String): DisplayData? =
+        DisplayManager.resolveByIdOrPrefix(idOrPrefix)
+
+    private fun looksLikeUrl(value: String): Boolean =
+        Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://").containsMatchIn(value) ||
+                Regex("""^[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+(?:[/?#].*)?$""")
+                    .matches(value.trim())
+
+    private fun forget(session: Session, playerId: UUID) {
+        session.shownTo.remove(playerId)
+        session.confirmedBy.remove(playerId)
+        session.deliveredAtMs.remove(playerId)
+        session.retryUntilMs.remove(playerId)
     }
 
     private fun resolveRecordDisplay(record: FullscreenSession): DisplayData? {
@@ -411,7 +453,9 @@ object FullscreenBroadcastManager {
     }
 }
 
-/** Snapshot of a live fullscreen session for the `list` subcommand. */
+/**
+ * Snapshot of a live fullscreen session for the `list` subcommand.
+ */
 data class FullscreenSessionInfo(
     val sessionId: String,
     val displayId: UUID,

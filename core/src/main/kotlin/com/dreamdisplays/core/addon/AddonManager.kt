@@ -6,8 +6,8 @@ import com.dreamdisplays.api.addon.AddonSide
 import org.slf4j.LoggerFactory
 
 /**
- * Hosts the addons of one [side]: enables them in dependency order and keeps one failing addon
- * from taking others down.
+ * Hosts the addons of one [side]: enables them in dependency order and keeps
+ * one failing addon from taking others down.
  */
 class AddonManager(
     private val side: AddonSide,
@@ -21,7 +21,9 @@ class AddonManager(
     val enabledIds: Set<String>
         @Synchronized get() = addons.values.filter { it.isEnabled }.map { it.id }.toSet()
 
-    /** Registers [addon]. */
+    /**
+     * Registers [addon].
+     */
     @Synchronized
     fun register(addon: Any) {
         val meta = addon.javaClass.getAnnotation(Addon::class.java)
@@ -33,7 +35,9 @@ class AddonManager(
         if (running) enableReady()
     }
 
-    /** Starts the host. */
+    /**
+     * Starts the host.
+     */
     @Synchronized
     fun start() {
         if (running) return
@@ -42,7 +46,9 @@ class AddonManager(
         reportBlocked()
     }
 
-    /** Stops the host. */
+    /**
+     * Stops the host.
+     */
     @Synchronized
     fun stop() {
         if (!running) return

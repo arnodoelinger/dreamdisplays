@@ -6,7 +6,10 @@ import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.shared.playback.FullscreenMode
 import net.minecraft.client.Minecraft
 
-/** [FullscreenOverlays] stack: opening, closing and drawing the overlays it holds. */
+/**
+ * [FullscreenOverlays] stack: opening, closing and drawing the overlays
+ * it holds.
+ */
 abstract class AbstractFullscreenOverlays : FullscreenOverlays {
     protected val overlays = mutableListOf<FullscreenOverlay>()
 

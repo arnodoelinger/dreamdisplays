@@ -7,18 +7,28 @@ package com.dreamdisplays.api.platform.identity
  * @since 1.8.x
  */
 enum class PlatformSide {
-    /** The physical client (rendering, input, local). */
+    /**
+     * The physical client (rendering, input, local).
+     */
     CLIENT,
 
-    /** The dedicated or integrated server. */
+    /**
+     * The dedicated or integrated server.
+     */
     SERVER,
 
-    /** Both sides at once. */
+    /**
+     * Both sides at once.
+     */
     BOTH;
 
-    /** True on [CLIENT] or [BOTH]. */
+    /**
+     * True on [CLIENT] or [BOTH].
+     */
     val isClient: Boolean get() = this == CLIENT || this == BOTH
 
-    /** True on [SERVER] or [BOTH]. */
+    /**
+     * True on [SERVER] or [BOTH].
+     */
     val isServer: Boolean get() = this == SERVER || this == BOTH
 }

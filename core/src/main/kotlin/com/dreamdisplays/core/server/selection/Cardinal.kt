@@ -2,7 +2,9 @@ package com.dreamdisplays.core.server.selection
 
 import com.dreamdisplays.api.display.model.property.DisplayRotation
 
-/** Horizontal cardinal. */
+/**
+ * Horizontal cardinal.
+ */
 enum class Cardinal {
     NORTH,
     EAST,

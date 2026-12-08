@@ -6,6 +6,8 @@ package com.dreamdisplays.api.media.source
  * @since 1.8.x
  */
 fun interface MediaResolverProvider {
-    /** The resolvers to register, in any order; [MediaResolverRegistry] sorts by [MediaResolverService.priority]. */
+    /**
+     * The resolvers to register, in any order; [MediaResolverRegistry] sorts by [MediaResolverService.priority].
+     */
     fun resolvers(): List<MediaResolverService>
 }

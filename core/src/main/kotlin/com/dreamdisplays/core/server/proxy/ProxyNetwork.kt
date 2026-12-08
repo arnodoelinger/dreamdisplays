@@ -12,23 +12,33 @@ object ProxyNetwork {
     private val names = AtomicReference<Set<String>>(emptySet())
     private val lastSessions = AtomicReference<List<NetworkSessionInfo>>([])
 
-    /** Every backend name currently known to the proxy, refreshed on each `ProxyWelcome`. */
+    /**
+     * Every backend name currently known to the proxy, refreshed on each `ProxyWelcome`.
+     */
     fun serverNames(): Set<String> = names.get()
 
-    /** Called by ProxyBridge on receiving a `ProxyWelcome`. */
+    /**
+     * Called by ProxyBridge on receiving a `ProxyWelcome`.
+     */
     fun update(yourServerName: String, allServerNames: List<String>) {
         ownName.set(yourServerName)
         names.set(allServerNames.toSet())
     }
 
-    /** Called by ProxyBridge on receiving a `NetworkSessionList`. */
+    /**
+     * Called by ProxyBridge on receiving a `NetworkSessionList`.
+     */
     fun updateSessions(sessions: List<NetworkSessionInfo>) {
         lastSessions.set(sessions)
     }
 
-    /** The most recently received network fullscreen roster (may be stale by up to one request round trip). */
+    /**
+     * The most recently received network fullscreen roster (may be stale by up to one request round trip).
+     */
     fun networkSessions(): List<NetworkSessionInfo> = lastSessions.get()
 
-    /** Whether this backend has ever heard back from a proxy. */
+    /**
+     * Whether this backend has ever heard back from a proxy.
+     */
     fun isConnected(): Boolean = ownName.get() != null
 }

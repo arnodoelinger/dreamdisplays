@@ -93,10 +93,15 @@ class OffCommand : SubCommand {
     }
 }
 
-/** Shared `Fabric` / `NeoForge` implementation of the `/display off` command. */
+/**
+ * Shared `Fabric` / `NeoForge` implementation of the `/display off` command.
+ */
 @ModLoaderOnly
 object VanillaOffCommand {
-    /** Disables displays for the executing player or the named [targetName], checking op-level permission for the latter. */
+    /**
+     * Disables displays for the executing player or the named [targetName], checking op-level permission for the
+     * latter.
+     */
     fun execute(ctx: CommandContext<CommandSourceStack>, targetName: String? = null): Int {
         val self = ctx.source.entity as? ServerPlayer
         val config = VanillaServerState.config

@@ -34,7 +34,10 @@ import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import java.util.*
 
-/** Outcome of a `/display fullscreen start` attempt, for the platform trees to turn into a reply message. */
+/**
+ * Outcome of a `/display fullscreen start` attempt, for the platform trees to turn
+ * into a reply message.
+ */
 sealed class FullscreenStartResult {
     data class Started(val sessionId: String, val reach: Int) : FullscreenStartResult()
     data object NoTargets : FullscreenStartResult()
@@ -42,7 +45,10 @@ sealed class FullscreenStartResult {
     data object ForcedDisallowed : FullscreenStartResult()
 }
 
-/** The `/display fullscreen start` flags as typed by the sender, shared by the Paper and vanilla command trees. */
+/**
+ * The `/display fullscreen start` flags as typed by the sender, shared by
+ * the `Paper` and vanilla command trees.
+ */
 data class FullscreenStartOptions(
     val serverScope: String?,
     val players: String?,
@@ -57,14 +63,17 @@ data class FullscreenStartOptions(
     val loop: Boolean,
     val quality: String?,
 ) {
-    /** [mode] parsed, or null when it is absent or not a [FullscreenMode]. */
     val fullscreenMode: FullscreenMode? get() = mode?.let { runCatching { FullscreenMode.valueOf(it.uppercase()) }.getOrNull() }
 }
 
-/** The server config's fullscreen limits. */
+/**
+ * The server config's fullscreen limits.
+ */
 data class FullscreenLimits(val defaultMode: FullscreenMode, val allowForced: Boolean, val qualityCap: Int)
 
-/** Where the sender stands, the default center of a radius target. */
+/**
+ * Where the sender stands, the default center of a radius target.
+ */
 data class FullscreenOrigin(val world: String, val x: Double, val y: Double, val z: Double)
 
 /**
@@ -72,10 +81,11 @@ data class FullscreenOrigin(val world: String, val x: Double, val y: Double, val
  * see `PaperFullscreenCommand` and `FabricFullscreenCommand`).
  */
 object FullscreenCommand {
-    /** Owner of sessions started without a player: from the console, a command block, or a function. */
     val SERVER_OWNER: UUID = UUID(0L, 0L)
 
-    /** Starts a session on [display]. */
+    /**
+     * Starts a session on [display].
+     */
     fun start(
         display: DisplayData,
         virtual: Boolean,
@@ -123,7 +133,12 @@ object FullscreenCommand {
         return if (height == null || height > qualityCap) qualityCap.toString() else requested ?: ""
     }
 
-    /** Stops a session by its own id, by the id of the real display it's hosted on, or every session for `all`. Returns how many were stopped. */
+    /**
+     * Stops a session by its own id, by the id of the real display it's hosted on,
+     * or every session for `all`.
+     *
+     * @return how many were stopped.
+     */
     fun stop(idOrAll: String): Int {
         if (idOrAll.equals("all", ignoreCase = true)) {
             val ids = FullscreenBroadcastManager.list().map { it.sessionId }
@@ -136,19 +151,27 @@ object FullscreenCommand {
         return if (FullscreenBroadcastManager.stop(sessionId)) 1 else 0
     }
 
-    /** Live sessions for the `list` subcommand. */
+    /**
+     * Live sessions for the `list` subcommand.
+     */
     fun list(): List<FullscreenSessionInfo> = FullscreenBroadcastManager.list()
 
-    /** Suggestion tokens for `/display fullscreen stop`: every live session id, plus `all`. */
+    /**
+     * Suggestion tokens for `/display fullscreen stop`:
+     * every live session ID, plus `all`.
+     */
     fun stopSuggestions(): List<String> = FullscreenBroadcastManager.list().map { it.sessionId } + "all"
 }
 
-/** Paper adapter: resolves Bukkit sender/player state and turns [FullscreenCommand] results into chat replies. */
+/**
+ * `Paper` adapter.
+ */
 @PaperOnly
 object PaperFullscreenCommand {
     /**
-     * Handles `/display fullscreen start <id> [<flags>]`. Works without a player too (console, command
-     * blocks): [origin] is then the default radius center, and only `this` and `@s` need a player.
+     * Handles `/display fullscreen start <id> [<flags>]`.
+     *
+     * Works without a player too (console, command blocks).
      */
     fun start(
         sender: CommandSender,
@@ -247,9 +270,7 @@ object PaperFullscreenCommand {
     }
 
     /**
-     * Handles `/display fullscreen stop <sessionId|displayId|all>`. `all` only ever stops local
-     * sessions — a network-wide stop-all would need its own proxy-side bookkeeping and isn't worth
-     * it for a rarely-typed admin command; stop network sessions by their own id instead.
+     * Handles `/display fullscreen stop <sessionId|displayId|all>`.
      */
     fun stop(sender: CommandSender, idOrAll: String) {
         val networkIds =
@@ -272,7 +293,9 @@ object PaperFullscreenCommand {
         }
     }
 
-    /** Handles `/display fullscreen list`: local sessions plus the last known network roster. */
+    /**
+     * Handles `/display fullscreen list`: local sessions plus the last known network roster.
+     */
     fun list(sender: CommandSender) {
         val local = FullscreenCommand.list()
         val network = ProxyNetwork.networkSessions()
@@ -298,10 +321,14 @@ object PaperFullscreenCommand {
         }
     }
 
-    /** Online player names, for the `target` argument's suggestion list. */
+    /**
+     * Online player names, for the `target` argument's suggestion list.
+     */
     fun onlinePlayerNames(): List<String> = Bukkit.getOnlinePlayers().map { it.name }
 
-    /** Suggestion tokens for `/display fullscreen stop`. */
+    /**
+     * Suggestion tokens for `/display fullscreen stop`.
+     */
     fun stopSuggestions(): List<String> = FullscreenCommand.stopSuggestions()
 
     private fun reply(sender: CommandSender, result: FullscreenStartResult) {
@@ -318,13 +345,15 @@ object PaperFullscreenCommand {
     }
 }
 
-/** Shared `Fabric` / `NeoForge` adapter: resolves vanilla sender/player state and turns [FullscreenCommand] results into chat replies. */
+/**
+ * Shared `Fabric` / `NeoForge` adapter.
+ */
 @ModLoaderOnly
 object VanillaFullscreenCommand {
     /**
-     * Handles `/display fullscreen start <id> [<flags>]`. Works without a player too (console, command
-     * blocks): the source's position is then the default radius center, and only `this` and `@s`
-     * need a player.
+     * Handles `/display fullscreen start <id> [<flags>]`.
+     *
+     * Works without a player too (console, command blocks).
      */
     fun start(
         ctx: CommandContext<CommandSourceStack>,
@@ -445,8 +474,7 @@ object VanillaFullscreenCommand {
     }
 
     /**
-     * Handles `/display fullscreen stop <sessionId|displayId|all>`. Mirrors `PaperFullscreenCommand.stop`'s network-id
-     * resolution before delegating to the shared [FullscreenCommand.stop].
+     * Handles `/display fullscreen stop <sessionId|displayId|all>`.
      */
     fun stop(ctx: CommandContext<CommandSourceStack>, idOrAll: String): Int {
         val player = ctx.source.entity as? ServerPlayer
@@ -474,7 +502,9 @@ object VanillaFullscreenCommand {
         return count
     }
 
-    /** Handles `/display fullscreen list`: local sessions plus the last known network roster. */
+    /**
+     * Handles `/display fullscreen list`: local sessions plus the last known network roster.
+     */
     fun list(ctx: CommandContext<CommandSourceStack>): Int {
         val player = ctx.source.entity as? ServerPlayer
         val local = FullscreenCommand.list()
@@ -511,11 +541,15 @@ object VanillaFullscreenCommand {
         return local.size + network.size
     }
 
-    /** Online player names, for the `target` argument's suggestion list. */
+    /**
+     * Online player names, for the `target` argument's suggestion list.
+     */
     fun onlinePlayerNames(ctx: CommandContext<CommandSourceStack>): List<String> =
         ctx.source.server.playerList.players.map { it.gameProfile.name }
 
-    /** Suggestion tokens for `/display fullscreen stop`. */
+    /**
+     * Suggestion tokens for `/display fullscreen stop`.
+     */
     fun stopSuggestions(): List<String> = FullscreenCommand.stopSuggestions()
 
     private fun reply(ctx: CommandContext<CommandSourceStack>, player: ServerPlayer?, result: FullscreenStartResult) {

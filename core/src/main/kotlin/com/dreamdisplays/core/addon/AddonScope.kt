@@ -3,7 +3,9 @@ package com.dreamdisplays.core.addon
 import com.dreamdisplays.api.addon.AddonContext
 import com.dreamdisplays.api.addon.AddonSide
 
-/** The [AddonContext] of one enabled addon. */
+/**
+ * The [AddonContext] of one enabled addon.
+ */
 internal class AddonScope(override val id: String, override val side: AddonSide) : AddonContext, AutoCloseable {
     private val owned = ArrayDeque<AutoCloseable>()
 

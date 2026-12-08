@@ -14,7 +14,8 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * The settings panel of the display menu: labeled rows (volume, render distance, quality, brightness, sync), each with a
+ * The settings panel of the display menu: labeled rows (volume, render distance, quality, brightness, sync), each with
+ * a
  * control and a reset button.
  */
 class SettingsSection(
@@ -38,7 +39,9 @@ class SettingsSection(
         internal var labelHover: UiRect? = null
     }
 
-    /** Draws all rows into [panel] and places the owner action buttons in its bottom-right corner. */
+    /**
+     * Draws all rows into [panel] and places the owner action buttons in its bottom-right corner.
+     */
     fun render(g: GuiGraphicsCompat, panel: UiRect) {
         val font = Minecraft.getInstance().font
         val innerX = panel.x + UiTheme.PANEL_PADDING_X

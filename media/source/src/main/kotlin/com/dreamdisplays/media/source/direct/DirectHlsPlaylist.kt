@@ -3,11 +3,12 @@ package com.dreamdisplays.media.source.direct
 import java.net.URI
 
 /**
- * Minimal HLS playlist reader for user-pasted `.m3u8` URLs. Only what the resolver actually needs: split master / media
- * playlists, variant and audio-rendition parsing.
+ * Minimal HLS playlist reader for user-pasted `.m3u8` URLs.
  */
 internal object DirectHlsPlaylist {
-    /** One `#EXT-X-STREAM-INF` entry of a master playlist. */
+    /**
+     * One `#EXT-X-STREAM-INF` entry of a master playlist.
+     */
     data class Variant(
         val url: String,
         val width: Int?,
@@ -15,7 +16,6 @@ internal object DirectHlsPlaylist {
         val fps: Double?,
         val bandwidthBps: Int?,
         val codecs: String?,
-        /** The `AUDIO` group this variant takes its sound from, or null when the audio is muxed in. */
         val audioGroupId: String?,
     )
 
@@ -31,7 +31,10 @@ internal object DirectHlsPlaylist {
         val isDefault: Boolean,
     )
 
-    /** A parsed playlist. [isLive] is true when it has no `#EXT-X-ENDLIST` tag, which is exactly the shape a live stream has. */
+    /**
+     * A parsed playlist. [isLive] is `true` when it has no `#EXT-X-ENDLIST` tag,
+     * which is exactly the shape a live stream has.
+     */
     data class Parsed(
         val variants: List<Variant>,
         val audioRenditions: List<AudioRendition>,
@@ -39,21 +42,25 @@ internal object DirectHlsPlaylist {
         val hasInitSegment: Boolean = false,
         val totalDurationNanos: Long = 0L,
     ) {
-        /** True when this is a master playlist, i.e. it lists renditions rather than segments. */
         val isMaster: Boolean get() = variants.isNotEmpty()
 
-        /** Separate audio playlists usable by [variant], best (default) first. */
+        /**
+         * Separate audio playlists usable by [variant], best (default) first.
+         */
         fun audioFor(variant: Variant): List<AudioRendition> {
             val group = variant.audioGroupId ?: return []
             return audioRenditions.filter { it.groupId == group }.sortedByDescending { it.isDefault }
         }
     }
 
-    /** True when [text] looks like any HLS playlist at all. */
+    /**
+     * `true` when [text] looks like any HLS playlist at all.
+     */
     fun looksLikePlaylist(text: String): Boolean = text.trimStart().startsWith("#EXTM3U")
 
     /**
      * Parses [text], resolving every variant URI against [baseUrl].
+     *
      * A media playlist is treated as live unless it declares `#EXT-X-ENDLIST`.
      */
     fun parse(text: String, baseUrl: String): Parsed {

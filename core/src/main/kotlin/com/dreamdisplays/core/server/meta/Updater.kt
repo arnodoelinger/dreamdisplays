@@ -11,7 +11,9 @@ import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
-/** Checks for updates of the mod / plugin from GitHub releases. */
+/**
+ * Checks for updates of the mod / plugin from GitHub releases.
+ */
 object Updater {
     private val logger = LoggerFactory.getLogger(javaClass)
 

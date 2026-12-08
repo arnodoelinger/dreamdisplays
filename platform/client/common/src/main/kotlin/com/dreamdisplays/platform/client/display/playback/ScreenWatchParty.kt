@@ -7,7 +7,9 @@ import com.dreamdisplays.core.watchparty.WatchPartyTarget
 import com.dreamdisplays.platform.client.DreamDisplaysInit
 import java.util.UUID
 
-/** Lets the core watch-party commands act on a [DisplayScreen]. */
+/**
+ * Lets the core watch-party commands act on a [DisplayScreen].
+ */
 internal class ScreenWatchParty(private val screen: DisplayScreen) : WatchPartyTarget {
     override val displayId: UUID get() = screen.uuid
     override val watchParty: WatchPartySession? get() = screen.watchParty

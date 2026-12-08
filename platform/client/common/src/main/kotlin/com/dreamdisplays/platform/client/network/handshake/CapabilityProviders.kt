@@ -5,9 +5,14 @@ import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.runtime.ServiceKeys
 import com.dreamdisplays.platform.client.runtime.extension.ExtensionPoint
 
-/** The [CapabilityProvider]s that build the handshake [ClientHello], applied in order. */
+/**
+ * The [CapabilityProvider]s that build the handshake [ClientHello], applied
+ * in order.
+ */
 interface CapabilityProviders : ExtensionPoint<CapabilityProvider> {
-    /** Runs every provider over [base]. */
+    /**
+     * Runs every provider over [base].
+     */
     fun contribute(base: ClientHello = ClientHello()): ClientHello
 
     companion object {

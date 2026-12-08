@@ -24,7 +24,9 @@ import com.dreamdisplays.platform.client.feature.warmpark.WarmPark
 import com.dreamdisplays.platform.client.network.handshake.CapabilityProviders
 import com.dreamdisplays.platform.client.network.packet.Packets
 
-/** Keys for the client-side singletons bound in [DreamServices.registry]. */
+/**
+ * Keys for the client-side singletons bound in [DreamServices.registry].
+ */
 object ServiceKeys {
     val CAPABILITIES: ServiceKey<CapabilityNegotiationService> =
         ServiceKey("dreamdisplays:client.capabilities", CapabilityNegotiationService::class.java)

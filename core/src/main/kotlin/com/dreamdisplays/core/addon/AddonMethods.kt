@@ -5,8 +5,8 @@ import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
 
 /**
- * A validated, annotated method of an addon. Only the addon's own methods are reflected,
- * so this is safe in remapped jars.
+ * A validated, annotated method of an addon. Only the addon's own methods
+ * are reflected, so this is safe in remapped jars.
  */
 internal class AddonMethod private constructor(
     private val target: Any,
@@ -15,7 +15,9 @@ internal class AddonMethod private constructor(
 ) {
     val description: String = "${target.javaClass.name}.${method.name}"
 
-    /** Calls the method with the leading [arity] of [args]. */
+    /**
+     * Calls the method with the leading [arity] of [args].
+     */
     fun call(vararg args: Any?) {
         try {
             method.invoke(target, *args.copyOf(arity))
@@ -24,7 +26,9 @@ internal class AddonMethod private constructor(
         }
     }
 
-    /** Like [call], but logs and swallows whatever the addon throws. */
+    /**
+     * Like [call], but logs and swallows whatever the addon throws.
+     */
     fun callSafely(logger: Logger, vararg args: Any?) {
         try {
             call(*args)
@@ -34,7 +38,6 @@ internal class AddonMethod private constructor(
     }
 
     companion object {
-        /** Validates [method] against [available] and returns a callable handle. */
         fun of(target: Any, method: Method, annotation: String, available: List<Class<*>>): AddonMethod {
             val params = method.parameterTypes
             val fits = params.size <= available.size && params.indices.all { params[it].isAssignableFrom(available[it]) }
@@ -48,7 +51,10 @@ internal class AddonMethod private constructor(
     }
 }
 
-/** Finds the methods of [addon] (and its superclasses) carrying [annotation], validated against [available]. */
+/**
+ * Finds the methods of [addon] (and its superclasses) carrying [annotation],
+ * validated against [available].
+ */
 internal fun <A : Annotation> findAnnotated(addon: Any, annotation: Class<A>, vararg available: Class<*>): List<AddonMethod> {
     val found = ArrayList<AddonMethod>()
     var type: Class<*>? = addon.javaClass

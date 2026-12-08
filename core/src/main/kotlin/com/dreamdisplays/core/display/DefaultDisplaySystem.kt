@@ -13,7 +13,9 @@ import com.dreamdisplays.api.watchparty.WatchPartySession
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** Default implementation of [DisplaySystem]. */
+/**
+ * Default implementation of [DisplaySystem].
+ */
 class DefaultDisplaySystem(
     private val commands: DisplayExecutor = DisplayExecutor.Noop,
 ) : DisplaySystem {

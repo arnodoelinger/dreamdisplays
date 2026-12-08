@@ -11,8 +11,8 @@ import java.net.URI
 import java.util.concurrent.TimeUnit
 
 /**
- * SSRF guard for client-supplied media URLs. Both entry points are memoized, because they sit on the playback launch path
- * and get called repeatedly.
+ * SSRF guard for client-supplied media URLs. Both entry points are memoized,
+ * because they sit on the playback launch path and get called repeatedly.
  */
 object MediaHostGuard {
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -20,13 +20,14 @@ object MediaHostGuard {
     private val allowPrivate: Boolean =
         System.getProperty("dreamdisplays.allowPrivateUrls", "false").toBoolean()
 
-    private const val HOST_VERDICT_TTL_SECONDS = 30L
-    private const val REDIRECTED_TTL_NANOS = 60L * 1_000_000_000L
-    private const val IDENTITY_TTL_NANOS = 5L * 60L * 1_000_000_000L
     private val hostVerdicts: Cache<String, Boolean> = Caffeine.newBuilder()
         .maximumSize(512)
         .expireAfterWrite(HOST_VERDICT_TTL_SECONDS, TimeUnit.SECONDS)
         .build()
+
+    private const val HOST_VERDICT_TTL_SECONDS = 30L
+    private const val REDIRECTED_TTL_NANOS = 60L * 1_000_000_000L
+    private const val IDENTITY_TTL_NANOS = 5L * 60L * 1_000_000_000L
 
     private class ResolvedUrl(@JvmField val url: String, @JvmField val ttlNanos: Long)
 
@@ -60,26 +61,19 @@ object MediaHostGuard {
         return hostVerdicts.get(host, ::resolvesToPublicAddresses)
     }
 
-    private fun resolvesToPublicAddresses(host: String): Boolean {
-        val addresses = runCatching {
-            InetAddress.getAllByName(host)
-        }.onFailure { e ->
-            logger.warn("Blocked media URL; host '$host' did not resolve: ${e.message}.")
-        }.getOrNull() ?: return false
-        addresses.firstOrNull { isNonPublic(it) }?.let {
-            logger.warn("Blocked media URL resolving to non-public address ${it.hostAddress} (host=$host).")
-            return false
-        }
-        return true
-    }
-
-    /** Forgets what is known about [url] and its host, so the next check probes for real. */
+    /**
+     * Forgets what is known about [url] and its host, so
+     * the next check probes for real.
+     */
     fun invalidate(url: String) {
         resolvedUrls.invalidate(url)
         hostOf(url)?.let { hostVerdicts.invalidate(it) }
     }
 
-    /** Like [isAllowed] but throws [IOException] when blocked, so it slots into the playback launch paths. */
+    /**
+     * Like [isAllowed] but throws [IOException] when blocked, so
+     * it slots into the playback launch paths.
+     */
     @Throws(IOException::class)
     fun requireAllowed(url: String) {
         if (!isAllowed(url)) throw IOException("Refusing to open a media URL on a non-public host.")
@@ -125,6 +119,19 @@ object MediaHostGuard {
         throw IOException("Refusing to follow more than $maxRedirects media redirects.")
     }
 
+    private fun resolvesToPublicAddresses(host: String): Boolean {
+        val addresses = runCatching {
+            InetAddress.getAllByName(host)
+        }.onFailure { e ->
+            logger.warn("Blocked media URL; host '$host' did not resolve: ${e.message}.")
+        }.getOrNull() ?: return false
+        addresses.firstOrNull { isNonPublic(it) }?.let {
+            logger.warn("Blocked media URL resolving to non-public address ${it.hostAddress} (host=$host).")
+            return false
+        }
+        return true
+    }
+
     private fun peekRedirectLocation(url: String): String? {
         return runCatching {
             DreamHttpClient.peekRedirectLocation(
@@ -167,7 +174,7 @@ object MediaHostGuard {
         val o0 = bytes[0].toInt() and 0xff
         val o1 = bytes[1].toInt() and 0xff
         return o0 == 0 ||                                // 0.0.0.0/8 "this network" (only 0.0.0.0 is isAnyLocal)
-                (o0 == 100 && o1 in 64..127) ||    // 100.64.0.0/10 carrier-grade NAT (RFC 6598)
+                (o0 == 100 && o1 in 64..127) ||          // 100.64.0.0/10 carrier-grade NAT (RFC 6598)
                 o0 >= 240                                // 240.0.0.0/4 reserved + 255.255.255.255 broadcast
     }
 

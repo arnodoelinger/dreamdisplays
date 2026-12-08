@@ -1,6 +1,8 @@
 package com.dreamdisplays.platform.client.lifecycle
 
-/** Where the client is in its life; [ClientLifecycle] only moves along [next]. */
+/**
+ * Where the client is in its life; [ClientLifecycle] only moves along [next].
+ */
 enum class ClientPhase {
     CREATED,
     STARTING,

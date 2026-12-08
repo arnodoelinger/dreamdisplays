@@ -22,7 +22,9 @@ class YtFormatCache(private val resolve: suspend (String) -> List<YtStream>) {
     private val formatMemo = AsyncMemo<String, List<YtStream>>(200, cacheTtlMs, DreamCoroutines.clientIo, "fetch")
     private val fetchedAtMs: Cache<String, Long> = Caffeine.newBuilder().maximumSize(300).build()
 
-    /** Returns stream list for videoUrl (in-memory -> disk -> [resolve]). */
+    /**
+     * Returns stream list for videoUrl (in-memory -> disk -> [resolve]).
+     */
     @Throws(IOException::class)
     fun fetch(videoUrl: String): List<YtStream> {
         var streams = loadFromDisk(videoUrl) ?: formatMemo.getBlocking(videoUrl) { fetchAndPersist(it) }
@@ -33,7 +35,9 @@ class YtFormatCache(private val resolve: suspend (String) -> List<YtStream>) {
         return streams
     }
 
-    /** Fires a background fetch for [videoUrl] if not already cached, so it is ready before [fetch] is called. */
+    /**
+     * Fires a background fetch for [videoUrl] if not already cached, so it is ready before [fetch] is called.
+     */
     fun prefetch(videoUrl: String) {
         val cached = formatMemo.peekFresh(videoUrl) ?: loadFromDisk(videoUrl)
         if (cached != null && !isStaleLive(videoUrl, cached) && !isStalePartial(videoUrl, cached)) return
@@ -45,7 +49,9 @@ class YtFormatCache(private val resolve: suspend (String) -> List<YtStream>) {
         }
     }
 
-    /** Removes [videoUrl] from the in-memory format cache, in-flight map, and disk cache. */
+    /**
+     * Removes [videoUrl] from the in-memory format cache, in-flight map, and disk cache.
+     */
     fun invalidate(videoUrl: String) {
         formatMemo.invalidate(videoUrl)
         fetchedAtMs.invalidate(videoUrl)

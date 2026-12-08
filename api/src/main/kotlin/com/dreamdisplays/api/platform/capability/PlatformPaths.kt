@@ -8,15 +8,23 @@ import java.nio.file.Path
  * @since 1.8.x
  */
 interface PlatformPaths {
-    /** User-editable configuration directory. */
+    /**
+     * User-editable configuration directory.
+     */
     val configDir: Path
 
-    /** Cache directory for disposable derived files. */
+    /**
+     * Cache directory for disposable derived files.
+     */
     val cacheDir: Path
 
-    /** Persistent data directory owned by the mod / plugin. */
+    /**
+     * Persistent data directory owned by the mod / plugin.
+     */
     val dataDir: Path
 
-    /** Directory where installed mods / plugins are located. */
+    /**
+     * Directory where installed mods / plugins are located.
+     */
     val modDir: Path
 }

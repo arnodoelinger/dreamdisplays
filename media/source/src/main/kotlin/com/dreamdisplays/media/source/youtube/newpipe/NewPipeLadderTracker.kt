@@ -15,7 +15,9 @@ object NewPipeLadderTracker {
     private val ladderHits = atomic(0)
     private val ladderMisses = atomic(0)
 
-    /** Whether to start `yt-dlp` fallback alongside extraction instead of after. */
+    /**
+     * Whether to start `yt-dlp` fallback alongside extraction instead of after.
+     */
     fun shouldOverlapFallback(): Boolean {
         val hits = ladderHits.value
         val misses = ladderMisses.value
@@ -23,7 +25,9 @@ object NewPipeLadderTracker {
         return samples < MIN_LADDER_SAMPLES || misses * 100 >= samples * OVERLAP_MISS_PERCENT
     }
 
-    /** Records whether a completed extraction produced a full ladder, decaying the older history. */
+    /**
+     * Records whether a completed extraction produced a full ladder, decaying the older history.
+     */
     fun recordLadderOutcome(laddered: Boolean) {
         if (laddered) ladderHits.incrementAndGet() else ladderMisses.incrementAndGet()
         val hits = ladderHits.value

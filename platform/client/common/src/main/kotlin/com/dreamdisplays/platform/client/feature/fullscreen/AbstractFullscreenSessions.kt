@@ -18,7 +18,9 @@ abstract class AbstractFullscreenSessions : FullscreenSessions {
         pending.clear()
     }
 
-    /** `true` once the player's chunk is loaded. */
+    /**
+     * `true` once the player's chunk is loaded.
+     */
     protected fun isClientReady(): Boolean = runCatching {
         val mc = Minecraft.getInstance()
         val player = mc.player ?: return@runCatching false

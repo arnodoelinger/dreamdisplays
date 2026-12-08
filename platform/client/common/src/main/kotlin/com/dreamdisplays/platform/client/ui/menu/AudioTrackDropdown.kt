@@ -21,8 +21,10 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * The popup that opens above the audio-track button, listing the current video's selectable audio tracks. Same
- * visual / interaction style as the other menu dropdowns.
+ * The popup that opens above the audio-track button, listing the current
+ * video's selectable audio tracks.
+ *
+ * Same visual / interaction style as the other menu dropdowns.
  */
 class AudioTrackDropdown(
     private val getTracks: () -> List<MediaStream>,
@@ -45,7 +47,10 @@ class AudioTrackDropdown(
     private var sbTrackBottom = 0
     private var draggingScrollbar = false
 
-    /** Toggles visibility; snapshots the current track list and centers the page on the active track. */
+    /**
+     * Toggles visibility; snapshots the current track list and centers
+     * the page on the active track.
+     */
     fun toggle() {
         visible = !visible
         if (!visible) return
@@ -56,21 +61,16 @@ class AudioTrackDropdown(
         scrollPx = scrollIndex * ITEM_H.toFloat()
     }
 
-    /** Hides the dropdown. */
+    /**
+     * Hides the dropdown.
+     */
     fun hide() {
         visible = false
         draggingScrollbar = false
     }
 
-    private fun maxScrollIndex(): Int = (items.size - MAX_VISIBLE).coerceAtLeast(0)
-
-    private fun label(stream: MediaStream, index: Int): String =
-        stream.audioTrackName ?: stream.audioTrackLang ?: "Track ${index + 1}"
-
     /**
-     * Draws the dropdown anchored above ([anchorCenterX], [anchorY]), horizontally centered on that
-     * point (e.g. the button's own center) rather than growing out from one of its edges — easing
-     * in / out of [visible].
+     * Draws the dropdown.
      */
     fun draw(g: GuiGraphicsCompat, anchorCenterX: Int, anchorY: Int, mouseX: Int, mouseY: Int) {
         val now = System.nanoTime()
@@ -176,21 +176,10 @@ class AudioTrackDropdown(
         /*matrices.popPose()*/
     }
 
-    private fun drawScrollbar(g: GuiGraphicsCompat, alpha: Float, right: Int, top: Int, bottom: Int) {
-        val trackX = right - SCROLLBAR_W
-        val trackH = bottom - top
-        g.fill(trackX, top, trackX + 2, bottom, scaleAlpha(UiTheme.SCROLLBAR_TRACK, alpha))
-
-        val maxIndex = maxScrollIndex()
-        val thumbH = max(MIN_THUMB_H, trackH * visibleCount / items.size)
-        val travel = trackH - thumbH
-        val thumbY = top + if (maxIndex > 0) (travel * scrollPx / (maxIndex * ITEM_H)).roundToInt() else 0
-        g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, scaleAlpha(UiTheme.SCROLLBAR_THUMB, alpha))
-    }
-
     /**
      * Handles a left click while visible: picks a track if the click is inside, always hides.
-     * Returns true if a track was picked (the click is consumed).
+     *
+     * @return `true` if a track was picked (the click is consumed).
      */
     fun handleClick(mx: Int, my: Int): Boolean {
         if (!visible) return false
@@ -213,7 +202,9 @@ class AudioTrackDropdown(
 
     /**
      * Handles a mouse-wheel tick while visible and hovered over the panel: pages [scrollIndex] by
-     * one row per notch. Returns true if the event was consumed (so the screen behind doesn't scroll).
+     * one row per notch.
+     *
+     * @return `true` if the event was consumed (so the screen behind doesn't scroll).
      */
     fun handleScroll(mx: Int, my: Int, scrollY: Double): Boolean {
         if (!visible || items.size <= MAX_VISIBLE) return false
@@ -223,18 +214,39 @@ class AudioTrackDropdown(
         return true
     }
 
-    /** Continues a scrollbar drag started in [handleClick]: maps the cursor Y to [scrollIndex]. */
+    /**
+     * Continues a scrollbar drag started in [handleClick]: maps the cursor Y to [scrollIndex].
+     */
     fun handleDrag(my: Int): Boolean {
         if (!draggingScrollbar) return false
         scrollToY(my)
         return true
     }
 
-    /** Ends any in-progress scrollbar drag. Returns true if one was active (so the click is consumed). */
+    /**
+     * Ends any in-progress scrollbar drag. Returns true if one was active (so the click is consumed).
+     */
     fun handleRelease(): Boolean {
         val was = draggingScrollbar
         draggingScrollbar = false
         return was
+    }
+
+    private fun maxScrollIndex(): Int = (items.size - MAX_VISIBLE).coerceAtLeast(0)
+
+    private fun label(stream: MediaStream, index: Int): String =
+        stream.audioTrackName ?: stream.audioTrackLang ?: "Track ${index + 1}"
+
+    private fun drawScrollbar(g: GuiGraphicsCompat, alpha: Float, right: Int, top: Int, bottom: Int) {
+        val trackX = right - SCROLLBAR_W
+        val trackH = bottom - top
+        g.fill(trackX, top, trackX + 2, bottom, scaleAlpha(UiTheme.SCROLLBAR_TRACK, alpha))
+
+        val maxIndex = maxScrollIndex()
+        val thumbH = max(MIN_THUMB_H, trackH * visibleCount / items.size)
+        val travel = trackH - thumbH
+        val thumbY = top + if (maxIndex > 0) (travel * scrollPx / (maxIndex * ITEM_H)).roundToInt() else 0
+        g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, scaleAlpha(UiTheme.SCROLLBAR_THUMB, alpha))
     }
 
     private fun scrollToY(my: Int) {

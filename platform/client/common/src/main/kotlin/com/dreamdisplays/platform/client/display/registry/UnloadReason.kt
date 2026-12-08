@@ -1,6 +1,8 @@
 package com.dreamdisplays.platform.client.display.registry
 
-/** Why every display is being unloaded; decides what survives the unload. */
+/**
+ * Why every display is being unloaded; decides what survives the unload.
+ */
 enum class UnloadReason {
     LEVEL_CHANGE,
     SERVER_SWITCH,

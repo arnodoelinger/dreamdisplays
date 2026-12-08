@@ -9,10 +9,14 @@ import org.slf4j.LoggerFactory
  * fields so shared code never needs a loader check.
  */
 object VanillaServerState {
-    /** Logger shared by both vanilla loaders. */
+    /**
+     * Logger shared by both vanilla loaders.
+     */
     val logger = LoggerFactory.getLogger(javaClass)
 
-    /** Set once during `onLoad` / `init`, before [server] or [storage] exist. */
+    /**
+     * Set once during `onLoad` / `init`, before [server] or [storage] exist.
+     */
     lateinit var config: VanillaConfig
 
     /**
@@ -36,9 +40,13 @@ object VanillaServerState {
     var playerLanguage: (net.minecraft.server.level.ServerPlayer) -> String? = { null }
     //?}
 
-    /** Set once the underlying server starts. */
+    /**
+     * Set once the underlying server starts.
+     */
     var server: MinecraftServer? = null
 
-    /** Set once storage connects at server start; cleared on stop. */
+    /**
+     * Set once storage connects at server start; cleared on stop.
+     */
     var storage: StorageManager? = null
 }

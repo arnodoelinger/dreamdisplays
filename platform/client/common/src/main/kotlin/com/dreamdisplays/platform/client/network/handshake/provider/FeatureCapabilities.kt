@@ -4,7 +4,9 @@ import com.dreamdisplays.core.protocol.common.packets.ClientHello
 import com.dreamdisplays.platform.client.network.handshake.CapabilityProvider
 import com.dreamdisplays.platform.client.network.handshake.LocalCapabilities
 
-/** Popout, PiP, audio, texture size and codec support. */
+/**
+ * Popout, PiP, audio, texture size and codec support.
+ */
 object FeatureCapabilities : CapabilityProvider {
     override fun contribute(hello: ClientHello): ClientHello = hello.copy(
         supportsPopout = LocalCapabilities.supportsPopout,

@@ -5,7 +5,9 @@ import com.dreamdisplays.media.player.nativebridge.NativeMedia
 import com.dreamdisplays.media.player.process.HwAccelBackend
 import com.dreamdisplays.platform.client.network.handshake.CapabilityProvider
 
-/** Hardware decoding and the native / LAV backends, with why they are missing. */
+/**
+ * Hardware decoding and the native / LAV backends, with why they are missing.
+ */
 object MediaCapabilities : CapabilityProvider {
     override fun contribute(hello: ClientHello): ClientHello {
         val hwAccel = HwAccelBackend.detectDefault()

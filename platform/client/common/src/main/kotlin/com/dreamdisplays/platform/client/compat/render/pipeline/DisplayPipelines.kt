@@ -92,11 +92,15 @@ internal object DisplayPipelines {
         pipeline("display_yuv", "display_yuv", [SAMPLER_Y, SAMPLER_U, SAMPLER_V])
     }
 
-    /** An unlit render type named [name] sampling texture [id]. */
+    /**
+     * An unlit render type named [name] sampling texture [id].
+     */
     fun unlit(name: String, id: Identifier): RenderType =
         RenderType.create(name, setup(unlitPipeline).withTexture(SAMPLER_Y, id).createRenderSetup())
 
-    /** The render type drawing a display from its [y], [u] and [v] plane textures. */
+    /**
+     * The render type drawing a display from its [y], [u] and [v] plane textures.
+     */
     fun yuv(y: Identifier, u: Identifier, v: Identifier): RenderType = RenderType.create(
         "dream-displays-yuv",
         setup(yuvPipeline)
@@ -155,10 +159,14 @@ internal object DisplayPipelines {
         )
     }
 
-    /** One single-channel plane texture of a [width] x [height] I420 frame. */
+    /**
+     * One single-channel plane texture of a [width] x [height] I420 frame.
+     */
     fun planeTexture(label: String, width: Int, height: Int): AbstractTexture = gpuTexture(label, width, height, rgba = false)
 
-    /** An RGBA texture of [width] x [height] that a GPU pass can render into. */
+    /**
+     * An RGBA texture of [width] x [height] that a GPU pass can render into.
+     */
     fun targetTexture(label: String, width: Int, height: Int): AbstractTexture = gpuTexture(label, width, height, rgba = true)
 
     private fun gpuTexture(label: String, width: Int, height: Int, rgba: Boolean): AbstractTexture = object : AbstractTexture() {

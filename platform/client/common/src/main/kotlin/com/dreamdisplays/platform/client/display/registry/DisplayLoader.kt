@@ -22,7 +22,9 @@ interface DisplayLoader {
      */
     fun handleInfoPacket(packet: DisplayInfo)
 
-    /** Builds, registers and starts a new [DisplayScreen]. */
+    /**
+     * Builds, registers and starts a new [DisplayScreen].
+     */
     fun createScreen(
         uuid: UUID, ownerUuid: UUID, pos: Vector3i, facingUtil: FacingUtil,
         width: Int, height: Int, code: String, lang: String,
@@ -31,7 +33,9 @@ interface DisplayLoader {
         depth: Int = 1, conforming: Boolean = false,
     )
 
-    /** Loads the cached displays that came into range of [playerPos]. */
+    /**
+     * Loads the cached displays that came into range of [playerPos].
+     */
     fun restoreVisibleUnloadedScreens(playerPos: BlockPos)
 
     /**
@@ -40,7 +44,9 @@ interface DisplayLoader {
      */
     fun overBudget(playerPos: BlockPos): Set<DisplayScreen>
 
-    /** The current level's dimension id, or an empty string outside a level. */
+    /**
+     * The current level's dimension id, or an empty string outside a level.
+     */
     fun currentDimensionKey(): String
 
     companion object {

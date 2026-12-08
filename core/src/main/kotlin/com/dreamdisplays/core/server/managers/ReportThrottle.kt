@@ -6,7 +6,9 @@ import com.github.benmanes.caffeine.cache.Expiry
 import java.util.*
 import java.util.concurrent.TimeUnit
 
-/** Cooldown gate for client-triggered display report. */
+/**
+ * Cooldown gate for client-triggered display report.
+ */
 class ReportThrottle {
     private data class ReportCooldown(val durationNanos: Long)
 

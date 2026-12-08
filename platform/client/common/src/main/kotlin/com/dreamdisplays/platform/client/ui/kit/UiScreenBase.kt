@@ -32,7 +32,9 @@ abstract class UiScreenBase(title: Component) : Screen(title) {
     protected var uiScale: Double = 1.0
         private set
 
-    /** Registers [w] as a renderable, interactive child and includes it in the per-frame state sync. */
+    /**
+     * Registers [w] as a renderable, interactive child and includes it in the per-frame state sync.
+     */
     protected fun <T : UiWidget> addUi(w: T): T {
         uiWidgets.add(w)
         addRenderableWidget(w)
@@ -51,13 +53,19 @@ abstract class UiScreenBase(title: Component) : Screen(title) {
      */
     protected open fun minContentSize(): Pair<Int, Int>? = null
 
-    /** Version-neutral render body: draw panels and custom content here, then call [drawChildren]. */
+    /**
+     * Version-neutral render body: draw panels and custom content here, then call [drawChildren].
+     */
     protected abstract fun drawScreen(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float)
 
-    /** Maps a virtual X coordinate back to a real screen X (e.g. for tooltips, which render unscaled). */
+    /**
+     * Maps a virtual X coordinate back to a real screen X (e.g. for tooltips, which render unscaled).
+     */
     protected fun toRealX(virtualX: Int): Int = (virtualX * uiScale).toInt()
 
-    /** Maps a virtual Y coordinate back to a real screen Y (e.g. for tooltips, which render unscaled). */
+    /**
+     * Maps a virtual Y coordinate back to a real screen Y (e.g. for tooltips, which render unscaled).
+     */
     protected fun toRealY(virtualY: Int): Int = (virtualY * uiScale).toInt()
 
     private fun computeScale(): Double {
@@ -107,10 +115,14 @@ abstract class UiScreenBase(title: Component) : Screen(title) {
         if (uiScale >= 1.0) event
         else MouseButtonEvent(event.x() / uiScale, event.y() / uiScale, event.buttonInfo())
 
-    /** Screen-specific click handling, in virtual coordinates. Return true to consume. */
+    /**
+     * Screen-specific click handling, in virtual coordinates. Return true to consume.
+     */
     protected open fun onMouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean = false
 
-    /** Screen-specific release handling, in virtual coordinates. Return true to consume. */
+    /**
+     * Screen-specific release handling, in virtual coordinates. Return true to consume.
+     */
     protected open fun onMouseReleased(event: MouseButtonEvent): Boolean = false
 
     final override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
@@ -123,7 +135,9 @@ abstract class UiScreenBase(title: Component) : Screen(title) {
         return onMouseReleased(e) || super.mouseReleased(e)
     }
 
-    /** Screen-specific drag handling, in virtual coordinates. Return true to consume. */
+    /**
+     * Screen-specific drag handling, in virtual coordinates. Return true to consume.
+     */
     protected open fun onMouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean = false
 
     final override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
@@ -158,7 +172,9 @@ abstract class UiScreenBase(title: Component) : Screen(title) {
             super.mouseDragged(mx, my, button, dragX / uiScale, dragY / uiScale)
     }*/
 
-    /** Screen-specific scroll handling, in virtual coordinates. Return true to consume. */
+    /**
+     * Screen-specific scroll handling, in virtual coordinates. Return true to consume.
+     */
     protected open fun onMouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean =
         false
 
@@ -186,10 +202,14 @@ abstract class UiScreenBase(title: Component) : Screen(title) {
     /*final override fun extractRenderState(g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, delta: Float) =
         renderScaled(g, mouseX, mouseY, delta)*/
 
-    /** Draws the standard translucent screen background. */
+    /**
+     * Draws the standard translucent screen background.
+     */
     protected fun drawScreenBackground(g: GuiGraphicsCompat) = extractTransparentBackground(g)
 
-    /** Renders all registered child widgets (the vanilla `super` pass). */
+    /**
+     * Renders all registered child widgets (the vanilla `super` pass).
+     */
     protected fun drawChildren(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, delta: Float) =
         //? if >=26.4 {
         super.extractRenderState(g)

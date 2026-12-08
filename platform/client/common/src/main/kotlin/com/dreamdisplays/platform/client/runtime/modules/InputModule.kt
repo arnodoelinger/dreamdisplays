@@ -8,7 +8,9 @@ import com.dreamdisplays.platform.client.input.DisplayAim
 import com.dreamdisplays.platform.client.input.MenuKey
 import com.dreamdisplays.platform.client.runtime.ServiceKeys
 
-/** Installs display interaction, key bindings and the input chain addons can join. */
+/**
+ * Installs display interaction, key bindings and the input chain addons can join.
+ */
 object InputModule : DreamDisplaysModule {
     override val id: String = "dreamdisplays:client_input"
 

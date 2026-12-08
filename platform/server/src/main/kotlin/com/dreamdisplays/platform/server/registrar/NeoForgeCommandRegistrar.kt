@@ -9,7 +9,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent
  */
 @NeoForgeOnly
 object NeoForgeCommandRegistrar {
-    /** Registers the `/display` command tree against a `RegisterCommandsEvent`. */
+    /**
+     * Registers the `/display` command tree against a `RegisterCommandsEvent`.
+     */
     fun register(event: RegisterCommandsEvent) {
         event.dispatcher.root.addChild(VanillaCommandTree.build())
     }

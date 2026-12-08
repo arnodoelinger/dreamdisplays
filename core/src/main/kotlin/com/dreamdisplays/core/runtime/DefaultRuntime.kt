@@ -1,6 +1,8 @@
 package com.dreamdisplays.core.runtime
 
-/** Default module host. */
+/**
+ * Default module host.
+ */
 class DefaultRuntime(
     private val context: ModuleContext = DefaultModuleContext(DefaultServiceRegistry()),
 ) : DreamDisplaysRuntime {

@@ -22,7 +22,9 @@ internal class FlatSurface : DisplaySurface {
     override fun clipped(slot: ClipSlot, u0: Float, v0: Float, u1: Float, v1: Float): List<ConformQuad> =
         clips.clip(quads, slot, u0, v0, u1, v1)
 
-    /** Rebuilds the quad when the facing, rotation or size of [screen] changed. */
+    /**
+     * Rebuilds the quad when the facing, rotation or size of [screen] changed.
+     */
     fun update(screen: DisplayScreen): FlatSurface {
         val turns = Math.floorMod(screen.rotation.quarterTurns, 4)
         val k = ((screen.facing.ordinal * 4L + turns) shl 40) or (screen.width.toLong() shl 20) or screen.height.toLong()
@@ -50,10 +52,6 @@ internal class FlatSurface : DisplaySurface {
             DisplayFacing.DOWN to Basis([1, 0, 0], [0, 0, 1], [0, -1, 0]),
         )
 
-        /**
-         * A quad for a flat screen of [w] x [h] blocks, facing [facing] and rotated [turns] quarter turns,
-         * in block space relative to the screen's anchor.
-         */
         fun quad(facing: DisplayFacing, w: Float, h: Float, turns: Int): ConformQuad {
             val b = BASES.getValue(facing)
             val origin = FloatArray(3) { i ->

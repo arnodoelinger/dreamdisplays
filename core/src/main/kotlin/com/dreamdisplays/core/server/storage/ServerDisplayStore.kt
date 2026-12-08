@@ -22,7 +22,9 @@ class ServerDisplayStore(
     private val logger = LoggerFactory.getLogger(javaClass)
     private val displayMapSerializer = MapSerializer(String.serializer(), DisplayData.serializer())
 
-    /** Loads the display registry for [serverId] from disk and marks it as the current server. */
+    /**
+     * Loads the display registry for [serverId] from disk and marks it as the current server.
+     */
     fun load(serverId: String) {
         val loaded: Map<String, DisplayData>? =
             jsonFiles.readVersioned(readFile(serverId), displayMapSerializer, SCHEMA_VERSION, logger)
@@ -35,7 +37,9 @@ class ServerDisplayStore(
         logger.info("Loaded ${displays.size} displays for server: $serverId.")
     }
 
-    /** Persists the display registry for [serverId] to disk. */
+    /**
+     * Persists the display registry for [serverId] to disk.
+     */
     fun save(serverId: String) {
         if (!jsonFiles.ensureDir(logger)) return
         val displays = DisplayStorage.snapshot(serverId)

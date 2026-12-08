@@ -7,9 +7,14 @@ import com.dreamdisplays.api.display.model.property.DisplayId
  * and observe it after.
  */
 interface DisplayCommandHandler {
-    /** Returns `false` to cancel [command] on [id]; runs on the caller's thread. */
+    /**
+     * @return `false` to cancel [command] on [id]; runs on the
+     * caller's thread.
+     */
     fun before(command: DisplayCommand, id: DisplayId): Boolean = true
 
-    /** Called once [command] was applied to [id]. */
+    /**
+     * Called once [command] was applied to [id].
+     */
     fun after(command: DisplayCommand, id: DisplayId) {}
 }

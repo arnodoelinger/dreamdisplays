@@ -1,6 +1,9 @@
 package com.dreamdisplays.core.focus
 
-/** Daemon thread that polls window focus and mutes displays while the game is unfocused. */
+/**
+ * Daemon thread that polls window focus and mutes displays while the game
+ * is unfocused.
+ */
 open class FocusMuteThread(
     private val host: FocusMuteHost,
     private val pollIntervalMs: Long,

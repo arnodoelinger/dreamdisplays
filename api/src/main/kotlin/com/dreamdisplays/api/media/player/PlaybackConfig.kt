@@ -6,15 +6,23 @@ package com.dreamdisplays.api.media.player
  * @since 1.8.x
  */
 interface PlaybackConfig {
-    /** Default per-display volume (0–2.0) applied to a freshly created player. */
+    /**
+     * Default per-display volume (0–2.0) applied to a freshly created player.
+     */
     val defaultDisplayVolume: Double
 
-    /** Whether hardware-accelerated decoding should be attempted. */
+    /**
+     * Whether hardware-accelerated decoding should be attempted.
+     */
     val useHwAccel: Boolean
 
-    /** Whether the current user may use premium quality tiers (e.g. >1080p). */
+    /**
+     * Whether the current user may use premium quality tiers (e.g. >1080p).
+     */
     val isPremium: Boolean
 
-    /** Whether the GPU-side YUV (planar I420) render path is active; selects the planar decode output. */
+    /**
+     * Whether the GPU-side YUV (planar I420) render path is active; selects the planar decode output.
+     */
     val gpuYuvActive: Boolean
 }

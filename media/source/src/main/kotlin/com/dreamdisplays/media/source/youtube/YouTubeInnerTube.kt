@@ -55,25 +55,34 @@ object YouTubeInnerTube {
         val hl: String = "en",
     )
 
-    /** Searches YouTube for [query] and returns up to [limit] video results via the InnerTube search endpoint. */
+    /**
+     * Searches YouTube for [query] and returns up to [limit] video results via the InnerTube search endpoint.
+     */
     @Throws(IOException::class)
     fun search(query: String, limit: Int): List<MediaSearchResult> = searchPage(query, limit).results
 
-    /** Returns the first page (up to [limit] videos) matching [query] in [sortOrder], plus a continuation token for [searchMore]. */
+    /**
+     * Returns the first page (up to [limit] videos) matching [query] in [sortOrder], plus a continuation token for
+     * [searchMore].
+     */
     @Throws(IOException::class)
     fun searchPage(query: String, limit: Int, sortOrder: SortOrder = SortOrder.RELEVANCE): MediaSearchPage {
         val root = post("search", InnerTubeRequest(query = query, params = sortOrder.spParam))
         return extractSearchPage(root, limit)
     }
 
-    /** Returns the page following [continuationToken] from a prior [searchPage]/[searchMore] call. */
+    /**
+     * Returns the page following [continuationToken] from a prior [searchPage]/[searchMore] call.
+     */
     @Throws(IOException::class)
     fun searchMore(continuationToken: String, limit: Int): MediaSearchPage {
         val root = post("search", InnerTubeRequest(continuation = continuationToken))
         return extractSearchContinuationPage(root, limit)
     }
 
-    /** Fetches watch-next metadata and related videos for [videoId] via the `InnerTube` `next` endpoint. */
+    /**
+     * Fetches watch-next metadata and related videos for [videoId] via the `InnerTube` `next` endpoint.
+     */
     @Throws(IOException::class)
     fun next(videoId: String): NextResult {
         val root = post("next", InnerTubeRequest(videoId = videoId))
@@ -82,7 +91,9 @@ object YouTubeInnerTube {
         return NextResult(meta?.title, meta?.uploader, meta?.viewCountRaw, meta?.likeCountRaw, related.results)
     }
 
-    /** Returns up to [limit] related videos for [videoId], excluding the video itself. */
+    /**
+     * Returns up to [limit] related videos for [videoId], excluding the video itself.
+     */
     @Throws(IOException::class)
     fun related(videoId: String, limit: Int): List<MediaSearchResult> {
         val result = next(videoId)
@@ -106,14 +117,18 @@ object YouTubeInnerTube {
         return MediaSearchPage(fallback.results.filter { it.id != videoId }, null)
     }
 
-    /** Returns the page following [continuationToken] from a prior [relatedPage]/[relatedMore] call. */
+    /**
+     * Returns the page following [continuationToken] from a prior [relatedPage]/[relatedMore] call.
+     */
     @Throws(IOException::class)
     fun relatedMore(continuationToken: String, limit: Int): MediaSearchPage {
         val root = post("next", InnerTubeRequest(continuation = continuationToken))
         return extractRelatedContinuationPage(root, limit)
     }
 
-    /** Fetches title, uploader, and view / like counts for a single [videoId]; returns null if the video is unavailable. */
+    /**
+     * Fetches title, uploader, and view / like counts for a single [videoId]; returns null if the video is unavailable.
+     */
     @Throws(IOException::class)
     fun metadata(videoId: String): MediaSearchResult? {
         val root = post("next", InnerTubeRequest(videoId = videoId))
@@ -125,7 +140,9 @@ object YouTubeInnerTube {
         )
     }
 
-    /** Fetches the chapter markers for [videoId]; empty when the video has none. */
+    /**
+     * Fetches the chapter markers for [videoId]; empty when the video has none.
+     */
     @Throws(IOException::class)
     fun chapters(videoId: String): List<MediaChapter> =
         extractChapters(post("next", InnerTubeRequest(videoId = videoId)))
@@ -303,7 +320,10 @@ object YouTubeInnerTube {
         }.getOrNull()
     }
 
-    /** Extracts chapter markers from a `next` endpoint response's `macroMarkersListRenderer` engagement panel, if present. */
+    /**
+     * Extracts chapter markers from a `next` endpoint response's `macroMarkersListRenderer` engagement panel, if
+     * present.
+     */
     internal fun extractChapters(root: JsonObject): List<MediaChapter> {
         return runCatching { findChapters(root) }.getOrElse { e ->
             logger.debug("Chapter parse failed: ${e.message}")

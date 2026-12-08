@@ -6,7 +6,9 @@ import io.papermc.paper.plugin.bootstrap.PluginBootstrap
 import io.papermc.paper.plugin.bootstrap.PluginProviderContext
 import org.bukkit.plugin.java.JavaPlugin
 
-/** Picks which build of the plugin the one `Paper` jar runs. `Paper` only runs on Mojang names (and remaps plugins). */
+/**
+ * Picks which build of the plugin the one `Paper` jar runs. `Paper` only runs on Mojang names (and remaps plugins).
+ */
 @PaperOnly
 @Suppress("UnstableApiUsage")
 class PaperBootstrap : PluginBootstrap {

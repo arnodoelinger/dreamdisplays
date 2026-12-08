@@ -20,7 +20,9 @@ import com.dreamdisplays.core.display.DisplayService
 import com.dreamdisplays.core.playback.PlaybackService
 import com.dreamdisplays.core.runtime.CoreServices
 
-/** Public [ApiBackend] backed by the internal [ServiceRegistry]. */
+/**
+ * Public [ApiBackend] backed by the internal [ServiceRegistry].
+ */
 class DefaultApiBackend(
     private val registry: ServiceRegistry,
     override val budget: DisplayBudget,

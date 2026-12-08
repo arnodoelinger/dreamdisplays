@@ -769,7 +769,9 @@ class DisplayMenu private constructor(
             DisplayAccess.LOCKED -> ClientMessage.ACCESS_LOCKED.key
         }
 
-        /** Opens the menu for [displayScreen]. */
+        /**
+         * Opens the menu for [displayScreen].
+         */
         fun open(displayScreen: DisplayScreen) {
             Screens.setScreen(Minecraft.getInstance(), DisplayMenu(displayScreen))
         }

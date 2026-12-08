@@ -17,22 +17,34 @@ interface FullscreenOverlays {
     val shouldHideVanillaHud: Boolean
     val isImmersiveActive: Boolean
 
-    /** Opens an overlay for [screen], fading out any previous one. */
+    /**
+     * Opens an overlay for [screen], fading out any previous one.
+     */
     fun open(screen: DisplayScreen, mode: FullscreenMode, forced: Boolean = false, sessionId: String? = null): FullscreenOverlay
 
-    /** Starts closing the overlay of [ds], if any. */
+    /**
+     * Starts closing the overlay of [ds], if any.
+     */
     fun remove(ds: DisplayScreen)
 
-    /** Starts closing every overlay. */
+    /**
+     * Starts closing every overlay.
+     */
     fun closeAll()
 
-    /** Destroys every overlay without animation. */
+    /**
+     * Destroys every overlay without animation.
+     */
     fun clear()
 
-    /** Treats Esc during an overlay as closing it; once per tick. */
+    /**
+     * Treats Esc during an overlay as closing it; once per tick.
+     */
     fun onClientTick(mc: Minecraft)
 
-    /** Uploads and draws every overlay, dropping finished ones. */
+    /**
+     * Uploads and draws every overlay, dropping finished ones.
+     */
     fun renderAll(mc: Minecraft, graphics: GuiGraphicsCompat, partialTick: Float)
 
     companion object {

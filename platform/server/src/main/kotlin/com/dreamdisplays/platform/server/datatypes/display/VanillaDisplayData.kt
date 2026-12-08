@@ -61,7 +61,9 @@ class VanillaDisplayData(
     override var stored: StoredDisplay = storedOf(); private set
     override val displayBox: DisplayBox get() = stored.box
 
-    /** Moves and resizes the display to the area between [pos1] and [pos2] in [worldKey] facing [facing]. */
+    /**
+     * Moves and resizes the display to the area between [pos1] and [pos2] in [worldKey] facing [facing].
+     */
     fun relocate(worldKey: String, pos1: BlockPos, pos2: BlockPos, facing: Direction, width: Int, height: Int) {
         this.worldKey = worldKey
         this.pos1 = pos1

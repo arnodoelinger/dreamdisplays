@@ -11,38 +11,14 @@ import com.dreamdisplays.media.audio.spatial.StereoPanner
 import kotlin.math.*
 
 /**
- * Per-display DSP graph: renders the fixed-format S16LE stereo block from the media pipeline as an
- * area-source, direction-aware binaural (or speaker-pan) mix, in place. One instance per registered
- * display, reused across video swaps — only [reset] runs per playback session.
+ * Per-display DSP graph.
  */
 internal class AudioRenderChain(
     private val sampleRate: Float,
     private val engine: AcousticsEngine,
 ) : AudioDspStage {
-    private companion object {
-        const val TARGET_LUFS = -16f
-        const val MAX_LOUDNESS_BOOST_DB = 12f
-        const val MAX_LOUDNESS_CUT_DB = 12f
-        const val MAX_LOUDNESS_SLEW_DB_PER_SEC = 1f
-        const val GAIN_SMOOTH_SECONDS = 0.08f
-        const val AZIMUTH_SMOOTH_SECONDS = 0.06f
-        const val OCCLUSION_SMOOTH_SECONDS = 0.10f
-        const val REVERB_SMOOTH_SECONDS = 0.15f
-        const val MAX_CUTOFF_HZ = 18000f
-        const val MIN_OCCLUSION_CUTOFF_HZ = 550f
-        const val OCCLUSION_MIN_GAIN = 0.5f
-        const val AIR_ABSORPTION_REF_DISTANCE = 16f
-        const val AIR_ABSORPTION_MIN_CUTOFF_HZ = 6000f
-        const val REVERB_MAX_DECAY_SECONDS = 3.0f
-    }
-
     @Volatile
     private var state: SourceAcousticState? = null
-
-    /** Publishes the latest geometry / mix state; called from the game thread. */
-    fun updateState(newState: SourceAcousticState) {
-        state = newState
-    }
 
     private val loudness = LoudnessMeter(sampleRate)
     private val limiter = Limiter(sampleRate)
@@ -64,6 +40,13 @@ internal class AudioRenderChain(
     private var floatL = FloatArray(0)
     private var floatR = FloatArray(0)
     private var lastMakeup = 1f
+
+    /**
+     * Publishes the latest geometry / mix state; called from the game thread.
+     */
+    fun updateState(newState: SourceAcousticState) {
+        state = newState
+    }
 
     override fun process(buf: ByteArray, len: Int, legacyGain: Double) {
         val st = state
@@ -297,5 +280,22 @@ internal class AudioRenderChain(
             buf[i + 1] = ((scaled shr 8) and 0xFF).toByte()
             i += 2
         }
+    }
+
+    private companion object {
+        const val TARGET_LUFS = -16f
+        const val MAX_LOUDNESS_BOOST_DB = 12f
+        const val MAX_LOUDNESS_CUT_DB = 12f
+        const val MAX_LOUDNESS_SLEW_DB_PER_SEC = 1f
+        const val GAIN_SMOOTH_SECONDS = 0.08f
+        const val AZIMUTH_SMOOTH_SECONDS = 0.06f
+        const val OCCLUSION_SMOOTH_SECONDS = 0.10f
+        const val REVERB_SMOOTH_SECONDS = 0.15f
+        const val MAX_CUTOFF_HZ = 18000f
+        const val MIN_OCCLUSION_CUTOFF_HZ = 550f
+        const val OCCLUSION_MIN_GAIN = 0.5f
+        const val AIR_ABSORPTION_REF_DISTANCE = 16f
+        const val AIR_ABSORPTION_MIN_CUTOFF_HZ = 6000f
+        const val REVERB_MAX_DECAY_SECONDS = 3.0f
     }
 }

@@ -1,6 +1,8 @@
 package com.dreamdisplays.core.runtime
 
-/** Stable key for a service binding; [id] allows multiple bindings per contract type. */
+/**
+ * Stable key for a service binding; [id] allows multiple bindings per contract type.
+ */
 data class ServiceKey<T : Any>(
     val id: String,
     val type: Class<T>,
@@ -12,5 +14,7 @@ data class ServiceKey<T : Any>(
     override fun toString(): String = "$id:${type.name}"
 }
 
-/** Creates a [ServiceKey] for [T]. */
+/**
+ * Creates a [ServiceKey] for [T].
+ */
 inline fun <reified T : Any> serviceKey(id: String): ServiceKey<T> = ServiceKey(id, T::class.java)

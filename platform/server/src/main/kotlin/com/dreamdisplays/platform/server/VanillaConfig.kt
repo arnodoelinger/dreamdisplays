@@ -88,8 +88,12 @@ class VanillaConfig(private val configDir: File) {
     }
 }
 
-/** Registry name for the selection tool, e.g. `minecraft:diamond_axe`. */
+/**
+ * Registry name for the selection tool, e.g. `minecraft:diamond_axe`.
+ */
 val SettingsSection.selectionMaterialId: String get() = display.selection_material
 
-/** Registry name for the display base, e.g. `minecraft:black_concrete`. */
+/**
+ * Registry name for the display base, e.g. `minecraft:black_concrete`.
+ */
 val SettingsSection.baseMaterialId: String get() = display.base_material

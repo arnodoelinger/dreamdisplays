@@ -78,7 +78,9 @@ object VanillaProxyBridge {
 
     private val pendingStarts = ConcurrentHashMap<String, PendingNetworkStart>()
 
-    /** Called from [com.dreamdisplays.platform.server.VanillaBootstrap.onServerStarted]. Resets per-session state. */
+    /**
+     * Called from [com.dreamdisplays.platform.server.VanillaBootstrap.onServerStarted]. Resets per-session state.
+     */
     fun init(enabled: Boolean, clockSyncIntervalSeconds: Int = 5) {
         this.enabled = enabled
         this.clockSyncIntervalMs = clockSyncIntervalSeconds.coerceAtLeast(1) * 1_000L
@@ -91,7 +93,9 @@ object VanillaProxyBridge {
         }
     }
 
-    /** Called from the v2 hello handshake when a player finishes negotiation; sends hello and display index. */
+    /**
+     * Called from the v2 hello handshake when a player finishes negotiation; sends hello and display index.
+     */
     fun onPlayerReady(player: ServerPlayer, server: MinecraftServer) {
         if (!enabled) return
         if (helloSent.compareAndSet(false, true)) {
@@ -132,7 +136,9 @@ object VanillaProxyBridge {
         return true
     }
 
-    /** Forwards a fullscreen start command with a server scope to the proxy for network-wide fan-out. */
+    /**
+     * Forwards a fullscreen start command with a server scope to the proxy for network-wide fan-out.
+     */
     fun startNetworkFullscreen(
         rider: ServerPlayer?,
         ownerId: UUID,
@@ -195,12 +201,16 @@ object VanillaProxyBridge {
         return sendVia(rider, ResolveDisplayToken(requestId = requestId, token = token))
     }
 
-    /** Forwards `/display fullscreen stop <id>` to the proxy when [sessionId] isn't a live local session. */
+    /**
+     * Forwards `/display fullscreen stop <id>` to the proxy when [sessionId] isn't a live local session.
+     */
     fun stopNetworkFullscreen(player: ServerPlayer, sessionId: String) {
         send(player, StopNetworkFullscreen(sessionId))
     }
 
-    /** Requests a new network-wide watch party, hosted by [player]. The proxy replies with [ApplyNetworkWatchParty]. */
+    /**
+     * Requests a new network-wide watch party, hosted by [player]. The proxy replies with [ApplyNetworkWatchParty].
+     */
     fun startNetworkWatchParty(player: ServerPlayer, url: String, lang: String) {
         send(player, StartNetworkWatchParty(hostId = player.uuid.toString(), url = url, lang = lang))
     }
@@ -241,7 +251,9 @@ object VanillaProxyBridge {
         }
     }
 
-    /** Requests a fresh [NetworkSessionList], refreshing [ProxyNetwork.networkSessions] for the next `/display fullscreen list`. */
+    /**
+     * Requests a fresh [NetworkSessionList], refreshing [ProxyNetwork.networkSessions] for the next `/display fullscreen list`.
+     */
     fun requestNetworkSessions(player: ServerPlayer) {
         send(player, ListNetworkSessions())
     }
@@ -290,7 +302,9 @@ object VanillaProxyBridge {
         sendViaAnyPlayer(NetworkFullscreenAck(packet.sessionId, reach = reach, pending = sessionId == null))
     }
 
-    /** Decodes and handles one `dreamdisplays:proxy` message that arrived on [player]'s connection. */
+    /**
+     * Decodes and handles one `dreamdisplays:proxy` message that arrived on [player]'s connection.
+     */
     fun onMessage(player: ServerPlayer, server: MinecraftServer, bytes: ByteArray) {
         if (!enabled) return
         val packet = runCatching { ProxyPacketRegistry.decode(bytes, ProxyPacketDirection.PROXY_TO_BACKEND) }
@@ -429,7 +443,9 @@ object VanillaProxyBridge {
         }
     }
 
-    /** Per-tick upkeep: emits a [ClockProbe] every `clock_sync_interval` seconds, once connected. */
+    /**
+     * Per-tick upkeep: emits a [ClockProbe] every `clock_sync_interval` seconds, once connected.
+     */
     fun tick(server: MinecraftServer) {
         if (!enabled || !helloSent.get()) return
         val now = System.currentTimeMillis()

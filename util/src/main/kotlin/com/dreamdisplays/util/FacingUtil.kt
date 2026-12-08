@@ -3,9 +3,7 @@ package com.dreamdisplays.util
 import com.dreamdisplays.api.display.model.property.DisplayFacing
 
 /**
- * Facing directions for block placement and interaction. The ordinal doubles as the wire byte (see
- * [toPacket] / [fromPacket]), so the declaration order N / E / S / W is part of the protocol. Don't
- * reorder.
+ * Facing directions for block placement and interaction.
  */
 enum class FacingUtil {
     NORTH,
@@ -15,10 +13,15 @@ enum class FacingUtil {
     UP,
     DOWN;
 
-    /** Serializes this facing to a single byte using its ordinal index. */
+    /**
+     * Serializes this facing to a single byte using its ordinal index.
+     */
     fun toPacket(): Byte = ordinal.toByte()
 
-    /** Maps this protocol facing to the API-level [DisplayFacing] with the same orientation. */
+    /**
+     * Maps this protocol facing to the API-level [DisplayFacing] with
+     * the same orientation.
+     */
     fun toDisplayFacing(): DisplayFacing = DisplayFacing.fromByte(toPacket())
 
     companion object {

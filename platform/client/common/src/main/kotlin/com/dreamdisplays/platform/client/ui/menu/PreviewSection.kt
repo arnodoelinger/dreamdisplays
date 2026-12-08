@@ -95,7 +95,9 @@ class PreviewSection(
         private const val VOLUME_W = 76
     }
 
-    /** Draws the panel content into [panel] and lays out the controls row along its bottom edge. */
+    /**
+     * Draws the panel content into [panel] and lays out the controls row along its bottom edge.
+     */
     fun render(g: GuiGraphicsCompat, panel: UiRect, mouseX: Int, mouseY: Int) {
         val font = Minecraft.getInstance().font
         val btn = UiTheme.CONTROL_BUTTON

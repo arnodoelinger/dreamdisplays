@@ -7,16 +7,24 @@ package com.dreamdisplays.shared.geometry
  * the steps. Anything else that is not the base block or its slab / stair variant rejects the selection.
  */
 enum class SurfaceRole {
-    /** The base block itself, a full cube. */
+    /**
+     * The base block itself, a full cube.
+     */
     FULL,
 
-    /** A slab or stair of the base block. The screen wraps this shape. */
+    /**
+     * A slab or stair of the base block. The screen wraps this shape.
+     */
     SHAPED,
 
-    /** Air, cave air, or void air. */
+    /**
+     * Air, cave air, or void air.
+     */
     AIR,
 
-    /** A block that cannot be part of this display. */
+    /**
+     * A block that cannot be part of this display.
+     */
     FOREIGN,
 }
 
@@ -32,7 +40,9 @@ class DisplaySurface(baseId: String, shapedIds: Collection<String>) {
     private val base = normalizeBlockId(baseId)
     private val shaped = shapedIds.mapTo(HashSet(), ::normalizeBlockId)
 
-    /** Classifies [blockId] against the base. */
+    /**
+     * Classifies [blockId] against the base.
+     */
     fun role(blockId: String): SurfaceRole {
         val block = normalizeBlockId(blockId)
         return when (block) {
@@ -43,14 +53,18 @@ class DisplaySurface(baseId: String, shapedIds: Collection<String>) {
         }
     }
 
-    /** True when the wand may select this block and a display may be built on it. */
+    /**
+     * True when the wand may select this block and a display may be built on it.
+     */
     fun accepts(blockId: String): Boolean {
         val role = role(blockId)
         return role == SurfaceRole.FULL || role == SurfaceRole.SHAPED
     }
 }
 
-/** Lower-cases a registry or enum id and strips the default `minecraft:` namespace. */
+/**
+ * Lower-cases a registry or enum id and strips the default `minecraft:` namespace.
+ */
 fun normalizeBlockId(raw: String): String =
     raw.trim().lowercase().removePrefix("minecraft:")
 
@@ -68,7 +82,9 @@ data class SurfaceCensus(
     val air: Int = 0,
     val foreign: Int = 0,
 ) {
-    /** Returns a census with one more block of [role]. */
+    /**
+     * Returns a census with one more block of [role].
+     */
     fun add(role: SurfaceRole): SurfaceCensus = when (role) {
         SurfaceRole.FULL -> copy(full = full + 1)
         SurfaceRole.SHAPED -> copy(shaped = shaped + 1)
@@ -76,9 +92,13 @@ data class SurfaceCensus(
         SurfaceRole.FOREIGN -> copy(foreign = foreign + 1)
     }
 
-    /** Slabs or stairs are present, and every solid block belongs to the base material. */
+    /**
+     * Slabs or stairs are present, and every solid block belongs to the base material.
+     */
     val conforming: Boolean get() = foreign == 0 && shaped > 0 && full + shaped > 0
 
-    /** A solid rectangle of the base block with no gaps and no partial blocks. */
+    /**
+     * A solid rectangle of the base block with no gaps and no partial blocks.
+     */
     val flat: Boolean get() = foreign == 0 && air == 0 && shaped == 0 && full > 0
 }

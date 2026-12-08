@@ -12,7 +12,9 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.resources.ResourceLocation
 import java.util.concurrent.ConcurrentHashMap
 
-/** Pre-1.20.2 stand-in for vanilla's `WidgetSprites`. */
+/**
+ * Pre-1.20.2 stand-in for vanilla's `WidgetSprites`.
+ */
 class WidgetSprites(
     private val enabled: ResourceLocation,
     private val disabled: ResourceLocation,
@@ -22,7 +24,10 @@ class WidgetSprites(
         if (!enabled) disabled else if (focused) enabledFocused else this.enabled
 }
 
-/** Pre-1.20.2 stand-in for `GuiGraphics.blitSprite`, filling ([x], [y], [width], [height]) with [sprite]. */
+/**
+ * Pre-1.20.2 stand-in for `GuiGraphics.blitSprite`, filling
+ * ([x], [y], [width], [height]) with [sprite].
+ */
 fun GuiGraphics.blitSprite(sprite: ResourceLocation, x: Int, y: Int, width: Int, height: Int) {
     if (width <= 0 || height <= 0) return
     LegacyGuiSprites.resolve(sprite).draw(this, x, y, width, height)

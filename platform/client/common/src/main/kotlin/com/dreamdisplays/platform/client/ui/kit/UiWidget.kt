@@ -25,13 +25,19 @@ import net.minecraft.network.chat.Component
  * [UiScreenBase] (via [syncState]) instead of call sites imperatively flipping `active` / `visible` flags.
  */
 abstract class UiWidget(message: Component) : AbstractWidget(0, 0, 0, 0, message) {
-    /** Re-evaluated each frame to drive [active]; widgets reject input while disabled. */
+    /**
+     * Re-evaluated each frame to drive [active]; widgets reject input while disabled.
+     */
     var enabledWhen: () -> Boolean = { true }
 
-    /** Re-evaluated each frame to drive [visible]; invisible widgets are skipped entirely. */
+    /**
+     * Re-evaluated each frame to drive [visible]; invisible widgets are skipped entirely.
+     */
     var visibleWhen: () -> Boolean = { true }
 
-    /** Moves and resizes this widget to [r]; layout code calls this once per frame. */
+    /**
+     * Moves and resizes this widget to [r]; layout code calls this once per frame.
+     */
     fun place(r: UiRect) {
         x = r.x
         y = r.y
@@ -39,20 +45,28 @@ abstract class UiWidget(message: Component) : AbstractWidget(0, 0, 0, 0, message
         height = r.h
     }
 
-    /** Pulls [enabledWhen]/[visibleWhen] into the vanilla `active`/`visible` flags. */
+    /**
+     * Pulls [enabledWhen]/[visibleWhen] into the vanilla `active`/`visible` flags.
+     */
     fun syncState() {
         active = enabledWhen()
         visible = visibleWhen()
     }
 
-    /** Version-neutral render body; implement all drawing here. */
+    /**
+     * Version-neutral render body; implement all drawing here.
+     */
     protected abstract fun draw(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float)
 
-    /** True for simple controls; composite widgets should request cursors only for their interactive parts. */
+    /**
+     * True for simple controls; composite widgets should request cursors only for their interactive parts.
+     */
     protected open fun handlesWholeWidgetCursor(): Boolean = true
 
     //? if >=26 {
-    /** Requests the cursor for this widget's hovered state. Override for controls with special cursors. */
+    /**
+     * Requests the cursor for this widget's hovered state. Override for controls with special cursors.
+     */
     protected open fun requestWidgetCursor(g: GuiGraphicsExtractor) = handleCursor(g)
 
     //? if >=26.4 {
@@ -66,7 +80,9 @@ abstract class UiWidget(message: Component) : AbstractWidget(0, 0, 0, 0, message
         if (handlesWholeWidgetCursor()) requestWidgetCursor(g)
     }*/
 
-    /** Draws [text] centered over the widget with vanilla scrolling-on-overflow behavior. */
+    /**
+     * Draws [text] centered over the widget with vanilla scrolling-on-overflow behavior.
+     */
     protected fun drawScrollingLabel(g: GuiGraphicsCompat, text: Component, padding: Int) =
         extractScrollingStringOverContents(
             g.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.TOOLTIP_AND_CURSOR),

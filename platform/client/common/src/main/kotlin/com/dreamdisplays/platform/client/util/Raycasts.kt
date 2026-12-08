@@ -5,7 +5,9 @@ import net.minecraft.world.level.ClipContext
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 
-/** Ray-casting utilities for block interaction and placement. */
+/**
+ * Ray-casting utilities for block interaction and placement.
+ */
 object Raycasts {
     /**
      * Casts a ray from the player's eye position up to [maxDistance] blocks and

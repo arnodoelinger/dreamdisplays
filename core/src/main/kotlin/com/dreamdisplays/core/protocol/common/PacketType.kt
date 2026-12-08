@@ -28,7 +28,9 @@ import com.dreamdisplays.shared.protocol.PacketDirection
 import kotlinx.serialization.KSerializer
 import kotlin.reflect.KClass
 
-/** Packet types. */
+/**
+ * Packet types.
+ */
 enum class PacketType(
     override val id: Int,
     override val packetClass: KClass<out DreamPacket>,

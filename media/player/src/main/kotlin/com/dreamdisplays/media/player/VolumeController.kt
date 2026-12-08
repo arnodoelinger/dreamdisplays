@@ -2,7 +2,9 @@ package com.dreamdisplays.media.player
 
 import kotlin.math.abs
 
-/** Combines the user-set volume with distance-based attenuation and pushes the effective value to the audio pipeline. */
+/**
+ * Combines the user-set volume with distance-based attenuation and pushes the effective value to the audio pipeline.
+ */
 internal class VolumeController(
     initialVolume: Double,
     private val applyVolume: (Double) -> Unit,
@@ -13,7 +15,9 @@ internal class VolumeController(
     @Volatile
     private var lastAttenuation = 1.0
 
-    /** Sets the user-controlled volume (clamped to 0.0-2.0) and re-applies the effective value. */
+    /**
+     * Sets the user-controlled volume (clamped to 0.0-2.0) and re-applies the effective value.
+     */
     fun setUserVolume(volume: Float) {
         userVolume = volume.toDouble().coerceIn(0.0, 2.0)
         applyVolume(userVolume * lastAttenuation)

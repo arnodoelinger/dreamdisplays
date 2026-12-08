@@ -6,7 +6,9 @@ import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.media.sink.VideoFrameSink
 import com.dreamdisplays.shared.playback.FullscreenMode
 
-/** Manages popout windows and picture-in-picture for displays. */
+/**
+ * Manages popout windows and picture-in-picture for displays.
+ */
 interface PopoutManager {
     /**
      * Opens a new popout window for the specified display.
@@ -23,7 +25,9 @@ interface PopoutManager {
      */
     fun openPip(displayId: DisplayId): VideoFrameSink?
 
-    /** Shows the specified display as a fullscreen overlay in [mode]. */
+    /**
+     * Shows the specified display as a fullscreen overlay in [mode].
+     */
     fun openFullscreen(displayId: DisplayId, mode: FullscreenMode = FullscreenMode.STANDARD)
 
     /**
@@ -32,7 +36,9 @@ interface PopoutManager {
      */
     fun closeFullscreen(displayId: DisplayId)
 
-    /** `true` if the specified display is currently shown in the fullscreen overlay. */
+    /**
+     * `true` if the specified display is currently shown in the fullscreen overlay.
+     */
     fun isFullscreenOpen(displayId: DisplayId): Boolean
 
     /**
@@ -42,7 +48,9 @@ interface PopoutManager {
      */
     fun close(displayId: DisplayId)
 
-    /** Closes all popouts on all loaded displays. */
+    /**
+     * Closes all popouts on all loaded displays.
+     */
     fun closeAll()
 
     /**

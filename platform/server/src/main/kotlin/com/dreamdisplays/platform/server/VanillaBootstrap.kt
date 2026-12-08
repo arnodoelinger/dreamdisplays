@@ -16,12 +16,15 @@ import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Shared `Fabric` / `NeoForge` server-lifecycle bootstrap: storage bring-up, display registration, playback transport wiring,
+ * Shared `Fabric` / `NeoForge` server-lifecycle bootstrap: storage bring-up, display registration, playback transport
+ * wiring,
  * and the repeating background tasks.
  */
 @ModLoaderOnly
 object VanillaBootstrap {
-    /** Connects storage, loads displays, binds playback, and starts the repeating tasks. */
+    /**
+     * Connects storage, loads displays, binds playback, and starts the repeating tasks.
+     */
     fun onServerStarted(server: MinecraftServer, dataDir: File) {
         val s = VanillaServerState.config.storage
         val storage = StorageManager(
@@ -50,7 +53,9 @@ object VanillaBootstrap {
         VanillaServerApi.start()
     }
 
-    /** Persists all displays and disconnects storage. */
+    /**
+     * Persists all displays and disconnects storage.
+     */
     fun onServerStopping() {
         VanillaServerApi.stop()
         DisplayManager.save { VanillaServerState.storage?.saveDisplay(it) }

@@ -12,7 +12,9 @@ import com.dreamdisplays.media.source.YtDlpSearchService
 import com.dreamdisplays.media.source.youtube.ResolverConfig
 import com.dreamdisplays.platform.client.runtime.ClientState
 
-/** Installs the media resolver chain, search service, and stream selector. */
+/**
+ * Installs the media resolver chain, search service, and stream selector.
+ */
 object ResolverModule : DreamDisplaysModule {
     override val id: String = "dreamdisplays:media_resolver"
 

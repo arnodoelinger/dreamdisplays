@@ -41,7 +41,9 @@ class ReloadCommand : SubCommand {
  */
 @ModLoaderOnly
 object VanillaReloadCommand {
-    /** Reloads the server config from disk; replies with success or failure to the command source. */
+    /**
+     * Reloads the server config from disk; replies with success or failure to the command source.
+     */
     fun execute(ctx: CommandContext<CommandSourceStack>): Int {
         val player = ctx.source.entity as? ServerPlayer
         runCatching { VanillaServerState.config.reload() }.fold(

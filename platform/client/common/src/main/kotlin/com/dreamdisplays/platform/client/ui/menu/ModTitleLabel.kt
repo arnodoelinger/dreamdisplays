@@ -21,7 +21,9 @@ class ModTitleLabel {
     private val openedAtMs: Long = System.currentTimeMillis()
     private var hoverArea: UiRect? = null
 
-    /** Draws the label (and the update arrow when applicable) at ([x], [y]). */
+    /**
+     * Draws the label (and the update arrow when applicable) at ([x], [y]).
+     */
     fun draw(g: GuiGraphicsCompat, x: Int, y: Int) {
         val font = Minecraft.getInstance().font
         val name = literalText("Dream Displays")
@@ -47,7 +49,9 @@ class ModTitleLabel {
         hoverArea = UiRect(x, y - 1, totalW, font.lineHeight + 2)
     }
 
-    /** Opens the Modrinth versions page if an update arrow is shown and the click hits the label. */
+    /**
+     * Opens the Modrinth versions page if an update arrow is shown and the click hits the label.
+     */
     fun handleClick(mx: Int, my: Int): Boolean {
         if (!UpdateCheck.shouldShowArrow()) return false
         if (hoverArea?.contains(mx, my) != true) return false

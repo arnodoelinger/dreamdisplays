@@ -24,23 +24,18 @@ import java.util.*
 object FormatDiskCache {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val CACHE_DIR: Path = Path.of("config", "dreamdisplays", "yt-cache")
+    private val writeMutex = Mutex()
 
-    /** Shared 5h format-cache TTL: the on-disk default and [YtDlp]'s in-memory format TTL. */
     const val DEFAULT_TTL_MS = 5L * 60L * 60L * 1_000L
-
-    /**
-     * Short TTL for live entries: live playlist URLs carry expiring tokens (Twitch usher, YouTube
-     * live manifests), so a stale entry hands the player a dead URL instead of a stream.
-     */
     const val LIVE_TTL_MS = 5L * 60L * 1_000L
-
-    /** TTL for partial (non-ladder) results. */
     const val PARTIAL_TTL_MS = 15L * 60L * 1_000L
 
     private const val SCHEMA_VERSION = 4
-    private val writeMutex = Mutex()
 
-    /** Reads the cached streams for [videoUrl] from disk; returns null if absent, expired, or schema-mismatched. */
+    /**
+     * Reads the cached streams for [videoUrl] from disk; returns `null` if absent,
+     * expired, or schema-mismatched.
+     */
     fun load(videoUrl: String, maxAgeMs: Long): List<YtStream>? {
         val f = fileFor(videoUrl)
         if (!f.isFile) return null
@@ -73,7 +68,10 @@ object FormatDiskCache {
         }.getOrNull()
     }
 
-    /** Serialises [streams] to disk for [videoUrl] asynchronously, ordered behind any in-flight write. */
+    /**
+     * Serialises [streams] to disk for [videoUrl] asynchronously,
+     * ordered behind any in-flight write.
+     */
     fun saveAsync(videoUrl: String, streams: List<YtStream>) {
         if (streams.isEmpty()) return
         DreamCoroutines.clientIo.launch { writeMutex.withLock { writeNow(videoUrl, streams) } }
@@ -95,14 +93,20 @@ object FormatDiskCache {
         }
     }
 
-    /** Deletes the cache entry for [videoUrl] asynchronously, ordered behind any in-flight write. */
+    /**
+     * Deletes the cache entry for [videoUrl] asynchronously,
+     * ordered behind any in-flight write.
+     */
     fun deleteEntry(videoUrl: String) {
         DreamCoroutines.clientIo.launch {
             writeMutex.withLock { runCatching { Files.deleteIfExists(fileFor(videoUrl).toPath()) } }
         }
     }
 
-    /** Scans the cache directory and deletes all `.json` entries older than [maxAgeMs] milliseconds. */
+    /**
+     * Scans the cache directory and deletes all `.json` entries older
+     * than [maxAgeMs] milliseconds.
+     */
     fun sweepExpired(maxAgeMs: Long = DEFAULT_TTL_MS) {
         runCatching {
             if (!Files.isDirectory(CACHE_DIR)) return

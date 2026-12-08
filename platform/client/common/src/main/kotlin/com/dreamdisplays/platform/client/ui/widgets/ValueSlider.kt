@@ -34,7 +34,10 @@ import net.minecraft.resources.Identifier
 //?} else
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
 
-/** Vanilla-styled horizontal slider over a fractional value in [0, 1]. The label and the apply action are consumer-supplied. */
+/**
+ * Vanilla-styled horizontal slider over a fractional value in [0, 1]. The label and the apply action are
+ * consumer-supplied.
+ */
 class ValueSlider(
     initial: Double,
     private val label: (Double) -> Component,
@@ -47,7 +50,9 @@ class ValueSlider(
 
     private var pendingCommit: Boolean = false
 
-    /** Current fraction in [0, 1]. Settable from outside (e.g. reset buttons); does not fire [onApply]. */
+    /**
+     * Current fraction in [0, 1]. Settable from outside (e.g. reset buttons); does not fire [onApply].
+     */
     var value: Double = initial
         set(v) {
             field = v.coerceIn(0.0, 1.0)

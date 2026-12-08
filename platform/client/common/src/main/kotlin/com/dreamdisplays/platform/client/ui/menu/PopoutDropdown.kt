@@ -36,12 +36,16 @@ class PopoutDropdown(
     private var animProgress = 0f
     private var lastFrameNanos = 0L
 
-    /** Toggles dropdown visibility (popout button behavior when no popout is active). */
+    /**
+     * Toggles dropdown visibility (popout button behavior when no popout is active).
+     */
     fun toggle() {
         visible = !visible
     }
 
-    /** Hides the dropdown. */
+    /**
+     * Hides the dropdown.
+     */
     fun hide() {
         visible = false
     }

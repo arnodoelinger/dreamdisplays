@@ -38,7 +38,10 @@ abstract class AbstractDisplayLoader : DisplayLoader {
     override fun currentDimensionKey(): String =
         Minecraft.getInstance().level?.let(LevelCompat::dimensionId) ?: ""
 
-    /** `true` when a display [distance] blocks away still fits the playing-displays budget. */
+    /**
+     * `true` when a display [distance] blocks away still fits the
+     * playing-displays budget.
+     */
     protected fun fitsBudget(distance: Double, playerPos: BlockPos): Boolean {
         val max = ClientState.current.config.maxActiveDisplays
         if (max <= 0) return true
@@ -48,19 +51,28 @@ abstract class AbstractDisplayLoader : DisplayLoader {
         return playing.size < max || distance + BUDGET_HYSTERESIS_BLOCKS < playing.max()
     }
 
-    /** `true` when a display cached in [cached] belongs to [current]; untagged caches match any. */
+    /**
+     * `true` when a display cached in [cached] belongs to [current];
+     * untagged caches match any.
+     */
     protected fun sameDimension(cached: String, current: String): Boolean =
         cached.isEmpty() || cached == current
 
-    /** `true` when every side is within the supported block range. */
+    /**
+     * `true` when every side is within the supported block range.
+     */
     protected fun isValidDisplaySize(width: Int, height: Int, depth: Int = 1): Boolean =
         width in 1..MAX_DISPLAY_BLOCKS && height in 1..MAX_DISPLAY_BLOCKS && depth in 1..MAX_DISPLAY_BLOCKS
 
-    /** Distance from [playerPos] to a cached display. */
+    /**
+     * Distance from [playerPos] to a cached display.
+     */
     protected fun distanceToData(data: DisplayData, playerPos: BlockPos): Double =
         MovedDisplays.distance(data.toStoredDisplay(), playerPos)
 
-    /** Distance from [playerPos] to a display described by its announced box. */
+    /**
+     * Distance from [playerPos] to a display described by its announced box.
+     */
     protected fun distanceToScreen(
         id: UUID, x: Int, y: Int, z: Int, width: Int, height: Int, facing: DisplayFacing, playerPos: BlockPos,
         depth: Int = 1,

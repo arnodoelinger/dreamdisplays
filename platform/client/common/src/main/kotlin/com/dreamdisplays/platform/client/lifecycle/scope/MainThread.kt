@@ -4,7 +4,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 import net.minecraft.client.Minecraft
 import kotlin.coroutines.CoroutineContext
 
-/** Runs coroutines on the client thread; already there, it runs them in place. */
+/**
+ * Runs coroutines on the client thread; already there, it runs them in place.
+ */
 object MainThread : CoroutineDispatcher() {
     override fun toString(): String = "MainThread"
 

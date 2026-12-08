@@ -11,21 +11,33 @@ import com.dreamdisplays.api.media.stream.StreamSelector
  * @since 1.8.x
  */
 interface PlaybackEnvironment {
-    /** Read-only playback configuration. */
+    /**
+     * Read-only playback configuration.
+     */
     val config: PlaybackConfig
 
-    /** Runs render-thread (GL) work. */
+    /**
+     * Runs render-thread (GL) work.
+     */
     val renderExecutor: RenderExecutor
 
-    /** Creates per-channel GPU frame uploaders. */
+    /**
+     * Creates per-channel GPU frame uploaders.
+     */
     val uploaderFactory: FrameUploaderFactory
 
-    /** Purges cached URL resolutions on recoverable failures. */
+    /**
+     * Purges cached URL resolutions on recoverable failures.
+     */
     val cacheInvalidator: CacheInvalidator
 
-    /** Resolver chain used to turn a media URL into playable streams. */
+    /**
+     * Resolver chain used to turn a media URL into playable streams.
+     */
     fun resolverChain(): MediaResolverRegistry
 
-    /** Stream selector used to pick the best video/audio streams. */
+    /**
+     * Stream selector used to pick the best video/audio streams.
+     */
     fun streamSelector(): StreamSelector
 }

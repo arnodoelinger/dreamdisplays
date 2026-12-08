@@ -16,40 +16,64 @@ interface LiveDisplays {
     val screens: ConcurrentMap<UUID, DisplayScreen>
     val unloadedScreens: ConcurrentMap<UUID, DisplayData>
 
-    /** All loaded screens. */
+    /**
+     * All loaded screens.
+     */
     fun getScreens(): Collection<DisplayScreen>
 
-    /** The display with [uuid] as stored, loaded or cached, or `null` when unknown. */
+    /**
+     * The display with [uuid] as stored, loaded or cached, or `null` when unknown.
+     */
     fun storedDisplay(uuid: UUID): StoredDisplay?
 
-    /** Loaded screens parked fully warm. */
+    /**
+     * Loaded screens parked fully warm.
+     */
     fun dormantScreens(): List<DisplayScreen>
 
-    /** Publishes [displayScreen]'s current snapshot to the display system. */
+    /**
+     * Publishes [displayScreen]'s current snapshot to the display system.
+     */
     fun recordScreen(displayScreen: DisplayScreen)
 
-    /** Adds [displayScreen], restoring its saved settings and position. */
+    /**
+     * Adds [displayScreen], restoring its saved settings and position.
+     */
     fun registerScreen(displayScreen: DisplayScreen)
 
-    /** Removes [displayScreen], caching world-anchored ones for re-load in range. */
+    /**
+     * Removes [displayScreen], caching world-anchored ones for re-load in range.
+     */
     fun unregisterScreen(displayScreen: DisplayScreen)
 
-    /** Unloads every display for [reason]. */
+    /**
+     * Unloads every display for [reason].
+     */
     fun unloadAll(reason: UnloadReason)
 
-    /** Keeps a carried-over display the new server announced again. */
+    /**
+     * Keeps a carried-over display the new server announced again.
+     */
     fun markReconfirmed(displayId: UUID)
 
-    /** Drops carried-over displays the new server never announced; once per tick. */
+    /**
+     * Drops carried-over displays the new server never announced; once per tick.
+     */
     fun tickReconfirm()
 
-    /** Saves [displayScreen] to disk. */
+    /**
+     * Saves [displayScreen] to disk.
+     */
     fun saveScreenData(displayScreen: DisplayScreen)
 
-    /** Restores the snapshot saved for [serverId] in an earlier session. */
+    /**
+     * Restores the snapshot saved for [serverId] in an earlier session.
+     */
     fun loadScreensForServer(serverId: String)
 
-    /** Saves every loaded screen to disk. */
+    /**
+     * Saves every loaded screen to disk.
+     */
     fun saveAllScreens()
 
     companion object {

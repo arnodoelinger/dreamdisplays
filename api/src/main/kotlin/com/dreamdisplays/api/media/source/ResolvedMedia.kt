@@ -11,30 +11,48 @@ import com.dreamdisplays.api.media.stream.SubtitleTrack
  */
 @Experimental
 data class ResolvedMedia(
-    /** All playable streams returned by the resolver. */
+    /**
+     * All playable streams returned by the resolver.
+     */
     val streams: List<MediaStream>,
 
-    /** Best metadata known for the resolved source. */
+    /**
+     * Best metadata known for the resolved source.
+     */
     val metadata: MediaMetadata,
 
-    /** True for live streams where duration may be unknown and seeking may be restricted. */
+    /**
+     * True for live streams where duration may be unknown and seeking may be restricted.
+     */
     val isLive: Boolean,
 
-    /** True when playback may seek within the media timeline. */
+    /**
+     * True when playback may seek within the media timeline.
+     */
     val isSeekable: Boolean,
 
-    /** Selectable subtitle / caption tracks, if the resolver exposed any. Empty for most sources. */
+    /**
+     * Selectable subtitle / caption tracks, if the resolver exposed any. Empty for most sources.
+     */
     val subtitles: List<SubtitleTrack> = [],
 ) {
-    /** Streams that contain video. */
+    /**
+     * Streams that contain video.
+     */
     val videoStreams: List<MediaStream> get() = streams.filter { it.type.hasVideo }
 
-    /** Streams that contain audio. */
+    /**
+     * Streams that contain audio.
+     */
     val audioStreams: List<MediaStream> get() = streams.filter { it.type.hasAudio }
 
-    /** True when any stream contains video. */
+    /**
+     * True when any stream contains video.
+     */
     val hasVideo: Boolean get() = videoStreams.isNotEmpty()
 
-    /** True when any stream contains audio. */
+    /**
+     * True when any stream contains audio.
+     */
     val hasAudio: Boolean get() = audioStreams.isNotEmpty()
 }

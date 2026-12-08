@@ -9,7 +9,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import java.util.*
 
-/** Client starts a watch-party session on a display, becoming its host (display must be unlocked, or owner). */
+/**
+ * Client starts a watch-party session on a display, becoming its host (display must be unlocked, or owner).
+ */
 @Serializable
 data class WatchPartyStart(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
@@ -17,7 +19,9 @@ data class WatchPartyStart(
     @ProtoNumber(3) val lang: String = "",
 ) : DreamPacket
 
-/** Watch-party participant readiness or host control. */
+/**
+ * Watch-party participant readiness or host control.
+ */
 @Serializable
 data class WatchPartyControl(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
@@ -25,7 +29,9 @@ data class WatchPartyControl(
     @ProtoNumber(3) val positionMs: Long = 0,
 ) : DreamPacket
 
-/** Server snapshot of watch-party session, broadcast on every transition. */
+/**
+ * Server snapshot of watch-party session, broadcast on every transition.
+ */
 @Serializable
 data class WatchPartyState(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,

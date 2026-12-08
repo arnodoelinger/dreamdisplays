@@ -13,7 +13,9 @@ data class MediaHttpUrl(val value: String) {
         require(parseUri(value) != null) { "Invalid HTTP media URL: $value." }
     }
 
-    /** Parsed URI view of [value]. */
+    /**
+     * Parsed URI view of [value].
+     */
     val uri: URI get() = URI(value)
 
     override fun toString(): String = value

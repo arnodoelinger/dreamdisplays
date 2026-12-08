@@ -14,7 +14,9 @@ data class PlatformVideoMetadata(
     val durationSec: Long? = null,
     val isLive: Boolean = false,
 ) {
-    /** Converts to the resolver-facing [MediaMetadata], carrying [durationMs] through unchanged. */
+    /**
+     * Converts to the resolver-facing [MediaMetadata], carrying [durationMs] through unchanged.
+     */
     fun toMediaMetadata(durationMs: Long? = durationSec?.takeIf { it > 0 }?.times(1000L)): MediaMetadata =
         MediaMetadata(
             title = title,

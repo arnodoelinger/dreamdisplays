@@ -92,7 +92,9 @@ class VideoPopoutWindow(
         return AutoCloseable { eventListeners -= listener }
     }
 
-    /** Updates the current frame buffer. Safe to call from any thread. */
+    /**
+     * Updates the current frame buffer. Safe to call from any thread.
+     */
     fun updateFrame(
         buf: ByteBuffer,
         w: Int,
@@ -102,10 +104,14 @@ class VideoPopoutWindow(
     ) =
         impl.updateFrame(buf, w, h, aspect, format)
 
-    /** No-op on AWT (self-driven repaints). On GLFW, renders the current frame to the window. */
+    /**
+     * No-op on AWT (self-driven repaints). On GLFW, renders the current frame to the window.
+     */
     fun renderFrame() = impl.renderFrame()
 
-    /** Opens (or focuses) the window. Safe to call from any thread. */
+    /**
+     * Opens (or focuses) the window. Safe to call from any thread.
+     */
     fun open(videoW: Int, videoH: Int) {
         val wasOpen = impl.isOpen
         impl.open(videoW, videoH)
@@ -662,7 +668,9 @@ class VideoPopoutWindow(
     companion object {
         private val IS_MACOS = OsInfo.isMac
 
-        /** True when a popout window can be opened. */
+        /**
+         * True when a popout window can be opened.
+         */
         val isAvailable: Boolean by lazy {
             //? if >=26.3 {
             IS_MACOS || try {

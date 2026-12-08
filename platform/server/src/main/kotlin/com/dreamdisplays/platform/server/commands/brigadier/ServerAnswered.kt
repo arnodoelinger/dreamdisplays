@@ -22,7 +22,9 @@ import com.mojang.brigadier.tree.LiteralCommandNode
 import java.util.concurrent.CompletableFuture
 import kotlin.math.min
 
-/** Wraps this tree so the client only ever sees `/<name> <command>` and asks the server for every completion. */
+/**
+ * Wraps this tree so the client only ever sees `/<name> <command>` and asks the server for every completion.
+ */
 @Suppress("UNCHECKED_CAST")
 fun <S> LiteralCommandNode<S>.answeredByServer(): LiteralCommandNode<S> {
     val tree = CommandDispatcher<S>()

@@ -168,10 +168,14 @@ class CreateCommand : SubCommand {
     }
 }
 
-/** Shared `Fabric` / `NeoForge` version of the [CreateCommand]. */
+/**
+ * Shared `Fabric` / `NeoForge` version of the [CreateCommand].
+ */
 @ModLoaderOnly
 object VanillaCreateCommand {
-    /** Command execution logic. */
+    /**
+     * Command execution logic.
+     */
     fun execute(ctx: CommandContext<CommandSourceStack>): Int {
         val player = ctx.source.entity as? ServerPlayer
             ?: return ctx.source.sendFailure(literalText("This command can only be used by a player.")).let { 0 }

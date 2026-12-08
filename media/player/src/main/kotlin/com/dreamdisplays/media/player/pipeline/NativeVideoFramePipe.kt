@@ -127,7 +127,9 @@ internal class NativeVideoFramePipe(
 
     override fun cleanup() = surface.cleanup()
 
-    /** Opens a native `FFmpeg` session and starts the reader thread. */
+    /**
+     * Opens a native `FFmpeg` session and starts the reader thread.
+     */
     fun start(
         args: List<String>, w: Int, h: Int, seekOffsetNanos: Long, sourceFps: Double,
         stopFlag: AtomicBoolean, terminated: AtomicBoolean, getAudioClock: () -> Long, onFirstFrame: () -> Unit,
@@ -222,13 +224,17 @@ internal class NativeVideoFramePipe(
         ).also { it.start() }
     }
 
-    /** Captures the live LAV packet-ring snapshot, or null when no cache data is ready. */
+    /**
+     * Captures the live LAV packet-ring snapshot, or null when no cache data is ready.
+     */
     fun lavCacheSnapshot(positionNanos: Long): ByteArray? {
         val lh = lavHandle
         return if (lh == 0L) null else NativeMedia.lavRingSnapshot(lh, positionNanos)
     }
 
-    /** Seeks the live in-process LAV session without closing the decoder or network context. */
+    /**
+     * Seeks the live in-process LAV session without closing the decoder or network context.
+     */
     fun seekInProcess(
         offsetNanos: Long, startGate: (() -> Boolean)? = null, onFirstFrame: () -> Unit,
     ): Boolean {

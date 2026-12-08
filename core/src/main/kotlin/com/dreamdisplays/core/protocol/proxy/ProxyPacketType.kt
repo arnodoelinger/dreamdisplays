@@ -28,7 +28,9 @@ import com.dreamdisplays.core.protocol.proxy.packets.StopNetworkFullscreen
 import kotlinx.serialization.KSerializer
 import kotlin.reflect.KClass
 
-/** Append-only `dreamdisplays:proxy` packet type IDs: the ids are the wire format. */
+/**
+ * Append-only `dreamdisplays:proxy` packet type IDs: the ids are the wire format.
+ */
 enum class ProxyPacketType(
     override val id: Int,
     override val packetClass: KClass<out ProxyPacket>,

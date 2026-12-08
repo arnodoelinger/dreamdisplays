@@ -22,7 +22,9 @@ import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
 import java.io.File
 
-/** The loader-facing entry point. */
+/**
+ * The loader-facing entry point.
+ */
 object DreamDisplaysInit {
     const val MOD_ID: String = "dreamdisplays"
 
@@ -41,7 +43,9 @@ object DreamDisplaysInit {
 
     val config: DreamDisplaysConfig = DreamDisplaysConfig(File("./config/$MOD_ID"))
 
-    /** Binds the loader's packet sender and starts every client system. */
+    /**
+     * Binds the loader's packet sender and starts every client system.
+     */
     fun onModInit(dreamDisplaysMod: DreamDisplaysMod) {
         if (!OsInfo.isMac) {
             System.setProperty("java.awt.headless", "false")
@@ -53,26 +57,39 @@ object DreamDisplaysInit {
         ClientLifecycle.start()
     }
 
-    /** The player joined the server [serverId]. */
+    /**
+     * The player joined the server [serverId].
+     */
     fun onServerJoined(serverId: String) = ClientLifecycle.joinWorld(serverId)
 
-    /** The player disconnected; safe from any thread. */
+    /**
+     * The player disconnected; safe from any thread.
+     */
     fun onServerLeft() = ClientLifecycle.leaveWorld()
 
-    /** A v1-only reply arrived: the server's `Dream Displays` is too old to use. */
+    /**
+     * A v1-only reply arrived: the server's `Dream Displays` is too old
+     * to use.
+     */
     fun onLegacyServerDetected() {
         LegacyServers.onServerDetected()
     }
 
-    /** Decodes and dispatches v2 envelope [bytes] from the `dreamdisplays:v2` channel. */
+    /**
+     * Decodes and dispatches v2 envelope [bytes] from the `dreamdisplays:v2` channel.
+     */
     fun onV2Packet(bytes: ByteArray) {
         ProtocolRouter.onV2Received(bytes)
     }
 
-    /** End of a client tick. */
+    /**
+     * End of a client tick.
+     */
     fun onEndTick(minecraft: Minecraft) = ClientLifecycle.tick(minecraft)
 
-    /** Draws the display overlays on the HUD. */
+    /**
+     * Draws the display overlays on the HUD.
+     */
     fun onRenderHud(mc: Minecraft, graphics: GuiGraphicsCompat, partialTick: Float) =
         HudLayer.render(mc, graphics, partialTick)
 
@@ -84,6 +101,8 @@ object DreamDisplaysInit {
         ProtocolRouter.send(packet)
     }
 
-    /** The game is shutting down: stops every client system. */
+    /**
+     * The game is shutting down: stops every client system.
+     */
     fun onStop() = ClientLifecycle.stop()
 }

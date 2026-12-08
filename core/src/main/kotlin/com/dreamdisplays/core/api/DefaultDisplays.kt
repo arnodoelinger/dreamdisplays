@@ -12,7 +12,9 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.function.Consumer
 import java.util.function.Predicate
 
-/** Lazy [Displays] view. */
+/**
+ * Lazy [Displays] view.
+ */
 internal class DefaultDisplays(
     private val displayService: DisplayService,
     private val playbackService: PlaybackService,
@@ -46,7 +48,9 @@ internal class DefaultDisplays(
     }
 
     override fun play() = forEach { it.play() }
+
     override fun pause() = forEach { it.pause() }
+
     override fun stop() = forEach { it.stop() }
 
     private fun infos(): List<DisplayInfo> = displayService.listDisplays().filter { info -> filters.all { it(info) } }

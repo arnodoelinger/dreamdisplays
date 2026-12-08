@@ -2,7 +2,9 @@ package com.dreamdisplays.core.server.commands
 
 import java.util.*
 
-/** Filter display list. */
+/**
+ * Filter display list.
+ */
 enum class ListFilter(val token: String) {
     MINE("mine"),
     WORLD("world"),

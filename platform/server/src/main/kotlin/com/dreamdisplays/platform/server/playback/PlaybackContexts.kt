@@ -13,7 +13,9 @@ import java.util.*
  * correct. Used by every server entry point that enforces permissions.
  */
 object PlaybackContexts {
-    /** `WATCH_PARTY` while a session is live on [display], otherwise the persistent base mode. */
+    /**
+     * `WATCH_PARTY` while a session is live on [display], otherwise the persistent base mode.
+     */
     fun effectiveMode(display: DisplayData): PlaybackMode =
         if (WatchPartyManager.hasSession(display.id)) PlaybackMode.WATCH_PARTY else display.mode
 

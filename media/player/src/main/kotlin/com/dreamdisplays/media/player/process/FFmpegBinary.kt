@@ -9,7 +9,9 @@ import java.io.IOException
 import java.io.OutputStream
 import java.util.concurrent.TimeUnit
 
-/** `FFmpeg` binary downloader. **/
+/**
+ * `FFmpeg` binary downloader. *
+ */
 object FFmpegBinary {
     private val logger = LoggerFactory.getLogger(javaClass)
     private const val CACHE_ROOT = "./dreamdisplays/ffmpeg"
@@ -22,7 +24,10 @@ object FFmpegBinary {
     @Volatile
     private var cachedPath: String? = null
 
-    /** Returns the path to a usable `FFmpeg` binary, resolving and caching it on the first call. */
+    /**
+     * Returns the path to a usable `FFmpeg` binary, resolving and caching
+     * it on the first call.
+     */
     fun getPath(): String? {
         cachedPath?.let { return it }
         synchronized(this) {
@@ -33,9 +38,7 @@ object FFmpegBinary {
     }
 
     /**
-     * Resolves the `FFmpeg` binary in the background to minimize latency on first use, and probes
-     * its optional filters while it is there — otherwise that probe spawns its own `ffmpeg -filters`
-     * synchronously inside the first playback launch, right where latency is most visible.
+     * Resolves the `FFmpeg` binary in the background.
      */
     fun prewarmAsync() {
         daemon({
@@ -67,7 +70,7 @@ object FFmpegBinary {
                 SourceLoader.makeExecutable(binary.toPath())
                 deleteStaleBuilds(p.key)
                 binary.absolutePath
-            }.onFailure { e -> logger.warn("Download from $url failed", e) }.getOrNull()
+            }.onFailure { e -> logger.warn("Download from $url failed.", e) }.getOrNull()
             if (downloaded != null) return downloaded
         }
         logger.error("All FFmpeg downloads failed, falling back to system ffmpeg.")

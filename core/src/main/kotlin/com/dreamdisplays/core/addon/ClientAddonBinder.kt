@@ -11,7 +11,9 @@ import com.dreamdisplays.api.lifecycle
 import com.dreamdisplays.api.media.model.DreamMediaException
 import org.slf4j.LoggerFactory
 
-/** Binds `@OnDisplay`, `@OnPlaying` and `@OnFailed` on the client. */
+/**
+ * Binds `@OnDisplay`, `@OnPlaying` and `@OnFailed` on the client.
+ */
 class ClientAddonBinder(private val displays: () -> Displays) : AddonBinder {
     private val logger = LoggerFactory.getLogger(ClientAddonBinder::class.java)
 

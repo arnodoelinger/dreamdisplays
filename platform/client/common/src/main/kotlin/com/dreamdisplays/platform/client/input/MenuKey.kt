@@ -14,7 +14,9 @@ import com.dreamdisplays.platform.client.ui.DisplayMenu
 import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
 import net.minecraft.client.Minecraft
 
-/** Opens the display menu. */
+/**
+ * Opens the display menu.
+ */
 class MenuKey : InputHandler {
     override fun handle(action: InputAction): Boolean {
         if (action !is InputAction.MouseClicked) return false

@@ -5,7 +5,9 @@ import com.dreamdisplays.api.display.model.property.DisplayState
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.api.playback.model.PlaybackMode
 
-/** Default core implementation of [PlaybackService]. */
+/**
+ * Default core implementation of [PlaybackService].
+ */
 class DefaultPlaybackService(
     private val playback: PlaybackPort,
 ) : PlaybackService {

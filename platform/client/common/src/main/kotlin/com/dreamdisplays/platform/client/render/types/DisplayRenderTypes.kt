@@ -11,7 +11,8 @@ import com.dreamdisplays.platform.client.render.texture.YuvConversionPass
 import com.mojang.blaze3d.platform.NativeImage
 
 /**
- * A collection of display render types that the game can use to draw display pipelines.
+ * A collection of display render types that the game can use to draw
+ * display pipelines.
  */
 object DisplayRenderTypes {
     @Volatile
@@ -26,22 +27,28 @@ object DisplayRenderTypes {
         else -> YuvMode.OFF
     }
 
-    /** Whether textures built for [mode] still draw correctly now. */
+    /**
+     * Whether textures built for [mode] still draw correctly now.
+     */
     fun stillDraws(mode: YuvMode): Boolean = when (mode) {
         YuvMode.OFF -> true
         YuvMode.DIRECT -> yuvMode == YuvMode.DIRECT
         YuvMode.CONVERTED -> YuvConversionPass.isActive
     }
 
-    /** An unlit render type named [name] sampling texture [id]. */
+    /**
+     * An unlit render type named [name] sampling texture [id].
+     */
     fun unlit(name: String, id: Identifier): RenderType = DisplaySolidPhase.mark(DisplayPipelines.unlit(name, id))
 
-    /** The GPU-YUV render type sampling the [y], [u] and [v] plane textures. */
+    /**
+     * The GPU-YUV render type sampling the [y], [u] and [v] plane textures.
+     */
     fun yuv(y: Identifier, u: Identifier, v: Identifier): RenderType = DisplaySolidPhase.mark(DisplayPipelines.yuv(y, u, v))
 
     /**
-     * The unlit render type sampling a 1 x 1 white texture, used to draw the dark box
-     * behind subtitles.
+     * The unlit render type sampling a 1 x 1 white texture, used to draw
+     * the dark box behind subtitles.
      *
      * Render thread only.
      */

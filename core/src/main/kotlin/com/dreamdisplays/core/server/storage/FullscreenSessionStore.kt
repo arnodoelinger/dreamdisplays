@@ -16,11 +16,16 @@ class FullscreenSessionStore(
     private val logger = LoggerFactory.getLogger(javaClass)
     private val listSerializer = ListSerializer(FullscreenSession.serializer())
 
-    /** Loads every persisted session record, or an empty list if none are saved yet. */
+    /**
+     * Loads every persisted session record, or an empty list if
+     * none are saved yet.
+     */
     fun load(): List<FullscreenSession> =
         files.readVersioned(files.file(fileName), listSerializer, SCHEMA_VERSION, logger) ?: []
 
-    /** Overwrites the store with [records]. */
+    /**
+     * Overwrites the store with [records].
+     */
     fun save(records: List<FullscreenSession>) {
         if (!files.ensureDir(logger)) return
         files.writeVersioned(files.file(fileName), listSerializer, records, SCHEMA_VERSION, logger)

@@ -4,7 +4,9 @@ import com.dreamdisplays.core.display.WarmParkPolicy
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.runtime.ServiceKeys
 
-/** How many out-of-range displays stay decoded, and for how long. */
+/**
+ * How many out-of-range displays stay decoded, and for how long.
+ */
 interface WarmPark {
     val policy: WarmParkPolicy
 

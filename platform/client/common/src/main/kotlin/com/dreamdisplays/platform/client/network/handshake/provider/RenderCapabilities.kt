@@ -8,7 +8,9 @@ import com.dreamdisplays.platform.client.network.handshake.CapabilityProvider
 import com.dreamdisplays.platform.client.render.backend.RenderBackendCompat
 import com.dreamdisplays.platform.client.render.backend.ShaderPackCompat
 
-/** Render backend, shader pack backend and texture upload path. */
+/**
+ * Render backend, shader pack backend and texture upload path.
+ */
 object RenderCapabilities : CapabilityProvider {
     override fun contribute(hello: ClientHello): ClientHello = hello.copy(
         renderBackend = probeString(RenderBackend.UNKNOWN.wire) { RenderBackendCompat.backend().wire },

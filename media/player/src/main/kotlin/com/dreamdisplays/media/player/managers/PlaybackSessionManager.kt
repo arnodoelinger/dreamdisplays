@@ -57,19 +57,27 @@ internal class PlaybackSessionManager(
 
     private val gpuYuvActive: Boolean,
 
-    /** Optional per-display acoustics DSP stage; null keeps the legacy distance-gain-only pipeline. */
+    /**
+     * Optional per-display acoustics DSP stage; null keeps the legacy distance-gain-only pipeline.
+     */
     audioStage: AudioDspStage? = null,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     private companion object {
-        /** Pacing cadence for replay-only video; PTS still drives pacing, this is only the fallback. */
+        /**
+         * Pacing cadence for replay-only video; PTS still drives pacing, this is only the fallback.
+         */
         const val REPLAY_FPS = 30.0
 
-        /** How many silent-source verdicts to remember; well past any one player's stream ladder. */
+        /**
+         * How many silent-source verdicts to remember; well past any one player's stream ladder.
+         */
         const val SILENT_MEMO_LIMIT = 64
 
-        /** Audio URLs proven to carry no audio track (process-wide, insertion-bounded). */
+        /**
+         * Audio URLs proven to carry no audio track (process-wide, insertion-bounded).
+         */
         val SILENT_SOURCES: MutableSet<String> = Collections.newSetFromMap(
             object : LinkedHashMap<String, Boolean>(16, 0.75f, false) {
                 override fun removeEldestEntry(eldest: Map.Entry<String, Boolean>): Boolean =
@@ -158,14 +166,20 @@ internal class PlaybackSessionManager(
             process = vp; thread = vt
         }
 
-        /** Captures this channel's live LAV packet-ring snapshot, when one exists. */
+        /**
+         * Captures this channel's live LAV packet-ring snapshot, when one exists.
+         */
         fun snapshotCache(positionNanos: Long): ByteArray? = nativePipe?.lavCacheSnapshot(positionNanos)
 
-        /** Seeks the in-process LAV decoder without replacing this channel. */
+        /**
+         * Seeks the in-process LAV decoder without replacing this channel.
+         */
         fun seekInProcess(offsetNanos: Long, startGate: (() -> Boolean)?, onFirstFrame: () -> Unit): Boolean =
             inProcess && nativePipe?.seekInProcess(offsetNanos, startGate, onFirstFrame) == true
 
-        /** Stops the decode and joins the reader thread (blocking). Must not run on the render thread. */
+        /**
+         * Stops the decode and joins the reader thread (blocking). Must not run on the render thread.
+         */
         fun teardownProcess() {
             stop.set(true)
             nativePipe?.kill()
@@ -219,7 +233,9 @@ internal class PlaybackSessionManager(
     @Volatile
     private var silentSession = false
 
-    /** Marks URL as silent source (no process spawned, returns true on first mark). */
+    /**
+     * Marks URL as silent source (no process spawned, returns true on first mark).
+     */
     fun markSourceSilent(audioUrl: String): Boolean {
         silentSession = true
         return SILENT_SOURCES.add(audioUrl)
@@ -234,7 +250,9 @@ internal class PlaybackSessionManager(
         eligible = { isPlaying && !terminated.get() && !parkFlag.get() && audioOriginKnown() },
     )
 
-    /** Declares the audio tracks to keep pre-warmed; the one currently playing must not be among them. */
+    /**
+     * Declares the audio tracks to keep pre-warmed; the one currently playing must not be among them.
+     */
     fun setWarmAudioTracks(tracks: List<WarmTrack>) =
         audioWarmPool.setTracks(tracks.filter { it.url !in SILENT_SOURCES })
 
@@ -275,36 +293,54 @@ internal class PlaybackSessionManager(
     private val bridgeCeilingNanos: Long
         get() = (phase.get() as? Phase.Bridging)?.liveEdgeNanos ?: Long.MAX_VALUE
 
-    /** True once the first decoded frame of the live channel is ready for GPU upload. */
+    /**
+     * True once the first decoded frame of the live channel is ready for GPU upload.
+     */
     fun textureFilled(): Boolean = active?.pipe?.textureFilled() == true
 
-    /** Uploads the latest live frame to [texture]. Returns true if a frame was uploaded. Render thread only. */
+    /**
+     * Uploads the latest live frame to [texture]. Returns true if a frame was uploaded. Render thread only.
+     */
     fun updateFrame(texture: GpuTextureRef, w: Int, h: Int): Boolean = active?.pipe?.updateFrame(texture, w, h) == true
 
-    /** Uploads the latest live planar I420 frame into the three plane textures. Returns true if uploaded. */
+    /**
+     * Uploads the latest live planar I420 frame into the three plane textures. Returns true if uploaded.
+     */
     fun updateFramePlanar(y: GpuTextureRef, u: GpuTextureRef, v: GpuTextureRef, w: Int, h: Int): Boolean =
         active?.pipe?.updateFramePlanar(y, u, v, w, h) == true
 
-    /** True while an incoming (quality-switch) channel is warming up in parallel. */
+    /**
+     * True while an incoming (quality-switch) channel is warming up in parallel.
+     */
     fun hasIncoming(): Boolean = incoming != null
 
-    /** Uploads the latest incoming-channel frame to [texture] (the staged texture). Returns true if uploaded. */
+    /**
+     * Uploads the latest incoming-channel frame to [texture] (the staged texture). Returns true if uploaded.
+     */
     fun updateIncomingFrame(texture: GpuTextureRef, w: Int, h: Int): Boolean =
         incoming?.pipe?.updateFrame(texture, w, h) == true
 
-    /** Uploads the latest incoming-channel planar I420 frame into the staged plane textures. */
+    /**
+     * Uploads the latest incoming-channel planar I420 frame into the staged plane textures.
+     */
     fun updateIncomingFramePlanar(y: GpuTextureRef, u: GpuTextureRef, v: GpuTextureRef, w: Int, h: Int): Boolean =
         incoming?.pipe?.updateFramePlanar(y, u, v, w, h) == true
 
-    /** Discards the live channel's ready frame. Call when stopping or seeking. */
+    /**
+     * Discards the live channel's ready frame. Call when stopping or seeking.
+     */
     fun clearFrame() = active?.pipe?.clear() ?: Unit
 
-    /** Sets the effective volume (user volume * distance attenuation). */
+    /**
+     * Sets the effective volume (user volume * distance attenuation).
+     */
     fun setVolume(volume: Double) {
         audio.currentVolume = volume
     }
 
-    /** Timestamp of the live channel's last decoded video frame; read by [StreamWatchdog]. */
+    /**
+     * Timestamp of the live channel's last decoded video frame; read by [StreamWatchdog].
+     */
     val lastFrameNanos: AtomicLong get() = active?.pipe?.lastFrameReceivedNanos ?: noFrames
 
     @Volatile
@@ -313,7 +349,9 @@ internal class PlaybackSessionManager(
     @Volatile
     private var previewSink: ((ByteBuffer, Int, Int, FramePixelFormat) -> Unit)? = null
 
-    /** Routes raw frames to the popout window. Null = no popout active. */
+    /**
+     * Routes raw frames to the popout window. Null = no popout active.
+     */
     var popoutFrameSink: ((ByteBuffer, Int, Int, FramePixelFormat) -> Unit)?
         get() = popoutSink
         set(value) {
@@ -321,7 +359,9 @@ internal class PlaybackSessionManager(
             updateRawFrameSink()
         }
 
-    /** Routes raw frames to the display menu preview when the main texture is GPU-YUV only. */
+    /**
+     * Routes raw frames to the display menu preview when the main texture is GPU-YUV only.
+     */
     var previewFrameSink: ((ByteBuffer, Int, Int, FramePixelFormat) -> Unit)?
         get() = previewSink
         set(value) {
@@ -345,7 +385,9 @@ internal class PlaybackSessionManager(
         active?.pipe?.popoutFrameSink = sink
     }
 
-    /** Stops any running session, then launches new FFmpeg processes for [streamSet] starting at [offsetNanos]. */
+    /**
+     * Stops any running session, then launches new FFmpeg processes for [streamSet] starting at [offsetNanos].
+     */
     fun start(
         streamSet: ActiveStreams, offsetNanos: Long, lastQuality: Int, hwAccel: HwAccelBackend, live: Boolean = false,
         onFirstFrame: () -> Unit = {},
@@ -399,7 +441,9 @@ internal class PlaybackSessionManager(
         }
     }
 
-    /** Seamless in-place seek: silences old audio, freezes picture on last frame, warms new stream at offset. */
+    /**
+     * Seamless in-place seek: silences old audio, freezes picture on last frame, warms new stream at offset.
+     */
     fun beginSeek(streamSet: ActiveStreams, offsetNanos: Long, lastQuality: Int, hwAccel: HwAccelBackend): Boolean {
         if (!isPlaying || terminated.get() || parkFlag.get()) return false
         // The shadows hold PCM for the position we are leaving; the refresh pass re-warms at the new one.
@@ -511,7 +555,9 @@ internal class PlaybackSessionManager(
         }
     }
 
-    /** Replaces audio half of playing session with fresh process on same audio URL, leaving video unchanged. */
+    /**
+     * Replaces audio half of playing session with fresh process on same audio URL, leaving video unchanged.
+     */
     fun restartAudio(streamSet: ActiveStreams, offsetNanos: Long): Boolean {
         if (!isPlaying || terminated.get() || parkFlag.get()) return false
         if (bridging) return false
@@ -550,7 +596,9 @@ internal class PlaybackSessionManager(
     private val audioSwitchWarmupTimeoutNanos = 15_000_000_000L
     private val audioSwitchGeneration = AtomicLong()
 
-    /** Seamless audio-track switch for seekable content: spawns new track's FFmpeg on background thread, then swaps. */
+    /**
+     * Seamless audio-track switch for seekable content: spawns new track's FFmpeg on background thread, then swaps.
+     */
     fun beginAudioTrackSwitch(streamSet: ActiveStreams): Boolean {
         if (!isPlaying || terminated.get() || parkFlag.get()) return false
         if (bridging) return false
@@ -692,7 +740,9 @@ internal class PlaybackSessionManager(
         }, "MediaPlayer-session-discard").start()
     }
 
-    /** Starts cached replay video alone (no audio, no network) so reappearing display shows frames instantly. */
+    /**
+     * Starts cached replay video alone (no audio, no network) so reappearing display shows frames instantly.
+     */
     fun startReplayVideoOnly(
         snapshot: ByteArray,
         resumeNanos: Long,
@@ -728,7 +778,9 @@ internal class PlaybackSessionManager(
         return true
     }
 
-    /** Attaches live source while replay holds screen: live channel warms up as incoming channel in parallel. */
+    /**
+     * Attaches live source while replay holds screen: live channel warms up as incoming channel in parallel.
+     */
     fun attachLiveAfterReplay(
         streamSet: ActiveStreams, liveOffsetNanos: Long, lastQuality: Int, hwAccel: HwAccelBackend,
     ): Boolean {
@@ -823,16 +875,22 @@ internal class PlaybackSessionManager(
         }
     }
 
-    /** Captures live channel's entire encoded-packet cache (rolling window) for later replay. */
+    /**
+     * Captures live channel's entire encoded-packet cache (rolling window) for later replay.
+     */
     fun captureVideoCacheSnapshot(): ByteArray? {
         val channel = if (bridging) (incoming ?: active) else active
         return channel?.snapshotCache(Long.MIN_VALUE)
     }
 
-    /** The live edge a replay -> live bridge is currently resuming toward, or null when no bridge is in flight. */
+    /**
+     * The live edge a replay -> live bridge is currently resuming toward, or null when no bridge is in flight.
+     */
     fun activeBridgeEdgeNanos(): Long? = (phase.get() as? Phase.Bridging)?.liveEdgeNanos
 
-    /** True while a replay -> live bridge is in flight. */
+    /**
+     * True while a replay -> live bridge is in flight.
+     */
     fun isBridging(): Boolean = bridging
 
     /**
@@ -861,7 +919,9 @@ internal class PlaybackSessionManager(
         return true
     }
 
-    /** Un-parks suspended session: readers resume from frozen position; wall clock shifted past dormant interval. */
+    /**
+     * Un-parks suspended session: readers resume from frozen position; wall clock shifted past dormant interval.
+     */
     fun resume() {
         if (!parkFlag.get()) return
         (phase.get() as? Phase.Parked)?.let { clock.addPausedDuration(System.nanoTime() - it.sinceNanos) }
@@ -871,7 +931,9 @@ internal class PlaybackSessionManager(
         logger.debug("$debugLabel [park] session un-parked; resuming from frozen position.")
     }
 
-    /** True while the session is parked warm. */
+    /**
+     * True while the session is parked warm.
+     */
     fun isParked(): Boolean = parkFlag.get()
 
     /** The frozen playback position while parked (so an evicted park saves where the viewer left, not a
@@ -889,7 +951,9 @@ internal class PlaybackSessionManager(
         return masterClock.nanos(audio.sampleClock(), wall, parkFlag.get(), ::exactAvBiasNanos)
     }
 
-    /** The position playback is actually at, for callers that need to freeze or save it. */
+    /**
+     * The position playback is actually at, for callers that need to freeze or save it.
+     */
     fun currentPacingNanos(): Long = pacingClockNanos()
 
     private fun exactAvBiasNanos(): Long? {

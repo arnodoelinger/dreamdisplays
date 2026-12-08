@@ -39,7 +39,9 @@ import net.minecraftforge.fml.ModList
 import net.minecraftforge.fml.ModLoadingContext
 import com.dreamdisplays.platform.client.render.backend.ModPresence
 
-/** `Forge` 1.18.2 client side. */
+/**
+ * `Forge` 1.18.2 client side.
+ */
 object Client : DreamDisplaysMod {
     private val hiddenHudOverlays = setOf(
         ForgeIngameGui.HOTBAR_ELEMENT, ForgeIngameGui.ARMOR_LEVEL_ELEMENT, ForgeIngameGui.FOOD_LEVEL_ELEMENT,

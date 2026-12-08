@@ -14,18 +14,28 @@ import java.util.function.Consumer
  * @since 1.10.x
  */
 interface ServerBackend {
-    /** All displays on the server. */
+    /**
+     * All displays on the server.
+     */
     val displays: ServerDisplays
 
-    /** Where addons say where displays really are on the server. */
+    /**
+     * Where addons say where displays really are on the server.
+     */
     val transforms: DisplayTransforms
 
-    /** Subscribes to display events. */
+    /**
+     * Subscribes to display events.
+     */
     fun on(listener: Consumer<ServerDisplayEvent>): AutoCloseable
 
-    /** Subscribes to requests that can still be refused. */
+    /**
+     * Subscribes to requests that can still be refused.
+     */
     fun onVeto(listener: Consumer<DisplayVeto>): AutoCloseable
 
-    /** Registers and enables an addon. */
+    /**
+     * Registers and enables an addon.
+     */
     fun registerAddon(addon: Any)
 }

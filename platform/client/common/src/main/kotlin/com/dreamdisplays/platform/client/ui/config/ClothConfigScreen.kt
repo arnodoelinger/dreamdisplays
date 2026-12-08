@@ -12,13 +12,15 @@ import net.minecraft.network.chat.Component
 import kotlin.math.roundToInt
 
 /**
- * The mod's settings screen, built with `Cloth Config`. Only ever loaded when `Cloth Config` is
- * installed.
+ * The mod's settings screen, built with `Cloth Config`. Only ever loaded when
+ * `Cloth Config` is installed.
  */
 object ClothConfigScreen {
     private val QUALITIES = arrayOf("auto", "360", "480", "720", "1080", "1440", "2160")
 
-    /** Builds the settings screen, returning to [parent] when it closes. */
+    /**
+     * Builds the settings screen, returning to [parent] when it closes.
+     */
     fun create(parent: Screen?): Screen {
         val config = ClientState.current.config
         val builder = ConfigBuilder.create()

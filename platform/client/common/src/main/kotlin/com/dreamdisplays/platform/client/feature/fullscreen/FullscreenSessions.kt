@@ -9,7 +9,9 @@ import com.dreamdisplays.platform.client.runtime.ServiceKeys
  * waiting for it to load.
  */
 interface FullscreenSessions {
-    /** Applies [state]: opens the overlay when active, tears it down otherwise. */
+    /**
+     * Applies [state]: opens the overlay when active, tears it down otherwise.
+     */
     fun handle(state: FullscreenState)
 
     /**
@@ -18,7 +20,9 @@ interface FullscreenSessions {
      */
     fun onClientTick()
 
-    /** Drops pending states on disconnect. */
+    /**
+     * Drops pending states on disconnect.
+     */
     fun reset()
 
     companion object {

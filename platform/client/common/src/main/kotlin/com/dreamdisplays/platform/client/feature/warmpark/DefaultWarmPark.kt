@@ -3,7 +3,9 @@ package com.dreamdisplays.platform.client.feature.warmpark
 import com.dreamdisplays.core.display.ReplayCacheTier
 import com.dreamdisplays.core.display.WarmParkTuning
 
-/** [WarmPark] with the stock client limits and replay-cache tiers. */
+/**
+ * [WarmPark] with the stock client limits and replay-cache tiers.
+ */
 class DefaultWarmPark : AbstractWarmPark(TUNING) {
     private companion object {
         const val MIB = 1024L * 1024L

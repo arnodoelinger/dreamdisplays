@@ -15,35 +15,51 @@ import com.dreamdisplays.core.playback.PlaybackService
  * The IDs are fixed; do not rename them.
  */
 object CoreServices {
-    /** The single acoustics engine instance for the client. */
+    /**
+     * The single acoustics engine instance for the client.
+     */
     val ACOUSTICS: ServiceKey<AudioAcousticsService> =
         ServiceKey("dreamdisplays:audio_acoustics", AudioAcousticsService::class.java)
 
-    /** Ordered resolver chain for media sources. */
+    /**
+     * Ordered resolver chain for media sources.
+     */
     val RESOLVER_REGISTRY: ServiceKey<MediaResolverRegistry> =
         ServiceKey("dreamdisplays:media_resolver_registry", MediaResolverRegistry::class.java)
 
-    /** Search and related-video lookup service. */
+    /**
+     * Search and related-video lookup service.
+     */
     val SEARCH: ServiceKey<MediaSearchService> =
         ServiceKey("dreamdisplays:media_search", MediaSearchService::class.java)
 
-    /** Platform identity service. */
+    /**
+     * Platform identity service.
+     */
     val PLATFORM: ServiceKey<Platform> =
         ServiceKey("dreamdisplays:platform", Platform::class.java)
 
-    /** Public display registry and command surface. */
+    /**
+     * Public display registry and command surface.
+     */
     val DISPLAY: ServiceKey<DisplayService> =
         ServiceKey("dreamdisplays:display", DisplayService::class.java)
 
-    /** Displays as this side stores them, for transforms and world geometry. */
+    /**
+     * Displays as this side stores them, for transforms and world geometry.
+     */
     val STORED_DISPLAYS: ServiceKey<StoredDisplayLookup> =
         ServiceKey("dreamdisplays:stored_displays", StoredDisplayLookup::class.java)
 
-    /** Public display playback command surface. */
+    /**
+     * Public display playback command surface.
+     */
     val PLAYBACK: ServiceKey<PlaybackService> =
         ServiceKey("dreamdisplays:playback", PlaybackService::class.java)
 
-    /** Public watch party session command surface. */
+    /**
+     * Public watch party session command surface.
+     */
     val WATCH_PARTY: ServiceKey<WatchPartyService> =
         ServiceKey("dreamdisplays:watch_party", WatchPartyService::class.java)
 }

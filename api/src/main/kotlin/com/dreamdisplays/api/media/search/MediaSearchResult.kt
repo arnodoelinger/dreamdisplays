@@ -9,68 +9,110 @@ import com.dreamdisplays.api.media.source.YouTubeUrls
  * @since 1.6.x
  */
 data class MediaSearchResult(
-    /** Result ID. */
+    /**
+     * Result ID.
+     */
     val id: String,
 
-    /** Video title. */
+    /**
+     * Video title.
+     */
     val title: String,
 
-    /** Uploader. */
+    /**
+     * Uploader.
+     */
     val uploader: String?,
 
-    /** Video duration. */
+    /**
+     * Video duration.
+     */
     val durationSec: Long?,
 
-    /** View count of video. */
+    /**
+     * View count of video.
+     */
     val viewCount: Long?,
 
-    /** Like count of video. */
+    /**
+     * Like count of video.
+     */
     val likeCount: Long? = null,
 
-    /** Published (date format) */
+    /**
+     * Published (date format)
+     */
     val publishedText: String? = null,
 
-    /** Published (days format). */
+    /**
+     * Published (days format).
+     */
     val publishedDaysAgo: Int? = null,
 
-    /** Overrides [getWatchUrl] for non-YouTube results (e.g. Twitch), which have no derivable watch URL. */
+    /**
+     * Overrides [getWatchUrl] for non-YouTube results (e.g. Twitch), which have no derivable watch URL.
+     */
     val watchUrlOverride: String? = null,
 
-    /** Overrides [getThumbnailUrl] for non-YouTube results, which have no derivable thumbnail URL. */
+    /**
+     * Overrides [getThumbnailUrl] for non-YouTube results, which have no derivable thumbnail URL.
+     */
     val thumbnailUrlOverride: String? = null,
 
-    /** True when this result comes from Twitch. */
+    /**
+     * True when this result comes from Twitch.
+     */
     val isTwitch: Boolean = false,
 
-    /** True when this result is a custom link pasted by the player (no platform metadata). */
+    /**
+     * True when this result is a custom link pasted by the player (no platform metadata).
+     */
     val isCustom: Boolean = false,
 
-    /** Service this result comes from; defaults to YOUTUBE. */
+    /**
+     * Service this result comes from; defaults to YOUTUBE.
+     */
     val platform: MediaPlatform = MediaPlatform.YOUTUBE,
 
-    /** The uploader / channel's avatar image URL, or null when unavailable. */
+    /**
+     * The uploader / channel's avatar image URL, or null when unavailable.
+     */
     val channelAvatarUrl: String? = null,
 
-    /** True when the uploader/channel carries a platform "verified" badge. */
+    /**
+     * True when the uploader/channel carries a platform "verified" badge.
+     */
     val isVerified: Boolean = false,
 
-    /** True when this result is a currently-live broadcast. */
+    /**
+     * True when this result is a currently-live broadcast.
+     */
     val isLive: Boolean = false,
 ) {
-    /** True when thumbnail can be derived from [id] as YouTube image (real YouTube results only). */
+    /**
+     * True when thumbnail can be derived from [id] as YouTube image (real YouTube results only).
+     */
     val isYouTubeResult: Boolean get() = !isCustom && !isTwitch && platform == MediaPlatform.YOUTUBE
 
-    /** Returns true if the video was published within the last [daysWindow] days. */
+    /**
+     * Returns true if the video was published within the last [daysWindow] days.
+     */
     fun isRecent(daysWindow: Int): Boolean =
         publishedDaysAgo != null && publishedDaysAgo >= 0 && publishedDaysAgo <= daysWindow
 
-    /** Returns [watchUrlOverride] if set, else the YouTube watch URL for this video. */
+    /**
+     * Returns [watchUrlOverride] if set, else the YouTube watch URL for this video.
+     */
     fun getWatchUrl(): String = watchUrlOverride ?: YouTubeUrls.watchUrl(id)
 
-    /** Returns [thumbnailUrlOverride] if set, else the YouTube thumbnail URL for this video. */
+    /**
+     * Returns [thumbnailUrlOverride] if set, else the YouTube thumbnail URL for this video.
+     */
     fun getThumbnailUrl(): String? = thumbnailUrlOverride ?: YouTubeUrls.thumbnailUrl(id)
 
-    /** Returns a formatted HH:MM:SS duration string, or empty if unavailable. */
+    /**
+     * Returns a formatted HH:MM:SS duration string, or empty if unavailable.
+     */
     fun formatDuration(): String {
         val s = durationSec ?: return ""
         if (s <= 0) return ""
@@ -81,7 +123,9 @@ data class MediaSearchResult(
         else String.format("%d:%02d", m, sec)
     }
 
-    /** Returns formatted view count (e.g. "1.2M views"), or empty if unavailable. */
+    /**
+     * Returns formatted view count (e.g. "1.2M views"), or empty if unavailable.
+     */
     fun formatViews(): String {
         val v = viewCount ?: return ""
         if (v <= 0) return ""
@@ -93,7 +137,9 @@ data class MediaSearchResult(
         }
     }
 
-    /** Returns a formatted like count string (e.g. "42K"), or empty if unavailable. */
+    /**
+     * Returns a formatted like count string (e.g. "42K"), or empty if unavailable.
+     */
     fun formatLikes(): String {
         val l = likeCount ?: return ""
         if (l <= 0) return ""

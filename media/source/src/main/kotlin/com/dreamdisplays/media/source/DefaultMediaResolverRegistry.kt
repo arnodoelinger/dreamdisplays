@@ -20,7 +20,10 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.milliseconds
 
-/** Default [MediaResolverRegistry]: tries registered resolvers in priority order, returning the first success. */
+/**
+ * Default [MediaResolverRegistry]: tries registered resolvers in priority order,
+ * returning the first success.
+ */
 class DefaultMediaResolverRegistry : MediaResolverRegistry {
     private val backing = CopyOnWriteArrayList<MediaResolverService>()
     private val prefetchPermit = Semaphore(PREFETCH_CONCURRENCY)
@@ -111,10 +114,6 @@ class DefaultMediaResolverRegistry : MediaResolverRegistry {
     }
 
     private companion object {
-        /**
-         * Hints warmed at once. Enough to cover a room of screens, few enough not to flood the
-         * network (or the `yt-dlp` subprocess budget) with speculative work.
-         */
         const val PREFETCH_CONCURRENCY = 3
 
         val RACE_HEAD_START = 400.milliseconds

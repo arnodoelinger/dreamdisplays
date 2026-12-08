@@ -24,7 +24,9 @@ object ScheduledPlaybackManager {
     private lateinit var transport: PlaybackTransport
     private val jobs = ConcurrentHashMap<UUID, Job>()
 
-    /** Wires the platform transport. */
+    /**
+     * Wires the platform transport.
+     */
     fun init(transport: PlaybackTransport) {
         this.transport = transport
     }
@@ -41,7 +43,9 @@ object ScheduledPlaybackManager {
         jobs[display.id] = launchCountdown(display.id, at)
     }
 
-    /** Cancels [displayId]'s pending schedule, if any, clearing and persisting the fields. */
+    /**
+     * Cancels [displayId]'s pending schedule, if any, clearing and persisting the fields.
+     */
     fun cancel(displayId: UUID): Boolean {
         val job = jobs.remove(displayId) ?: return false
         job.cancel()
@@ -53,7 +57,9 @@ object ScheduledPlaybackManager {
         return true
     }
 
-    /** Forgets a removed display's schedule, without touching storage (the display row is already gone). */
+    /**
+     * Forgets a removed display's schedule, without touching storage (the display row is already gone).
+     */
     fun onDisplayRemoved(displayId: UUID) {
         jobs.remove(displayId)?.cancel()
     }

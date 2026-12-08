@@ -9,13 +9,19 @@ import java.util.*
  * @since 1.8.x
  */
 sealed interface MediaSource {
-    /** Generic remote URL, passed through to the resolver pipeline. */
+    /**
+     * Generic remote URL, passed through to the resolver pipeline.
+     */
     data class Remote(val url: String) : MediaSource
 
-    /** YouTube video identified by its 11-character id. */
+    /**
+     * YouTube video identified by its 11-character id.
+     */
     data class YouTube(val videoId: String) : MediaSource
 
-    /** Twitch source: live channel, VOD, or clip. Exactly one of [channel] / [videoId] / [clipSlug] is set. */
+    /**
+     * Twitch source: live channel, VOD, or clip. Exactly one of [channel] / [videoId] / [clipSlug] is set.
+     */
     data class Twitch(
         val url: String,
         val channel: String? = null,
@@ -23,14 +29,18 @@ sealed interface MediaSource {
         val clipSlug: String? = null,
     ) : MediaSource
 
-    /** Vimeo video identified by [videoId] and optional unlisted-video [hash] for authorization. */
+    /**
+     * Vimeo video identified by [videoId] and optional unlisted-video [hash] for authorization.
+     */
     data class Vimeo(
         val url: String,
         val videoId: String,
         val hash: String? = null,
     ) : MediaSource
 
-    /** Kick source: live channel or VOD. [channel] for live, [videoUuid] for VOD. */
+    /**
+     * Kick source: live channel or VOD. [channel] for live, [videoUuid] for VOD.
+     */
     data class Kick(
         val url: String,
         val channel: String? = null,
@@ -47,13 +57,17 @@ sealed interface MediaSource {
         val seasonId: Long? = null,
     ) : MediaSource
 
-    /** Direct playable stream URL or manifest; [kind] records what [CustomMediaUrls] recognized. */
+    /**
+     * Direct playable stream URL or manifest; [kind] records what [CustomMediaUrls] recognized.
+     */
     data class DirectStream(
         val streamUrl: String,
         val kind: CustomMediaKind = CustomMediaKind.PROGRESSIVE,
     ) : MediaSource
 
-    /** Which service this source belongs to, for UI badging and metadata routing. */
+    /**
+     * Which service this source belongs to, for UI badging and metadata routing.
+     */
     val platform: MediaPlatform
         get() = when (this) {
             is YouTube -> MediaPlatform.YOUTUBE
@@ -65,7 +79,9 @@ sealed interface MediaSource {
             is Remote -> MediaPlatform.OTHER
         }
 
-    /** Returns the HTTP(S) URL a resolver can feed to `yt-dlp` / `NewPipeExtractor`. */
+    /**
+     * Returns the HTTP(S) URL a resolver can feed to `yt-dlp` / `NewPipeExtractor`.
+     */
     fun toResolvableUrl(): String? = when (this) {
         is YouTube -> YouTubeUrls.watchUrl(videoId)
         is Remote -> url
