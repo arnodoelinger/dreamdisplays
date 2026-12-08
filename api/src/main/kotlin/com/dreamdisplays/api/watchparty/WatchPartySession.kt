@@ -3,8 +3,10 @@ package com.dreamdisplays.api.watchparty
 import com.dreamdisplays.api.playback.model.WatchPartySessionState
 
 /**
- * A live watch-party session over a display, as seen by the local client. Ephemeral, so it exists only
- * while a party is running. Drive it through [WatchPartyService].
+ * A live watch-party session over a display, as seen by the local client.
+ *
+ * Ephemeral, so it exists only while a party is running.
+ * Drive it through [WatchPartyService].
  *
  * @since 1.8.x
  */

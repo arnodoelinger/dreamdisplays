@@ -39,7 +39,8 @@ enum class MediaPlatform {
     DIRECT,
 
     /**
-     * Any other pasted link, left to the extractor chain (the long tail `yt-dlp` covers).
+     * Any other pasted link, left to the extractor chain
+     * (the long tail `yt-dlp` covers).
      */
     OTHER;
 }

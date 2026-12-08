@@ -30,10 +30,11 @@ data class YouTubeVideoId(val value: String) {
         }
 
         /**
-         * Parses [value] or throws [IllegalArgumentException] when it is not a valid YouTube ID.
+         * Parses [value] or throws [IllegalArgumentException] when it is not
+         * a valid YouTube ID.
          */
         fun require(value: String): YouTubeVideoId =
-            parse(value) ?: throw IllegalArgumentException("Invalid YouTube video id: $value")
+            parse(value) ?: throw IllegalArgumentException("Invalid YouTube video ID: $value.")
 
         /**
          * @return `true` when [value] is exactly a YouTube video ID.

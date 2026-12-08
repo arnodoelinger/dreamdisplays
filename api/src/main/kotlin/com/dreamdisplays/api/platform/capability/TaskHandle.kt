@@ -7,7 +7,8 @@ package com.dreamdisplays.api.platform.capability
  */
 fun interface TaskHandle {
     /**
-     * Cancels future executions when the platform scheduler supports cancellation.
+     * Cancels future executions when the platform scheduler
+     * supports cancellation.
      */
     fun cancel()
 }

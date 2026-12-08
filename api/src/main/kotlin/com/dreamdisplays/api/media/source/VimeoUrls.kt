@@ -31,7 +31,8 @@ object VimeoUrls {
     fun isVimeo(url: String): Boolean = parse(url) != null
 
     /**
-     * Parses [url] into `(videoId, hash?)` or `null` if unrecognizable; hash must directly follow ID.
+     * Parses [url] into `(videoId, hash?)` or `null` if unrecognizable;
+     * hash must directly follow ID.
      */
     fun parse(url: String): MediaSource.Vimeo? {
         val parsed = MediaHttpUrl.parse(url) ?: MediaHttpUrl.parse("https://${url.trim()}") ?: return null

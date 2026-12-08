@@ -1,8 +1,9 @@
 package com.dreamdisplays.api.platform.identity
 
 /**
- * Which logical side of the game a [Platform] runs on. Drives side-aware guards so common code can
- * ask "am I on the client?" without touching loader internals.
+ * Which logical side of the game a [Platform] runs on. Drives side-aware
+ * guards so common code can ask "am I on the client?" without
+ * loader internals.
  *
  * @since 1.8.x
  */

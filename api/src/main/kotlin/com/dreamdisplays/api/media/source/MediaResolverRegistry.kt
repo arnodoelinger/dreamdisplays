@@ -7,6 +7,11 @@ package com.dreamdisplays.api.media.source
  */
 interface MediaResolverRegistry {
     /**
+     * Current resolver snapshot in selection order.
+     */
+    val resolvers: List<MediaResolverService>
+
+    /**
      * Adds [resolver] to the registry.
      */
     fun register(resolver: MediaResolverService)
@@ -25,9 +30,4 @@ interface MediaResolverRegistry {
      * Delegates [MediaResolverService.prefetch] to all capable resolvers for [source].
      */
     fun prefetch(source: MediaSource)
-
-    /**
-     * Current resolver snapshot in selection order.
-     */
-    val resolvers: List<MediaResolverService>
 }

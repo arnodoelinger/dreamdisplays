@@ -18,7 +18,8 @@ data class MediaMetadata(
     val uploader: String?,
 
     /**
-     * Media duration in milliseconds, or null for live / unknown-length content.
+     * Media duration in milliseconds, or `null` for live / unknown
+     * length content.
      */
     val durationMs: Long?,
 

@@ -69,13 +69,13 @@ data class ClientDisplaySettings(
     var savedTimeNanos: Long = 0,
 
     /**
-     * Whether the viewer pinned this display to a `Picture-in-Picture` overlay;
+     * Whether the viewer pinned this display to a Picture-in-Picture overlay;
      * re-opened on rejoin regardless of render distance.
      */
     var pipOpen: Boolean = false,
 
     /**
-     * `Picture-in-Picture` anchor point.
+     * Picture-in-Picture anchor point.
      */
     var pipAnchor: String? = null,
 

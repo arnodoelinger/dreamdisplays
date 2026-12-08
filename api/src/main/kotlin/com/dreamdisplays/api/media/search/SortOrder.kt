@@ -1,7 +1,7 @@
 package com.dreamdisplays.api.media.search
 
 /**
- * YouTube search ordering via base64 InnerTube `params` ("sp" field); RELEVANCE omits it.
+ * YouTube search ordering.
  *
  * @since 1.9.x
  */

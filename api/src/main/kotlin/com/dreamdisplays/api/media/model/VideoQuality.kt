@@ -7,6 +7,11 @@ package com.dreamdisplays.api.media.model
  */
 sealed interface VideoQuality {
     /**
+     * Target height in pixels, or `null` for [Auto].
+     */
+    val targetHeight: Int? get() = (this as? Fixed)?.height
+
+    /**
      * Quality is chosen automatically from the available streams.
      */
     data object Auto : VideoQuality
@@ -15,11 +20,6 @@ sealed interface VideoQuality {
      * A specific target height in pixels (e.g. 720, 1080). [height] is always positive.
      */
     data class Fixed(val height: Int) : VideoQuality
-
-    /**
-     * Target height in pixels, or `null` for [Auto].
-     */
-    val targetHeight: Int? get() = (this as? Fixed)?.height
 
     /**
      * Serializes to the persisted / label form.

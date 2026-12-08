@@ -3,7 +3,8 @@ package com.dreamdisplays.api.watchparty
 import com.dreamdisplays.api.display.model.property.DisplayId
 
 /**
- * Controls ephemeral watch-party sessions on displays; open to nearby players when display is unlocked.
+ * Controls ephemeral watch-party sessions on displays; open to nearby players
+ * when display is unlocked.
  *
  * @since 1.8.x
  */

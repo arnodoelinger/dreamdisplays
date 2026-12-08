@@ -24,33 +24,40 @@ object YouTubeUrls {
     fun watchUrl(videoId: String): String = watchUrl(YouTubeVideoId.require(videoId))
 
     /**
-     * @return the high-quality (480 x 360) thumbnail URL for [videoId]; always available, unlike sd / maxres.
+     * @return the high-quality (480 x 360) thumbnail URL for [videoId];
+     * always available, unlike sd / maxres.
      */
     fun thumbnailUrl(videoId: YouTubeVideoId): String = "https://i.ytimg.com/vi/${videoId.value}/hqdefault.jpg"
 
     /**
-     * @return the high-quality (480 x 360) thumbnail URL for [videoId]; always available, unlike sd / maxres.
+     * @return the high-quality (480 x 360) thumbnail URL for [videoId];
+     * always available, unlike sd / maxres.
      */
     fun thumbnailUrl(videoId: String): String = thumbnailUrl(YouTubeVideoId.require(videoId))
 
     /**
-     * @return the compact (320 x 180) thumbnail URL for [videoId]; clean 16:9 and always available.
+     * @return the compact (320 x 180) thumbnail URL for [videoId];
+     * clean 16:9 and always available.
      */
     fun mqThumbnailUrl(videoId: YouTubeVideoId): String = "https://i.ytimg.com/vi/${videoId.value}/mqdefault.jpg"
 
     /**
-     * @return the compact (320 x 180) thumbnail URL for [videoId]; clean 16:9 and always available.
+     * @return the compact (320 x 180) thumbnail URL for [videoId];
+     * clean 16:9 and always available.
      */
     fun mqThumbnailUrl(videoId: String): String = mqThumbnailUrl(YouTubeVideoId.require(videoId))
 
     /**
-     * @return max-res thumbnail URL; verify response since YouTube 200s with placeholder if missing.
+     * @return max-res thumbnail URL; verify response since YouTube 200s with
+     * placeholder if missing.
      */
     fun maxResThumbnailUrl(videoId: YouTubeVideoId): String =
         "https://i.ytimg.com/vi/${videoId.value}/maxresdefault.jpg"
 
     /**
-     * @return the max-resolution thumbnail URL for [videoId]; see the [YouTubeVideoId] overload for caveats.
+     * @return the max-resolution thumbnail URL for [videoId];
+     *
+     * @see [YouTubeVideoId]
      */
     fun maxResThumbnailUrl(videoId: String): String = maxResThumbnailUrl(YouTubeVideoId.require(videoId))
 

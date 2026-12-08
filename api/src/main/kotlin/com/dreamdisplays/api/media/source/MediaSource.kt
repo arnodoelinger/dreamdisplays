@@ -20,7 +20,8 @@ sealed interface MediaSource {
     data class YouTube(val videoId: String) : MediaSource
 
     /**
-     * Twitch source: live channel, VOD, or clip. Exactly one of [channel] / [videoId] / [clipSlug] is set.
+     * Twitch source: live channel, VOD, or clip. Exactly one of [channel] / [videoId] /
+     * [clipSlug] is set.
      */
     data class Twitch(
         val url: String,
@@ -30,7 +31,8 @@ sealed interface MediaSource {
     ) : MediaSource
 
     /**
-     * Vimeo video identified by [videoId] and optional unlisted-video [hash] for authorization.
+     * Vimeo video identified by [videoId] and optional unlisted-video [hash]
+     * for authorization.
      */
     data class Vimeo(
         val url: String,

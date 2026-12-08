@@ -1,6 +1,8 @@
 package com.dreamdisplays.api.media.source
 
 import com.dreamdisplays.api.Experimental
+import com.dreamdisplays.api.media.source.MediaSource.Kick
+
 import java.util.*
 
 /**
@@ -20,12 +22,12 @@ object KickUrls {
     private val SLUG_RE = Regex("^[A-Za-z0-9_]{2,25}$")
 
     /**
-     * True when [url] points at a Kick channel or video.
+     * `true` when [url] points at a Kick channel or video.
      */
     fun isKick(url: String): Boolean = parse(url) != null
 
     /**
-     * Parses [url] into a [com.dreamdisplays.api.media.source.MediaSource.Kick] or null if not recognizable.
+     * Parses [url] into a [Kick] or `null` if not recognizable.
      */
     fun parse(url: String): MediaSource.Kick? {
         val parsed = MediaHttpUrl.parse(url) ?: MediaHttpUrl.parse("https://${url.trim()}") ?: return null
@@ -53,7 +55,8 @@ object KickUrls {
     }
 
     /**
-     * Returns [query] as a channel slug when it looks like one (for live-channel search-by-name).
+     * @return [query] as a channel slug when it looks like one
+     * (for live-channel search-by-name).
      */
     fun channelSlugCandidate(query: String): String? {
         val q = query.trim()

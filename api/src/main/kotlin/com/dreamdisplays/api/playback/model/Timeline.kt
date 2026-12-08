@@ -1,7 +1,8 @@
 package com.dreamdisplays.api.playback.model
 
 /**
- * Authoritative playback clock; [positionMs] is position as of [serverTimeMs], advances while running.
+ * Authoritative playback clock; [positionMs] is position as of [serverTimeMs],
+ * advances while running.
  *
  * @since 1.8.x
  */
@@ -13,7 +14,8 @@ data class Timeline(
     val loop: Boolean = false,
 ) {
     /**
-     * Position at server-time [nowMs]: advances when running, wraps by [durationMs] when [loop].
+     * Position at server-time [nowMs]: advances when running, wraps
+     * by [durationMs] when [loop].
      */
     fun positionAt(nowMs: Long): Long {
         if (paused) return positionMs
@@ -23,7 +25,8 @@ data class Timeline(
     }
 
     /**
-     * Re-anchors so the clock is continuous at [nowMs] (used before pause / seek / duration changes).
+     * Re-anchors so the clock is continuous at [nowMs]
+     * (used before pause / seek / duration changes).
      */
     fun anchoredAt(nowMs: Long): Timeline = copy(positionMs = positionAt(nowMs), serverTimeMs = nowMs)
 

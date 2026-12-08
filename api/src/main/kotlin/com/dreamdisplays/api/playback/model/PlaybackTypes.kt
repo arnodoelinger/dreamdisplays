@@ -10,7 +10,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class PlaybackMode {
     /**
-     * No synchronization: every client plays independently of its own saved position.
+     * No synchronization: every client plays independently of its own
+     * saved position.
      */
     LOCAL,
 
@@ -20,12 +21,14 @@ enum class PlaybackMode {
     SYNCED,
 
     /**
-     * Ephemeral host-driven co-watch session layered over a base mode; never stored as a base mode.
+     * Ephemeral host-driven co-watch session layered over a base mode;
+     * never stored as a base mode.
      */
     WATCH_PARTY,
 
     /**
-     * Persistent server-driven public screen: loops forever, capped quality, always locked.
+     * Persistent server-driven public screen: loops forever,
+     * capped quality, always locked.
      */
     BROADCAST,
 
@@ -50,7 +53,7 @@ enum class PlaybackMode {
         val baseModes: List<PlaybackMode> = [LOCAL, SYNCED, BROADCAST]
 
         /**
-         * True if [mode] is a valid persistent base mode (i.e. not [WATCH_PARTY]).
+         * `true` if [mode] is a valid persistent base mode (i.e. not [WATCH_PARTY]).
          */
         fun isBaseMode(mode: PlaybackMode): Boolean = mode != WATCH_PARTY
     }
@@ -97,11 +100,12 @@ enum class DisplayAccess {
 }
 
 /**
- * Lifecycle state of a watch-party session (see `WatchPartyStart` / `WatchPartyState`).
+ * Lifecycle state of a watch-party session.
  */
 enum class WatchPartySessionState {
     /**
-     * Host started the party and the display is session-locked; URL is being applied.
+     * Host started the party and the display is session-locked;
+     * URL is being applied.
      */
     CREATED,
 
@@ -111,7 +115,8 @@ enum class WatchPartySessionState {
     PREPARING,
 
     /**
-     * Ready-check: host watches how many nearby players have marked themselves ready.
+     * Ready-check: host watches how many nearby players have marked
+     * themselves ready.
      */
     WAITING,
 
@@ -131,7 +136,8 @@ enum class WatchPartySessionState {
     PAUSED,
 
     /**
-     * Video finished or host ended it; the display freezes here until host / owner closes or restarts.
+     * Video finished or host ended it; the display freezes here until
+     * host / owner closes or restarts.
      */
     ENDED,
 
@@ -151,17 +157,23 @@ enum class WatchPartySessionState {
         private val byWire = entries.associateBy { it.ordinal }
 
         /**
-         * The state for [wire], or [ENDED] for unknown values (newer peer -> treat as terminal).
+         * The state for [wire], or [ENDED] for unknown values
+         * (newer peer -> treat as terminal).
          */
         fun fromWire(wire: Int): WatchPartySessionState = byWire[wire] ?: ENDED
     }
 }
 
 /**
- * A playback intent a client sends to a server-authoritative timeline (`PlaybackCommand`).
+ * A playback intent a client sends to a server-authoritative timeline.
  */
 enum class PlaybackAction {
-    PLAY, PAUSE, SEEK, RESTART;
+    PLAY,
+    PAUSE,
+    SEEK,
+    RESTART,
+
+    ;
 
     /**
      * The append-only wire value for this action.
@@ -179,7 +191,7 @@ enum class PlaybackAction {
 }
 
 /**
- * A watch-party control sent by a participant ([READY]/[UNREADY]) or the host (everything else).
+ * A watch-party control sent by a participant or the host (everything else).
  */
 enum class WatchPartyAction {
     READY,
@@ -190,7 +202,9 @@ enum class WatchPartyAction {
     SEEK,
     END,
     RESTART,
-    CLOSE;
+    CLOSE,
+
+    ;
 
     /**
      * The append-only wire value for this action.

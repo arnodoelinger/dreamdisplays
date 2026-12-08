@@ -7,7 +7,7 @@ package com.dreamdisplays.api.platform.capability
  */
 interface PlatformScheduler {
     /**
-     * True when the caller is already running on the platform main thread.
+     * `true` when the caller is already running on the platform main thread.
      */
     val isOnMainThread: Boolean
 

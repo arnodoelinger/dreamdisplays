@@ -16,8 +16,9 @@ import java.util.function.Consumer
  * }
  * ```
  *
- * Listeners run on the server thread before the change, so keep them quick. A listener that throws is
- * logged and does not deny. Players see the reason of the first denial; a request from an addon gets
+ * Listeners run on the server thread before the change, so keep them quick.
+ * A listener that throws is logged and does not deny. Players see the reason
+ * of the first denial; a request from an addon gets
  * [CommandResult.REFUSED].
  *
  * @since 1.10.x

@@ -27,7 +27,8 @@ sealed interface ServerDisplayEvent {
     data class Moved(override val display: ServerDisplay) : ServerDisplayEvent
 
     /**
-     * Addon data on a display changed; [keys] are the keys that were added, changed or removed.
+     * Addon data on a display changed; [keys] are the keys that were added,
+     * changed or removed.
      */
     data class DataChanged(override val display: ServerDisplay, val keys: Set<String>) : ServerDisplayEvent
 

@@ -1,7 +1,8 @@
 package com.dreamdisplays.api
 
 /**
- * Marks an API as experimental; may change or be removed without major version bump.
+ * Marks an API as experimental; may change or be removed without major
+ * version bump.
  *
  * @since 1.8.x
  */

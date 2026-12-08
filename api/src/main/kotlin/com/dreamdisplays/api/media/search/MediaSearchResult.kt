@@ -50,12 +50,14 @@ data class MediaSearchResult(
     val publishedDaysAgo: Int? = null,
 
     /**
-     * Overrides [getWatchUrl] for non-YouTube results (e.g. Twitch), which have no derivable watch URL.
+     * Overrides [getWatchUrl] for non-YouTube results (e.g. Twitch),
+     * which have no derivable watch URL.
      */
     val watchUrlOverride: String? = null,
 
     /**
-     * Overrides [getThumbnailUrl] for non-YouTube results, which have no derivable thumbnail URL.
+     * Overrides [getThumbnailUrl] for non-YouTube results,
+     * which have no derivable thumbnail URL.
      */
     val thumbnailUrlOverride: String? = null,
 
@@ -65,7 +67,8 @@ data class MediaSearchResult(
     val isTwitch: Boolean = false,
 
     /**
-     * True when this result is a custom link pasted by the player (no platform metadata).
+     * True when this result is a custom link pasted by the player
+     * (no platform metadata).
      */
     val isCustom: Boolean = false,
 
@@ -75,7 +78,7 @@ data class MediaSearchResult(
     val platform: MediaPlatform = MediaPlatform.YOUTUBE,
 
     /**
-     * The uploader / channel's avatar image URL, or null when unavailable.
+     * The uploader / channel's avatar image URL, or `null` when unavailable.
      */
     val channelAvatarUrl: String? = null,
 

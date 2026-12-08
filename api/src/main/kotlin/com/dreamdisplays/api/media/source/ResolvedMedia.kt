@@ -32,7 +32,9 @@ data class ResolvedMedia(
     val isSeekable: Boolean,
 
     /**
-     * Selectable subtitle / caption tracks, if the resolver exposed any. Empty for most sources.
+     * Selectable subtitle / caption tracks, if the resolver exposed any.
+     *
+     * Empty for most sources.
      */
     val subtitles: List<SubtitleTrack> = [],
 ) {

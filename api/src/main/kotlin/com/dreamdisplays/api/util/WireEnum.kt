@@ -10,7 +10,8 @@ interface WireEnum {
 }
 
 /**
- * Finds a wire enum value among [entries] by token, returning [default] when [raw] is blank or unknown.
+ * Finds a wire enum value among [entries] by token, returning [default]
+ * when [raw] is blank or unknown.
  *
  * @since 1.8.x
  */
@@ -19,7 +20,8 @@ fun <E> wireEnumValueOf(raw: String?, default: E, entries: Collection<E>): E
     wireEnumValueOfOrNull(raw, entries) ?: default
 
 /**
- * Finds a wire enum value among [entries] by token, or `null` when [raw] is blank or unknown.
+ * Finds a wire enum value among [entries] by token, or `null`
+ * when [raw] is blank or unknown.
  *
  * @since 1.8.x
  */

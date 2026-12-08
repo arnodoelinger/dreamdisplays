@@ -109,7 +109,7 @@ interface Display {
     var quality: VideoQuality
 
     /**
-     * Playback mode: `Local`, `Synced`, `Watch party` or `Broadcast`.
+     * Playback mode.
      */
     var mode: PlaybackMode
 
@@ -181,8 +181,8 @@ interface Display {
     fun report(): CommandResult
 
     /**
-     * Subscribes to events of this display only. The subscription ends by itself when the display is removed;
-     * close the returned handle to end it earlier.
+     * Subscribes to events of this display only. The subscription ends by itself when
+     * the display is removed; close the returned handle to end it earlier.
      *
      * *Deprecated. Use [events].*
      */
@@ -193,7 +193,8 @@ interface Display {
     fun on(listener: Consumer<DisplayEvent>): AutoCloseable
 
     /**
-     * Describes how to react to the display's life in one block; ends by itself when the display is removed.
+     * Describes how to react to the display's life in one block; ends by itself
+     * when the display is removed.
      *
      * `Kotlin` code can use the nicer `display.lifecycle { onPlaying { ... } }` extension.
      *

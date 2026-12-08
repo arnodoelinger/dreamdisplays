@@ -6,7 +6,8 @@ import java.util.UUID
 import java.util.function.Predicate
 
 /**
- * A lazy view over the displays on this server. Every iteration reads the displays that exist right now.
+ * A lazy view over the displays on this server. Every iteration reads the displays
+ * that exist right now.
  *
  * @since 1.10.x
  */

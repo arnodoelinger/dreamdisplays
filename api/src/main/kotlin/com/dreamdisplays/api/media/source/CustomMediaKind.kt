@@ -39,13 +39,13 @@ enum class CustomMediaKind {
     UNKNOWN;
 
     /**
-     * True when the URL can be handed straight to the player without
+     * `true` when the URL can be handed straight to the player without
      * an extractor.
      */
     val isDirect: Boolean get() = this == PROGRESSIVE || this == HLS || this == DASH
 
     /**
-     * True when the URL is a manifest whose variants are fetched rather
+     * `true` when the URL is a manifest whose variants are fetched rather
      * than the media itself.
      */
     val isManifest: Boolean get() = this == HLS || this == DASH

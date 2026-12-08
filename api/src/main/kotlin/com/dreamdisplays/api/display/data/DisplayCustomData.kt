@@ -22,14 +22,14 @@ interface DisplayCustomData {
     val keys: Set<String>
 
     /**
-     * The value stored under [key], or null.
-     */
-    operator fun get(key: String): ByteArray?
-
-    /**
      * True when nothing is stored.
      */
     val isEmpty: Boolean
+
+    /**
+     * The value stored under [key], or null.
+     */
+    operator fun get(key: String): ByteArray?
 }
 
 /**

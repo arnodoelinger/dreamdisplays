@@ -36,7 +36,8 @@ interface Platform {
     val modVersion: String
 
     /**
-     * Scheduler used to marshal work onto the platform's main thread or background executors.
+     * Scheduler used to marshal work onto the platform's main thread
+     * or background executors.
      */
     val scheduler: PlatformScheduler
 

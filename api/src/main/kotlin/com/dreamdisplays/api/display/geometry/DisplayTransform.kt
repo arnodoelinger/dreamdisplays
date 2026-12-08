@@ -101,12 +101,20 @@ class DisplayTransform @JvmOverloads constructor(
      */
     val rotationW: Double
 
+    /**
+     * `true` when the transform leaves every point where it is.
+     */
+    val isIdentity: Boolean
+        get() = rotationX == 0.0 && rotationY == 0.0 && rotationZ == 0.0 && abs(rotationW) == 1.0 &&
+            scaleX == 1.0 && scaleY == 1.0 && scaleZ == 1.0 &&
+            positionX == pivotX && positionY == pivotY && positionZ == pivotZ
+
     init {
         require(
             pivotX.isFinite() && pivotY.isFinite() && pivotZ.isFinite() &&
-                positionX.isFinite() && positionY.isFinite() && positionZ.isFinite() &&
-                rotationX.isFinite() && rotationY.isFinite() && rotationZ.isFinite() && rotationW.isFinite() &&
-                scaleX.isFinite() && scaleY.isFinite() && scaleZ.isFinite(),
+                    positionX.isFinite() && positionY.isFinite() && positionZ.isFinite() &&
+                    rotationX.isFinite() && rotationY.isFinite() && rotationZ.isFinite() && rotationW.isFinite() &&
+                    scaleX.isFinite() && scaleY.isFinite() && scaleZ.isFinite(),
         ) { "Display transform values must be finite." }
         require(scaleX != 0.0 && scaleY != 0.0 && scaleZ != 0.0) { "Display transform scale must not be zero." }
         val length = sqrt(rotationX * rotationX + rotationY * rotationY + rotationZ * rotationZ + rotationW * rotationW)
@@ -122,14 +130,6 @@ class DisplayTransform @JvmOverloads constructor(
             this.rotationW = rotationW / length
         }
     }
-
-    /**
-     * `true` when the transform leaves every point where it is.
-     */
-    val isIdentity: Boolean
-        get() = rotationX == 0.0 && rotationY == 0.0 && rotationZ == 0.0 && abs(rotationW) == 1.0 &&
-            scaleX == 1.0 && scaleY == 1.0 && scaleZ == 1.0 &&
-            positionX == pivotX && positionY == pivotY && positionZ == pivotZ
 
     /**
      * The world position of the stored-space point ([x], [y], [z]).
