@@ -8,8 +8,12 @@ import com.dreamdisplays.platform.client.render.types.DisplayRenderTypes
 import com.dreamdisplays.platform.client.render.types.YuvMode
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.texture.AbstractTexture
-import net.minecraft.client.renderer.texture.DynamicTexture
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.texture.AbstractTexture
+import com.dreamdisplays.platform.client.compat.render.texture.DynamicTexture
+//?} else
+/*import net.minecraft.client.renderer.texture.AbstractTexture
+import net.minecraft.client.renderer.texture.DynamicTexture*/
 import java.util.UUID
 
 /**

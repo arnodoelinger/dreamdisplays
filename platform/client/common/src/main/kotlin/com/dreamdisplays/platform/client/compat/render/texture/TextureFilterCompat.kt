@@ -1,7 +1,9 @@
 package com.dreamdisplays.platform.client.compat.render.texture
 
 import com.dreamdisplays.platform.client.render.backend.RenderBackendCompat
+//? if <26.4 {
 import net.minecraft.client.renderer.texture.DynamicTexture
+//?}
 import org.lwjgl.opengl.GL11
 
 /**

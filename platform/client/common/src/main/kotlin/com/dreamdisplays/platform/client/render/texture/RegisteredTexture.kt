@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.client.render.texture
 
+import com.dreamdisplays.platform.client.compat.render.texture.registerTexture
 import com.dreamdisplays.platform.client.Initializer
 import com.dreamdisplays.platform.client.compat.render.Identifier
 import com.dreamdisplays.platform.client.compat.render.texture.newDynamicTexture
@@ -7,8 +8,12 @@ import com.dreamdisplays.platform.client.compat.render.texture.applyBilinearFilt
 import com.dreamdisplays.platform.client.utils.identifier
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.texture.AbstractTexture
-import net.minecraft.client.renderer.texture.DynamicTexture
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.texture.AbstractTexture
+import com.dreamdisplays.platform.client.compat.render.texture.DynamicTexture
+//?} else
+/*import net.minecraft.client.renderer.texture.AbstractTexture
+import net.minecraft.client.renderer.texture.DynamicTexture*/
 
 /**
  * A [texture] registered with the texture manager under [id].
@@ -26,7 +31,7 @@ class RegisteredTexture<T : AbstractTexture>(val texture: T, val id: Identifier)
         /** Registers [texture] under `dreamdisplays:[path]`. */
         fun <T : AbstractTexture> of(path: String, texture: T): RegisteredTexture<T> {
             val id = identifier(Initializer.MOD_ID, path)
-            Minecraft.getInstance().textureManager.register(id, texture)
+            registerTexture(id, texture)
             return RegisteredTexture(texture, id)
         }
 

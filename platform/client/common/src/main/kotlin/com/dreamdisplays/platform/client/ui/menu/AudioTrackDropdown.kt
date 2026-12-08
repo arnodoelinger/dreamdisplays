@@ -3,7 +3,7 @@ package com.dreamdisplays.platform.client.ui.menu
 import com.dreamdisplays.core.ui.UiRect
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.utils.buttonClickSound
+import com.dreamdisplays.platform.client.utils.buttonClickUiSound
 import com.dreamdisplays.api.media.stream.MediaStream
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
@@ -15,7 +15,6 @@ import com.dreamdisplays.platform.client.ui.kit.*
 import com.mojang.blaze3d.platform.cursor.CursorTypes
 //?}
 import net.minecraft.client.Minecraft
-import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.sounds.SoundEvents
 import kotlin.math.abs
 import kotlin.math.max
@@ -206,7 +205,7 @@ class AudioTrackDropdown(
         if (!inside || items.isEmpty()) return false
         val rowTop = rect.y + PAD_V
         val index = ((my - rowTop + scrollPx) / ITEM_H).toInt().coerceIn(0, items.size - 1)
-        val s = SimpleSoundInstance.forUI(buttonClickSound(), 1.0f)
+        val s = buttonClickUiSound(1.0f)
         Minecraft.getInstance().soundManager.play(s)
         onSelect(items[index])
         return true

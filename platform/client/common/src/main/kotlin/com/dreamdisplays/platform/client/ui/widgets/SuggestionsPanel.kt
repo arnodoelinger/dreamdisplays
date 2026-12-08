@@ -3,7 +3,7 @@ package com.dreamdisplays.platform.client.ui.widgets
 import com.dreamdisplays.core.ui.UiRect
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.utils.buttonClickSound
+import com.dreamdisplays.platform.client.utils.buttonClickUiSound
 import com.dreamdisplays.platform.client.utils.translatableText
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.api.media.search.MediaSearchResult
@@ -26,9 +26,13 @@ import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.RenderPipelines
+//?}
+//? if <26.4 {
 import net.minecraft.client.renderer.RenderPipelines
 //?}
-import net.minecraft.client.resources.sounds.SimpleSoundInstance
+//?}
 import net.minecraft.network.chat.Component
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier
@@ -623,7 +627,7 @@ class SuggestionsPanel(
         if (MouseButtons.isRight(event.button()) && forgetCardAt(mx, my)) return true
         val card = if (MouseButtons.isLeft(event.button())) cardAt(mouseX, mouseY) else -1
         if (card in controller.visibleCards.indices) {
-            val s = SimpleSoundInstance.forUI(buttonClickSound(), 1.0f)
+            val s = buttonClickUiSound(1.0f)
             Minecraft.getInstance().soundManager.play(s)
             onPick(controller.visibleCards[card])
             return true
@@ -681,7 +685,7 @@ class SuggestionsPanel(
         if (button == 1 && forgetCardAt(mx, my)) return true
         val card = if (button == 0) cardAt(mouseX, mouseY) else -1
         if (card in controller.visibleCards.indices) {
-            val s = SimpleSoundInstance.forUI(buttonClickSound(), 1.0f)
+            val s = buttonClickUiSound(1.0f)
             Minecraft.getInstance().soundManager.play(s)
             onPick(controller.visibleCards[card])
             return true
@@ -709,7 +713,7 @@ class SuggestionsPanel(
         val card = cardAt(mx.toDouble(), my.toDouble())
         val result = controller.visibleCards.getOrNull(card) ?: return false
         if (!controller.forgetCustom(result)) return false
-        val s = SimpleSoundInstance.forUI(buttonClickSound(), 0.7f)
+        val s = buttonClickUiSound(0.7f)
         Minecraft.getInstance().soundManager.play(s)
         return true
     }

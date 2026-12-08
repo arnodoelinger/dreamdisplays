@@ -9,8 +9,10 @@ import com.dreamdisplays.platform.client.render.backend.RenderBackendCompat
 import com.dreamdisplays.platform.client.render.upload.AsyncTextureUploader
 import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
 import com.mojang.blaze3d.platform.NativeImage
+//? if <26.4 {
 import net.minecraft.client.renderer.texture.AbstractTexture
 import net.minecraft.client.renderer.texture.DynamicTexture
+//?}
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 //? if >=1.21.11 {

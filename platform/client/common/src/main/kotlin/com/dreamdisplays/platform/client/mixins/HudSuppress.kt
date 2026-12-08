@@ -23,6 +23,9 @@ import org.spongepowered.asm.mixin.injection.Inject
 //? if <1.21.1 {
 import org.spongepowered.asm.mixin.injection.Redirect
 //?}
+//? if >=26.4 {
+import org.spongepowered.asm.mixin.injection.Redirect
+//?}
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 
 /** Mixin that cancels individual vanilla HUD pieces. */
@@ -35,22 +38,36 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 open class HudSuppress {
     //? if >=26 {
     @Inject(method = ["extractHotbarAndDecorations"], at = [At("HEAD")], cancellable = true, require = 0)
-    open fun extractHotbar(g: GuiGraphicsExtractor, dt: DeltaTracker, ci: CallbackInfo) = suppress(ci)
+    open fun extractHotbar(ci: CallbackInfo) = suppress(ci)
 
     @Inject(method = ["extractPlayerHealth"], at = [At("HEAD")], cancellable = true, require = 0)
-    open fun extractHealth(g: GuiGraphicsExtractor, ci: CallbackInfo) = suppress(ci)
+    open fun extractHealth(ci: CallbackInfo) = suppress(ci)
 
     @Inject(method = ["extractChat"], at = [At("HEAD")], cancellable = true, require = 0)
-    open fun extractChat(g: GuiGraphicsExtractor, dt: DeltaTracker, ci: CallbackInfo) = suppress(ci)
+    open fun extractChat(ci: CallbackInfo) = suppress(ci)
 
     @Inject(method = ["extractScoreboardSidebar"], at = [At("HEAD")], cancellable = true, require = 0)
-    open fun extractScoreboard(g: GuiGraphicsExtractor, dt: DeltaTracker, ci: CallbackInfo) = suppress(ci)
+    open fun extractScoreboard(ci: CallbackInfo) = suppress(ci)
 
     @Inject(method = ["extractTabList"], at = [At("HEAD")], cancellable = true, require = 0)
-    open fun extractTabList(g: GuiGraphicsExtractor, dt: DeltaTracker, ci: CallbackInfo) = suppress(ci)
+    open fun extractTabList(ci: CallbackInfo) = suppress(ci)
 
     @Inject(method = ["extractBossOverlay"], at = [At("HEAD")], cancellable = true, require = 0)
-    open fun extractBossOverlay(g: GuiGraphicsExtractor, dt: DeltaTracker, ci: CallbackInfo) = suppress(ci)
+    open fun extractBossOverlay(ci: CallbackInfo) = suppress(ci)
+    //? if >=26.4 {
+
+    @Redirect(
+        method = ["extractRenderState"],
+        at = At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+        ),
+        require = 0,
+    )
+    open fun extractInlineTabList(tabList: net.minecraft.client.gui.components.PlayerTabOverlay, g: GuiGraphicsExtractor) {
+        if (!FullscreenOverlayManager.shouldHideVanillaHud) tabList.extractRenderState(g)
+    }
+    //?}
     //?} else
     /*
     //? if >=1.21.1 {

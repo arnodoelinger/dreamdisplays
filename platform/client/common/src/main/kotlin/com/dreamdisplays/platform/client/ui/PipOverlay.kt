@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.client.ui
 
+import com.dreamdisplays.platform.client.compat.render.texture.registerTexture
 import com.dreamdisplays.core.overlay.PipCorner
 import com.dreamdisplays.core.overlay.PipAnchor
 import com.dreamdisplays.core.overlay.OverlayRenderContext
@@ -8,13 +9,18 @@ import com.dreamdisplays.core.overlay.OverlayBounds
 import com.dreamdisplays.core.overlay.Overlay
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.utils.buttonClickSound
+import com.dreamdisplays.platform.client.utils.buttonClickUiSound
 import com.dreamdisplays.platform.client.utils.identifier
 //? if >=1.21.11 {
 //?} else
 /*import com.mojang.blaze3d.systems.RenderSystem*/
 //? if >=1.21.11 {
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.RenderPipelines
+//?}
+//? if <26.4 {
 import net.minecraft.client.renderer.RenderPipelines
+//?}
 //?}
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier
@@ -45,8 +51,10 @@ import net.minecraft.client.gui.GuiGraphics
 import com.dreamdisplays.platform.client.ui.compat.GuiGraphics
 //?}
 */
-import net.minecraft.client.renderer.texture.DynamicTexture
-import net.minecraft.client.resources.sounds.SimpleSoundInstance
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.texture.DynamicTexture
+//?} else
+/*import net.minecraft.client.renderer.texture.DynamicTexture*/
 import com.dreamdisplays.platform.client.render.upload.FrameDoubleBuffer
 import java.nio.ByteBuffer
 import java.util.*
@@ -191,7 +199,7 @@ class PipOverlay(
             textureId = identifier(
                 Initializer.MOD_ID, "pip/${displayScreen.uuid}-${UUID.randomUUID()}"
             )
-            mc.textureManager.register(textureId!!, tex)
+            registerTexture(textureId!!, tex)
             dynamicTexture = tex; texW = fw; texH = fh
         }
 
@@ -407,7 +415,7 @@ class PipOverlay(
                 }
 
                 pressedInClose -> {
-                    val s = SimpleSoundInstance.forUI(buttonClickSound(), 1.0f)
+                    val s = buttonClickUiSound(1.0f)
                     Minecraft.getInstance().soundManager.play(s)
                     displayScreen.deactivatePopout()
                 }

@@ -53,7 +53,10 @@ import com.dreamdisplays.shared.playback.PlaybackContext
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.util.FacingUtil
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.texture.DynamicTexture
+//? if >=26.4 {
+import com.dreamdisplays.platform.client.compat.render.texture.DynamicTexture
+//?} else
+/*import net.minecraft.client.renderer.texture.DynamicTexture*/
 import net.minecraft.core.BlockPos
 import org.slf4j.LoggerFactory
 import java.nio.ByteBuffer
