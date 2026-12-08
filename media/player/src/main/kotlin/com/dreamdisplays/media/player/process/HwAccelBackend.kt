@@ -35,18 +35,18 @@ enum class HwAccelBackend(val ffmpegName: String?, val hwOutputFormat: String?, 
             "scale_vt",
             "no such filter",
         ]
-    }
 
-    fun detectDefault(): HwAccelBackend = when {
-        OsInfo.isMac -> VIDEOTOOLBOX
-        OsInfo.isWindows -> D3D11VA
-        OsInfo.isLinux -> if (LibvaCompat.vaapiUsable) VAAPI else NONE
-        else -> NONE
-    }
+        fun detectDefault(): HwAccelBackend = when {
+            OsInfo.isMac -> VIDEOTOOLBOX
+            OsInfo.isWindows -> D3D11VA
+            OsInfo.isLinux -> if (LibvaCompat.vaapiUsable) VAAPI else NONE
+            else -> NONE
+        }
 
-    fun looksLikeHwAccelFailure(stderr: String): Boolean {
-        if (stderr.isEmpty()) return false
-        val s = stderr.lowercase()
-        return HWACCEL_FAIL_MARKERS.any { s.contains(it) }
+        fun looksLikeHwAccelFailure(stderr: String): Boolean {
+            if (stderr.isEmpty()) return false
+            val s = stderr.lowercase()
+            return HWACCEL_FAIL_MARKERS.any { s.contains(it) }
+        }
     }
 }
