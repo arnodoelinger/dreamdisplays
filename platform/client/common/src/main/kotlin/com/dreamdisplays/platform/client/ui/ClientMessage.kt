@@ -1,10 +1,12 @@
 package com.dreamdisplays.platform.client.ui
 
-import com.dreamdisplays.platform.client.utils.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 
-/** Every translation key the client code addresses by name. */
+/**
+ * Every translation key the client code addresses by name.
+ */
 enum class ClientMessage(val key: String) {
     ACCESS_EVERYONE("dreamdisplays.access.everyone"),
     ACCESS_LOCKED("dreamdisplays.access.locked"),
@@ -91,9 +93,15 @@ enum class ClientMessage(val key: String) {
 
     ;
 
-    /** This message as a translatable component, with [args] filling its placeholders. */
+    /**
+     * This message as a translatable component, with [args] filling its
+     * placeholders.
+     */
     fun component(vararg args: Any): MutableComponent = translatableText(key, *args)
 
-    /** This message translated to the current language, with [args] filling its placeholders. */
+    /**
+     * This message translated to the current language, with [args] filling its
+     * placeholders.
+     */
     fun text(vararg args: Any): String = component(*args).string
 }

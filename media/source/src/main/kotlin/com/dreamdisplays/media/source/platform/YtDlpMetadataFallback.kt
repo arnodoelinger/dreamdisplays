@@ -3,11 +3,15 @@ package com.dreamdisplays.media.source.platform
 import com.dreamdisplays.media.source.youtube.YtDlp
 import org.slf4j.LoggerFactory
 
-/** Metadata-only fallback when in-process API call fails: runs `yt-dlp` to fetch metadata. */
+/**
+ * Metadata-only fallback when in-process API call fails: runs `yt-dlp` to fetch metadata.
+ */
 object YtDlpMetadataFallback {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    /** Runs `yt-dlp` against [url] and reads metadata off its first stream, or null on any failure. */
+    /**
+     * Runs `yt-dlp` against [url] and reads metadata off its first stream, or null on any failure.
+     */
     fun fetch(url: String): PlatformVideoMetadata? = runCatching { YtDlp.fetch(url) }
         .onFailure { logger.debug("yt-dlp metadata fallback failed for {}: {}.", url, it.message) }
         .getOrNull()

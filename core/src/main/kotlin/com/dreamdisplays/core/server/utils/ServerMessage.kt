@@ -1,6 +1,8 @@
 package com.dreamdisplays.core.server.utils
 
-/** Every localized server message the code addresses by name. */
+/**
+ * Every localized server message the code addresses by name.
+ */
 enum class ServerMessage(val key: String) {
     COMMAND_PLAYERS_ONLY("commandPlayersOnly"),
     CONFIG_RELOAD_FAILED("configReloadFailed"),

@@ -5,7 +5,10 @@ import com.dreamdisplays.media.source.platform.PlatformMetadataCache
 import com.dreamdisplays.media.source.platform.PlatformVideoMetadata
 import com.dreamdisplays.media.source.platform.YtDlpMetadataFallback
 
-/** Metadata cache for Bilibili VODs and live rooms, keyed so a VOD, its parts, and a live room never collide. */
+/**
+ * Metadata cache for Bilibili VODs and live rooms, keyed so a VOD, its parts,
+ * and a live room never collide.
+ */
 object BilibiliMetadataCache :
     PlatformMetadataCache<MediaSource.Bilibili, PlatformVideoMetadata>("Bilibili", PlatformVideoMetadata::isLive) {
     override fun cacheKey(source: MediaSource.Bilibili): String = when {

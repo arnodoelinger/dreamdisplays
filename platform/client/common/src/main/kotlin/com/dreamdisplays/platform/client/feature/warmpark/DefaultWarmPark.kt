@@ -1,0 +1,32 @@
+package com.dreamdisplays.platform.client.feature.warmpark
+
+import com.dreamdisplays.core.display.ReplayCacheTier
+import com.dreamdisplays.core.display.WarmParkTuning
+
+/**
+ * [WarmPark] with the stock client limits and replay-cache tiers.
+ */
+class DefaultWarmPark : AbstractWarmPark(TUNING) {
+    private companion object {
+        const val MIB = 1024L * 1024L
+        const val GIB = 1024L * MIB
+
+        val TUNING = WarmParkTuning(
+            defaultWarmLimit = 8,
+            maxAutoWarmLimit = 12,
+            demoteAfterMs = 15_000L,
+            ttlMs = 60_000L,
+            fullWarmRamBytes = 96L * MIB,
+            fullWarmVramBytes = 8L * MIB,
+            defaultReplayCacheBytes = 512L * MIB,
+            replayCacheTiers = [
+                ReplayCacheTier(minRamBytes = 32L * GIB, budgetBytes = 2L * GIB),
+                ReplayCacheTier(minRamBytes = 24L * GIB, budgetBytes = 1L * GIB),
+                ReplayCacheTier(minRamBytes = 16L * GIB, budgetBytes = 768L * MIB),
+                ReplayCacheTier(minRamBytes = 8L * GIB, budgetBytes = 512L * MIB),
+                ReplayCacheTier(minRamBytes = 4L * GIB, budgetBytes = 256L * MIB),
+                ReplayCacheTier(minRamBytes = 1L, budgetBytes = 128L * MIB),
+            ],
+        )
+    }
+}

@@ -13,7 +13,9 @@ import kotlin.random.Random
 internal object TwitchHls {
     private const val USHER_BASE = "https://usher.ttvnw.net"
 
-    /** One `#EXT-X-STREAM-INF` variant of the master playlist. */
+    /**
+     * One `#EXT-X-STREAM-INF` variant of the master playlist.
+     */
     data class Rendition(
         val url: String,
         val width: Int?,
@@ -23,15 +25,21 @@ internal object TwitchHls {
         val codecs: String?,
         val videoGroup: String?,
     ) {
-        /** True for the audio-only rendition (no RESOLUTION attribute / `audio_only` VIDEO group). */
+        /**
+         * True for the audio-only rendition (no RESOLUTION attribute / `audio_only` VIDEO group).
+         */
         val isAudioOnly: Boolean get() = videoGroup == "audio_only" || (width == null && height == null)
     }
 
-    /** The usher master-playlist URL for a live [login], signed with [token]. */
+    /**
+     * The usher master-playlist URL for a live [login], signed with [token].
+     */
     fun liveUrl(login: String, token: TwitchAccessToken): String =
         usherUrl("$USHER_BASE/api/channel/hls/${login.lowercase(Locale.ROOT)}.m3u8", token)
 
-    /** The usher master-playlist URL for VOD [id], signed with [token]. */
+    /**
+     * The usher master-playlist URL for VOD [id], signed with [token].
+     */
     fun vodUrl(id: String, token: TwitchAccessToken): String =
         usherUrl("$USHER_BASE/vod/$id.m3u8", token)
 
@@ -51,7 +59,9 @@ internal object TwitchHls {
         }
     }
 
-    /** Parses [playlist] (an HLS master playlist) into its `#EXT-X-STREAM-INF` renditions. */
+    /**
+     * Parses [playlist] (an HLS master playlist) into its `#EXT-X-STREAM-INF` renditions.
+     */
     fun parseMaster(playlist: String): List<Rendition> {
         val out = ArrayList<Rendition>()
         var pending: Map<String, String>? = null

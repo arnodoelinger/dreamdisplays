@@ -8,11 +8,15 @@ object ModPresence {
     @Volatile
     private var check: (String) -> Boolean = { false }
 
-    /** Uses [isLoaded] (the loader's own mod list) for every later question. */
+    /**
+     * Uses [isLoaded] (the loader's own mod list) for every later question.
+     */
     fun install(isLoaded: (String) -> Boolean) {
         check = isLoaded
     }
 
-    /** `true` when any of the mods [ids] is installed. */
+    /**
+     * `true` when any of the mods [ids] is installed.
+     */
     fun isLoaded(vararg ids: String): Boolean = ids.any(check)
 }

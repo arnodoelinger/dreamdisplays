@@ -44,7 +44,9 @@ class ParametricBinaural(private val sampleRate: Float) {
         shadowFilter.configure(Biquad.Type.LOW_PASS, sampleRate, cutoff, 0.7f)
     }
 
-    /** Renders one mono [sample] into a binaural pair, storing result in [lastL] and [lastR]. */
+    /**
+     * Renders one mono [sample] into a binaural pair, storing result in [lastL] and [lastR].
+     */
     fun renderSample(sample: Float) {
         delayLine.push(sample)
         val near = delayLine.read(0f)
@@ -56,7 +58,9 @@ class ParametricBinaural(private val sampleRate: Float) {
         }
     }
 
-    /** Clears delay-line and filter state (call on session reset). */
+    /**
+     * Clears delay-line and filter state (call on session reset).
+     */
     fun reset() {
         delayLine.reset()
         shadowFilter.reset()

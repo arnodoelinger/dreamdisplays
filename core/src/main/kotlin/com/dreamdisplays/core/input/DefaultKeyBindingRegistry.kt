@@ -2,7 +2,9 @@ package com.dreamdisplays.core.input
 
 import java.util.concurrent.ConcurrentHashMap
 
-/** Default [KeyBindingRegistry]. */
+/**
+ * Default [KeyBindingRegistry].
+ */
 class DefaultKeyBindingRegistry : KeyBindingRegistry {
     private val bindings = ConcurrentHashMap<String, KeyBinding>()
 

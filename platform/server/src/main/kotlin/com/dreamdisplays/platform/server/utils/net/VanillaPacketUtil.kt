@@ -19,7 +19,9 @@ object VanillaPacketUtil {
     private fun v2Players(players: List<ServerPlayer>): List<ServerPlayer> =
         players.filter { V2PlayerTracker.isV2(it.uuid) }
 
-    /** Encodes and broadcasts a [DisplayInfo] packet describing a single display to [players]. */
+    /**
+     * Encodes and broadcasts a [DisplayInfo] packet describing a single display to [players].
+     */
     fun sendDisplayInfo(players: List<ServerPlayer>, display: VanillaDisplayData, forced: Boolean = false) {
         val isVertical = display.facing == Direction.UP || display.facing == Direction.DOWN
         val recipients = v2Players(players).filter { canReceive(it.uuid, isVertical, display.conforming) }
@@ -43,17 +45,23 @@ object VanillaPacketUtil {
         )
     }
 
-    /** Tells [players] to remove the display with [id] from their local registry. */
+    /**
+     * Tells [players] to remove the display with [id] from their local registry.
+     */
     fun sendDelete(players: List<ServerPlayer>, id: UUID) {
         VanillaNetworking.adapter.sendV2(v2Players(players), DisplayDelete(id))
     }
 
-    /** Pushes the global displays-enabled flag for [player] to the client. */
+    /**
+     * Pushes the global displays-enabled flag for [player] to the client.
+     */
     fun sendDisplayEnabled(player: ServerPlayer, isEnabled: Boolean) {
         VanillaNetworking.adapter.sendV2(v2Players([player]), SetDisplaysEnabled(isEnabled))
     }
 
-    /** Tells [players] to evict the listed display UUIDs from any local caches. */
+    /**
+     * Tells [players] to evict the listed display UUIDs from any local caches.
+     */
     fun sendClearCache(players: List<ServerPlayer>, uuids: List<UUID>) {
         if (uuids.isEmpty()) return
         VanillaNetworking.adapter.sendV2(v2Players(players), ClearCache(uuids))

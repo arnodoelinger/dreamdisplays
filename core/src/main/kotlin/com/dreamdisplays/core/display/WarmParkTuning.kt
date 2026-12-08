@@ -1,6 +1,8 @@
 package com.dreamdisplays.core.display
 
-/** Budget constants for [WarmParkPolicy]. */
+/**
+ * Budget constants for [WarmParkPolicy].
+ */
 data class WarmParkTuning(
     val defaultWarmLimit: Int,
     val maxAutoWarmLimit: Int,

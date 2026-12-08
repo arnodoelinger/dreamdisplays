@@ -11,7 +11,9 @@ object UiText {
     private const val EMOJI_SEPARATOR = " • "
     private val MULTI_SPACE = Regex("\\s{2,}")
 
-    /** Drops emoji the Minecraft font can't draw. */
+    /**
+     * Drops emoji the Minecraft font can't draw.
+     */
     fun stripEmoji(s: String): String {
         if (s.none { it.isSurrogate() || isEmoji(it.code) }) return s
         val sb = StringBuilder(s.length)
@@ -37,7 +39,9 @@ object UiText {
         return sb.toString().trim().replace(MULTI_SPACE, " ")
     }
 
-    /** Returns [s] unchanged if it fits in [maxW] pixels, otherwise trims it and appends an ellipsis. */
+    /**
+     * Returns [s] unchanged if it fits in [maxW] pixels, otherwise trims it and appends an ellipsis.
+     */
     fun trim(font: Font, s: String, maxW: Int): String {
         val text = stripEmoji(s)
         if (font.width(text) <= maxW) return text
@@ -53,7 +57,9 @@ object UiText {
         return "$sb$ELLIPSIS"
     }
 
-    /** Word-wraps [s] into at most [maxLines] lines of [maxW] pixels; over-long words are ellipsis-trimmed. */
+    /**
+     * Word-wraps [s] into at most [maxLines] lines of [maxW] pixels; over-long words are ellipsis-trimmed.
+     */
     fun wrap(font: Font, s: String, maxW: Int, maxLines: Int): List<String> {
         val out = ArrayList<String>()
         val words = stripEmoji(s).split(Regex("\\s+"))
@@ -81,7 +87,9 @@ object UiText {
         return out
     }
 
-    /** Formats [nanos] of playback time as `mm:ss` or `h:mm:ss`. */
+    /**
+     * Formats [nanos] of playback time as `mm:ss` or `h:mm:ss`.
+     */
     fun formatTime(nanos: Long): String {
         if (nanos <= 0) return "00:00"
         val s = nanos / 1_000_000_000L

@@ -1,7 +1,7 @@
 package com.dreamdisplays.platform.client.ui
 
 import com.dreamdisplays.platform.client.compat.render.texture.registerTexture
-import com.dreamdisplays.platform.client.utils.identifier
+import com.dreamdisplays.platform.client.compat.minecraft.resource.identifier
 //? if >=1.21.11 {
 //?} else
 /*import com.mojang.blaze3d.systems.RenderSystem*/
@@ -18,8 +18,8 @@ import net.minecraft.resources.Identifier
 //?} else
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
 import com.dreamdisplays.shared.playback.FullscreenMode
-import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.DreamDisplaysInit
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.render.upload.AsyncTextureUploader
 import com.dreamdisplays.platform.client.compat.render.texture.TextureUploadCompat
 import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
@@ -49,7 +49,9 @@ import com.dreamdisplays.platform.client.render.upload.FrameDoubleBuffer
 import java.nio.ByteBuffer
 import java.util.*
 
-/** Full-screen overlay covering the entire viewport. No anchors or resizing like PiP. */
+/**
+ * Full-screen overlay covering the entire viewport.
+ */
 class FullscreenOverlay(
     val displayScreen: DisplayScreen,
     val mode: FullscreenMode,
@@ -83,13 +85,12 @@ class FullscreenOverlay(
     private var closing = false
     private var lastRenderNanos = 0L
 
-    /** True once the close animation has fully played out; the manager discards the overlay. */
     val isFinished: Boolean get() = closing && animProgress < 0.01f
-
-    /** True while the overlay is fading out. */
     val isClosing: Boolean get() = closing
 
-    /** Stores the latest decoded frame; called off-thread by the popout frame sink. */
+    /**
+     * Stores the latest decoded frame; called off-thread by the popout frame sink.
+     */
     fun updateFrame(
         buf: ByteBuffer,
         w: Int,
@@ -106,7 +107,9 @@ class FullscreenOverlay(
         frameVersion++
     }
 
-    /** Uploads the latest stored frame to the GPU texture; render-thread only. */
+    /**
+     * Uploads the latest stored frame to the GPU texture; render-thread only.
+     */
     fun uploadFrame() {
         val fw = frameW
         val fh = frameH
@@ -128,7 +131,7 @@ class FullscreenOverlay(
             //?} else
             /*tex = DynamicTexture(img)*/
             textureId = identifier(
-                Initializer.MOD_ID, "fullscreen/${displayScreen.uuid}-${UUID.randomUUID()}"
+                DreamDisplaysInit.MOD_ID, "fullscreen/${displayScreen.uuid}-${UUID.randomUUID()}"
             )
             registerTexture(textureId!!, tex)
             dynamicTexture = tex; texW = fw; texH = fh
@@ -147,7 +150,9 @@ class FullscreenOverlay(
         uploadedVersion = v
     }
 
-    /** Returns false when the close animation has finished; caller should discard. */
+    /**
+     * @return `false` when the close animation has finished; caller should discard.
+     */
     fun render(
         mc: Minecraft,
         //? if >=26 {
@@ -239,26 +244,16 @@ class FullscreenOverlay(
         return true
     }
 
-    private fun contentRect(frameW: Int, frameH: Int, contentAspect: Double): ContentRect {
-        if (frameW <= 0 || frameH <= 0) return ContentRect(0, 0, frameW, frameH)
-        if (contentAspect <= 0.0 || !contentAspect.isFinite()) return ContentRect(0, 0, frameW, frameH)
-
-        val frameAspect = frameW / frameH.toDouble()
-        return if (contentAspect > frameAspect) {
-            val contentH = (frameW / contentAspect).toInt().coerceIn(1, frameH)
-            ContentRect(0, (frameH - contentH) / 2, frameW, contentH)
-        } else {
-            val contentW = (frameH * contentAspect).toInt().coerceIn(1, frameW)
-            ContentRect((frameW - contentW) / 2, 0, contentW, frameH)
-        }
-    }
-
-    /** Begins the fade-out; the overlay is discarded once the animation finishes. */
+    /**
+     * Begins the fade-out; the overlay is discarded once the animation finishes.
+     */
     fun startClose() {
         closing = true
     }
 
-    /** Releases the GPU texture and upload resources. */
+    /**
+     * Releases the GPU texture and upload resources.
+     */
     fun cleanup(mc: Minecraft) {
         try {
             uploader?.cleanup()
@@ -273,6 +268,20 @@ class FullscreenOverlay(
         } catch (_: Exception) {
         }
         dynamicTexture = null
+    }
+
+    private fun contentRect(frameW: Int, frameH: Int, contentAspect: Double): ContentRect {
+        if (frameW <= 0 || frameH <= 0) return ContentRect(0, 0, frameW, frameH)
+        if (contentAspect <= 0.0 || !contentAspect.isFinite()) return ContentRect(0, 0, frameW, frameH)
+
+        val frameAspect = frameW / frameH.toDouble()
+        return if (contentAspect > frameAspect) {
+            val contentH = (frameW / contentAspect).toInt().coerceIn(1, frameH)
+            ContentRect(0, (frameH - contentH) / 2, frameW, contentH)
+        } else {
+            val contentW = (frameH * contentAspect).toInt().coerceIn(1, frameW)
+            ContentRect((frameW - contentW) / 2, 0, contentW, frameH)
+        }
     }
 
     companion object {

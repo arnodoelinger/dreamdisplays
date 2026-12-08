@@ -11,27 +11,44 @@ import java.util.function.Consumer
  * @see [Display.lifecycle]
  */
 interface DisplayLifecycle {
-    /** The video started playing (or resumed). */
+    /**
+     * The video started playing (or resumed).
+     */
     fun onPlaying(action: Consumer<DisplayState.Playing>)
 
-    /** The video was paused. */
+    /**
+     * The video was paused.
+     */
     fun onPaused(action: Consumer<DisplayState.Paused>)
 
-    /** The video is waiting for data. */
+    /**
+     * The video is waiting for data.
+     */
     fun onBuffering(action: Consumer<DisplayState.Buffering>)
 
-    /** Playback was stopped. */
+    /**
+     * Playback was stopped.
+     */
     fun onStopped(action: Runnable)
 
-    /** The video could not be loaded or played. */
+    /**
+     * The video could not be loaded or played.
+     */
     fun onFailed(action: Consumer<DreamMediaException>)
 
-    /** The video link changed. */
+    /**
+     * The video link changed.
+     */
     fun onUrlChanged(action: Consumer<String?>)
 
-    /** Addon data on the display changed; the action gets the keys that changed. */
+    /**
+     * Addon data on the display changed; the action gets the keys
+     * that echanged.
+     */
     fun onDataChanged(action: Consumer<Set<String>>)
 
-    /** The display was removed. After this, nothing else is delivered. */
+    /**
+     * The display was removed. After this, nothing else is delivered.
+     */
     fun onRemoved(action: Runnable)
 }

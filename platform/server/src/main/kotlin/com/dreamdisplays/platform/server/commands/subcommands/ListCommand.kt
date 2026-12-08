@@ -4,7 +4,7 @@ package com.dreamdisplays.platform.server.commands.subcommands
 import com.dreamdisplays.platform.server.utils.sendSystemMessage
 //?}
 import com.dreamdisplays.core.server.commands.ListFilter
-import com.dreamdisplays.platform.client.utils.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.platform.server.PaperServer
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
@@ -281,12 +281,16 @@ class ListCommand : SubCommand {
     }
 }
 
-/** Shared `Fabric` / `NeoForge` implementation of the `/display list` command. */
+/**
+ * Shared `Fabric` / `NeoForge` implementation of the `/display list` command.
+ */
 @ModLoaderOnly
 object VanillaListCommand {
     private const val PAGE_SIZE = 10
 
-    /** Renders a paged, filterable listing of all displays; supports `mine`, `world`, `owner`, and `sync` filters. */
+    /**
+     * Renders a paged, filterable listing of all displays; supports `mine`, `world`, `owner`, and `sync` filters.
+     */
     fun execute(
         ctx: CommandContext<CommandSourceStack>,
         filter: String? = null,

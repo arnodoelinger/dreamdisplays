@@ -6,13 +6,17 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
-/** Backend -> proxy: requests the current network-wide fullscreen roster, for `/display fullscreen list`. */
+/**
+ * Backend -> proxy: requests the current network-wide fullscreen roster, for `/display fullscreen list`.
+ */
 @Serializable
 data class ListNetworkSessions(
     @ProtoNumber(1) val unused: Int = 0,
 ) : ProxyPacket
 
-/** One network session's aggregate state, as reported in a [NetworkSessionList]. */
+/**
+ * One network session's aggregate state, as reported in a [NetworkSessionList].
+ */
 @Serializable
 data class NetworkSessionInfo(
     @ProtoNumber(1) val sessionId: String = "",
@@ -21,19 +25,25 @@ data class NetworkSessionInfo(
     @ProtoNumber(4) val totalReach: Int = 0,
 )
 
-/** Proxy -> backend: answers [ListNetworkSessions] with every live network fullscreen session. */
+/**
+ * Proxy -> backend: answers [ListNetworkSessions] with every live network fullscreen session.
+ */
 @Serializable
 data class NetworkSessionList(
     @ProtoNumber(1) val sessions: List<NetworkSessionInfo> = [],
 ) : ProxyPacket
 
-/** Backend -> proxy: player finished v2 handshake, sent on every join / server switch. */
+/**
+ * Backend -> proxy: player finished v2 handshake, sent on every join / server switch.
+ */
 @Serializable
 data class PlayerReady(
     @ProtoNumber(1) val playerId: String = "",
 ) : ProxyPacket
 
-/** Proxy -> backend: replay network fullscreen sessions for [playerId]. */
+/**
+ * Proxy -> backend: replay network fullscreen sessions for [playerId].
+ */
 @Serializable
 data class ReplayForPlayer(
     @ProtoNumber(1) val playerId: String = "",
@@ -41,7 +51,9 @@ data class ReplayForPlayer(
     @ProtoNumber(3) val minimizedSessionIds: List<String> = [],
 ) : ProxyPacket
 
-/** Proxy -> backend: player transferring from [from] to [to]. */
+/**
+ * Proxy -> backend: player transferring from [from] to [to].
+ */
 @Serializable
 data class PlayerTransferring(
     @ProtoNumber(1) val playerId: String = "",
@@ -49,7 +61,9 @@ data class PlayerTransferring(
     @ProtoNumber(3) val to: String = "",
 ) : ProxyPacket
 
-/** Proxy -> backend: [playerId] left the network (not a switch). */
+/**
+ * Proxy -> backend: [playerId] left the network (not a switch).
+ */
 @Serializable
 data class PlayerLeftNetwork(
     @ProtoNumber(1) val playerId: String = "",

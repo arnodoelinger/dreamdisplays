@@ -9,7 +9,10 @@ import com.dreamdisplays.core.display.DisplaySpace
 import com.dreamdisplays.core.display.DisplayService
 import com.dreamdisplays.core.playback.PlaybackService
 
-/** Owner of subscriptions: closing it closes everything it owns, in reverse order. */
+/**
+ * Owner of subscriptions: closing it closes everything it owns, in
+ * reverse order.
+ */
 internal class DefaultSession(
     override val name: String,
     private val displayService: DisplayService,
@@ -19,8 +22,7 @@ internal class DefaultSession(
     private val owned = ArrayDeque<AutoCloseable>()
 
     @Volatile
-    override var isClosed: Boolean = false
-        private set
+    override var isClosed: Boolean = false; private set
 
     override val events: Events = DefaultEvents(displayService, this, null)
 

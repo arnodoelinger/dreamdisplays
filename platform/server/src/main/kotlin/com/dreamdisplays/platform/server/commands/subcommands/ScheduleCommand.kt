@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.server.commands.subcommands
 
-import com.dreamdisplays.platform.client.utils.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.platform.server.PaperServer
@@ -55,7 +55,9 @@ class ScheduleCommand : SubCommand {
     }
 }
 
-/** Shared `Fabric` / `NeoForge` implementation of the `/display schedule` command. */
+/**
+ * Shared `Fabric` / `NeoForge` implementation of the `/display schedule` command.
+ */
 @ModLoaderOnly
 object VanillaScheduleCommand {
     fun execute(ctx: CommandContext<CommandSourceStack>, token: String, action: String?, time: String?): Int {

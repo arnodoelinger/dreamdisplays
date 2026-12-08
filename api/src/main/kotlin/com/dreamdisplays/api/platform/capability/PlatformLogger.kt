@@ -6,18 +6,28 @@ package com.dreamdisplays.api.platform.capability
  * @since 1.8.x
  */
 interface PlatformLogger {
-    /** Logs an informational message. */
+    /**
+     * Logs an informational message.
+     */
     fun info(message: String)
 
-    /** Logs a warning message. */
+    /**
+     * Logs a warning message.
+     */
     fun warn(message: String)
 
-    /** Logs an error message with an optional [cause]. */
+    /**
+     * Logs an error message with an optional [cause].
+     */
     fun error(message: String, cause: Throwable? = null)
 
-    /** Logs a debug message. */
+    /**
+     * Logs a debug message.
+     */
     fun debug(message: String)
 
-    /** Returns a child logger nested under [name]. */
+    /**
+     * Returns a child logger nested under [name].
+     */
     fun child(name: String): PlatformLogger
 }

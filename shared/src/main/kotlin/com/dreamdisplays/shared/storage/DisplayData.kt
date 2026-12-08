@@ -5,7 +5,9 @@ import com.dreamdisplays.api.playback.model.PlaybackMode
 import kotlinx.serialization.Serializable
 import java.util.*
 
-/** Full persisted snapshot of a display; holds all state needed to recreate it. */
+/**
+ * Full persisted snapshot of a display; holds all state needed to recreate it.
+ */
 @Serializable
 data class DisplayData(
     @Serializable(with = StringSerializer::class)

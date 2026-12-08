@@ -1,7 +1,7 @@
 package com.dreamdisplays.platform.client.render.screen.visibility
 
 import com.dreamdisplays.platform.client.compat.render.view.forEachVisibleSection
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.render.backend.SodiumCompat
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet
 import net.minecraft.client.Camera

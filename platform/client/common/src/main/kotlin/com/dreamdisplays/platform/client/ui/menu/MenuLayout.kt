@@ -17,7 +17,9 @@ class MenuLayout private constructor(
     val suggestionsVertical: Boolean,
 ) {
     companion object {
-        /** Computes the panel layout for a [screenW] x [screenH] screen with the given font [lineHeight]. */
+        /**
+         * Computes the panel layout for a [screenW] x [screenH] screen with the given font [lineHeight].
+         */
         fun compute(screenW: Int, screenH: Int, lineHeight: Int): MenuLayout {
             val pad = UiTheme.SCREEN_PADDING
             val gap = UiTheme.PANEL_GAP

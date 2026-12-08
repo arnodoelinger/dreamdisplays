@@ -19,7 +19,9 @@ internal object YtDlpOutputParser {
     private val RESOLUTION_P_PATTERN: Pattern = Pattern.compile("(\\d{3,4})p")
     private val RESOLUTION_DIGITS_PATTERN: Pattern = Pattern.compile("(\\d{3,4})")
 
-    /** Parses the JSON output of `yt-dlp -J` into a flat list of [YtStream] descriptors. */
+    /**
+     * Parses the JSON output of `yt-dlp -J` into a flat list of [YtStream] descriptors.
+     */
     @Throws(IOException::class)
     fun parseFormats(json: String): List<YtStream> {
         val result = ArrayList<YtStream>()

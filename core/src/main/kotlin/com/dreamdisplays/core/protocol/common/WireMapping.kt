@@ -8,11 +8,15 @@ import com.dreamdisplays.core.protocol.common.packets.ServerHello
 import kotlinx.serialization.Serializable
 import java.util.*
 
-/** `true` if this server snapshot advertises [feature]. */
+/**
+ * `true` if this server snapshot advertises [feature].
+ */
 fun ServerHello.hasFeature(feature: ServerFeature): Boolean =
     feature.wire in allowedFeatures
 
-/** Builds the wire [DisplaySync] for [id] in [mode], stamped with the current [nowMs] anchor. */
+/**
+ * Builds the wire [DisplaySync] for [id] in [mode], stamped with the current [nowMs] anchor.
+ */
 fun Timeline.toSync(id: @Serializable(UuidSerializer::class) UUID, mode: PlaybackMode, nowMs: Long): DisplaySync {
     val anchored = anchoredAt(nowMs)
     return DisplaySync(
@@ -27,7 +31,9 @@ fun Timeline.toSync(id: @Serializable(UuidSerializer::class) UUID, mode: Playbac
     )
 }
 
-/** Reconstructs a core [Timeline] from an incoming wire [DisplaySync] packet. */
+/**
+ * Reconstructs a core [Timeline] from an incoming wire [DisplaySync] packet.
+ */
 fun DisplaySync.toTimeline(): Timeline = Timeline(
     positionMs = currentTimeMs,
     serverTimeMs = serverTimeMs,

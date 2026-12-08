@@ -3,20 +3,15 @@ package com.dreamdisplays.media.audio.dsp
 import kotlin.math.roundToInt
 
 /**
- * Compact Schröder / Freeverb-style algorithmic reverb: eight damped feedback-comb filters in parallel feeding four
- * series all-pass filters.
+ * Compact Schröder / Freeverb-style algorithmic reverb: eight damped feedback-comb
+ * filters in parallel feeding four series all-pass filters.
  */
 class Reverb(sampleRate: Float) {
     private companion object {
-        /** Comb delay lengths in samples at 44.1 kHz (Jezar's Freeverb tuning). */
         val COMB_TUNING = intArrayOf(1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617)
-
-        /** All-pass delay lengths in samples at 44.1 kHz. */
         val ALLPASS_TUNING = intArrayOf(556, 441, 341, 225)
 
-        /** Right-channel delay offset for stereo decorrelation, in samples at 44.1 kHz. */
         const val STEREO_SPREAD = 23
-
         const val ALLPASS_FEEDBACK = 0.5f
         const val ROOM_SCALE = 0.28f
         const val ROOM_OFFSET = 0.7f
@@ -25,8 +20,6 @@ class Reverb(sampleRate: Float) {
     }
 
     private val scale = sampleRate / 44100f
-    private fun scaled(n: Int): Int = (n * scale).roundToInt().coerceAtLeast(1)
-
     private val combsL = COMB_TUNING.map { CombFilter(scaled(it)) }
     private val combsR = COMB_TUNING.map { CombFilter(scaled(it + STEREO_SPREAD)) }
     private val allpassL = ALLPASS_TUNING.map { AllpassFilter(scaled(it), ALLPASS_FEEDBACK) }
@@ -46,7 +39,9 @@ class Reverb(sampleRate: Float) {
         combsR.forEach { it.feedback = feedback; it.damp = damp }
     }
 
-    /** Renders one mono [input] sample into a wet pair, storing result in [lastL] and [lastR]. */
+    /**
+     * Renders one mono [input] sample into a wet pair, storing result in [lastL] and [lastR].
+     */
     fun process(input: Float) {
         val fed = input * GAIN
         var l = 0f
@@ -59,20 +54,27 @@ class Reverb(sampleRate: Float) {
         lastL = l; lastR = r
     }
 
-    /** Clears every comb / all-pass buffer so a stale tail never bleeds into a fresh session. */
+    /**
+     * Clears every comb / all-pass buffer so a stale tail never bleeds into a fresh session.
+     */
     fun reset() {
         combsL.forEach { it.reset() }; combsR.forEach { it.reset() }
         allpassL.forEach { it.reset() }; allpassR.forEach { it.reset() }
     }
 
+    private fun scaled(n: Int): Int = (n * scale).roundToInt().coerceAtLeast(1)
+
     private class CombFilter(size: Int) {
         private val buf = FloatArray(size)
         private var idx = 0
         private var store = 0f
+
         var feedback = 0f
         var damp = 0f
 
-        /** Filters one sample through the comb, updating the delay line and damping store. */
+        /**
+         * Filters one sample through the comb, updating the delay line and damping store.
+         */
         fun process(x: Float): Float {
             val out = buf[idx]
             store = out * (1f - damp) + store * damp
@@ -81,7 +83,9 @@ class Reverb(sampleRate: Float) {
             return out
         }
 
-        /** Clears the delay line and damping store. */
+        /**
+         * Clears the delay line and damping store.
+         */
         fun reset() {
             buf.fill(0f); store = 0f; idx = 0
         }
@@ -91,7 +95,9 @@ class Reverb(sampleRate: Float) {
         private val buf = FloatArray(size)
         private var idx = 0
 
-        /** Filters one sample through the all-pass, updating the delay line. */
+        /**
+         * Filters one sample through the all-pass, updating the delay line.
+         */
         fun process(x: Float): Float {
             val bufout = buf[idx]
             val out = -x + bufout
@@ -100,7 +106,9 @@ class Reverb(sampleRate: Float) {
             return out
         }
 
-        /** Clears the delay line. */
+        /**
+         * Clears the delay line.
+         */
         fun reset() {
             buf.fill(0f); idx = 0
         }

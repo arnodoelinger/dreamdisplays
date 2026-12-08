@@ -23,10 +23,14 @@ import java.util.concurrent.ConcurrentHashMap
  * second corner positions and exposes helpers to validate and reset the current selection.
  */
 object SelectionManager {
-    /** Map of player UUIDs to their current selection data. */
+    /**
+     * Map of player UUIDs to their current selection data.
+     */
     val selectionPoints: MutableMap<UUID, SelectionData> = ConcurrentHashMap()
 
-    /** Records the first selection corner for [player] and resets stale state if the world changed. */
+    /**
+     * Records the first selection corner for [player] and resets stale state if the world changed.
+     */
     @PaperOnly
     fun setFirstPoint(player: Player, loc: Location, face: Any) {
         val sel = (selectionPoints[player.uniqueId] as? PaperSelectionData)
@@ -39,7 +43,9 @@ object SelectionManager {
         ServerMessage.FIRST_POINT_SELECTED.sendTo(player)
     }
 
-    /** Records the first selection corner for [player] and resets stale state if the world changed. */
+    /**
+     * Records the first selection corner for [player] and resets stale state if the world changed.
+     */
     fun setFirstPoint(player: ServerPlayer, pos: BlockPos, worldKey: String, face: Direction) {
         val sel = (selectionPoints[player.uuid] as? VanillaSelectionData)
             ?: VanillaSelectionData().also { selectionPoints[player.uuid] = it }
@@ -52,7 +58,9 @@ object SelectionManager {
         ServerMessage.FIRST_POINT_SELECTED.sendTo(player)
     }
 
-    /** Records the second selection corner, validating the worlds match the first point. */
+    /**
+     * Records the second selection corner, validating the worlds match the first point.
+     */
     @PaperOnly
     fun setSecondPoint(player: Player, loc: Location) {
         val sel = selectionPoints[player.uniqueId] as? PaperSelectionData ?: return
@@ -69,7 +77,9 @@ object SelectionManager {
         ServerMessage.SECOND_POINT_SELECTED.sendTo(player)
     }
 
-    /** Records the second selection corner, validating the worlds match the first point. */
+    /**
+     * Records the second selection corner, validating the worlds match the first point.
+     */
     fun setSecondPoint(player: ServerPlayer, pos: BlockPos, worldKey: String) {
         val sel = selectionPoints[player.uuid] as? VanillaSelectionData ?: return
         if (sel.pos1 == null || sel.worldKey != worldKey) {
@@ -87,13 +97,19 @@ object SelectionManager {
         ServerMessage.SECOND_POINT_SELECTED.sendTo(player)
     }
 
-    /** Clears the selection for the player identified by [uuid]. */
+    /**
+     * Clears the selection for the player identified by [uuid].
+     */
     fun resetSelection(uuid: UUID) = selectionPoints.remove(uuid)?.reset()
 
-    /** Clears [player]'s current selection. */
+    /**
+     * Clears [player]'s current selection.
+     */
     @PaperOnly
     fun resetSelection(player: Player) = resetSelection(player.uniqueId)
 
-    /** Clears [player]'s current selection. */
+    /**
+     * Clears [player]'s current selection.
+     */
     fun resetSelection(player: ServerPlayer) = resetSelection(player.uuid)
 }

@@ -2,7 +2,9 @@ package com.dreamdisplays.core.runtime
 
 import java.util.concurrent.ConcurrentHashMap
 
-/** Thread-safe [ServiceRegistry] backed by a concurrent map. */
+/**
+ * Thread-safe [ServiceRegistry] backed by a concurrent map.
+ */
 class DefaultServiceRegistry : ServiceRegistry {
     private val instances = ConcurrentHashMap<ServiceKey<*>, Any>()
 

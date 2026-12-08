@@ -12,8 +12,9 @@ import com.dreamdisplays.platform.client.render.screen.draw.QuadAppender
 import com.mojang.blaze3d.vertex.PoseStack
 
 /**
- * Draws outside any submit collector. 26.2+ stages every draw of a pass in one vertex buffer and
- * uploads it once in [finish]; older versions draw each call through the tesselator right away.
+ * Draws outside any submit collector. 26.2+ stages every draw
+ * of a pass in one vertex buffer and uploads it once in [finish];
+ * older versions draw each call through the tesselator right away.
  */
 internal object ImmediateDraw {
     //? if >=26.3 {
@@ -28,7 +29,9 @@ internal object ImmediateDraw {
     private val draws = ArrayList<StagedVertexBuffer.Draw>()
     //?}
 
-    /** Draws the vertices from [append] with [type] through [pose]. */
+    /**
+     * Draws the vertices from [append] with [type] through [pose].
+     */
     fun draw(pose: PoseStack.Pose, type: RenderType, append: QuadAppender) {
         //? if >=26.2 {
         if (!available) return
@@ -61,7 +64,9 @@ internal object ImmediateDraw {
         */
     }
 
-    /** Uploads and draws everything staged since the last call. */
+    /**
+     * Uploads and draws everything staged since the last call.
+     */
     fun finish() {
         //? if >=26.2 {
         val buffer = staged ?: return

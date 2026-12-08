@@ -10,8 +10,9 @@ import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Default [AudioAcousticsService]: owns one [AudioRenderChain] per registered display and the shared
- * listener pose / global quality tier / output profile / loudness normalization they all read from.
+ * Default [AudioAcousticsService]: owns one [AudioRenderChain] per registered
+ * display and the shared listener pose / global quality tier / output profile /
+ * loudness normalization they all read from.
  */
 class AcousticsEngine(private val sampleRate: Float = 44100f) : AudioAcousticsService {
     private val chains = ConcurrentHashMap<UUID, AudioRenderChain>()
@@ -20,17 +21,18 @@ class AcousticsEngine(private val sampleRate: Float = 44100f) : AudioAcousticsSe
     private val binauralRef = atomic(true)
     private val normalizationRef = atomic(true)
 
-    internal fun currentListener(): ListenerPose = listenerRef.value
-    internal fun currentQuality(): AcousticQuality = qualityRef.value
-    internal fun currentBinaural(): Boolean = binauralRef.value
-    internal fun currentNormalization(): Boolean = normalizationRef.value
-
-    /** Selects binaural (headphone) rendering vs. constant-power stereo pan for every source. */
+    /**
+     * Selects binaural (headphone) rendering vs. constant-power stereo pan
+     * for every source.
+     */
     fun setBinauralOutput(binaural: Boolean) {
         binauralRef.value = binaural
     }
 
-    /** Turns loudness normalization on or off for every source: quiet videos are raised and loud ones lowered to one level. */
+    /**
+     * Turns loudness normalization on or off for every source: quiet videos
+     * are raised and loud ones lowered to one level.
+     */
     fun setLoudnessNormalization(enabled: Boolean) {
         normalizationRef.value = enabled
     }
@@ -53,4 +55,12 @@ class AcousticsEngine(private val sampleRate: Float = 44100f) : AudioAcousticsSe
     override fun setGlobalQuality(quality: AcousticQuality) {
         qualityRef.value = quality
     }
+
+    internal fun currentListener(): ListenerPose = listenerRef.value
+
+    internal fun currentQuality(): AcousticQuality = qualityRef.value
+
+    internal fun currentBinaural(): Boolean = binauralRef.value
+
+    internal fun currentNormalization(): Boolean = normalizationRef.value
 }

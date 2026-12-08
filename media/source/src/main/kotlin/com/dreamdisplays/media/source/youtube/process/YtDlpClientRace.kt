@@ -31,7 +31,9 @@ class YtDlpClientRace(private val cookies: YtCookieManager) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     companion object {
-        /** Per-invocation `yt-dlp` wait (keep short to surface failures fast). */
+        /**
+         * Per-invocation `yt-dlp` wait (keep short to surface failures fast).
+         */
         const val FETCH_TIMEOUT_SECONDS: Long = 25L
 
         private const val PRIMARY_CLIENT = "visionos"

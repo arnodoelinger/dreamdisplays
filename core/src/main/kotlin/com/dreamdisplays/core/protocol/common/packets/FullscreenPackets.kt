@@ -9,7 +9,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import java.util.*
 
-/** Server snapshot of fullscreen broadcast targeting receiving player. */
+/**
+ * Server snapshot of fullscreen broadcast targeting receiving player.
+ */
 @Serializable
 data class FullscreenState(
     @ProtoNumber(1) val sessionId: String = "",
@@ -24,7 +26,9 @@ data class FullscreenState(
     @ProtoNumber(10) val minimized: Boolean = false,
 ) : DreamPacket
 
-/** Client ack for [FullscreenState]: shown (0), dismissed (1), minimized (2). */
+/**
+ * Client ack for [FullscreenState]: shown (0), dismissed (1), minimized (2).
+ */
 @Serializable
 data class FullscreenAck(
     @ProtoNumber(1) val sessionId: String = "",

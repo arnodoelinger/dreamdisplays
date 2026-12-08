@@ -7,8 +7,10 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * The blocks a display occupies in its stored block space: the minimum corner block, the width and height of the
- * picture in blocks, the way it faces and its depth (blocks it extends away from the wall, `1` for a flat display).
+ * The blocks a display occupies in its stored block space: the minimum
+ * corner block, the width and height of the picture in blocks, the way
+ * it faces and its depth (blocks it extends away from the wall, `1` for
+ * a flat display).
  *
  * Example:
  * ```
@@ -20,46 +22,66 @@ import kotlin.math.sqrt
  * @since 1.10.x
  */
 class DisplayBox @JvmOverloads constructor(
-    /** X of the minimum corner block. */
+    /**
+     * X of the minimum corner block.
+     */
     val minX: Int,
 
-    /** Y of the minimum corner block. */
+    /**
+     * Y of the minimum corner block.
+     */
     val minY: Int,
 
-    /** Z of the minimum corner block. */
+    /**
+     * Z of the minimum corner block.
+     */
     val minZ: Int,
 
-    /** Width of the picture in blocks. */
+    /**
+     * Width of the picture in blocks.
+     */
     val width: Int,
 
-    /** Height of the picture in blocks. */
+    /**
+     * Height of the picture in blocks.
+     */
     val height: Int,
 
-    /** The way the picture faces. */
+    /**
+     * The way the picture faces.
+     */
     val facing: DisplayFacing,
 
-    /** Blocks the display extends away from [facing]; `1` for a flat display. */
+    /**
+     * Blocks the display extends away from [facing]; `1` for a flat display.
+     */
     val depth: Int = 1,
 ) {
     init {
         require(width > 0 && height > 0 && depth > 0) { "Display size must be positive, got ${width}x${height}x$depth." }
     }
 
-    /** Blocks along the world X axis. */
+    /**
+     * Blocks along the world X axis.
+     */
     val sizeX: Int
         get() = when (facing) {
             DisplayFacing.EAST, DisplayFacing.WEST -> depth
             else -> width
         }
 
-    /** Blocks along the world Y axis. */
+    /**
+     * Blocks along the world Y axis.
+     */
     val sizeY: Int
         get() = when (facing) {
             DisplayFacing.UP, DisplayFacing.DOWN -> depth
             else -> height
         }
 
-    /** Blocks along the world Z axis. */
+    /**
+     * Blocks along the world Z axis.
+     */
     val sizeZ: Int
         get() = when (facing) {
             DisplayFacing.NORTH, DisplayFacing.SOUTH -> depth
@@ -67,28 +89,44 @@ class DisplayBox @JvmOverloads constructor(
             DisplayFacing.UP, DisplayFacing.DOWN -> height
         }
 
-    /** X of the maximum corner block. */
+    /**
+     * X of the maximum corner block.
+     */
     val maxX: Int get() = minX + sizeX - 1
 
-    /** Y of the maximum corner block. */
+    /**
+     * Y of the maximum corner block.
+     */
     val maxY: Int get() = minY + sizeY - 1
 
-    /** Z of the maximum corner block. */
+    /**
+     * Z of the maximum corner block.
+     */
     val maxZ: Int get() = minZ + sizeZ - 1
 
-    /** X of the center of the box. */
+    /**
+     * X of the center of the box.
+     */
     val centerX: Double get() = minX + sizeX / 2.0
 
-    /** Y of the center of the box. */
+    /**
+     * Y of the center of the box.
+     */
     val centerY: Double get() = minY + sizeY / 2.0
 
-    /** Z of the center of the box. */
+    /**
+     * Z of the center of the box.
+     */
     val centerZ: Double get() = minZ + sizeZ / 2.0
 
-    /** `true` when the block ([x], [y], [z]) is one of the display's blocks. */
+    /**
+     * `true` when the block ([x], [y], [z]) is one of the display's blocks.
+     */
     fun contains(x: Int, y: Int, z: Int): Boolean = x in minX..maxX && y in minY..maxY && z in minZ..maxZ
 
-    /** `true` when the point ([x], [y], [z]) lies inside the box placed by [transform]. */
+    /**
+     * `true` when the point ([x], [y], [z]) lies inside the box placed by [transform].
+     */
     @JvmOverloads
     fun contains(x: Double, y: Double, z: Double, transform: DisplayTransform = DisplayTransform.IDENTITY): Boolean {
         if (transform.isIdentity) return containsLocal(x, y, z)
@@ -210,7 +248,9 @@ class DisplayBox @JvmOverloads constructor(
         }
     }
 
-    /** The same box moved by ([dx], [dy], [dz]) blocks. */
+    /**
+     * The same box moved by ([dx], [dy], [dz]) blocks.
+     */
     fun offset(dx: Int, dy: Int, dz: Int): DisplayBox =
         DisplayBox(minX + dx, minY + dy, minZ + dz, width, height, facing, depth)
 

@@ -22,22 +22,20 @@ import com.dreamdisplays.api.watchparty.WatchPartyService
  * @since 1.10.x
  */
 interface ApiBackend {
-    /** Registers and enables an addon. */
-    fun registerAddon(addon: Any)
-
-    /** The display with [id], or null when there is no such display right now. */
-    fun display(id: DisplayId): Display?
-
-    /** All displays, as a view you can narrow and act on as a group. */
+    /**
+     * All displays, as a view you can narrow and act on as a group.
+     */
     val displays: Displays
 
-    /** Events of every display. */
+    /**
+     * Events of every display.
+     */
     val events: Events
 
-    /** Starts a session that owns everything you subscribe to; close it when you are done. */
-    fun session(name: String): Session
-
-    /** Where addons say where displays really are when they are carried away from their stored blocks. */
+    /**
+     * Where addons say where displays really are when they are carried away
+     * from their stored blocks.
+     */
     val transforms: DisplayTransforms
 
     /**
@@ -49,18 +47,44 @@ interface ApiBackend {
     @Suppress("DEPRECATION")
     val placements: DisplayPlacements get() = LegacyPlacements(transforms)
 
-    /** Limits for how many displays play at once. */
+    /**
+     * Limits for how many displays play at once.
+     */
     val budget: DisplayBudget
 
-    /** `Watch party`: shared playback with other players. */
+    /**
+     * Watch party: shared playback with other players.
+     */
     val watchParty: WatchPartyService
 
-    /** Searches videos on the supported platforms. */
+    /**
+     * Searches videos on the supported platforms.
+     */
     val search: MediaSearchService
 
-    /** Turns a pasted link into a playable video. */
+    /**
+     * Turns a pasted link into a playable video.
+     */
     val resolvers: MediaResolverRegistry
 
-    /** The loader and Minecraft version Dream Displays is running on. */
+    /**
+     * The loader and Minecraft version Dream Displays is running on.
+     */
     val platform: Platform
+
+    /**
+     * Registers and enables an addon.
+     */
+    fun registerAddon(addon: Any)
+
+    /**
+     * The display with [id], or null when there is no such display right now.
+     */
+    fun display(id: DisplayId): Display?
+
+    /**
+     * Starts a session that owns everything you subscribe to; close it when you
+     * are done.
+     */
+    fun session(name: String): Session
 }

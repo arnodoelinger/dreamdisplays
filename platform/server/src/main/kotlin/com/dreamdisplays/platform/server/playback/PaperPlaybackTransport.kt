@@ -14,7 +14,9 @@ import io.github.arnodoelinger.platformweaver.PaperOnly
 import org.jspecify.annotations.NullMarked
 import java.util.*
 
-/** `Paper` implementation of [PlaybackTransport]: v2 envelopes via [PaperV2Networking]. */
+/**
+ * `Paper` implementation of [PlaybackTransport]: v2 envelopes via [PaperV2Networking].
+ */
 @PaperOnly
 @NullMarked
 object PaperPlaybackTransport : PlaybackTransport {

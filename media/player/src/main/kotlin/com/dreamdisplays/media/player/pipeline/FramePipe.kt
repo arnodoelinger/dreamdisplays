@@ -9,46 +9,66 @@ import java.util.concurrent.locks.LockSupport
 
 /**
  * Render-facing contract shared by the JVM ([VideoFramePipe]) and native
- * ([NativeVideoFramePipe]) video pipes. Starting and stopping a session stays on the
- * concrete types because their inputs differ (an owned [Process] vs. a native handle).
+ * ([NativeVideoFramePipe]) video pipes.
  */
 internal interface FramePipe {
-    /** Updated by the reader thread on every frame; used by the watchdog to detect stalls. */
     val lastFrameReceivedNanos: AtomicLong
-
-    /** Set by the popout window to receive raw frames. Called on the reader thread. */
     var popoutFrameSink: ((ByteBuffer, Int, Int, FramePixelFormat) -> Unit)?
 
-    /** Returns true once a frame is available for upload or has already been uploaded to the GPU texture. */
+    /**
+     * @return `true` once a frame is available for upload or has already
+     * been uploaded to the GPU texture.
+     */
     fun textureFilled(): Boolean
 
     /**
-     * Uploads the ready frame to [texture] if one is available. Must be called from the render thread.
-     * Returns true when a frame was actually uploaded (drives the dual-texture quality handoff).
+     * Uploads the ready frame to [texture] if one is available.
+     *
+     * Must be called from the render thread.
+     *
+     * @return true when a frame was actually uploaded (drives
+     * the dual-texture quality handoff).
      */
     fun updateFrame(texture: GpuTextureRef, actualW: Int, actualH: Int): Boolean
 
     /**
-     * Uploads the ready I420 frame into the three plane textures if one is available. Only
-     * meaningful for pipes producing planar output (GPU-YUV mode); no-op otherwise.
-     * Must be called from the render thread. Returns true when a frame was actually uploaded.
+     * Uploads the ready I420 frame into the three plane textures if one is
+     * available.
+     *
+     * Only meaningful for pipes producing planar output (GPU-YUV mode);
+     * no-op otherwise.
+     *
+     * Must be called from the render thread.
+     *
+     * @return `true` when a frame was actually uploaded.
      */
     fun updateFramePlanar(y: GpuTextureRef, u: GpuTextureRef, v: GpuTextureRef, actualW: Int, actualH: Int): Boolean =
         false
 
-    /** Discards the current ready frame. Call when stopping or seeking. */
+    /**
+     * Discards the current ready frame.
+     *
+     * Call when stopping or seeking.
+     */
     fun clear()
 
-    /** Drops non-essential raw frame buffers while a session is fully warm-parked. */
+    /**
+     * Drops non-essential raw frame buffers while a session is fully
+     * warm-parked.
+     */
     fun trimForPark() = clear()
 
-    /** Releases GPU resources. Must be called from the render thread on permanent shutdown. */
+    /**
+     * Releases GPU resources. Must be called from the render thread
+     * on permanent shutdown.
+     */
     fun cleanup()
 }
 
 /**
- * Caches the most recent frame handed to a pipe's raw-frame sink (popout / menu preview) so a sink that attaches late
- * gets an immediate first frame instead of a blank one.
+ * Caches the most recent frame handed to a pipe's raw-frame sink
+ * (popout / menu preview) so a sink that attaches late gets an
+ * immediate first frame instead of a blank one.
  */
 internal class LastFrameCache {
     private val lock = Any()
@@ -58,7 +78,10 @@ internal class LastFrameCache {
     private var storedAtNanos = 0L
     private var format = FramePixelFormat.RGB24
 
-    /** Reader-thread only: stores a copy of the first [size] bytes of [src] (read from position 0). */
+    /**
+     * Reader-thread only: stores a copy of the first [size] bytes of
+     * [src] (read from position 0).
+     */
     fun store(src: ByteBuffer, w: Int, h: Int, size: Int, fmt: FramePixelFormat): Unit = synchronized(lock) {
         val now = System.nanoTime()
         val sameShape = buffer != null && w == width && h == height && fmt == format
@@ -79,7 +102,11 @@ internal class LastFrameCache {
         buffer = dst
     }
 
-    /** Replays the cached frame into [sink], if one has been stored yet. Safe to call from any thread. */
+    /**
+     * Replays the cached frame into [sink], if one has been stored yet.
+     *
+     * Safe to call from any thread.
+     */
     fun replay(sink: (ByteBuffer, Int, Int, FramePixelFormat) -> Unit): Unit = synchronized(lock) {
         val buf = buffer ?: return
         sink(buf.duplicate(), width, height, format)
@@ -90,7 +117,10 @@ internal class LastFrameCache {
     }
 }
 
-/** A / V pacing shared by both frame pipes: sleep until a frame is due, drop when too late. */
+/**
+ * A / V pacing shared by both frame pipes: sleep until a frame is due,
+ * drop when too late.
+ */
 internal object FramePacing {
     private const val SPIN_THRESHOLD_NS = 300L * 1_000L
     private const val DROP_THRESHOLD_NS = 80_000_000L
@@ -103,12 +133,15 @@ internal object FramePacing {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     /**
-     * Paces the reader thread against the audio clock: parks / spins until [videoPts] is due, then re-samples the clock to
+     * Paces the reader thread against the audio clock: parks / spins
+     * until [videoPts] is due, then re-samples the clock to
      * decide whether to present or drop the frame.
      *
-     * [dropWhenBehind] is consulted only for a frame that ended up behind the clock: dropping one pays off when a
-     * fresher frame is already decoded, and is pure loss when it is the newest picture there is (the decoder is behind,
-     * and dropping freezes the screen without helping it catch up).
+     * [dropWhenBehind] is consulted only for a frame that ended up behind
+     * the clock: dropping one pays off when a fresher frame is already
+     * decoded, and is pure loss when it is the newest picture there is
+     * (the decoder is behind, and dropping freezes the screen without
+     * helping it catch up).
      */
     fun pace(
         videoPts: Long,

@@ -44,7 +44,9 @@ class MediaSourceTest {
         assertEquals("dQw4w9WgXcQ", source.videoId)
     }
 
-    /** An unrecognized page still goes to the extractor chain via [MediaSource.Remote]. */
+    /**
+     * An unrecognized page still goes to the extractor chain via [MediaSource.Remote].
+     */
     @Test
     fun unknownHostFallsBackToRemote() {
         val url = "https://example.com/watch/some-video"
@@ -52,7 +54,10 @@ class MediaSourceTest {
         assertEquals(url, source.url)
     }
 
-    /** A URL that names a media file skips the extractors entirely (see [com.dreamdisplays.api.media.source.CustomMediaUrls]). */
+    /**
+     * A URL that names a media file skips the extractors entirely (see
+     * [com.dreamdisplays.api.media.source.CustomMediaUrls]).
+     */
     @Test
     fun unknownHostWithMediaFileParsesAsDirectStream() {
         val url = "https://example.com/video.mp4"

@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.mixins
 
-import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
+import com.dreamdisplays.platform.client.feature.fullscreen.FullscreenOverlays
 //? if >=1.21.1 {
 import net.minecraft.client.DeltaTracker
 //?}
@@ -28,7 +28,9 @@ import org.spongepowered.asm.mixin.injection.Redirect
 //?}
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 
-/** Mixin that cancels individual vanilla HUD pieces. */
+/**
+ * Mixin that cancels individual vanilla HUD pieces.
+ */
 @Suppress("NonJavaMixin")
 @Pseudo
 //? if >=26.2 {
@@ -65,7 +67,7 @@ open class HudSuppress {
         require = 0,
     )
     open fun extractInlineTabList(tabList: net.minecraft.client.gui.components.PlayerTabOverlay, g: GuiGraphicsExtractor) {
-        if (!FullscreenOverlayManager.shouldHideVanillaHud) tabList.extractRenderState(g)
+        if (!FullscreenOverlays.current.shouldHideVanillaHud) tabList.extractRenderState(g)
     }
     //?}
     //?} else
@@ -106,7 +108,7 @@ open class HudSuppress {
         require = 0,
     )
     open fun extractChat(chat: net.minecraft.client.gui.components.ChatComponent, g: GuiGraphics, tick: Int, mouseX: Int, mouseY: Int) {
-        if (!FullscreenOverlayManager.shouldHideVanillaHud) chat.render(g, tick, mouseX, mouseY)
+        if (!FullscreenOverlays.current.shouldHideVanillaHud) chat.render(g, tick, mouseX, mouseY)
     }
 
     @Redirect(
@@ -121,7 +123,7 @@ open class HudSuppress {
         tabList: net.minecraft.client.gui.components.PlayerTabOverlay, g: GuiGraphics, width: Int,
         scoreboard: net.minecraft.world.scores.Scoreboard, objective: net.minecraft.world.scores.Objective?,
     ) {
-        if (!FullscreenOverlayManager.shouldHideVanillaHud) tabList.render(g, width, scoreboard, objective)
+        if (!FullscreenOverlays.current.shouldHideVanillaHud) tabList.render(g, width, scoreboard, objective)
     }
 
     @Redirect(
@@ -130,7 +132,7 @@ open class HudSuppress {
         require = 0,
     )
     open fun extractBossOverlay(bossOverlay: net.minecraft.client.gui.components.BossHealthOverlay, g: GuiGraphics) {
-        if (!FullscreenOverlayManager.shouldHideVanillaHud) bossOverlay.render(g)
+        if (!FullscreenOverlays.current.shouldHideVanillaHud) bossOverlay.render(g)
     }
     //?}
     //? if <1.20 {
@@ -149,12 +151,12 @@ open class HudSuppress {
         chat: net.minecraft.client.gui.components.ChatComponent, pose: com.mojang.blaze3d.vertex.PoseStack,
         tick: Int, mouseX: Int, mouseY: Int,
     ) {
-        if (!FullscreenOverlayManager.shouldHideVanillaHud) chat.render(pose, tick, mouseX, mouseY)
+        if (!FullscreenOverlays.current.shouldHideVanillaHud) chat.render(pose, tick, mouseX, mouseY)
     }
     //?}
     //? if <1.19 {
     open fun extractChat(chat: net.minecraft.client.gui.components.ChatComponent, pose: com.mojang.blaze3d.vertex.PoseStack, tick: Int) {
-        if (!FullscreenOverlayManager.shouldHideVanillaHud) chat.render(pose, tick)
+        if (!FullscreenOverlays.current.shouldHideVanillaHud) chat.render(pose, tick)
     }
     //?}
 
@@ -170,7 +172,7 @@ open class HudSuppress {
         tabList: net.minecraft.client.gui.components.PlayerTabOverlay, pose: com.mojang.blaze3d.vertex.PoseStack, width: Int,
         scoreboard: net.minecraft.world.scores.Scoreboard, objective: net.minecraft.world.scores.Objective?,
     ) {
-        if (!FullscreenOverlayManager.shouldHideVanillaHud) tabList.render(pose, width, scoreboard, objective)
+        if (!FullscreenOverlays.current.shouldHideVanillaHud) tabList.render(pose, width, scoreboard, objective)
     }
 
     @Redirect(
@@ -181,12 +183,12 @@ open class HudSuppress {
     open fun extractBossOverlay(
         bossOverlay: net.minecraft.client.gui.components.BossHealthOverlay, pose: com.mojang.blaze3d.vertex.PoseStack,
     ) {
-        if (!FullscreenOverlayManager.shouldHideVanillaHud) bossOverlay.render(pose)
+        if (!FullscreenOverlays.current.shouldHideVanillaHud) bossOverlay.render(pose)
     }
     //?}
     */
 
     private fun suppress(ci: CallbackInfo) {
-        if (FullscreenOverlayManager.shouldHideVanillaHud) ci.cancel()
+        if (FullscreenOverlays.current.shouldHideVanillaHud) ci.cancel()
     }
 }

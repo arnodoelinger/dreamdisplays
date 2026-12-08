@@ -1,6 +1,8 @@
 package com.dreamdisplays.core.audio
 
-/** Ray counts, distances, clamps and probe cadence for acoustics. */
+/**
+ * Ray counts, distances, clamps and probe cadence for acoustics.
+ */
 data class AcousticProbeTuning(
     val reverbRays: Int,
     val reverbMaxDistance: Double,

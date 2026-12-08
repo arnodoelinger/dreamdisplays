@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.client.ui
 
+import com.dreamdisplays.platform.client.feature.pip.PipOverlays
 import com.dreamdisplays.platform.client.compat.render.texture.registerTexture
 import com.dreamdisplays.core.overlay.PipCorner
 import com.dreamdisplays.core.overlay.PipAnchor
@@ -9,8 +10,8 @@ import com.dreamdisplays.core.overlay.OverlayBounds
 import com.dreamdisplays.core.overlay.Overlay
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.utils.buttonClickUiSound
-import com.dreamdisplays.platform.client.utils.identifier
+import com.dreamdisplays.platform.client.compat.minecraft.sound.buttonClickUiSound
+import com.dreamdisplays.platform.client.compat.minecraft.resource.identifier
 //? if >=1.21.11 {
 //?} else
 /*import com.mojang.blaze3d.systems.RenderSystem*/
@@ -27,10 +28,10 @@ import net.minecraft.resources.Identifier
 //?} else
 /*import net.minecraft.resources.ResourceLocation as Identifier*/
 import com.dreamdisplays.api.display.model.property.DisplayId
-import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.DreamDisplaysInit
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.render.upload.AsyncTextureUploader
-import com.dreamdisplays.platform.client.storage.ClientStores
+import com.dreamdisplays.platform.client.runtime.Stores
 import com.dreamdisplays.platform.client.compat.render.texture.TextureUploadCompat
 import com.dreamdisplays.platform.client.render.upload.UploadPixelFormat
 import com.dreamdisplays.core.ui.UiRect
@@ -60,7 +61,7 @@ import java.nio.ByteBuffer
 import java.util.*
 
 /**
- * In-game `Picture-in-Picture` overlay for one display screen. Click on the body (no drag) opens `DisplayMenu`;
+ * In-game picture-in-picture overlay for one display screen. Click on the body (no drag) opens `DisplayMenu`;
  * click-and-drag moves or resizes the overlay.
  */
 class PipOverlay(
@@ -111,7 +112,9 @@ class PipOverlay(
 
     private var animProgress = 0f
 
-    /** True once the fade-out started; such an overlay no longer reserves its anchor. */
+    /**
+     * True once the fade-out started; such an overlay no longer reserves its anchor.
+     */
     var closing = false
         private set
 
@@ -197,7 +200,7 @@ class PipOverlay(
             //?} else
             /*tex = DynamicTexture(img)*/
             textureId = identifier(
-                Initializer.MOD_ID, "pip/${displayScreen.uuid}-${UUID.randomUUID()}"
+                DreamDisplaysInit.MOD_ID, "pip/${displayScreen.uuid}-${UUID.randomUUID()}"
             )
             registerTexture(textureId!!, tex)
             dynamicTexture = tex; texW = fw; texH = fh
@@ -216,7 +219,9 @@ class PipOverlay(
         uploadedVersion = v
     }
 
-    /** Returns false when the close animation has finished – caller should discard. */
+    /**
+     * Returns false when the close animation has finished – caller should discard.
+     */
     fun render(
         mc: Minecraft,
         //? if >=26 {
@@ -435,7 +440,7 @@ class PipOverlay(
         var best = anchor
         var bestDist = Float.MAX_VALUE
         for (a in PipAnchor.entries) {
-            if (!PipOverlayManager.canUseAnchor(this, a)) continue
+            if (!PipOverlays.current.canUseAnchor(this, a)) continue
             val (ax, ay) = a.position(sw, sh, pw, ph, MARGIN)
             val anchorCx = ax + pw / 2f
             val anchorCy = ay + ph / 2f
@@ -574,19 +579,19 @@ class PipOverlay(
         private const val PIP_Z = 1_000.0
 
         private fun savedAnchor(ds: DisplayScreen): PipAnchor? {
-            val name = ClientStores.settings.getSettings(ds.uuid).pipAnchor ?: return null
+            val name = Stores.settings.getSettings(ds.uuid).pipAnchor ?: return null
             return PipAnchor.entries.firstOrNull { it.name == name }
         }
 
         private fun savedSizeFraction(ds: DisplayScreen): Float? =
-            ClientStores.settings.getSettings(ds.uuid).pipSizeFraction.takeIf { it > 0f }
+            Stores.settings.getSettings(ds.uuid).pipSizeFraction.takeIf { it > 0f }
     }
 
     private fun persistGeometry() {
-        val settings = ClientStores.settings.getSettings(displayScreen.uuid)
+        val settings = Stores.settings.getSettings(displayScreen.uuid)
         settings.pipAnchor = anchor.name
         settings.pipSizeFraction = sizeFraction
-        ClientStores.settings.save()
+        Stores.settings.save()
     }
 
     private data class ContentRect(val x: Int, val y: Int, val w: Int, val h: Int)

@@ -5,30 +5,48 @@ import com.dreamdisplays.api.display.model.property.DisplayState
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.api.media.model.VideoQuality
 
-/** Public playback command surface for displays. */
+/**
+ * Public playback command surface for displays.
+ */
 interface PlaybackService {
-    /** Plays the video for [displayId]. */
+    /**
+     * Plays the video for [displayId].
+     */
     fun play(displayId: DisplayId)
 
-    /** Pauses the video for [displayId]. */
+    /**
+     * Pauses the video for [displayId].
+     */
     fun pause(displayId: DisplayId)
 
-    /** Stops the video for [displayId]. */
+    /**
+     * Stops the video for [displayId].
+     */
     fun stop(displayId: DisplayId)
 
-    /** Seeks to a specific position in the video for [displayId]. */
+    /**
+     * Seeks to a specific position in the video for [displayId].
+     */
     fun seek(displayId: DisplayId, positionMs: Long)
 
-    /** Seeks [deltaMs] relative to the current position for [displayId] (negative = backward). */
+    /**
+     * Seeks [deltaMs] relative to the current position for [displayId] (negative = backward).
+     */
     fun seekRelative(displayId: DisplayId, deltaMs: Long)
 
-    /** Sets the volume for [displayId]. */
+    /**
+     * Sets the volume for [displayId].
+     */
     fun setVolume(displayId: DisplayId, volume: Float)
 
-    /** Sets the preferred video quality for [displayId]. */
+    /**
+     * Sets the preferred video quality for [displayId].
+     */
     fun setQuality(displayId: DisplayId, quality: VideoQuality)
 
-    /** Sets the active audio track for [displayId], identified by its resolved stream URL. */
+    /**
+     * Sets the active audio track for [displayId], identified by its resolved stream URL.
+     */
     fun setAudioTrack(displayId: DisplayId, trackUrl: String)
 
     /**
@@ -38,24 +56,39 @@ interface PlaybackService {
      */
     fun setSubtitleTrack(displayId: DisplayId, lang: String?)
 
-    /** Sets the brightness multiplier (0.0–2.0) for [displayId]. */
+    /**
+     * Sets the brightness multiplier (0.0–2.0) for [displayId].
+     */
     fun setBrightness(displayId: DisplayId, brightness: Float)
 
-    /** Mutes or unmutes the audio for [displayId]. */
+    /**
+     * Mutes or unmutes the audio for [displayId].
+     */
     fun mute(displayId: DisplayId, muted: Boolean)
 
-    /** Gets the runtime state for [displayId]. */
+    /**
+     * Gets the runtime state for [displayId].
+     */
     fun getState(displayId: DisplayId): DisplayState
 
-    /** Restarts the video for [displayId]. */
+    /**
+     * Restarts the video for [displayId].
+     */
     fun restart(displayId: DisplayId)
 
-    /** The effective [PlaybackMode] of [displayId]. */
+    /**
+     * The effective [PlaybackMode] of [displayId].
+     */
     fun getMode(displayId: DisplayId): PlaybackMode
 
-    /** Requests a new persistent base mode; the server validates it. */
+    /**
+     * Requests a new persistent base mode; the server validates it.
+     */
     fun setMode(displayId: DisplayId, mode: PlaybackMode)
 
-    /** Re-resolves and reloads the current video for [displayId] after a load failure (local recovery). */
+    /**
+     * Re-resolves and reloads the current video for [displayId] after a load failure
+     * (local recovery).
+     */
     fun retry(displayId: DisplayId)
 }

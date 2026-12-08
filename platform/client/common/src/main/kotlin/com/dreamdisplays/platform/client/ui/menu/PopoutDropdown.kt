@@ -3,7 +3,7 @@ package com.dreamdisplays.platform.client.ui.menu
 import com.dreamdisplays.core.ui.UiRect
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.utils.buttonClickUiSound
+import com.dreamdisplays.platform.client.compat.minecraft.sound.buttonClickUiSound
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
 import com.dreamdisplays.platform.client.ui.kit.*
@@ -36,12 +36,16 @@ class PopoutDropdown(
     private var animProgress = 0f
     private var lastFrameNanos = 0L
 
-    /** Toggles dropdown visibility (popout button behavior when no popout is active). */
+    /**
+     * Toggles dropdown visibility (popout button behavior when no popout is active).
+     */
     fun toggle() {
         visible = !visible
     }
 
-    /** Hides the dropdown. */
+    /**
+     * Hides the dropdown.
+     */
     fun hide() {
         visible = false
     }

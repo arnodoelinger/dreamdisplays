@@ -51,17 +51,25 @@ object NativeMedia {
     private val nativeProbe = lazy { runCatching { init() }.getOrDefault(false) }
     private val lavProbe = lazy { isAvailable && runCatching { initLav() }.getOrDefault(false) }
 
-    /** True once the native library has been located, loaded, bound, and ABI-checked. */
+    /**
+     * True once the native library has been located, loaded, bound, and ABI-checked.
+     */
     val isAvailable: Boolean by nativeProbe
 
-    /** True once the in-process libav library has been located, loaded, and bound. */
+    /**
+     * True once the in-process libav library has been located, loaded, and bound.
+     */
     val lavAvailable: Boolean by lavProbe
 
-    /** Machine-readable cause of unavailability (empty when available). */
+    /**
+     * Machine-readable cause of unavailability (empty when available).
+     */
     @Volatile
     var unavailableReason: String = ""; private set
 
-    /** Same as [unavailableReason] but for [lavAvailable]. */
+    /**
+     * Same as [unavailableReason] but for [lavAvailable].
+     */
     @Volatile
     var lavUnavailableReason: String = ""; private set
 
@@ -75,64 +83,90 @@ object NativeMedia {
 
     private val ptsSlots = ConcurrentHashMap<Long, MemorySegment>()
 
-    /** Touches [isAvailable] and [lavAvailable] on a background thread to keep first playback latency low. */
+    /**
+     * Touches [isAvailable] and [lavAvailable] on a background thread to keep first playback latency low.
+     */
     fun prewarmAsync() {
         Thread({ isAvailable; lavAvailable }, "NativeMedia-prewarm").apply { isDaemon = true }.start()
     }
 
-    /** Spawns an `FFmpeg` session writing raw NV12 frames (returns opaque handle, or 0 on failure). */
+    /**
+     * Spawns an `FFmpeg` session writing raw NV12 frames (returns opaque handle, or 0 on failure).
+     */
     fun videoOpen(args: List<String>, w: Int, h: Int): Long = withBytes(args.joinToString("") { "$it\u0000" }) { seg, n ->
         videoOpenHandle.invoke(seg, n, w, h) as Long
     }
 
-    /** Blocking read of the next frame as RGBA32 with brightness ([READ_OK], [READ_EOF], or error). */
+    /**
+     * Blocking read of the next frame as RGBA32 with brightness ([READ_OK], [READ_EOF], or error).
+     */
     fun videoReadFrameRgba(handle: Long, dst: ByteBuffer, frameBytes: Int, brightnessMilli: Int): Int =
         videoReadFrameRgbaHandle.invoke(handle, MemorySegment.ofBuffer(dst), frameBytes.toLong(), brightnessMilli) as Int
 
-    /** Blocking read of the next frame as raw I420 planes. */
+    /**
+     * Blocking read of the next frame as raw I420 planes.
+     */
     fun videoReadFrameI420(handle: Long, dst: ByteBuffer, frameBytes: Int): Int =
         videoReadFrameI420Handle.invoke(handle, MemorySegment.ofBuffer(dst), frameBytes.toLong()) as Int
 
-    /** Converts an I420 frame to RGBA32 (both direct buffers, for the popout in GPU-YUV mode). */
+    /**
+     * Converts an I420 frame to RGBA32 (both direct buffers, for the popout in GPU-YUV mode).
+     */
     fun i420ToRgba(src: ByteBuffer, srcBytes: Int, dst: ByteBuffer, w: Int, h: Int): Int =
         i420ToRgbaHandle.invoke(
             MemorySegment.ofBuffer(src), srcBytes.toLong(),
             MemorySegment.ofBuffer(dst), dst.capacity().toLong(), w, h,
         ) as Int
 
-    /** @return the `FFmpeg` stderr captured so far for [handle] (capped at 128 KiB). */
+    /**
+     * @return the `FFmpeg` stderr captured so far for [handle] (capped at 128 KiB).
+     */
     fun videoStderr(handle: Long): String = readString(videoStderrHandle, handle)
 
-    /** Waits up to [waitMillis] for `FFmpeg` to exit; returns the exit code or -1 (force-killing it on timeout). */
+    /**
+     * Waits up to [waitMillis] for `FFmpeg` to exit; returns the exit code or -1 (force-killing it on timeout).
+     */
     fun videoExitCode(handle: Long, waitMillis: Int): Int = videoExitCodeHandle.invoke(handle, waitMillis) as Int
 
-    /** Kills the `FFmpeg` process, unblocking a reader stuck in a frame read. */
+    /**
+     * Kills the `FFmpeg` process, unblocking a reader stuck in a frame read.
+     */
     fun videoKill(handle: Long) {
         videoKillHandle.invoke(handle)
     }
 
-    /** Frees the native session. Must not race a frame read on the same handle. */
+    /**
+     * Frees the native session. Must not race a frame read on the same handle.
+     */
     fun videoClose(handle: Long) {
         videoCloseHandle.invoke(handle)
     }
 
-    /** Opens an in-process decode session (returns opaque handle, or 0 on failure). */
+    /**
+     * Opens an in-process decode session (returns opaque handle, or 0 on failure).
+     */
     fun lavOpen(url: String, w: Int, h: Int, startMicros: Long, hwAccelCode: Int): Long = withBytes(url) { seg, n ->
         lavOpenHandle.invoke(seg, n, w, h, startMicros, hwAccelCode) as Long
     }
 
-    /** Opens a native replay decode session from a serialized packet-ring [blob]. */
+    /**
+     * Opens a native replay decode session from a serialized packet-ring [blob].
+     */
     fun lavOpenReplay(blob: ByteArray, w: Int, h: Int, resumeNanos: Long): Long {
         if (blob.isEmpty()) return 0L
         return withBytes(blob) { seg, n -> lavOpenReplayHandle.invoke(seg, n, w, h, resumeNanos) as Long }
     }
 
-    /** Enables the native rolling packet cache for a live LAV [handle]. */
+    /**
+     * Enables the native rolling packet cache for a live LAV [handle].
+     */
     fun lavEnableCache(handle: Long, windowMs: Long, maxBytes: Long): Boolean =
         windowMs > 0 && maxBytes > 0 &&
                 lavEnableCacheHandle.invoke(handle, windowMs.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), maxBytes) as Int == READ_OK
 
-    /** Captures the live LAV packet-ring snapshot for [handle] from [positionNanos], or null when no data is ready. */
+    /**
+     * Captures the live LAV packet-ring snapshot for [handle] from [positionNanos], or null when no data is ready.
+     */
     fun lavRingSnapshot(handle: Long, positionNanos: Long): ByteArray? {
         var size = lavRingSnapshotAtHandle.invoke(handle, positionNanos, MemorySegment.NULL, 0L) as Int
         repeat(3) {
@@ -147,7 +181,9 @@ object NativeMedia {
         return null
     }
 
-    /** Blocking in-process decode of the next I420 frame plus its normalized PTS. */
+    /**
+     * Blocking in-process decode of the next I420 frame plus its normalized PTS.
+     */
     fun lavReadFrameI420WithPts(handle: Long, dst: ByteBuffer, frameBytes: Int): LavFrameReadResult {
         val pts = ptsSlots.computeIfAbsent(handle) { Arena.ofAuto().allocate(Ffm.LONG) }
         pts.set(Ffm.LONG, 0L, LAV_NO_PTS_NANOS)
@@ -155,19 +191,27 @@ object NativeMedia {
         return LavFrameReadResult(rc, pts.get(Ffm.LONG, 0L))
     }
 
-    /** Seeks a live in-process libav session in place. */
+    /**
+     * Seeks a live in-process libav session in place.
+     */
     fun lavSeek(handle: Long, targetMicros: Long): Boolean =
         lavSeekHandle.invoke(handle, targetMicros.coerceAtLeast(0L)) as Int == READ_OK
 
-    /** Returns the in-process session's last error description, or an empty string. */
+    /**
+     * Returns the in-process session's last error description, or an empty string.
+     */
     fun lavError(handle: Long): String = readString(lavErrorHandle, handle)
 
-    /** Interrupts the in-process session, unblocking a reader stuck in a frame read. */
+    /**
+     * Interrupts the in-process session, unblocking a reader stuck in a frame read.
+     */
     fun lavKill(handle: Long) {
         lavKillHandle.invoke(handle)
     }
 
-    /** Frees the in-process session. Must not race a frame read on the same handle. */
+    /**
+     * Frees the in-process session. Must not race a frame read on the same handle.
+     */
     fun lavClose(handle: Long) {
         ptsSlots.remove(handle)
         lavCloseHandle.invoke(handle)

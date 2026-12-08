@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Tracks which displays each player has pinned to a `Picture-in-Picture` overlay, so a pinned display's updates keep
+ * Tracks which displays each player has pinned to a picture-in-picture overlay, so a pinned display's updates keep
  * reaching them out of range.
  */
 object PipPinManager {
@@ -30,7 +30,9 @@ object PipPinManager {
     private val persistMutex = Mutex()
     private val persistScheduled = AtomicBoolean(false)
 
-    /** Wires the platform transport. */
+    /**
+     * Wires the platform transport.
+     */
     fun init(transport: PlaybackTransport) {
         this.transport = transport
     }
@@ -49,14 +51,18 @@ object PipPinManager {
         schedulePersist()
     }
 
-    /** Records that [playerId] unpinned [displayId] from PiP. Rate-limited per player like [pin]. */
+    /**
+     * Records that [playerId] unpinned [displayId] from PiP. Rate-limited per player like [pin].
+     */
     fun unpin(playerId: UUID, displayId: UUID) {
         if (!throttle.tryAcquire(playerId, PIN_COOLDOWN_MS)) return
         pins[playerId]?.remove(displayId)
         schedulePersist()
     }
 
-    /** Re-sends every pinned display's info to [playerId] on join, bypassing render distance. */
+    /**
+     * Re-sends every pinned display's info to [playerId] on join, bypassing render distance.
+     */
     fun onPlayerJoin(playerId: UUID) {
         val displayIds = pins[playerId] ?: return
         for (displayId in displayIds) {
@@ -65,7 +71,9 @@ object PipPinManager {
         }
     }
 
-    /** Forgets every pin referencing a now-deleted display. */
+    /**
+     * Forgets every pin referencing a now-deleted display.
+     */
     fun onDisplayRemoved(displayId: UUID) {
         var changed = false
         for (displayIds in pins.values) {
@@ -74,7 +82,9 @@ object PipPinManager {
         if (changed) schedulePersist()
     }
 
-    /** Restores persisted pins from disk; call once at startup. */
+    /**
+     * Restores persisted pins from disk; call once at startup.
+     */
     fun restore() {
         val records = ServerStores.pipPins.load()
         if (records.isEmpty()) return

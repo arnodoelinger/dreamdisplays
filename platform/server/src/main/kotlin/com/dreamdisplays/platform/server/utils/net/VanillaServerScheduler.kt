@@ -6,7 +6,9 @@ import kotlinx.coroutines.launch
 import net.minecraft.server.MinecraftServer
 import kotlin.time.Duration.Companion.milliseconds
 
-/** Simple scheduler helper for `Fabric` / `NeoForge` server-side delayed tasks. */
+/**
+ * Simple scheduler helper for `Fabric` / `NeoForge` server-side delayed tasks.
+ */
 object VanillaServerScheduler {
     fun runLater(server: MinecraftServer, delayTicks: Long, task: Runnable) {
         if (delayTicks <= 0L) {

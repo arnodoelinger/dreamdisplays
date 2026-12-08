@@ -1,9 +1,9 @@
 package com.dreamdisplays.platform.client.ui.widgets
 
-import com.dreamdisplays.platform.client.utils.emptyText
-import com.dreamdisplays.platform.client.utils.identifier
-import com.dreamdisplays.platform.client.utils.vanillaIdentifier
-import com.dreamdisplays.platform.client.Initializer
+import com.dreamdisplays.platform.client.compat.minecraft.text.emptyText
+import com.dreamdisplays.platform.client.compat.minecraft.resource.identifier
+import com.dreamdisplays.platform.client.compat.minecraft.resource.vanillaIdentifier
+import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
 //? if >=1.21.11 {
@@ -35,7 +35,9 @@ import net.minecraft.util.ARGB
 import kotlin.math.min
 
 /**
- * Vanilla-styled button with a centered mod icon. The icon is a per-frame lambda so stateful buttons (play / pause)
+ * Vanilla-styled button with a centered mod icon.
+ *
+ * The icon is a per-frame lambda so stateful buttons (play / pause)
  * can swap it live.
  */
 class IconButton(
@@ -50,9 +52,6 @@ class IconButton(
 
     override fun handlesWholeWidgetCursor(): Boolean = false
 
-    // NeoForge deprecates the 2-arg onClick and reroutes mouseClicked to a Neo-only 3-arg overload that
-    // Fabric lacks, so the legacy (1.21.1) branch overrides mouseClicked itself — the one click hook
-    // that fires on both platforms.
     //? if >=1.21.11 {
     override fun onClick(event: MouseButtonEvent, doubleClick: Boolean) {
         onPress()
@@ -98,14 +97,12 @@ class IconButton(
             vanillaIdentifier("widget/button_highlighted"),
         )
 
-        /** Red variant used for destructive actions (delete, report). */
         val RED_SPRITES = WidgetSprites(
-            identifier(Initializer.MOD_ID, "widgets/red_button"),
-            identifier(Initializer.MOD_ID, "widgets/red_button_disabled"),
-            identifier(Initializer.MOD_ID, "widgets/red_button_highlighted"),
+            identifier(DreamDisplaysInit.MOD_ID, "widgets/red_button"),
+            identifier(DreamDisplaysInit.MOD_ID, "widgets/red_button_disabled"),
+            identifier(DreamDisplaysInit.MOD_ID, "widgets/red_button_highlighted"),
         )
 
-        /** Resolves a mod-namespaced icon sprite by [name]. */
-        fun modIcon(name: String): Identifier = identifier(Initializer.MOD_ID, name)
+        fun modIcon(name: String): Identifier = identifier(DreamDisplaysInit.MOD_ID, name)
     }
 }

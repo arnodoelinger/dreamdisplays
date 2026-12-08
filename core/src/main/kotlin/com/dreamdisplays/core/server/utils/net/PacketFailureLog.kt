@@ -4,7 +4,9 @@ import com.dreamdisplays.core.server.managers.ActionThrottle
 import org.slf4j.LoggerFactory
 import java.util.UUID
 
-/** Logs packets a client sent that could not be decoded or handled. */
+/**
+ * Logs packets a client sent that could not be decoded or handled.
+ */
 object PacketFailureLog {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val throttle = ActionThrottle()

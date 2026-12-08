@@ -2,7 +2,7 @@ package com.dreamdisplays.platform.client.ui.widgets
 
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.utils.buttonClickUiSound
+import com.dreamdisplays.platform.client.compat.minecraft.sound.buttonClickUiSound
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
 import com.dreamdisplays.platform.client.ui.kit.*
@@ -12,7 +12,10 @@ import com.mojang.blaze3d.platform.cursor.CursorTypes
 import net.minecraft.client.Minecraft
 import net.minecraft.sounds.SoundEvents
 
-/** Small popup listing [SortOption]s, opened from the suggestions panel's sort button. Same visual / interaction style as [com.dreamdisplays.platform.client.ui.menu.PopoutDropdown]. */
+/**
+ * Small popup listing [SortOption]s, opened from the suggestions panel's sort button. Same visual / interaction style
+ * as [com.dreamdisplays.platform.client.ui.menu.PopoutDropdown].
+ */
 class SortDropdown(
     private val current: () -> SortOption,
     private val onSelect: (SortOption) -> Unit,
@@ -24,17 +27,24 @@ class SortDropdown(
     private var animProgress = 0f
     private var lastFrameNanos = 0L
 
-    /** Toggles dropdown visibility. */
+    /**
+     * Toggles dropdown visibility.
+     */
     fun toggle() {
         visible = !visible
     }
 
-    /** Hides the dropdown. */
+    /**
+     * Hides the dropdown.
+     */
     fun hide() {
         visible = false
     }
 
-    /** Draws the dropdown anchored below ([anchorCenterX], [anchorY]) — the sort button sits near the top of the suggestions panel. */
+    /**
+     * Draws the dropdown anchored below ([anchorCenterX], [anchorY]) — the sort button sits near the top of the
+     * suggestions panel.
+     */
     fun draw(g: GuiGraphicsCompat, anchorCenterX: Int, anchorY: Int, mouseX: Int, mouseY: Int) {
         val now = System.nanoTime()
         val dt = if (lastFrameNanos == 0L) 0.016f else ((now - lastFrameNanos) / 1e9f).coerceIn(0f, 0.1f)

@@ -12,21 +12,31 @@ import java.util.concurrent.ConcurrentHashMap
 object V2PlayerTracker {
     private val players = ConcurrentHashMap<UUID, ClientHello>()
 
-    /** Marks [uuid] as a v2 peer and remembers its advertised capabilities. */
+    /**
+     * Marks [uuid] as a v2 peer and remembers its advertised capabilities.
+     */
     fun markV2(uuid: UUID, hello: ClientHello) {
         players[uuid] = hello
     }
 
-    /** `true` if [uuid] completed the v2 hello; such players receive v2 packets only. */
+    /**
+     * `true` if [uuid] completed the v2 hello; such players receive v2 packets only.
+     */
     fun isV2(uuid: UUID): Boolean = players.containsKey(uuid)
 
-    /** The capabilities [uuid] advertised, or null for v1 peers. */
+    /**
+     * The capabilities [uuid] advertised, or null for v1 peers.
+     */
     fun helloOf(uuid: UUID): ClientHello? = players[uuid]
 
-    /** Snapshot of all currently remembered v2 peers and their advertised capabilities. */
+    /**
+     * Snapshot of all currently remembered v2 peers and their advertised capabilities.
+     */
     fun snapshot(): Map<UUID, ClientHello> = players.toMap()
 
-    /** Drops the per-player state on disconnect. */
+    /**
+     * Drops the per-player state on disconnect.
+     */
     fun clear(uuid: UUID) {
         players.remove(uuid)
     }

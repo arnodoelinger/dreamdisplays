@@ -6,7 +6,9 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
-/** Backend -> proxy: forward `/display fullscreen start` command. */
+/**
+ * Backend -> proxy: forward `/display fullscreen start` command.
+ */
 @Serializable
 data class StartNetworkFullscreen(
     @ProtoNumber(1) val scope: String = "",
@@ -21,7 +23,9 @@ data class StartNetworkFullscreen(
     @ProtoNumber(10) val targetsRaw: String = "",
 ) : ProxyPacket
 
-/** Proxy -> backend: fan-out of [StartNetworkFullscreen] with sessionId for sync. */
+/**
+ * Proxy -> backend: fan-out of [StartNetworkFullscreen] with session ID for sync.
+ */
 @Serializable
 data class ApplyFullscreen(
     @ProtoNumber(1) val sessionId: String = "",
@@ -38,13 +42,17 @@ data class ApplyFullscreen(
     @ProtoNumber(12) val targetsRaw: String = "",
 ) : ProxyPacket
 
-/** Bidirectional: stop network fullscreen everywhere. */
+/**
+ * Bidirectional: stop network fullscreen everywhere.
+ */
 @Serializable
 data class StopNetworkFullscreen(
     @ProtoNumber(1) val sessionId: String = "",
 ) : ProxyPacket
 
-/** Backend -> proxy: report outcome of [ApplyFullscreen]. */
+/**
+ * Backend -> proxy: report outcome of [ApplyFullscreen].
+ */
 @Serializable
 data class NetworkFullscreenAck(
     @ProtoNumber(1) val sessionId: String = "",
@@ -52,7 +60,9 @@ data class NetworkFullscreenAck(
     @ProtoNumber(3) val pending: Boolean = false,
 ) : ProxyPacket
 
-/** Backend -> proxy: viewer collapsed / restored network fullscreen to / from PiP. */
+/**
+ * Backend -> proxy: viewer collapsed / restored network fullscreen to / from PiP.
+ */
 @Serializable
 data class PlayerFullscreenMinimized(
     @ProtoNumber(1) val sessionId: String = "",

@@ -18,7 +18,9 @@ import org.jspecify.annotations.NullMarked
 import kotlin.math.max
 import kotlin.math.min
 
-/** Utils for 3D region calculations, boundary checks, and world / level resolution. The single source of truth for both. */
+/**
+ * Utils for 3D region calculations, boundary checks, and world / level resolution. The single source of truth for both.
+ */
 object RegionUtil {
     private fun calculateRegion(x1: Int, y1: Int, z1: Int, x2: Int, y2: Int, z2: Int): RegionData {
         val minX = min(x1, x2)
@@ -35,17 +37,23 @@ object RegionUtil {
         )
     }
 
-    /** Computes the [RegionData] describing the axis-aligned box between [pos1] and [pos2]. */
+    /**
+     * Computes the [RegionData] describing the axis-aligned box between [pos1] and [pos2].
+     */
     @PaperOnly
     @NullMarked
     fun calculateRegion(pos1: Location, pos2: Location): RegionData =
         calculateRegion(pos1.blockX, pos1.blockY, pos1.blockZ, pos2.blockX, pos2.blockY, pos2.blockZ)
 
-    /** Computes the [RegionData] describing the axis-aligned box between [pos1] and [pos2]. */
+    /**
+     * Computes the [RegionData] describing the axis-aligned box between [pos1] and [pos2].
+     */
     fun calculateRegion(pos1: BlockPos, pos2: BlockPos): RegionData =
         calculateRegion(pos1.x, pos1.y, pos1.z, pos2.x, pos2.y, pos2.z)
 
-    /** Is [location] within the boundaries of [pos1] and [pos2]? */
+    /**
+     * Is [location] within the boundaries of [pos1] and [pos2]?
+     */
     @PaperOnly
     @NullMarked
     fun isInBoundaries(pos1: Location, pos2: Location, location: Location): Boolean {
@@ -54,7 +62,9 @@ object RegionUtil {
                 location.blockZ in getRange(pos1.blockZ, pos2.blockZ)
     }
 
-    /** Is [pos] within the boundaries of [pos1] and [pos2]? */
+    /**
+     * Is [pos] within the boundaries of [pos1] and [pos2]?
+     */
     fun isInBoundaries(pos1: BlockPos, pos2: BlockPos, pos: BlockPos): Boolean {
         return pos.x in getRange(pos1.x, pos2.x) &&
                 pos.y in getRange(pos1.y, pos2.y) &&
@@ -63,7 +73,9 @@ object RegionUtil {
 
     private fun getRange(a: Int, b: Int): IntRange = min(a, b)..max(a, b)
 
-    /** Returns the block position [player] is looking at within [maxDistance] blocks, or `null`. */
+    /**
+     * Returns the block position [player] is looking at within [maxDistance] blocks, or `null`.
+     */
     fun getTargetedBlockPos(player: ServerPlayer, maxDistance: Double = 32.0): BlockPos? {
         val eyePos = player.eyePosition
         //? if >=1.20 {
@@ -81,7 +93,9 @@ object RegionUtil {
         return if (hit.type == HitResult.Type.BLOCK) hit.blockPos else null
     }
 
-    /** Resolves a [ServerLevel] from a dimension key string like `"minecraft:overworld"`. */
+    /**
+     * Resolves a [ServerLevel] from a dimension key string like `"minecraft:overworld"`.
+     */
     fun getLevelByKey(server: MinecraftServer, worldKey: String): ServerLevel? {
         //? if >=1.21.1 {
         val rl = runCatching { Identifier.parse(worldKey) }.getOrNull() ?: return null
@@ -94,14 +108,18 @@ object RegionUtil {
         return server.getLevel(key)
     }
 
-    /** Returns the dimension key string (e.g. `"minecraft:overworld"`) for a given [ServerLevel]. */
+    /**
+     * Returns the dimension key string (e.g. `"minecraft:overworld"`) for a given [ServerLevel].
+     */
     fun getLevelKey(level: ServerLevel): String =
         //? if >=1.21.11 {
         level.dimension().identifier().toString()
     //?} else
     /*level.dimension().location().toString()*/
 
-    /** Returns the dimension key string for a [ServerPlayer]'s current server level. */
+    /**
+     * Returns the dimension key string for a [ServerPlayer]'s current server level.
+     */
     fun getPlayerLevelKey(player: ServerPlayer): String = getLevelKey(playerServerLevel(player))
 
     /**
@@ -148,20 +166,28 @@ object RegionUtil {
             else -> Triple(deltaX, deltaY, deltaZ)
         }
 
-        /** Returns the min-corner [Location] of this region in [world]. */
+        /**
+         * Returns the min-corner [Location] of this region in [world].
+         */
         @PaperOnly
         fun getMinLocation(world: World?): Location =
             Location(world, minX.toDouble(), minY.toDouble(), minZ.toDouble())
 
-        /** Returns the max-corner [Location] of this region in [world]. */
+        /**
+         * Returns the max-corner [Location] of this region in [world].
+         */
         @PaperOnly
         fun getMaxLocation(world: World?): Location =
             Location(world, maxX.toDouble(), maxY.toDouble(), maxZ.toDouble())
 
-        /** Returns the min-corner [BlockPos] of this region. */
+        /**
+         * Returns the min-corner [BlockPos] of this region.
+         */
         fun getMinBlockPos(): BlockPos = BlockPos(minX, minY, minZ)
 
-        /** Returns the max-corner [BlockPos] of this region. */
+        /**
+         * Returns the max-corner [BlockPos] of this region.
+         */
         fun getMaxBlockPos(): BlockPos = BlockPos(maxX, maxY, maxZ)
     }
 }

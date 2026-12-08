@@ -9,7 +9,10 @@ import org.slf4j.LoggerFactory
 import java.io.File
 import java.net.URI
 
-/** Downloads and unpacks `FFmpeg` shared libraries from BtbN for the in-process libav backend. */
+/**
+ * Downloads and unpacks `FFmpeg` shared libraries from BtbN for the
+ * in-process libav backend.
+ */
 object LavFfmpeg {
     private val logger = LoggerFactory.getLogger(javaClass)
     private const val LATEST_RELEASE_API = "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest"
@@ -21,7 +24,10 @@ object LavFfmpeg {
         "${FFmpegBinary.BTBN_RELEASES}/${FFmpegBinary.BTBN_PINNED_TAG}/ffmpeg-${FFmpegBinary.BTBN_PINNED_BUILD}-" +
                 "${source.arch}-lgpl-shared-$FFMPEG_BRANCH_SUFFIX.${source.extension}"
 
-    /** Ensures [dir] contains `FFmpeg` libraries, downloading and unpacking them on first run. */
+    /**
+     * Ensures [dir] contains `FFmpeg` libraries, downloading
+     * and unpacking them on first run.
+     */
     fun ensure(dir: File): Boolean {
         if (hasFfmpeg(dir)) return true
         val source = when {

@@ -94,12 +94,16 @@ object NewPipeResolver : MediaResolverService {
         )
     }
 
-    /** Drops [url]'s cached resolution so the next resolve goes back to YouTube. */
+    /**
+     * Drops [url]'s cached resolution so the next resolve goes back to YouTube.
+     */
     fun invalidate(url: String) {
         cache.invalidate(YouTubeUrls.extractVideoId(url) ?: url)
     }
 
-    /** Initializes `NewPipeExtractor` with our HTTP downloader exactly once. Safe to call repeatedly. */
+    /**
+     * Initializes `NewPipeExtractor` with our HTTP downloader exactly once. Safe to call repeatedly.
+     */
     fun ensureInitialized() {
         if (!initialized.compareAndSet(expect = false, update = true)) return
         runCatching {
@@ -124,7 +128,9 @@ object NewPipeResolver : MediaResolverService {
         }
     }
 
-    /** Fetches and compiles YouTube's base JavaScript player ahead of first resolution. */
+    /**
+     * Fetches and compiles YouTube's base JavaScript player ahead of first resolution.
+     */
     fun prewarmPlayer() {
         if (!initialized.value) return
         runCatching {

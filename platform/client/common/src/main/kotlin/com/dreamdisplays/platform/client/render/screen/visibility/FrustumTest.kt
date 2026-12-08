@@ -2,7 +2,7 @@ package com.dreamdisplays.platform.client.render.screen.visibility
 
 import com.dreamdisplays.platform.client.compat.render.view.cameraForward
 import com.dreamdisplays.platform.client.compat.render.view.configuredFovDegrees
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.world.phys.Vec3

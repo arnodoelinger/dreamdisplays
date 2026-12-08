@@ -9,19 +9,29 @@ import com.dreamdisplays.api.util.wireEnumValueOf
  * @since 1.8.x
  */
 enum class PlatformId(override val wire: String) : WireEnum {
-    /** `Fabric` mod loader. */
+    /**
+     * `Fabric` mod loader.
+     */
     FABRIC("fabric"),
 
-    /** `NeoForge` mod loader. */
+    /**
+     * `NeoForge` mod loader.
+     */
     NEOFORGE("neoforge"),
 
-    /** `Forge` mod loader (Minecraft 1.20.1). */
+    /**
+     * `Forge` mod loader (Minecraft 1.20.1).
+     */
     FORGE("forge"),
 
-    /** `Paper` server. */
+    /**
+     * `Paper` server.
+     */
     PAPER("paper"),
 
-    /** Unknown platform. */
+    /**
+     * Unknown platform.
+     */
     UNKNOWN("unknown");
 
     companion object {

@@ -4,20 +4,32 @@ import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.model.settings.DisplaySettings
 
-/** Display mutation port. */
+/**
+ * Display mutation port.
+ */
 interface DisplayMutationPort {
-    /** Updates the display settings for [id]. */
+    /**
+     * Updates the display settings for [id].
+     */
     fun updateSettings(id: DisplayId, settings: DisplaySettings)
 
-    /** Sets the URL for [id]. */
+    /**
+     * Sets the URL for [id].
+     */
     fun setUrl(id: DisplayId, url: String?, lang: String? = null)
 
-    /** Sets who may use [id]. */
+    /**
+     * Sets who may use [id].
+     */
     fun setAccess(id: DisplayId, access: DisplayAccess)
 
-    /** Deletes [id]. */
+    /**
+     * Deletes [id].
+     */
     fun delete(id: DisplayId)
 
-    /** Reports [id]. */
+    /**
+     * Reports [id].
+     */
     fun report(id: DisplayId)
 }

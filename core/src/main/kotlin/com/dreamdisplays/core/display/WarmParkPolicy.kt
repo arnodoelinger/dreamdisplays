@@ -3,15 +3,13 @@ package com.dreamdisplays.core.display
 import com.dreamdisplays.core.capabilities.ClientMemoryInfo
 import kotlin.math.max
 
-/** Adaptive budget for displays kept fully warm versus compressed into replay snapshots. */
+/**
+ * Adaptive budget for displays kept fully warm versus compressed into replay snapshots.
+ */
 class WarmParkPolicy(
     private val memory: ClientMemoryInfo,
     private val tuning: WarmParkTuning,
 ) {
-    val maxFullWarmDisplays: Int by lazy { autoWarmLimit() }
-    val demoteAfterNanos: Long get() = tuning.demoteAfterMs * 1_000_000L
-    val ttlNanos: Long get() = tuning.ttlMs * 1_000_000L
-
     private val ramBudgetBytes: Long by lazy {
         val ram = memory.systemRamBytes
         if (ram > 0L) max(tuning.fullWarmRamBytes, ram / 20L)
@@ -30,6 +28,10 @@ class WarmParkPolicy(
         else tuning.replayCacheTiers.firstOrNull { ram >= it.minRamBytes }?.budgetBytes
             ?: tuning.defaultReplayCacheBytes
     }
+
+    val maxFullWarmDisplays: Int by lazy { autoWarmLimit() }
+    val demoteAfterNanos: Long get() = tuning.demoteAfterMs * 1_000_000L
+    val ttlNanos: Long get() = tuning.ttlMs * 1_000_000L
 
     /**
      * `true` if [candidate] can join [currentDormant] without exceeding the count, RAM, or VRAM budgets.

@@ -20,7 +20,6 @@ data class ListenerPose(
     val upZ: Double,
 ) {
     companion object {
-        /** Origin-facing pose used before the first real camera update arrives. */
         val IDENTITY = ListenerPose(0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0)
     }
 }

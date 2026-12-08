@@ -6,7 +6,9 @@ import com.dreamdisplays.api.media.stream.SupportedCodec
 import com.dreamdisplays.util.OsInfo
 import kotlin.math.abs
 
-/** Pure helpers for parsing quality values and picking video / audio tracks from a [MediaStream] list. */
+/**
+ * Pure helpers for parsing quality values and picking video / audio tracks from a [MediaStream] list.
+ */
 object MediaStreamSelector {
     private const val FPS60_PENALTY = 420
 
@@ -14,7 +16,9 @@ object MediaStreamSelector {
     private val isWindows: Boolean = OsInfo.isWindows
     private val isAppleSilicon: Boolean = OsInfo.isMac && OsInfo.isArm64
 
-    /** Returns the pixel height of [stream], or [Int.MAX_VALUE] if unknown. */
+    /**
+     * Returns the pixel height of [stream], or [Int.MAX_VALUE] if unknown.
+     */
     fun parseQuality(stream: MediaStream): Int = stream.height ?: Int.MAX_VALUE
 
     /**
@@ -142,7 +146,9 @@ object MediaStreamSelector {
 
     private fun codec(stream: MediaStream): SupportedCodec = SupportedCodec.fromCodecName(stream.codec)
 
-    /** Pick the best audio stream for [lang], falling back to default / first available. */
+    /**
+     * Pick the best audio stream for [lang], falling back to default / first available.
+     */
     fun pickAudio(audioStreams: List<MediaStream>, lang: String, chosenVideo: MediaStream?): MediaStream? {
         val audioOnly = audioStreams.filter { !it.type.hasVideo }
         val requested = lang.trim()
@@ -167,7 +173,9 @@ object MediaStreamSelector {
 
     private fun List<MediaStream>.highestBitrate(): MediaStream? = maxByOrNull { it.bitrate ?: 0 }
 
-    /** Case-insensitive partial match of [lang] against the stream's language tag and track name. */
+    /**
+     * Case-insensitive partial match of [lang] against the stream's language tag and track name.
+     */
     fun matchesLanguage(stream: MediaStream, lang: String): Boolean {
         val needle = lang.lowercase()
         return needle.isNotEmpty() && (stream.audioTrackLang?.lowercase()?.contains(needle) == true

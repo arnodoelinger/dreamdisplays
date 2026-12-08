@@ -19,7 +19,9 @@ object NetworkFullscreenManager {
      */
     const val STALE_SESSION_MAX_AGE_MS: Long = 30L * 60L * 1000L
 
-    /** One live network fullscreen broadcast. */
+    /**
+     * One live network fullscreen broadcast.
+     */
     class Session(
         val sessionId: String,
         val sharedDisplayId: UUID,
@@ -36,16 +38,22 @@ object NetworkFullscreenManager {
         val anchorProxyMs: Long,
         val createdAtMs: Long,
     ) {
-        /** Backend name -> last reported reach (player count actually targeted there). */
+        /**
+         * Backend name -> last reported reach (player count actually targeted there).
+         */
         val reach: MutableMap<String, Int> = ConcurrentHashMap()
 
-        /** Backends this session is still owed an [ApplyFullscreen] retry for (empty when last tried, or never acked). */
+        /**
+         * Backends this session is still owed an [ApplyFullscreen] retry for (empty when last tried, or never acked).
+         */
         val pendingServers: MutableSet<String> = ConcurrentHashMap.newKeySet()
     }
 
     private val sessions = ConcurrentHashMap<String, Session>()
 
-    /** Starts a new network session from a backend's forwarded [request], anchored [FANOUT_LEAD_MS] into the future. */
+    /**
+     * Starts a new network session from a backend's forwarded [request], anchored [FANOUT_LEAD_MS] into the future.
+     */
     fun start(request: StartNetworkFullscreen, proxyNowMs: Long): Session {
         val session = Session(
             sessionId = generateSessionId(),
@@ -67,7 +75,9 @@ object NetworkFullscreenManager {
         return session
     }
 
-    /** Builds the [ApplyFullscreen] every target backend receives for [session]. */
+    /**
+     * Builds the [ApplyFullscreen] every target backend receives for [session].
+     */
     fun toApplyPacket(session: Session): ApplyFullscreen = ApplyFullscreen(
         sessionId = session.sessionId,
         sharedDisplayId = session.sharedDisplayId.toString(),
@@ -83,28 +93,39 @@ object NetworkFullscreenManager {
         targetsRaw = session.targetsRaw,
     )
 
-    /** Resolves a `server` flag's [scope] ("global", or one backend name) against [knownServers]. */
+    /**
+     * Resolves a `server` flag's [scope] ("global", or one backend name) against [knownServers].
+     */
     fun targetServers(scope: String, knownServers: Set<String>): Set<String> =
         if (scope.equals("global", ignoreCase = true)) knownServers
         else knownServers.filterTo(mutableSetOf()) { it.equals(scope, ignoreCase = true) }
 
-    /** Marks [servers] as owed a retry of [sessionId]'s [ApplyFullscreen] (called right after fan-out). */
+    /**
+     * Marks [servers] as owed a retry of [sessionId]'s [ApplyFullscreen] (called right after fan-out).
+     */
     fun markPending(sessionId: String, servers: Set<String>) {
         sessions[sessionId]?.pendingServers?.addAll(servers)
     }
 
-    /** Records a backend's [NetworkFullscreenAck][com.dreamdisplays.core.protocol.proxy.packets.NetworkFullscreenAck]. */
+    /**
+     * Records a backend's [NetworkFullscreenAck][com.dreamdisplays.core.protocol.proxy.packets.NetworkFullscreenAck].
+     */
     fun onAck(sessionId: String, serverName: String, reach: Int, pending: Boolean) {
         val session = sessions[sessionId] ?: return
         session.reach[serverName] = reach
         if (pending) session.pendingServers.add(serverName) else session.pendingServers.remove(serverName)
     }
 
-    /** Live sessions still owed a retry on [serverName] — called on a [PlayerReady][com.dreamdisplays.core.protocol.proxy.packets.PlayerReady]. */
+    /**
+     * Live sessions still owed a retry on [serverName] — called on a
+     * [PlayerReady][com.dreamdisplays.core.protocol.proxy.packets.PlayerReady].
+     */
     fun pendingSessionsFor(serverName: String): List<Session> =
         sessions.values.filter { serverName in it.pendingServers }
 
-    /** Live sessionns that should apply on [serverName] right now. */
+    /**
+     * Live sessionns that should apply on [serverName] right now.
+     */
     fun liveSessionsApplicableTo(serverName: String, knownServers: Set<String>): List<Session> =
         sessions.values.filter { serverName in targetServers(it.scope, knownServers) }
 
@@ -117,17 +138,23 @@ object NetworkFullscreenManager {
 
     private val minimizedBy = ConcurrentHashMap<String, MutableSet<String>>()
 
-    /** Records that [playerId] collapsed [sessionId] to PiP, or restored it. */
+    /**
+     * Records that [playerId] collapsed [sessionId] to PiP, or restored it.
+     */
     fun setMinimized(sessionId: String, playerId: String, minimized: Boolean) {
         val players = minimizedBy.computeIfAbsent(sessionId) { ConcurrentHashMap.newKeySet() }
         if (minimized) players.add(playerId) else players.remove(playerId)
     }
 
-    /** The subset of [sessionIds] that [playerId] currently has collapsed to PiP. */
+    /**
+     * The subset of [sessionIds] that [playerId] currently has collapsed to PiP.
+     */
     fun minimizedSessionIdsFor(playerId: String, sessionIds: List<String>): List<String> =
         sessionIds.filter { minimizedBy[it]?.contains(playerId) == true }
 
-    /** Stops and forgets [sessionId]; returns the removed session, or null if it wasn't live. */
+    /**
+     * Stops and forgets [sessionId]; returns the removed session, or null if it wasn't live.
+     */
     fun stop(sessionId: String): Session? {
         minimizedBy.remove(sessionId)
         return sessions.remove(sessionId)
@@ -146,12 +173,16 @@ object NetworkFullscreenManager {
         return stale
     }
 
-    /** Every live network session, for `/display fullscreen list`. */
+    /**
+     * Every live network session, for `/display fullscreen list`.
+     */
     fun list(): List<NetworkSessionInfo> = sessions.values.map {
         NetworkSessionInfo(it.sessionId, it.scope, it.url, it.reach.values.sum())
     }
 
-    /** Whether [sessionId] is a known, currently-live network session. */
+    /**
+     * Whether [sessionId] is a known, currently-live network session.
+     */
     fun isLive(sessionId: String): Boolean = sessions.containsKey(sessionId)
 
     private fun generateSessionId(): String {

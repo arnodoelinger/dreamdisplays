@@ -11,7 +11,9 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-/** The one in-memory cache behind every media lookup. */
+/**
+ * The one in-memory cache behind every media lookup.
+ */
 class MediaCache<K : Any, V : Any>(
     private val name: String,
     maxSize: Long,
@@ -31,22 +33,32 @@ class MediaCache<K : Any, V : Any>(
         })
         .build()
 
-    /** @return the cached value for [key], or null when absent or expired. */
+    /**
+     * @return the cached value for [key], or `null` when absent or expired.
+     */
     fun get(key: K): V? = cache.getIfPresent(key)
 
-    /** Stores [value] for [key], replacing any older entry. */
+    /**
+     * Stores [value] for [key], replacing any older entry.
+     */
     fun put(key: K, value: V) = cache.put(key, value)
 
-    /** Drops [key] so the next lookup fetches it again. */
+    /**
+     * Drops [key] so the next lookup fetches it again.
+     */
     fun invalidate(key: K) = cache.invalidate(key)
 
-    /** @return the cached value for [key], else runs [fetch] on this thread and stores what it returns. */
+    /**
+     * @return the cached value for [key], else runs [fetch] on this thread
+     * and stores what it returns.
+     */
     fun getOrFetch(key: K, fetch: () -> V?): V? = get(key) ?: runCatching { fetch()?.also { put(key, it) } }
         .onFailure { logger.warn("{} fetch failed for {}: {}.", name, key, it.message) }
         .getOrNull()
 
     /**
-     * Runs [fetch] for [key] in the background unless it is already cached or being fetched.
+     * Runs [fetch] for [key] in the background unless it is already
+     * cached or being fetched.
      *
      * Client-thread safe.
      */

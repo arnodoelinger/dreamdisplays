@@ -9,24 +9,38 @@ import com.dreamdisplays.api.Experimental
  */
 @Experimental
 data class SourceAcousticState(
-    /** Source plane */
+    /**
+     * Source plane
+     */
     val plane: SourcePlane,
 
-    /** User volume. */
+    /**
+     * User volume.
+     */
     val userVolume: Float,
 
-    /** Muted? */
+    /**
+     * Muted?
+     */
     val muted: Boolean,
 
-    /** True while played through a popout / fullscreen window, where distance no longer applies. */
+    /**
+     * True while played through a popout / fullscreen window, where distance no longer applies.
+     */
     val bypassSpatial: Boolean,
 
-    /** Higher-priority sources keep the full DSP chain first when the render budget is exceeded. */
+    /**
+     * Higher-priority sources keep the full DSP chain first when the render budget is exceeded.
+     */
     val priority: Int = 0,
 
-    /** Per-display opt-out; false forces the [AcousticQuality.OFF] legacy path for this source. */
+    /**
+     * Per-display opt-out; false forces the [AcousticQuality.OFF] legacy path for this source.
+     */
     val acousticsEnabled: Boolean = true,
 
-    /** Latest raytraced acoustic space (occlusion + reverb); defaults to OPEN_AIR. */
+    /**
+     * Latest raytraced acoustic space (occlusion + reverb); defaults to OPEN_AIR.
+     */
     val environment: AcousticEnvironment = AcousticEnvironment.OPEN_AIR,
 )

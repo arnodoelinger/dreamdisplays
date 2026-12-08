@@ -18,30 +18,26 @@ import org.slf4j.LoggerFactory
 import java.util.concurrent.TimeUnit
 
 /**
- * Plays a URL that already is the media: a video file, an HLS playlist, or a DASH manifest.
+ * Plays a URL that already is the media: a video file, an HLS playlist,
+ * or a DASH manifest.
  */
 object DirectStreamResolver : MediaResolverService {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     override val priority: Int = 20
 
-    private const val MAX_PLAYLIST_BYTES = 1 * 1024 * 1024
-    private const val CACHE_MINUTES = 10L
     private val cache: Cache<String, ResolvedMedia> = Caffeine.newBuilder()
         .maximumSize(64)
         .expireAfterWrite(CACHE_MINUTES, TimeUnit.MINUTES)
         .build()
 
-    /**
-     * URLs a probe already proved are not direct media, so the speculative attempt on a page URL is
-     * paid once rather than on every re-entry. Without it a normal extractor video would probe
-     * again on every quality switch and stall recovery, adding a round trip each time to a path
-     * that was always going to end up at `yt-dlp`.
-     */
     private val notDirect: Cache<String, Boolean> = Caffeine.newBuilder()
         .maximumSize(256)
         .expireAfterWrite(CACHE_MINUTES, TimeUnit.MINUTES)
         .build()
+
+    private const val MAX_PLAYLIST_BYTES = 1 * 1024 * 1024
+    private const val CACHE_MINUTES = 10L
 
     override fun canResolve(source: MediaSource): Boolean =
         source is MediaSource.DirectStream || source is MediaSource.Remote
@@ -105,7 +101,10 @@ object DirectStreamResolver : MediaResolverService {
         return resolved
     }
 
-    /** Drops [url]'s cached verdicts, so the next open re-probes instead of re-serving a dead link. */
+    /**
+     * Drops [url]'s cached verdicts, so the next open re-probes instead
+     * of re-serving a dead link.
+     */
     fun invalidate(url: String) {
         cache.invalidate(url)
         notDirect.invalidate(url)

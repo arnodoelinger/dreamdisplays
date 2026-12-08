@@ -34,7 +34,9 @@ class CustomVideoStore(
         entries.addAll(loaded.sortedByDescending { it.lastUsedAtMs }.take(MAX_ENTRIES))
     }
 
-    /** The remembered links, most recently used first. */
+    /**
+     * The remembered links, most recently used first.
+     */
     fun all(): List<CustomVideoRecord> = entries.toList()
 
     /**
@@ -43,7 +45,10 @@ class CustomVideoStore(
      */
     fun isEmpty(): Boolean = entries.isEmpty()
 
-    /** Remembers [url] with an optional [title], moving it to the front of the list. */
+    /**
+     * Remembers [url] with an optional [title], moving it to the front
+     * of the list.
+     */
     fun remember(url: String, title: String? = null) {
         val normalized = CustomMediaUrls.normalize(url) ?: return
         val existing = entries.firstOrNull { it.url == normalized }
@@ -60,20 +65,26 @@ class CustomVideoStore(
         save()
     }
 
-    /** Forgets [url]; no-op when it was never remembered. */
+    /**
+     * Forgets [url]; no-op when it was never remembered.
+     */
     fun forget(url: String) {
         val normalized = CustomMediaUrls.normalize(url) ?: url
         if (entries.removeAll { it.url == normalized }) save()
     }
 
-    /** Forgets every remembered link. */
+    /**
+     * Forgets every remembered link.
+     */
     fun clear() {
         if (entries.isEmpty()) return
         entries.clear()
         save()
     }
 
-    /** The remembered links as suggestion cards, ready for the panel to render. */
+    /**
+     * The remembered links as suggestion cards, ready for the panel to render.
+     */
     fun asResults(): List<MediaSearchResult> = entries.map { entry ->
         MediaSearchResult(
             id = entry.url,

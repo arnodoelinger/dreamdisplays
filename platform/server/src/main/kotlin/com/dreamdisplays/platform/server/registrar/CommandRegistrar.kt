@@ -28,12 +28,13 @@ import io.papermc.paper.command.brigadier.CommandSourceStack
 import org.bukkit.entity.Player
 
 /**
- * Command registrar. Builds the `/display` command tree. See `VanillaCommandTree.kt` for the shared
- * `Fabric` / `NeoForge` equivalent, built on the same DSL and suggestions.
+ * Command registrar.
  */
 @PaperOnly
 object CommandRegistrar {
-    /** Builds the full tree for the `/display` command with all subcommands. */
+    /**
+     * Builds the full tree for the `/display` command with all subcommands.
+     */
     fun buildDisplayCommand(): LiteralCommandNode<CommandSourceStack> =
         literal<CommandSourceStack>("display") {
             executesCommand { ctx -> HelpCommand().execute(ctx.source.sender, emptyArray()) }

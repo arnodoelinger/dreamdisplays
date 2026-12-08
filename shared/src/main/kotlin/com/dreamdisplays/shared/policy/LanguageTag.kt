@@ -2,7 +2,9 @@ package com.dreamdisplays.shared.policy
 
 import java.util.*
 
-/** A client-supplied language tag after trust-boundary cleanup. */
+/**
+ * A client-supplied language tag after trust-boundary cleanup.
+ */
 data class LanguageTag(val value: String) {
     init {
         require(value.none { it.isWhitespace() || it.isISOControl() }) {

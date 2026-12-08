@@ -37,25 +37,36 @@ class PlacementTransform @JvmOverloads constructor(
     val rotationX: Double = 0.0, val rotationY: Double = 0.0, val rotationZ: Double = 0.0, val rotationW: Double = 1.0,
     val scaleX: Double = 1.0, val scaleY: Double = 1.0, val scaleZ: Double = 1.0,
 ) {
-    /** Rotates the vector ([x], [y], [z]) by the transform's rotation (no move, no scale). */
+    /**
+     * Rotates the vector ([x], [y], [z]) by the transform's rotation
+     * (no move, no scale).
+     */
     fun rotate(x: Double, y: Double, z: Double): Vec3 = rotateBy(x, y, z, rotationX, rotationY, rotationZ, rotationW)
 
-    /** Undoes [rotate]. */
+    /**
+     * Undoes [rotate].
+     */
     fun inverseRotate(x: Double, y: Double, z: Double): Vec3 = rotateBy(x, y, z, -rotationX, -rotationY, -rotationZ, rotationW)
 
-    /** The world position of the local-space point ([x], [y], [z]). */
+    /**
+     * The world position of the local-space point ([x], [y], [z]).
+     */
     fun toWorld(x: Double, y: Double, z: Double): Vec3 {
         val r = rotate((x - anchorX) * scaleX, (y - anchorY) * scaleY, (z - anchorZ) * scaleZ)
         return Vec3(originX + r.x, originY + r.y, originZ + r.z)
     }
 
-    /** The local-space position of the world point ([x], [y], [z]). */
+    /**
+     * The local-space position of the world point ([x], [y], [z]).
+     */
     fun toLocal(x: Double, y: Double, z: Double): Vec3 {
         val r = inverseRotate(x - originX, y - originY, z - originZ)
         return Vec3(anchorX + r.x / scaleX, anchorY + r.y / scaleY, anchorZ + r.z / scaleZ)
     }
 
-    /** The same mapping as a [DisplayTransform]. */
+    /**
+     * The same mapping as a [DisplayTransform].
+     */
     fun toDisplayTransform(): DisplayTransform = DisplayTransform(
         anchorX.toDouble(), anchorY.toDouble(), anchorZ.toDouble(), originX, originY, originZ,
         rotationX, rotationY, rotationZ, rotationW, scaleX, scaleY, scaleZ,
@@ -102,7 +113,10 @@ fun interface DisplayPlacement {
 @Experimental
 @Deprecated("Use DisplayTransformProvider.")
 fun interface DisplayPlacementProvider {
-    /** The placement of [displayId], or `null` when the display sits at its stored coordinates. */
+    /**
+     * The placement of [displayId], or `null` when the display sits at its
+     * stored coordinates.
+     */
     fun placementOf(displayId: DisplayId): DisplayPlacement?
 }
 
@@ -116,11 +130,16 @@ fun interface DisplayPlacementProvider {
 @Experimental
 @Deprecated("Use DisplayTransforms.")
 interface DisplayPlacements {
-    /** Registers [provider]; close the handle (or end the session that owns it) to remove it. */
+    /**
+     * Registers [provider]; close the handle (or end the session that owns
+     * it) to remove it.
+     */
     fun register(provider: DisplayPlacementProvider): AutoCloseable
 }
 
-/** Serves the old placement providers through [DisplayTransforms]. */
+/**
+ * Serves the old placement providers through [DisplayTransforms].
+ */
 @OptIn(Experimental::class)
 internal class LegacyPlacements(private val transforms: DisplayTransforms) : DisplayPlacements {
     override fun register(provider: DisplayPlacementProvider): AutoCloseable =

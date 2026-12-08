@@ -7,7 +7,8 @@ import java.nio.charset.StandardCharsets
 import java.util.*
 
 /**
- * Normalize, classify, and name-for-display custom media URLs (direct links, not platform URLs).
+ * Normalize, classify, and name-for-display custom media URLs (direct links,
+ * not platform URLs).
  *
  * @since 1.9.x
  */
@@ -56,10 +57,14 @@ object CustomMediaUrls {
         "mpd" to CustomMediaKind.DASH,
     )
 
-    private const val WRAPPERS = "<>()[]{}\"'`,;"
     private val DRIVE_PATH_ID = Regex("/file/d/([A-Za-z0-9_-]{8,})")
 
-    /** Cleans and rewrites [raw] to playable HTTP(S) URL; applies wrappers, scheme, share-link rewrites. */
+    private const val WRAPPERS = "<>()[]{}\"'`,;"
+
+    /**
+     * Cleans and rewrites [raw] to playable HTTP(S) URL; applies wrappers,
+     * scheme, share-link rewrites.
+     */
     fun normalize(raw: String): String? {
         var value = raw.trim().trim { it in WRAPPERS }.trim()
         if (value.isEmpty()) return null
@@ -73,7 +78,9 @@ object CustomMediaUrls {
         return rewriteShareLink(parsed.uri) ?: parsed.value
     }
 
-    /** Classifies [url] by extension of last path segment (ignoring query); returns UNKNOWN if unrecognized. */
+    /**
+     * Classifies [url] by extension of last path segment (ignoring query).
+     */
     fun classify(url: String): CustomMediaKind {
         val extension = extensionOf(url) ?: return CustomMediaKind.UNKNOWN
         MANIFEST_EXTENSIONS[extension]?.let { return it }
@@ -84,10 +91,16 @@ object CustomMediaUrls {
         }
     }
 
-    /** True when [url] can be handed straight to the player, skipping the extractor chain. */
+    /**
+     * `true` when [url] can be handed straight to the player, skipping
+     * the extractor chain.
+     */
     fun isDirect(url: String): Boolean = classify(url).isDirect
 
-    /** Lowercase extension of [url]'s last path segment, or null when it has none. */
+    /**
+     * Lowercase extension of [url]'s last path segment, or null when it
+     * has none.
+     */
     fun extensionOf(url: String): String? {
         val path = runCatching { URI(url.trim()).path }.getOrNull() ?: return null
         val name = path.substringAfterLast('/')
@@ -95,13 +108,19 @@ object CustomMediaUrls {
         return name.substringAfterLast('.').lowercase(Locale.ROOT).takeIf { it.isNotEmpty() }
     }
 
-    /** Host of [url] without the `www.` prefix, or null when it cannot be parsed. */
+    /**
+     * Host of [url] without the `www.` prefix, or null when it cannot
+     * be parsed.
+     */
     fun hostOf(url: String): String? =
         runCatching { URI(url.trim()).host?.lowercase(Locale.ROOT)?.removePrefix("www.") }
             .getOrNull()
             ?.takeIf { it.isNotEmpty() }
 
-    /** Best human label for [url]: decoded file name (no extension) or host; used for custom video title. */
+    /**
+     * Best human label for [url]: decoded file name (no extension) or host;
+     * used for custom video title.
+     */
     fun displayName(url: String): String {
         val uri = runCatching { URI(url.trim()) }.getOrNull()
         val name = uri?.path?.substringAfterLast('/').orEmpty()
@@ -109,7 +128,10 @@ object CustomMediaUrls {
         return cleanFileName(name).ifBlank { hostOf(url) ?: url }
     }
 
-    /** Turns file name into readable title: decode, drop extension, replace `_` and `+` with spaces. */
+    /**
+     * Turns file name into readable title: decode, drop extension, replace
+     * `_` and `+` with spaces.
+     */
     fun cleanFileName(name: String): String {
         val decoded = runCatching { URLDecoder.decode(name.trim(), StandardCharsets.UTF_8) }.getOrDefault(name.trim())
         val withoutExtension = if (decoded.contains('.')) decoded.substringBeforeLast('.') else decoded

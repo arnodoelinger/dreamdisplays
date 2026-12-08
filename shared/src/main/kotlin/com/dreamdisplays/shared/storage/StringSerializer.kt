@@ -8,7 +8,9 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import java.util.*
 
-/** JSON-friendly UUID serializer used by persisted settings and display snapshots. */
+/**
+ * JSON-friendly UUID serializer used by persisted settings and display snapshots.
+ */
 object StringSerializer : KSerializer<UUID> {
     override val descriptor: SerialDescriptor =
         PrimitiveSerialDescriptor("com.dreamdisplays.UUID", PrimitiveKind.STRING)

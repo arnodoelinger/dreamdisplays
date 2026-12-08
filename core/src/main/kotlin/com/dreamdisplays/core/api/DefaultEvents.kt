@@ -7,7 +7,9 @@ import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.core.display.DisplayService
 import java.util.function.Consumer
 
-/** [DisplayEvents] over the display service. */
+/**
+ * [DisplayEvents] over the display service.
+ */
 internal class DefaultEvents(
     private val displayService: DisplayService,
     private val owner: DefaultSession?,

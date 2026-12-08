@@ -8,7 +8,9 @@ import org.slf4j.LoggerFactory
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** Holds the [DisplayTransformProvider]s of one side. */
+/**
+ * Holds the [DisplayTransformProvider]s of one side.
+ */
 class TransformHub : DisplayTransforms {
     private val providers = CopyOnWriteArrayList<DisplayTransformProvider>()
     private val reported = ConcurrentHashMap.newKeySet<DisplayTransformProvider>()

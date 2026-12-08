@@ -2,10 +2,13 @@ package com.dreamdisplays.core.server.utils
 
 import org.semver4j.Semver
 
-/** Utility for parsing and sanitizing version strings. */
+/**
+ * Utility for parsing and sanitizing version strings.
+ */
 object VersionUtil {
-    private const val MAX_VERSION_LENGTH = 64
     private val DISALLOWED_CHARS = "[^0-9A-Za-z+.-]".toRegex()
+
+    private const val MAX_VERSION_LENGTH = 64
 
     /**
      * @return the parsed [Semver], or `null` if [raw] is empty, oversized,

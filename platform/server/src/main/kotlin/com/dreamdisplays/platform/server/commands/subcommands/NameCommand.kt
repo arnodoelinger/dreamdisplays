@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.server.commands.subcommands
 
-import com.dreamdisplays.platform.client.utils.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.platform.server.PaperServer
 import com.dreamdisplays.platform.server.VanillaServerState
@@ -78,10 +78,14 @@ private fun normalizeDisplayName(raw: String?): String? {
     return trimmed
 }
 
-/** Shared `Fabric` / `NeoForge` implementation of the `/display name` command. */
+/**
+ * Shared `Fabric` / `NeoForge` implementation of the `/display name` command.
+ */
 @ModLoaderOnly
 object VanillaNameCommand {
-    /** Renames the targeted display, after validating ownership and the name's shape/uniqueness. */
+    /**
+     * Renames the targeted display, after validating ownership and the name's shape/uniqueness.
+     */
     fun execute(ctx: CommandContext<CommandSourceStack>, token: String, requestedName: String?): Int {
         val player = ctx.source.entity as? ServerPlayer
             ?: return ctx.source.sendFailure(literalText("Players only.")).let { 0 }

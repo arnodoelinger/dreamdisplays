@@ -1,25 +1,25 @@
 //? if >=1.19 {
 package com.dreamdisplays.platform.client
 
-import com.dreamdisplays.platform.client.runtime.ClientServices
+import com.dreamdisplays.platform.client.runtime.ServiceKeys
 
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.platform.client.runtime.DreamServices
-import com.dreamdisplays.platform.client.displays.DisplayRegistry
-import com.dreamdisplays.platform.client.input.DisplayMenuInputHandler
-import com.dreamdisplays.platform.client.input.MouseButtons
-import com.dreamdisplays.platform.client.managers.ClientStateManager
-import com.dreamdisplays.platform.client.net.compat.CustomPacketPayload
+import com.dreamdisplays.platform.client.display.registry.LiveDisplays
+import com.dreamdisplays.platform.client.input.MenuKey
+import com.dreamdisplays.platform.client.compat.minecraft.input.MouseButtons
+import com.dreamdisplays.platform.client.runtime.ClientState
+import com.dreamdisplays.platform.client.compat.minecraft.network.CustomPacketPayload
 import com.dreamdisplays.core.overlay.CrosshairPolicy
 import com.dreamdisplays.core.overlay.OverlayManager
 import com.dreamdisplays.platform.client.platform.ForgePlatformIntegrationProvider
 import com.dreamdisplays.platform.client.render.screen.ScreenRenderer
 import com.dreamdisplays.platform.client.render.unshaded.UnshadedDisplayPass
-import com.dreamdisplays.platform.client.ui.FullscreenOverlayManager
+import com.dreamdisplays.platform.client.feature.fullscreen.FullscreenOverlays
 import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
 import com.dreamdisplays.platform.client.ui.config.ClothConfigScreen
-import com.dreamdisplays.platform.client.utils.MinecraftScreenUtil
-import com.dreamdisplays.platform.client.net.compat.CompatPayloads
+import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
+import com.dreamdisplays.platform.client.compat.minecraft.network.CompatPayloads
 //? if <1.20 {
 import com.dreamdisplays.platform.client.ui.compat.GuiGraphics
 //?}
@@ -44,8 +44,10 @@ import net.minecraftforge.fml.ModList
 import net.minecraftforge.fml.ModLoadingContext
 import com.dreamdisplays.platform.client.render.backend.ModPresence
 
-/** `Forge` client side, brought up by `ForgeServer` on the client dist. */
-object Client : Mod {
+/**
+ * `Forge` client side, brought up by `ForgeServer` on the client dist.
+ */
+object Client : DreamDisplaysMod {
     private val hiddenHudOverlays = listOf(
         VanillaGuiOverlay.HOTBAR, VanillaGuiOverlay.ARMOR_LEVEL, VanillaGuiOverlay.FOOD_LEVEL,
         VanillaGuiOverlay.AIR_LEVEL, VanillaGuiOverlay.MOUNT_HEALTH, VanillaGuiOverlay.JUMP_BAR,
@@ -54,7 +56,9 @@ object Client : Mod {
         VanillaGuiOverlay.BOSS_EVENT_PROGRESS,
     ).map { it.id() }.toSet()
 
-    /** Registers the client side. */
+    /**
+     * Registers the client side.
+     */
     fun init() {
         ModPresence.install { ModList.get().isLoaded(it) }
         if (ModList.get().isLoaded("cloth_config")) {
@@ -64,34 +68,43 @@ object Client : Mod {
         }
 
         DreamServices.registry.register(CoreServices.PLATFORM, ForgePlatformIntegrationProvider.create())
-        Initializer.onModInit(this)
+        DreamDisplaysInit.onModInit(this)
 
         MinecraftForge.EVENT_BUS.register(this)
     }
 
-    /** On server join event. */
+    /**
+     * On server join event.
+     */
     @SubscribeEvent
     fun onLogin(event: ClientPlayerNetworkEvent.LoggingIn) {
         val mc = Minecraft.getInstance()
         if (mc.level != null && mc.player != null) {
             val serverId = if (mc.hasSingleplayerServer()) "singleplayer"
             else mc.currentServer?.ip ?: "unknown"
-            Initializer.onServerJoined(serverId)
+            DreamDisplaysInit.onServerJoined(serverId)
         }
     }
 
-    /** On server leave event. */
+    /**
+     * On server leave event.
+     */
     @SubscribeEvent
     fun onDisconnect(event: ClientPlayerNetworkEvent.LoggingOut) {
-        Initializer.onServerLeft()
+        DreamDisplaysInit.onServerLeft()
     }
 
-    /** On client shutdown. */
+    /**
+     * On client shutdown.
+     */
     @SubscribeEvent
     fun onShutdown(event: GameShuttingDownEvent) {
-        Initializer.onStop()
+        DreamDisplaysInit.onStop()
     }
 
+    /**
+     * On level rendering.
+     */
     @SubscribeEvent
     fun onRenderLevel(event: RenderLevelStageEvent) {
         val mc = Minecraft.getInstance()
@@ -109,6 +122,9 @@ object Client : Mod {
         }
     }
 
+    /**
+     * On block highlight.
+     */
     @SubscribeEvent
     fun onRenderBlockHighlight(event: RenderHighlightEvent.Block) {
         if (isDisplayBlock(event.target.blockPos)) {
@@ -116,58 +132,73 @@ object Client : Mod {
         }
     }
 
+    /**
+     * On block use.
+     */
     @SubscribeEvent
     fun onUseBlock(event: PlayerInteractEvent.RightClickBlock) {
         if (!event.level.isClientSide) return
-        if (DisplayMenuInputHandler.tryOpenFromWorld()) {
+        if (MenuKey.tryOpenFromWorld()) {
             event.cancellationResult = InteractionResult.FAIL
             event.isCanceled = true
         }
     }
 
-    private fun isDisplayBlock(pos: BlockPos): Boolean =
-        DisplayRegistry.getScreens().any { it.isInScreen(pos) }
-
+    /**
+     * On client tick.
+     */
     @SubscribeEvent
     fun onClientTick(event: TickEvent.ClientTickEvent) {
-        if (event.phase == TickEvent.Phase.END) Initializer.onEndTick(Minecraft.getInstance())
+        if (event.phase == TickEvent.Phase.END) DreamDisplaysInit.onEndTick(Minecraft.getInstance())
     }
 
+    /**
+     * On GUI rendering.
+     */
     @SubscribeEvent
     fun onRenderGui(event: RenderGuiEvent.Post) {
         //? if >=1.20 {
-        Initializer.onRenderHud(Minecraft.getInstance(), event.guiGraphics, event.partialTick)
+        DreamDisplaysInit.onRenderHud(Minecraft.getInstance(), event.guiGraphics, event.partialTick)
         //?} else
-        /*Initializer.onRenderHud(Minecraft.getInstance(), GuiGraphics(event.poseStack), event.partialTick)*/
-        DisplayRegistry.getScreens().forEach { it.renderPopout() }
+        /*DreamDisplaysInit.onRenderHud(Minecraft.getInstance(), GuiGraphics(event.poseStack), event.partialTick)*/
+        LiveDisplays.current.getScreens().forEach { it.renderPopout() }
     }
 
+    /**
+     * On overlay rendering.
+     */
     @SubscribeEvent
     fun onRenderOverlay(event: RenderGuiOverlayEvent.Pre) {
         val id = event.overlay.id()
         if (id == VanillaGuiOverlay.CROSSHAIR.id()) {
-            val suppress = DreamServices.registry.getOrNull(ClientServices.CROSSHAIR)
+            val suppress = DreamServices.registry.getOrNull(ServiceKeys.CROSSHAIR)
                 ?.shouldSuppressCrosshair()
-                ?: ClientStateManager.isOnScreen
+                ?: ClientState.current.isOnScreen
             if (suppress) event.isCanceled = true
-        } else if (id in hiddenHudOverlays && FullscreenOverlayManager.shouldHideVanillaHud) {
+        } else if (id in hiddenHudOverlays && FullscreenOverlays.current.shouldHideVanillaHud) {
             event.isCanceled = true
         }
     }
 
+    /**
+     * On screen pre-rendering.
+     */
     @SubscribeEvent
     fun onScreenRenderPre(event: ScreenEvent.Render.Pre) {
-        if (FullscreenOverlayManager.isEmpty) return
+        if (FullscreenOverlays.current.isEmpty) return
         val mc = Minecraft.getInstance()
-        FullscreenOverlayManager.onClientTick(mc)
-        if (FullscreenOverlayManager.isEmpty) return
-        if (MinecraftScreenUtil.isTransientLoadingScreen(MinecraftScreenUtil.currentScreen(mc))) return
+        FullscreenOverlays.current.onClientTick(mc)
+        if (FullscreenOverlays.current.isEmpty) return
+        if (Screens.isTransientLoadingScreen(Screens.currentScreen(mc))) return
         //? if >=1.20 {
-        FullscreenOverlayManager.renderAll(mc, event.guiGraphics, event.partialTick)
+        FullscreenOverlays.current.renderAll(mc, event.guiGraphics, event.partialTick)
         //?} else
-        /*FullscreenOverlayManager.renderAll(mc, GuiGraphics(event.poseStack), event.partialTick)*/
+        /*FullscreenOverlays.current.renderAll(mc, GuiGraphics(event.poseStack), event.partialTick)*/
     }
 
+    /**
+     * On screen render post.
+     */
     @SubscribeEvent
     fun onScreenRenderPost(event: ScreenEvent.Render.Post) {
         val mc = Minecraft.getInstance()
@@ -175,12 +206,12 @@ object Client : Mod {
         val graphics = event.guiGraphics
         //?} else
         /*val graphics = GuiGraphics(event.poseStack)*/
-        if (!FullscreenOverlayManager.isEmpty &&
-            MinecraftScreenUtil.isTransientLoadingScreen(MinecraftScreenUtil.currentScreen(mc))
+        if (!FullscreenOverlays.current.isEmpty &&
+            Screens.isTransientLoadingScreen(Screens.currentScreen(mc))
         ) {
-            FullscreenOverlayManager.renderAll(mc, graphics, event.partialTick)
+            FullscreenOverlays.current.renderAll(mc, graphics, event.partialTick)
         }
-        val overlays = DreamServices.registry.getOrNull(ClientServices.OVERLAYS) ?: return
+        val overlays = DreamServices.registry.getOrNull(ServiceKeys.OVERLAYS) ?: return
         if (overlays.isEmpty) return
         overlays.renderAll(
             MinecraftOverlayRenderContext(
@@ -192,5 +223,8 @@ object Client : Mod {
     override fun sendPacket(packet: CustomPacketPayload) {
         Minecraft.getInstance().connection?.send(ServerboundCustomPayloadPacket(packet.type().id(), CompatPayloads.encode(packet)))
     }
+
+    private fun isDisplayBlock(pos: BlockPos): Boolean =
+        LiveDisplays.current.getScreens().any { it.isInScreen(pos) }
 }
 //?}

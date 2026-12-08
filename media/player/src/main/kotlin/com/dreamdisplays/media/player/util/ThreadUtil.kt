@@ -1,13 +1,18 @@
 package com.dreamdisplays.media.player.util
 
-/** Creates a daemon thread (non-runnable) with [name] that runs [r]. */
+/**
+ * Creates a daemon thread (non-runnable) with [name] that runs [r].
+ */
 internal fun daemon(r: () -> Unit, name: String): Thread = Thread(r, name).apply { isDaemon = true }
 
-/** Creates a daemon thread (runnable) with [name] that runs [r]. */
+/**
+ * Creates a daemon thread (runnable) with [name] that runs [r].
+ */
 internal fun daemon(r: Runnable, name: String): Thread = Thread(r, name).apply { isDaemon = true }
 
 /**
- * Joins the thread [t] with a timeout of 2 seconds, ignoring [InterruptedException] and interrupting the current thread instead.
+ * Joins the thread [t] with a timeout of 2 seconds, ignoring [InterruptedException] and interrupting the current thread
+ * instead.
  *
  * Safe to call from any thread, including [t] itself (in which case it does nothing).
  *

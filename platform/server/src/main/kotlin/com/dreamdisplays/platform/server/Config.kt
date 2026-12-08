@@ -18,9 +18,7 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * Manages the configuration of the plugin. Parsing and language-loading logic live in
- * [ServerConfigModel]; this class only supplies Paper's resource lookup, data directory,
- * and `Material` resolution.
+ * Manages the configuration of the plugin.
  */
 @PaperOnly
 @NullMarked
@@ -34,28 +32,44 @@ class Config(private val plugin: PaperServer) {
         warn = { plugin.logger.warning(it) },
     )
 
-    /** Config language. */
+    /**
+     * Config language.
+     */
     lateinit var language: LanguageSection; private set
 
-    /** Config settings. */
+    /**
+     * Config settings.
+     */
     lateinit var settings: SettingsSection; private set
 
-    /** Config storage type. */
+    /**
+     * Config storage type.
+     */
     lateinit var storage: StorageSection; private set
 
-    /** Config permissions. */
+    /**
+     * Config permissions.
+     */
     lateinit var permissions: PermissionsSection; private set
 
-    /** Config proxy (`BungeeCord` / `Velocity` network coordination) section. */
+    /**
+     * Config proxy (`BungeeCord` / `Velocity` network coordination) section.
+     */
     lateinit var proxy: ProxySection; private set
 
-    /** Config messages. */
+    /**
+     * Config messages.
+     */
     val messages get() = langStore.messages
 
-    /** Config languages. */
+    /**
+     * Config languages.
+     */
     val languages get() = langStore.languages
 
-    /** Initializes the plugin's configuration. */
+    /**
+     * Initializes the plugin's configuration.
+     */
     init {
         createDefaultConfig()
         langStore.extractLangFiles()
@@ -84,7 +98,10 @@ class Config(private val plugin: PaperServer) {
         proxy = parsed.proxy
     }
 
-    /** Re-reads `config.toml`, re-extracts language files and refreshes the in-memory message map. */
+    /**
+     * Re-reads `config.toml`, re-extracts language files and refreshes the
+     * in-memory message map.
+     */
     fun reload() {
         load()
         langStore.extractLangFiles()
@@ -92,8 +109,8 @@ class Config(private val plugin: PaperServer) {
     }
 
     /**
-     * Resolves [key] in [player]'s locale, then in the configured default, then in the English fallback.
-     * Returns null when no translation exists in any language.
+     * Resolves [key] in [player]'s locale, then in the configured default,
+     * then in the English fallback.
      */
     fun getMessageForPlayer(player: Player?, key: String): Any? =
         langStore.getMessage(player?.locale()?.toString() ?: "en_us", language.default_language, key)

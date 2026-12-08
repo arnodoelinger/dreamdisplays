@@ -22,7 +22,9 @@ import java.util.concurrent.TimeUnit
 object YtDlpBinary {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    /** Directory holding the bundled binary and its cookie files; shared with [YtCookieManager]. */
+    /**
+     * Directory holding the bundled binary and its cookie files; shared with [YtCookieManager].
+     */
     val bundledDir: Path = Path.of("libs", "yt-dlp")
 
     private val CANDIDATE_PATHS = arrayOf(
@@ -54,7 +56,8 @@ object YtDlpBinary {
     private val zipappUpdateChecked = atomic(false)
 
     /**
-     * Returns the path to a usable `yt-dlp` binary, checking the `dreamdisplays.ytdlp` override, well-known system paths,
+     * Returns the path to a usable `yt-dlp` binary, checking the `dreamdisplays.ytdlp` override, well-known system
+     * paths,
      * then falling back to the bundled copy.
      */
     @Throws(IOException::class)

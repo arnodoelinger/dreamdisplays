@@ -6,22 +6,33 @@ package com.dreamdisplays.api.display.model.property
  * @since 1.8.x
  */
 enum class DisplayRotation(val quarterTurns: Int) {
-    /** No content rotation. */
+    /**
+     * No content rotation.
+     */
     NONE(0),
 
-    /** Rotate content one quarter turn to the right. */
+    /**
+     * Rotate content one quarter turn to the right.
+     */
     RIGHT(1),
 
-    /** Rotate content by half a turn. */
+    /**
+     * Rotate content by half a turn.
+     */
     HALF_TURN(2),
 
-    /** Rotate content one quarter turn to the left. */
+    /**
+     * Rotate content one quarter turn to the left.
+     */
     LEFT(3);
 
     companion object {
         private val byQuarterTurns = entries.associateBy { it.quarterTurns }
 
-        /** Decodes a rotation from persisted quarter turns, wrapping out-of-range values. */
+        /**
+         * Decodes a rotation from persisted quarter turns, wrapping
+         * out-of-range values.
+         */
         fun fromQuarterTurns(raw: Int): DisplayRotation =
             byQuarterTurns[Math.floorMod(raw, entries.size)] ?: NONE
     }

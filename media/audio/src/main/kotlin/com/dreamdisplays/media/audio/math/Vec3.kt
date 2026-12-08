@@ -2,7 +2,9 @@ package com.dreamdisplays.media.audio.math
 
 import kotlin.math.sqrt
 
-/** Minimal double-precision 3-vector for source / listener geometry math. */
+/**
+ * Minimal double-precision 3-vector for source / listener geometry math.
+ */
 data class Vec3(val x: Double, val y: Double, val z: Double) {
     operator fun plus(o: Vec3) = Vec3(x + o.x, y + o.y, z + o.z)
     operator fun minus(o: Vec3) = Vec3(x - o.x, y - o.y, z - o.z)

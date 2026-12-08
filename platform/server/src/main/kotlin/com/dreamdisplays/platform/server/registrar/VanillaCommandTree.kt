@@ -36,7 +36,9 @@ import java.util.*
  */
 @ModLoaderOnly
 object VanillaCommandTree {
-    /** Builds the full `/display` command tree, ready to attach to a dispatcher root. */
+    /**
+     * Builds the full `/display` command tree, ready to attach to a dispatcher root.
+     */
     fun build(): LiteralCommandNode<CommandSourceStack> =
         literal<CommandSourceStack>("display") {
             executesCommand { ctx -> VanillaHelpCommand.execute(ctx) }

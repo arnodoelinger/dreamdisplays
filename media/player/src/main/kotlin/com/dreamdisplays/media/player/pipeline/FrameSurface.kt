@@ -25,23 +25,8 @@ internal class FrameSurface(
     private val logger = LoggerFactory.getLogger(javaClass)
     private val uploader: FrameUploader = uploaderFactory.create()
 
-    companion object {
-        private const val MAX_REUSABLE_FRAME_BUFFERS = 4
-        private const val MAX_DISPLAY_TOLERANCE_NS = 20_000_000L
-
-        const val SHOW_NOW = Long.MIN_VALUE
-        const val MAX_DISPLAY_QUEUE = 4
-    }
-
     @Volatile
     private var maxReusableBuffers = MAX_REUSABLE_FRAME_BUFFERS
-
-    /** Raises the reusable-buffer pool size (used when a [FramePrebuffer] keeps many frames in flight). */
-    fun setMaxReusableBuffers(n: Int) {
-        maxReusableBuffers = n.coerceAtLeast(MAX_REUSABLE_FRAME_BUFFERS)
-    }
-
-    private class Queued(@JvmField val buf: ByteBuffer, @JvmField val pts: Long)
 
     private val displayQueue = ArrayDeque<Queued>()
 
@@ -60,13 +45,25 @@ internal class FrameSurface(
     private var uploadCount = 0
     private var skippedUploads = 0L
 
-    /** Returns true once a frame is available for upload or has already been uploaded to the GPU texture. */
+    private class Queued(@JvmField val buf: ByteBuffer, @JvmField val pts: Long)
+
+    /**
+     * Raises the reusable-buffer pool size (used when a [FramePrebuffer]
+     * keeps many frames in flight).
+     */
+    fun setMaxReusableBuffers(n: Int) {
+        maxReusableBuffers = n.coerceAtLeast(MAX_REUSABLE_FRAME_BUFFERS)
+    }
+
+    /**
+     * @return `true` once a frame is available for upload or has already been
+     * uploaded to the GPU texture.
+     */
     fun textureFilled(): Boolean = textureReady.get() || synchronized(displayQueue) { displayQueue.isNotEmpty() }
 
     /**
-     * Switches the render thread to display-time frame selection: each draw shows the queued frame nearest to
-     * [clock] (within half of [frameNs]) rather than the last one published. Decoupling the pick from the pacing
-     * thread's wake-ups is what keeps the cadence even when video and game frame rates beat against each other.
+     * Enables display sync, so frames are only surfaced when their PTS is due
+     * according to [clock] and [frameNs].
      */
     fun enableDisplaySync(clock: () -> Long, frameNs: Long) {
         displayToleranceNs = (frameNs / 2).coerceIn(0L, MAX_DISPLAY_TOLERANCE_NS)
@@ -74,16 +71,19 @@ internal class FrameSurface(
     }
 
     /**
-     * Drops frames queued for display but not yet shown, keeping the uploaded picture on screen. Called when a seek
-     * flushes the pipe, so a pre-seek frame can't surface after it.
+     * Drops frames queued for display but not yet shown, keeping the uploaded
+     * picture on screen.
+     *
+     * Called when a seek flushes the pipe, so a pre-seek frame can't surface
+     * after it.
      */
     fun dropQueued() {
         synchronized(displayQueue) { drainQueueLocked(countDrops = false) }
     }
 
     /**
-     * Uploads the ready frame to [target] if one is available. [actualW] / [actualH] must match [expectedW] / [expectedH]
-     * or the frame is dropped.
+     * Uploads the next due frame to [target] if one is available,
+     * returning `true` if a frame was uploaded.
      */
     fun updateFrame(target: GpuTextureRef, actualW: Int, actualH: Int, expectedW: Int, expectedH: Int): Boolean {
         val buf = takeDueFrame() ?: return false
@@ -110,8 +110,8 @@ internal class FrameSurface(
     }
 
     /**
-     * Uploads the ready I420 frame (Y, then U, then V planes) into the three plane textures.
-     * [actualW] / [actualH] must match [expectedW] / [expectedH] like in [updateFrame].
+     * Uploads the next due planar frame to [y], [u], and [v] if one is available,
+     * returning `true` if a frame was uploaded.
      */
     fun updateFramePlanar(
         y: GpuTextureRef, u: GpuTextureRef, v: GpuTextureRef,
@@ -140,7 +140,9 @@ internal class FrameSurface(
         }
     }
 
-    /** Discards the current ready frame. Call when stopping or seeking. */
+    /**
+     * Discards the current ready frame. Call when stopping or seeking.
+     */
     fun clear() {
         textureReady.set(false)
         dropQueued()
@@ -149,8 +151,11 @@ internal class FrameSurface(
     }
 
     /**
-     * Releases the GPU upload resources. Must be called from the render thread when this surface is
-     * permanently discarded (i.e., the owning player is being stopped for good).
+     * Releases the GPU upload resources.
+     *
+     * Must be called from the render thread when this surface is
+     * permanently discarded (i.e., the owning player is being
+     * stopped for good).
      */
     fun cleanup() {
         clear()
@@ -158,8 +163,9 @@ internal class FrameSurface(
     }
 
     /**
-     * Hands [frame] (already paced by the caller) to the render thread, due at once, and returns a fresh spare
-     * buffer of at least [nextSize] bytes for the reader to fill next.
+     * Hands [frame] (already paced by the caller) to the render thread,
+     * due at once, and returns a fresh spare buffer of at least [nextSize]
+     * bytes for the reader to fill next.
      */
     fun publish(frame: ByteBuffer, nextSize: Int): ByteBuffer {
         enqueue(frame, SHOW_NOW)
@@ -167,23 +173,32 @@ internal class FrameSurface(
     }
 
     /**
-     * Consumer-side present (used by [FramePrebuffer]): queues [frame] for the render thread, due at [pts]
-     * ([SHOW_NOW] for a preview). Unlike [publish] it returns no spare — the prebuffer's producer owns spares.
+     * Consumer-side present.
      */
     fun present(frame: ByteBuffer, pts: Long = SHOW_NOW) {
         enqueue(frame, pts)
     }
 
-    /** Returns a pooled or freshly allocated direct buffer of at least [size] bytes. */
+    /**
+     * Returns a pooled or freshly allocated direct buffer of at least
+     * [size] bytes.
+     */
     fun takeOrAllocate(size: Int): ByteBuffer = takeReusableFrameBuffer(size) ?: allocateFrameBuffer(size)
 
-    /** Allocate a new direct `ByteBuffer` of at least [size] bytes. The caller is responsible for recycling it when done. */
+    /**
+     * Allocate a new direct `ByteBuffer` of at least [size] bytes.
+     *
+     * The caller is responsible for recycling it when done.
+     */
     fun allocateFrameBuffer(size: Int): ByteBuffer =
         ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder())
 
     /**
-     * Takes and returns a reusable frame buffer of at least [requiredSize] bytes, or null if none are available.
-     * The caller is responsible for clearing and recycling the returned buffer when done.
+     * Takes and returns a reusable frame buffer of at least [requiredSize] bytes,
+     * or `null` if none are available.
+     *
+     * The caller is responsible for clearing and recycling the returned
+     * buffer when done.
      */
     fun takeReusableFrameBuffer(requiredSize: Int): ByteBuffer? {
         while (true) {
@@ -197,7 +212,9 @@ internal class FrameSurface(
     }
 
     /**
-     * Recycles [buffer] for future reuse. The buffer will be cleared before reuse, but the caller must ensure it's not
+     * Recycles [buffer] for future reuse.
+     *
+     * The buffer will be cleared before reuse, but the caller must ensure it's not
      * currently in use (e.g., by the render thread).
      */
     fun recycleFrameBuffer(buffer: ByteBuffer) {
@@ -273,5 +290,13 @@ internal class FrameSurface(
             uploadCount = 0
             skippedUploads = 0L
         }
+    }
+
+    companion object {
+        private const val MAX_REUSABLE_FRAME_BUFFERS = 4
+        private const val MAX_DISPLAY_TOLERANCE_NS = 20_000_000L
+
+        const val SHOW_NOW = Long.MIN_VALUE
+        const val MAX_DISPLAY_QUEUE = 4
     }
 }

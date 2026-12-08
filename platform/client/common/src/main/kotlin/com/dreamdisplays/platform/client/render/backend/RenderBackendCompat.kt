@@ -16,10 +16,14 @@ internal object RenderBackendCompat {
     @Volatile
     private var fingerprint: String? = null
 
-    /** `true` when raw `OpenGL` calls are safe: a real GL backend and no `Vulkan` replacement. */
+    /**
+     * `true` when raw `OpenGL` calls are safe: a real GL backend and no `Vulkan` replacement.
+     */
     fun canUseDirectOpenGl(): Boolean = isOpenGlBackend() && !isVulkanModLoaded
 
-    /** Best-effort typed active render backend. */
+    /**
+     * Best-effort typed active render backend.
+     */
     fun backend(): RenderBackend = runCatching {
         val device = fingerprint()
         when {
@@ -30,11 +34,15 @@ internal object RenderBackendCompat {
         }
     }.getOrDefault(RenderBackend.UNKNOWN)
 
-    /** Texture-upload path taken for this backend: direct PBO or the command encoder. */
+    /**
+     * Texture-upload path taken for this backend: direct PBO or the command encoder.
+     */
     fun textureUploadPath(): TextureUploadPath =
         if (canUseDirectOpenGl()) TextureUploadPath.DIRECT_OPENGL_PBO else TextureUploadPath.COMMAND_ENCODER
 
-    /** `true` when the active render device is a real `OpenGL` backend. */
+    /**
+     * `true` when the active render device is a real `OpenGL` backend.
+     */
     @Suppress("MemberVisibilityCanBePrivate")
     fun isOpenGlBackend(): Boolean = isOpenGl(fingerprint())
 

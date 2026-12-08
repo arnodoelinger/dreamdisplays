@@ -13,7 +13,10 @@ import org.bukkit.command.CommandSender
 import org.bukkit.entity.Entity
 import org.bukkit.plugin.java.JavaPlugin
 
-/** Pre-1.20.6 stand-in for `Paper`'s `CommandSourceStack`: the [sender] and where it stands. */
+/**
+ * Pre-1.20.6 stand-in for `Paper`'s `CommandSourceStack`:
+ * the [sender] and where it stands.
+ */
 @PaperOnly
 class CommandSourceStack(val sender: CommandSender) {
     val location: Location
@@ -22,7 +25,9 @@ class CommandSourceStack(val sender: CommandSender) {
             ?: Bukkit.getWorlds().first().spawnLocation
 }
 
-/** Registers a brigadier tree as a `Bukkit` command on pre-1.20.6 `Paper`. */
+/**
+ * Registers a brigadier tree as a `Bukkit` command on pre-1.20.6 `Paper`.
+ */
 @PaperOnly
 object LegacyPaperCommands {
     fun register(plugin: JavaPlugin, root: LiteralCommandNode<CommandSourceStack>, description: String) {

@@ -17,22 +17,34 @@ import kotlin.math.abs
  * Vanilla implementation of [SelectionData], shared by `Fabric` and `NeoForge`.
  */
 class VanillaSelectionData : BaseSelectionData() {
-    /** One corner of the selection area. */
+    /**
+     * One corner of the selection area.
+     */
     var pos1: BlockPos? = null
 
-    /** Opposite corner of the selection area. */
+    /**
+     * Opposite corner of the selection area.
+     */
     var pos2: BlockPos? = null
 
-    /** Unique identifier for the world the selection is in. */
+    /**
+     * Unique identifier for the world the selection is in.
+     */
     var worldKey: String? = null
 
-    /** Block face the player is facing at first-point time; orients wall content. */
+    /**
+     * Block face the player is facing at first-point time; orients wall content.
+     */
     var facing: Direction = Direction.NORTH
 
-    /** Player's horizontal look cardinal at first-point time; orients floor/ceiling content. */
+    /**
+     * Player's horizontal look cardinal at first-point time; orients floor/ceiling content.
+     */
     var horizontalFacing: Direction = Direction.NORTH
 
-    /** True when the selection contains slabs or stairs and the screen should wrap them. */
+    /**
+     * True when the selection contains slabs or stairs and the screen should wrap them.
+     */
     var conforming: Boolean = false
 
     override fun reset() {
@@ -45,7 +57,9 @@ class VanillaSelectionData : BaseSelectionData() {
         isReady = false
     }
 
-    /** Returns the AABB covering the selected region, or `null` if either corner is missing. */
+    /**
+     * Returns the AABB covering the selected region, or `null` if either corner is missing.
+     */
     fun selectionBox(): AABB? {
         val r = region() ?: return null
         return AABB(
@@ -54,14 +68,18 @@ class VanillaSelectionData : BaseSelectionData() {
         )
     }
 
-    /** Returns `true` if [pos] lies within the selected bounding box. */
+    /**
+     * Returns `true` if [pos] lies within the selected bounding box.
+     */
     fun contains(pos: BlockPos): Boolean {
         val p1 = pos1 ?: return false
         val p2 = pos2 ?: return false
         return RegionUtil.isInBoundaries(p1, p2, pos)
     }
 
-    /** Computes dimension data for the selection, or `null` if either corner is missing. */
+    /**
+     * Computes dimension data for the selection, or `null` if either corner is missing.
+     */
     fun region(): RegionUtil.RegionData? {
         val p1 = pos1 ?: return null
         val p2 = pos2 ?: return null

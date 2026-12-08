@@ -11,16 +11,24 @@ import java.util.UUID
  * @since 1.10.x
  */
 class StoredDisplay(
-    /** The display's ID. */
+    /**
+     * The display's ID.
+     */
     val id: DisplayId,
 
-    /** The world the display is stored in. */
+    /**
+     * The world the display is stored in.
+     */
     val world: String,
 
-    /** The blocks the display occupies, in stored block coordinates. */
+    /**
+     * The blocks the display occupies, in stored block coordinates.
+     */
     val box: DisplayBox,
 ) {
-    /** [id] as a plain [UUID]. */
+    /**
+     * [id] as a plain [UUID].
+     */
     val uuid: UUID get() = id.uuid
 
     override fun equals(other: Any?): Boolean =
@@ -51,8 +59,9 @@ class StoredDisplay(
  */
 fun interface DisplayTransformProvider {
     /**
-     * Where [display] is at [partialTick] (`0..1` between game ticks; always `1` on the server and for
-     * game logic), or `null` when it sits at its stored blocks.
+     * Where [display] is at [partialTick] (`0..1` between game ticks;
+     * always `1` on the server and for game logic), or `null` when it
+     * sits at its stored blocks.
      */
     fun transformOf(display: StoredDisplay, partialTick: Float): DisplayTransform?
 }
@@ -64,10 +73,11 @@ fun interface DisplayTransformProvider {
  */
 interface DisplayTransforms {
     /**
-     * Registers [provider]; the first registered provider that answers wins and
-     * one that throws is skipped.
+     * Registers [provider]; the first registered provider that answers
+     * wins and one that throws is skipped.
      *
-     * Close the handle (or let the addon or session that owns it end) to remove it.
+     * Close the handle (or let the addon or session that owns it end)
+     * to remove it.
      */
     fun register(provider: DisplayTransformProvider): AutoCloseable
 

@@ -17,7 +17,9 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-/** One video card from a BIlibili keyword search. */
+/**
+ * One video card from a BIlibili keyword search.
+ */
 data class BilibiliSearchItem(
     val bvid: String,
     val title: String,
@@ -28,8 +30,7 @@ data class BilibiliSearchItem(
 )
 
 /**
- * Resolves BIlibili VODs and live rooms through BIlibili's public web API — the same JSON the
- * website uses, gated behind WBI-signed `playurl` requests (no API key or auth required).
+ * Resolves BIlibili VODs and live rooms.
  */
 object BilibiliApi {
     private val HEADERS = DreamHttpClient.headersOf(
@@ -38,18 +39,18 @@ object BilibiliApi {
         "Referer" to "https://www.bilibili.com",
     )
 
-    private const val MAX_REDIRECT_HOPS = 5
-
     private val MIXIN_KEY_ENC_TAB = intArrayOf(
         46, 47, 18, 2, 53, 8, 23, 32, 15, 50, 10, 31, 58, 3, 45, 35, 27, 43, 5, 49, 33, 9, 42, 19, 29, 28, 14, 39, 12,
         38, 41, 13, 37, 48, 7, 16, 24, 55, 40, 61, 26, 17, 0, 1, 60, 51, 30, 4, 22, 25, 54, 21, 56, 59, 6, 63, 57, 62,
         11, 36, 20, 34, 44, 52,
     )
 
-    private data class WbiKeys(val imgKey: String, val subKey: String, val fetchedAt: Instant)
+    private const val MAX_REDIRECT_HOPS = 5
 
     private var wbiCache: WbiKeys? = null
     private val WBI_TTL = 20.hours
+
+    private data class WbiKeys(val imgKey: String, val subKey: String, val fetchedAt: Instant)
 
     fun resolve(source: MediaSource.Bilibili): PlatformPlayback? = when {
         source.bvid != null || source.avid != null -> resolveVod(source.bvid, source.avid, source.part ?: 1)
@@ -58,10 +59,14 @@ object BilibiliApi {
         else -> resolveShortlink(source.url)?.let { resolve(it) }
     }
 
-    /** Metadata-only lookup for the cache. */
+    /**
+     * Metadata-only lookup for the cache.
+     */
     fun metadata(source: MediaSource.Bilibili): PlatformVideoMetadata? = resolve(source)?.metadata
 
-    /** Keyword video search, WBI-signed like `playurl` — used to mix BIlibili results into the free-text suggestions list. */
+    /**
+     * Keyword video search.
+     */
     fun searchVideos(keyword: String, page: Int = 1): List<BilibiliSearchItem> {
         val params = mapOf("search_type" to "video", "keyword" to keyword, "page" to page.toString())
         val root = PlatformHttp.getJson("https://api.bilibili.com/x/web-interface/wbi/search/type?${signedQuery(params)}", HEADERS)

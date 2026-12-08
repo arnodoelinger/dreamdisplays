@@ -25,7 +25,9 @@ internal class FullscreenFlags<S>(
     private val position: (S) -> Triple<Double, Double, Double>?,
     private val tooltips: Tooltips<S>,
 ) {
-    /** Every flag node, each already carrying the flags allowed after it. */
+    /**
+     * Every flag node, each already carrying the flags allowed after it.
+     */
     fun nodes(): List<CommandNode<S>> {
         var following = emptyList<CommandNode<S>>()
         for (name in ORDER.asReversed()) {

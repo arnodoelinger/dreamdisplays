@@ -10,7 +10,9 @@ import org.slf4j.LoggerFactory
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
-/** In-memory cache and JSON persistence for per-display. */
+/**
+ * In-memory cache and JSON persistence for per-display.
+ */
 class ClientSettingsStore(
     private val files: JsonFileStore,
     private val fileName: String,

@@ -1,6 +1,8 @@
 package com.dreamdisplays.core.overlay
 
-/** The 8 magnetic snap zones a picture-in-picture overlay can dock to. */
+/**
+ * The 8 magnetic snap zones a picture-in-picture overlay can dock to.
+ */
 enum class PipAnchor {
     TOP_LEFT,
     TOP_CENTER,
@@ -11,7 +13,9 @@ enum class PipAnchor {
     BOTTOM_CENTER,
     BOTTOM_RIGHT;
 
-    /** Resolves position. */
+    /**
+     * Resolves position.
+     */
     fun position(sw: Int, sh: Int, pw: Int, ph: Int, m: Int): Pair<Int, Int> = when (this) {
         TOP_LEFT -> m to m
         TOP_CENTER -> (sw / 2 - pw / 2) to m
@@ -23,7 +27,9 @@ enum class PipAnchor {
         BOTTOM_RIGHT -> (sw - pw - m) to (sh - ph - m)
     }
 
-    /** Centers the facing corner. */
+    /**
+     * Centers the facing corner.
+     */
     fun centerFacingCorner(): Pair<Int, Int> = when (this) {
         TOP_LEFT -> 1 to 1
         TOP_CENTER -> 0 to 1

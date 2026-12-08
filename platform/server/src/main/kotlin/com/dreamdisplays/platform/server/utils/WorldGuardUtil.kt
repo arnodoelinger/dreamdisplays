@@ -5,7 +5,9 @@ import org.bukkit.Location
 import org.bukkit.entity.Player
 import org.jspecify.annotations.NullMarked
 
-/** `WorldGuard` region lookups for the `Paper` server; absent when `WorldGuard` isn't installed. */
+/**
+ * `WorldGuard` region lookups for the `Paper` server; absent when `WorldGuard` isn't installed.
+ */
 @PaperOnly
 @NullMarked
 object WorldGuardRegions {
@@ -16,7 +18,9 @@ object WorldGuardRegions {
     @Volatile
     private var state = UNKNOWN
 
-    /** True when `WorldGuard` is installed, so region membership can be resolved at all. */
+    /**
+     * True when `WorldGuard` is installed, so region membership can be resolved at all.
+     */
     fun isAvailable(): Boolean = isPresent()
 
     private fun isPresent(): Boolean {
@@ -31,7 +35,9 @@ object WorldGuardRegions {
         return state == PRESENT
     }
 
-    /** True if [location] falls inside any player-claimed `WorldGuard` region. */
+    /**
+     * True if [location] falls inside any player-claimed `WorldGuard` region.
+     */
     fun isProtectedTerritory(location: Location): Boolean {
         return isPresent() && try {
             WorldGuardBridge.isProtectedTerritory(location)
@@ -40,7 +46,9 @@ object WorldGuardRegions {
         }
     }
 
-    /** True if [player] owns any `WorldGuard` region at [location] (region owners can have several). */
+    /**
+     * True if [player] owns any `WorldGuard` region at [location] (region owners can have several).
+     */
     fun isRegionOwner(player: Player, location: Location): Boolean {
         return isPresent() && try {
             WorldGuardBridge.isRegionOwner(player, location)
@@ -49,7 +57,9 @@ object WorldGuardRegions {
         }
     }
 
-    /** True if [player] is a member (or owner — `WorldGuard` treats owners as members too) of any region at [location]. */
+    /**
+     * True if [player] is a member (or owner — `WorldGuard` treats owners as members too) of any region at [location].
+     */
     fun isRegionMember(player: Player, location: Location): Boolean {
         return isPresent() && try {
             WorldGuardBridge.isRegionMember(player, location)

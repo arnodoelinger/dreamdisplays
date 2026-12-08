@@ -15,15 +15,6 @@ internal class AudioMasterClock(
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    private companion object {
-        const val NO_EPOCH = 0
-        const val STALL_TAKEOVER_NANOS = 750_000_000L
-        const val MAX_PLAUSIBLE_SHIFT_NANOS = 30_000_000_000L
-        const val MIN_RESYNC_NANOS = 150_000_000L
-        const val RESYNC_REQUEST_INTERVAL_NANOS = 500_000_000L
-        const val MAX_INTERPOLATION_NANOS = 60_000_000L
-        const val MAX_STEP_NANOS = 100_000_000L
-    }
     private val lock = Any()
     private var epoch = NO_EPOCH
     private var bias = 0L
@@ -39,9 +30,8 @@ internal class AudioMasterClock(
     private var lastResyncRequestNanos = Long.MIN_VALUE / 2
 
     /**
-     * Returns the master clock position in content nanos, or -1 when neither the audio line nor the wall clock
-     * has a known origin. The returned value is guaranteed to be non-decreasing, even if the line clock
-     * jumps backwards or stalls. The caller must hold [lock] while calling this.
+     * @return the master clock position in content nanos, or -1 when neither
+     * the audio line nor the wall clock has a known origin.
      */
     fun nanos(
         sample: AudioSink.ClockSample,
@@ -91,6 +81,22 @@ internal class AudioMasterClock(
         }
     }
 
+    /**
+     * Forgets all session state; call when the whole playback session is
+     * torn down.
+     */
+    fun reset() {
+        synchronized(lock) {
+            epoch = NO_EPOCH
+            bias = 0L
+            lastRaw = 0L
+            lastOutAdvanceNanos = 0L
+            lastResyncRequestNanos = Long.MIN_VALUE / 2
+            takeover = false
+            lastOut = Long.MIN_VALUE
+        }
+    }
+
     private fun beginTakeover(sample: AudioSink.ClockSample, now: Long) {
         val stalledForMs = (now - lastOutAdvanceNanos) / 1_000_000
         takeover = true
@@ -124,19 +130,6 @@ internal class AudioMasterClock(
         requestAudioResync(behind)
     }
 
-    /** Forgets all session state; call when the whole playback session is torn down. */
-    fun reset() {
-        synchronized(lock) {
-            epoch = NO_EPOCH
-            bias = 0L
-            lastRaw = 0L
-            lastOutAdvanceNanos = 0L
-            lastResyncRequestNanos = Long.MIN_VALUE / 2
-            takeover = false
-            lastOut = Long.MIN_VALUE
-        }
-    }
-
     private fun beginEpoch(sample: AudioSink.ClockSample, wallNanos: Long, now: Long) {
         epoch = sample.epoch
         takeover = false
@@ -162,5 +155,15 @@ internal class AudioMasterClock(
             "$debugLabel A / V anchored by stream PTS: audio joined ${shift / 1_000_000} ms off the picture" +
                     if (shift < -MIN_RESYNC_NANOS) "; skipping it forward." else "."
         )
+    }
+
+    private companion object {
+        const val NO_EPOCH = 0
+        const val STALL_TAKEOVER_NANOS = 750_000_000L
+        const val MAX_PLAUSIBLE_SHIFT_NANOS = 30_000_000_000L
+        const val MIN_RESYNC_NANOS = 150_000_000L
+        const val RESYNC_REQUEST_INTERVAL_NANOS = 500_000_000L
+        const val MAX_INTERPOLATION_NANOS = 60_000_000L
+        const val MAX_STEP_NANOS = 100_000_000L
     }
 }

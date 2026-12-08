@@ -4,20 +4,25 @@ import com.dreamdisplays.core.protocol.proxy.packets.BackendDisplayIndex
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * What every backend can play, as last advertised by each of them. Exists because plugin messages ride player connections,
+ * What every backend can play, as last advertised by each of them. Exists because plugin messages ride player
+ * connections,
  * so the proxy needs its own cross-backend view.
  */
 object NetworkDisplayIndex {
     private val byServer = ConcurrentHashMap<String, Map<String, String>>()
 
-    /** Replaces [serverName]'s advertised displays with [index]. */
+    /**
+     * Replaces [serverName]'s advertised displays with [index].
+     */
     fun update(serverName: String, index: BackendDisplayIndex) {
         byServer[serverName] = index.displays
             .filter { it.id.isNotBlank() && it.url.isNotBlank() }
             .associate { it.id.lowercase() to it.url }
     }
 
-    /** Forgets everything [serverName] advertised. */
+    /**
+     * Forgets everything [serverName] advertised.
+     */
     fun forget(serverName: String) {
         byServer.remove(serverName)
     }

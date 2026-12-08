@@ -11,7 +11,9 @@ import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.TimeUnit
 
-/** Shared subprocess plumbing for the external binaries. */
+/**
+ * Shared subprocess plumbing for the external binaries.
+ */
 object Processes {
     /**
      * Forcibly destroys [process] and all of its descendants, children first, so orphaned
@@ -62,7 +64,9 @@ object Processes {
             }.onFailure { e -> if (e !is IOException) throw e }
         }, name).apply { isDaemon = true }
 
-    /** Marks [binary] world-executable, falling back to [java.io.File.setExecutable] on non-POSIX filesystems. */
+    /**
+     * Marks [binary] world-executable, falling back to [java.io.File.setExecutable] on non-POSIX filesystems.
+     */
     fun markExecutable(binary: Path) {
         runCatching {
             Files.setPosixFilePermissions(binary, PosixFilePermissions.fromString("rwxr-xr-x"))
@@ -72,7 +76,9 @@ object Processes {
         }
     }
 
-    /** Removes the macOS quarantine flag from a downloaded [binary] so Gatekeeper doesn't block it. */
+    /**
+     * Removes the macOS quarantine flag from a downloaded [binary] so Gatekeeper doesn't block it.
+     */
     fun removeMacQuarantine(binary: Path) {
         if (!OsInfo.isMac) return
         runCatching {

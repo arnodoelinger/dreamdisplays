@@ -49,7 +49,10 @@ object DisplayActions {
     private const val SET_VIDEO_COOLDOWN_MS = 250L
     private const val REQUEST_SYNC_COOLDOWN_MS = 250L
 
-    /** Handles a client-requested deletion, enforcing owner-or-permission check and physical proximity. */
+    /**
+     * Handles a client-requested deletion, enforcing owner-or-permission
+     * check and physical proximity.
+     */
     fun delete(player: Player, displayId: UUID) {
         val displayData = DisplayManager.getDisplayData(displayId)
             ?: return ServerMessage.NO_DISPLAY.sendTo(player)
@@ -74,7 +77,10 @@ object DisplayActions {
         ServerMessage.DISPLAY_DELETED.sendTo(player)
     }
 
-    /** Applies a client-supplied URL / language to a display, broadcasting and resetting the timeline. */
+    /**
+     * Applies a client-supplied URL / language to a display, broadcastin
+     * and resetting the timeline.
+     */
     fun setVideo(player: Player, displayId: UUID, url: String, lang: String) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
         if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
@@ -107,7 +113,9 @@ object DisplayActions {
         ServerApiHost.current?.urlChanged(displayData)
     }
 
-    /** Sets who may use a display owned by [player] and rebroadcasts. */
+    /**
+     * Sets who may use a display owned by [player] and rebroadcasts.
+     */
     fun setAccess(player: Player, displayId: UUID, access: DisplayAccess) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
         if (!player.hasPermission(PaperServer.config.permissions.lock)) return
@@ -120,7 +128,9 @@ object DisplayActions {
         DisplayManager.broadcastUpdate(displayData)
     }
 
-    /** Switches a display's persistent base mode (`LOCAL` / `SYNCED` / `BROADCAST`) and re-anchors its clock. */
+    /**
+     * Switches a display's persistent base mode and re-anchors its clock.
+     */
     fun setMode(player: Player, displayId: UUID, mode: PlaybackMode, positionMs: Long) {
         if (!PlaybackMode.isBaseMode(mode)) return
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
@@ -139,13 +149,17 @@ object DisplayActions {
         TimelineManager.onModeChanged(displayData, positionMs)
     }
 
-    /** Applies a playback intent (play / pause / seek / restart) to a `SYNCED` display's server clock. */
+    /**
+     * Applies a playback intent (play / pause / seek / restart) to a synced display's server clock.
+     */
     fun playbackCommand(player: Player, displayId: UUID, action: PlaybackAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
         TimelineManager.onCommand(displayData, player.uniqueId, action, positionMs)
     }
 
-    /** Starts a watch-party session with [player] as host. */
+    /**
+     * Starts a watch-party session with [player] as host.
+     */
     fun watchPartyStart(player: Player, displayId: UUID, url: String, lang: String) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
         if (!player.hasPermission(PaperServer.config.permissions.watchparty)) {
@@ -153,7 +167,7 @@ object DisplayActions {
             return
         }
         if (!MediaUrlPolicy.isAllowed(url)) {
-            logger.warn("Rejected unsafe watch-party URL from ${player.name}: ${url.sanitizedForLog(120)}")
+            logger.warn("Rejected unsafe watch-party URL from ${player.name}: ${url.sanitizedForLog(120)}.")
             return
         }
         CustomMediaGate.refusalKey(
@@ -166,13 +180,19 @@ object DisplayActions {
         WatchPartyManager.start(displayData, player.uniqueId, url, MediaUrlPolicy.sanitizeLang(lang))
     }
 
-    /** Routes a watch-party control (ready / host action) to the session manager. */
+    /**
+     * Routes a watch-party control (ready / host action) to
+     * the session manager.
+     */
     fun watchPartyControl(player: Player, displayId: UUID, action: WatchPartyAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
         WatchPartyManager.control(displayData, player.uniqueId, action, positionMs)
     }
 
-    /** Replies to a client's catch-up request with the current timeline and any live session. */
+    /**
+     * Replies to a client's catch-up request with the current timeline
+     * and any live session.
+     */
     fun requestSync(player: Player, displayId: UUID) {
         if (!requestSyncThrottle.tryAcquire(displayId to player.uniqueId, REQUEST_SYNC_COOLDOWN_MS)) return
         if (FullscreenBroadcastManager.sendCurrentTo(displayId, player.uniqueId)) return
@@ -181,10 +201,63 @@ object DisplayActions {
         WatchPartyManager.sendCurrent(displayData, player.uniqueId)
     }
 
-    /** Applies a client-reported media duration to the display's server timeline (SYNCED / BROADCAST only). */
+    /**
+     * Applies a client-reported media duration to the display's server
+     * timeline.
+     */
     fun reportDuration(player: Player, displayId: UUID, durationMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) ?: return
         TimelineManager.onDurationReported(displayData, player.uniqueId, durationMs)
+    }
+
+    /**
+     * Tells a v1-only client that its Dream Displays is too old for
+     * this server.
+     */
+    fun notifyOutdatedClient(player: Player) {
+        if (!outdatedNoticeThrottle.tryAcquire(player.uniqueId, 60_000L)) return
+        logger.info("${player.name} joined with an outdated Dream Displays (protocol v1); asked to update.")
+        ServerMessage.OUTDATED_CLIENT.sendTo(player)
+    }
+
+    /**
+     * Records the player's reported mod version and runs the mod / plugin
+     * update checks.
+     */
+    fun recordVersionAndCheckUpdates(player: Player, versionString: String) {
+        logger.info("${player.name} joined with Dream Displays ${versionString.sanitizedForLog()}.")
+        val version = VersionUtil.parseOrNull(versionString)
+        PlayerManager.setVersion(player, version)
+
+        if (version != null) checkModUpdate(player, version)
+        if (PaperServer.config.settings.updatesEnabled &&
+            player.hasPermission(PaperServer.config.permissions.updates)
+        ) {
+            checkPluginUpdate(player)
+        }
+    }
+
+    /**
+     * Streams every display in [player]'s world to them in small
+     * staggered batches.
+     */
+    fun sendAllDisplays(player: Player) {
+        val displays = DisplayManager.getDisplays()
+            .filterIsInstance<PaperDisplayData>()
+            .filter { DisplayManager.isPlayerInRange(player, it) }
+        if (displays.isEmpty()) return
+
+        val batchSize = 5
+        displays.chunked(batchSize).forEachIndexed { index, batch ->
+            val delayTicks = (index * 2).toLong()
+            if (delayTicks == 0L) {
+                sendDisplayBatch(player, batch)
+            } else {
+                Scheduler.runPlayerLater(player, delayTicks) {
+                    if (player.isOnline) sendDisplayBatch(player, batch)
+                }
+            }
+        }
     }
 
     private fun context(display: PaperDisplayData, player: Player) =
@@ -204,47 +277,6 @@ object DisplayActions {
             else -> return true
         }
         return player.hasPermission(permission)
-    }
-
-    /** Tells a v1-only client that its Dream Displays is too old for this server. */
-    fun notifyOutdatedClient(player: Player) {
-        if (!outdatedNoticeThrottle.tryAcquire(player.uniqueId, 60_000L)) return
-        logger.info("${player.name} joined with an outdated Dream Displays (protocol v1); asked to update.")
-        ServerMessage.OUTDATED_CLIENT.sendTo(player)
-    }
-
-    /** Records the player's reported mod version and runs the mod / plugin update checks. */
-    fun recordVersionAndCheckUpdates(player: Player, versionString: String) {
-        logger.info("${player.name} joined with Dream Displays ${versionString.sanitizedForLog()}.")
-        val version = VersionUtil.parseOrNull(versionString)
-        PlayerManager.setVersion(player, version)
-
-        if (version != null) checkModUpdate(player, version)
-        if (PaperServer.config.settings.updatesEnabled &&
-            player.hasPermission(PaperServer.config.permissions.updates)
-        ) {
-            checkPluginUpdate(player)
-        }
-    }
-
-    /** Streams every display in [player]'s world to them in small staggered batches. */
-    fun sendAllDisplays(player: Player) {
-        val displays = DisplayManager.getDisplays()
-            .filterIsInstance<PaperDisplayData>()
-            .filter { DisplayManager.isPlayerInRange(player, it) }
-        if (displays.isEmpty()) return
-
-        val batchSize = 5
-        displays.chunked(batchSize).forEachIndexed { index, batch ->
-            val delayTicks = (index * 2).toLong()
-            if (delayTicks == 0L) {
-                sendDisplayBatch(player, batch)
-            } else {
-                Scheduler.runPlayerLater(player, delayTicks) {
-                    if (player.isOnline) sendDisplayBatch(player, batch)
-                }
-            }
-        }
     }
 
     private fun String.sanitizedForLog(maxLength: Int = 200): String = take(maxLength).filter { !it.isISOControl() }

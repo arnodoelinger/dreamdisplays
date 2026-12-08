@@ -40,12 +40,16 @@ import java.util.function.Predicate
  * type in the call, so it is safe on every platform.
  */
 internal object ServerApiHost {
-    /** The running backend, or null before the plugin/mod has finished loading. */
+    /**
+     * The running backend, or null before the plugin/mod has finished loading.
+     */
     @Volatile
     var current: BaseServerBackend? = null
 }
 
-/** Event bus, addon host and the display wrapping shared by the `Paper` and the `Fabric` / `NeoForge` backends. */
+/**
+ * Event bus, addon host and the display wrapping shared by the `Paper` and the `Fabric` / `NeoForge` backends.
+ */
 abstract class BaseServerBackend : ServerBackend {
     private val logger = LoggerFactory.getLogger(BaseServerBackend::class.java)
     private val listeners = CopyOnWriteArrayList<Consumer<ServerDisplayEvent>>()
@@ -86,7 +90,9 @@ abstract class BaseServerBackend : ServerBackend {
     internal fun askCreate(data: DisplayData, actor: UUID?): String? =
         ask(data) { DisplayVeto.Create(wrap(data), actor) }
 
-    /** Asks listeners whether [actor] may remove [data]. `null` means allowed, otherwise the reason. */
+    /**
+     * Asks listeners whether [actor] may remove [data]. `null` means allowed, otherwise the reason.
+     */
     internal fun askDelete(data: DisplayData, actor: UUID?): String? =
         ask(data) { DisplayVeto.Delete(wrap(data), actor) }
 
@@ -140,7 +146,9 @@ abstract class BaseServerBackend : ServerBackend {
     }
 }
 
-/** Everything a [ServerDisplay] does that does not depend on the platform; the platform fills in the rest. */
+/**
+ * Everything a [ServerDisplay] does that does not depend on the platform; the platform fills in the rest.
+ */
 abstract class ServerDisplayBase internal constructor(
     protected val data: DisplayData,
     private val backend: BaseServerBackend,
@@ -261,7 +269,9 @@ abstract class ServerDisplayBase internal constructor(
     override fun toString(): String = "ServerDisplay($id)"
 }
 
-/** Lazy view over the displays of one platform; [filters] are applied in order on every iteration. */
+/**
+ * Lazy view over the displays of one platform; [filters] are applied in order on every iteration.
+ */
 abstract class ServerDisplaysBase<D : DisplayData> internal constructor(
     private val filters: List<(D) -> Boolean>,
 ) : ServerDisplays {

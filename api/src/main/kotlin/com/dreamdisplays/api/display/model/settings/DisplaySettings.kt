@@ -8,25 +8,40 @@ import com.dreamdisplays.api.media.model.VideoQuality
  * @since 1.0.x
  */
 data class DisplaySettings(
-    /** The display's volume. */
+    /**
+     * The display's volume.
+     */
     val volume: Float = 1.0f,
 
-    /** The display's quality. [VideoQuality.Auto] lets the client choose the best quality. */
+    /**
+     * The display's quality. [VideoQuality.Auto] lets the client choose
+     * the best quality.
+     */
     val quality: VideoQuality = VideoQuality.Auto,
 
-    /** The display's brightness. */
+    /**
+     * The display's brightness.
+     */
     val brightness: Float = 1.0f,
 
-    /** Indicates if the display is muted. */
+    /**
+     * Indicates if the display is muted.
+     */
     val muted: Boolean = false,
 
-    /** Indicates if the display is paused. */
+    /**
+     * Indicates if the display is paused.
+     */
     val paused: Boolean = false,
 
-    /** The URL to override the default display URL. */
+    /**
+     * The URL to override the default display URL.
+     */
     val urlOverride: String? = null,
 
-    /** The name of the audio track to use. */
+    /**
+     * The name of the audio track to use.
+     */
     val audioTrackName: String? = null,
 ) {
     init {

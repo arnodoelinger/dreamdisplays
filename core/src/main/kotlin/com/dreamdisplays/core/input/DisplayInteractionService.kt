@@ -17,7 +17,9 @@ interface DisplayInteractionService {
      */
     fun on(listener: (DisplayInteraction) -> Unit): AutoCloseable
 
-    /** Emits an interaction event to all registered listeners. */
+    /**
+     * Emits an interaction event to all registered listeners.
+     */
     fun emit(interaction: DisplayInteraction)
 
     /**

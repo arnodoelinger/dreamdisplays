@@ -22,7 +22,9 @@ import com.dreamdisplays.core.display.DisplayService
 import com.dreamdisplays.core.playback.PlaybackService
 import java.util.function.Consumer
 
-/** Light handle over a display ID. */
+/**
+ * Light handle over a display ID.
+ */
 internal class LiveDisplay(
     override val id: DisplayId,
     private val displayService: DisplayService,

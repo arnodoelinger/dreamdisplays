@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.ui.menu
 
-import com.dreamdisplays.platform.client.utils.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.api.media.model.DreamMediaException
 import com.dreamdisplays.api.media.model.MediaFailureKind
@@ -16,8 +16,7 @@ import net.minecraft.client.gui.Font
 import kotlin.math.min
 
 /**
- * The centered "video failed to load" panel shown instead of the normal menu content; states what actually failed and
- * offers retry / delete / report actions.
+ * Video failed to load panel.
  */
 class ErrorPanel(
     private val retryButton: IconButton,
@@ -25,7 +24,10 @@ class ErrorPanel(
     private val reportButton: IconButton?,
     private val error: () -> DreamMediaException?,
 ) {
-    /** Draws the error panel centered in a [screenW] x [screenH] screen and places the action buttons. */
+    /**
+     * Draws the error panel centered in a [screenW] x [screenH] screen
+     * and places the action buttons.
+     */
     fun render(g: GuiGraphicsCompat, screenW: Int, screenH: Int) {
         val font = Minecraft.getInstance().font
         val lh = font.lineHeight

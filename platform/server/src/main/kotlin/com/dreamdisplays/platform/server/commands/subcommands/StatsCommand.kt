@@ -3,7 +3,7 @@ package com.dreamdisplays.platform.server.commands.subcommands
 //? if <1.19 {
 import com.dreamdisplays.platform.server.utils.sendSystemMessage
 //?}
-import com.dreamdisplays.platform.client.utils.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.platform.server.PaperServer
 import com.dreamdisplays.platform.server.managers.PlayerManager
@@ -52,7 +52,9 @@ class StatsCommand : SubCommand {
  */
 @ModLoaderOnly
 object VanillaStatsCommand {
-    /** Prints a per-mod-version breakdown of currently connected players that have reported their client version. */
+    /**
+     * Prints a per-mod-version breakdown of currently connected players that have reported their client version.
+     */
     fun execute(ctx: CommandContext<CommandSourceStack>): Int {
         val player = ctx.source.entity as? ServerPlayer
 

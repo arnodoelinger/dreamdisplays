@@ -12,7 +12,9 @@ import com.mojang.brigadier.tree.LiteralCommandNode
 import java.util.concurrent.CompletableFuture
 import java.util.function.Predicate
 
-/** Builds a [TooltipLiteralNode]. */
+/**
+ * Builds a [TooltipLiteralNode].
+ */
 internal class TooltipLiteralBuilder<S>(
     private val literalName: String,
     private val tooltip: ((S) -> String)?,
@@ -34,7 +36,9 @@ internal class TooltipLiteralBuilder<S>(
     }
 }
 
-/** Literal that is only suggested to sources allowed to use it, with what [tooltip] gives shown beside its name. */
+/**
+ * Literal that is only suggested to sources allowed to use it, with what [tooltip] gives shown beside its name.
+ */
 internal class TooltipLiteralNode<S>(
     private val literalName: String,
     private val tooltip: ((S) -> String)?,

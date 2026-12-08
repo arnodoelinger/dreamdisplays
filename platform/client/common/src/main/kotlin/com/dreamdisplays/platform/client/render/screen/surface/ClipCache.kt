@@ -12,7 +12,10 @@ internal class ClipCache {
     private val rect = Array(ClipSlot.entries.size) { FloatArray(4) }
     private val pieces = arrayOfNulls<List<ConformQuad>>(ClipSlot.entries.size)
 
-    /** [quads] cut to the rectangle ([u0], [v0])..([u1], [v1]), cached in [clipSlot]. */
+    /**
+     * [quads] cut to the rectangle ([u0], [v0])..([u1], [v1]),
+     * cached in [clipSlot].
+     */
     fun clip(quads: List<ConformQuad>, clipSlot: ClipSlot, u0: Float, v0: Float, u1: Float, v1: Float): List<ConformQuad> {
         val slot = clipSlot.ordinal
         val r = rect[slot]

@@ -12,7 +12,9 @@ import com.dreamdisplays.util.net.DreamHttpClient
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
-/** In-process Twitch stream resolver. */
+/**
+ * In-process Twitch stream resolver.
+ */
 object TwitchPlatform : Platform<MediaSource.Twitch, TwitchMetadata>(
     "Twitch", MediaSource.Twitch::class.java, TwitchMetadataCache, maxCached = 100,
 ) {

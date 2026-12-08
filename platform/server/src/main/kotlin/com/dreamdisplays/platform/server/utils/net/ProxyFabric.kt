@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.server.utils.net
 
-import com.dreamdisplays.platform.client.net.ProxyPayload
+import com.dreamdisplays.platform.client.network.protocol.ProxyPayload
 import com.dreamdisplays.platform.server.proxy.VanillaProxyBridge
 import io.github.arnodoelinger.platformweaver.FabricOnly
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
@@ -14,7 +14,9 @@ import org.slf4j.LoggerFactory
 object FabricProxyNetworking {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    /** Registers the single proxy envelope receiver. */
+    /**
+     * Registers the single proxy envelope receiver.
+     */
     fun registerReceivers() {
         //? if >=1.20.5 {
         ServerPlayNetworking.registerGlobalReceiver(ProxyPayload.TYPE) { payload, context ->

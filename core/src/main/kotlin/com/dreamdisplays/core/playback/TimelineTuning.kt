@@ -1,6 +1,8 @@
 package com.dreamdisplays.core.playback
 
-/** Drift thresholds and seek timing for a [TimelineFollower]. */
+/**
+ * Drift thresholds and seek timing for a [TimelineFollower].
+ */
 data class TimelineTuning(
     val catchUpToleranceMs: Long,
     val aheadToleranceMs: Long,

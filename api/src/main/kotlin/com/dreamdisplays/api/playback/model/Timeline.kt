@@ -1,7 +1,8 @@
 package com.dreamdisplays.api.playback.model
 
 /**
- * Authoritative playback clock; [positionMs] is position as of [serverTimeMs], advances while running.
+ * Authoritative playback clock; [positionMs] is position as of [serverTimeMs],
+ * advances while running.
  *
  * @since 1.8.x
  */
@@ -12,7 +13,10 @@ data class Timeline(
     val durationMs: Long = 0,
     val loop: Boolean = false,
 ) {
-    /** Position at server-time [nowMs]: advances when running, wraps by [durationMs] when [loop]. */
+    /**
+     * Position at server-time [nowMs]: advances when running, wraps
+     * by [durationMs] when [loop].
+     */
     fun positionAt(nowMs: Long): Long {
         if (paused) return positionMs
         val raw = positionMs + (nowMs - serverTimeMs)
@@ -20,18 +24,27 @@ data class Timeline(
         return if (loop && durationMs > 0) raw % durationMs else raw
     }
 
-    /** Re-anchors so the clock is continuous at [nowMs] (used before pause / seek / duration changes). */
+    /**
+     * Re-anchors so the clock is continuous at [nowMs]
+     * (used before pause / seek / duration changes).
+     */
     fun anchoredAt(nowMs: Long): Timeline = copy(positionMs = positionAt(nowMs), serverTimeMs = nowMs)
 
-    /** A copy paused (or resumed) at [nowMs] without jumping position. */
+    /**
+     * A copy paused (or resumed) at [nowMs] without jumping position.
+     */
     fun withPaused(paused: Boolean, nowMs: Long): Timeline = anchoredAt(nowMs).copy(paused = paused)
 
-    /** A copy seeked to [positionMs] at [nowMs], keeping the current pause state. */
+    /**
+     * A copy seeked to [positionMs] at [nowMs], keeping the current pause state.
+     */
     fun seekedTo(positionMs: Long, nowMs: Long): Timeline =
         copy(positionMs = positionMs.coerceAtLeast(0), serverTimeMs = nowMs)
 
     companion object {
-        /** A fresh timeline anchored at [nowMs], position 0. */
+        /**
+         * A fresh timeline anchored at [nowMs], position 0.
+         */
         fun start(nowMs: Long, paused: Boolean = false, durationMs: Long = 0, loop: Boolean = false) =
             Timeline(0, nowMs, paused, durationMs, loop)
     }

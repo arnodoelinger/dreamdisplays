@@ -17,13 +17,17 @@ import kotlin.io.path.deleteIfExists
 import kotlin.io.path.name
 import kotlin.io.path.outputStream
 
-/** Downloads and unpacks the external tools fetched on first use (`FFmpeg`, its shared libraries, `yt-dlp`). */
+/**
+ * Downloads and unpacks the external tools fetched on first use (`FFmpeg`, its shared libraries, `yt-dlp`).
+ */
 object SourceLoader {
     private val logger = LoggerFactory.getLogger(javaClass)
     private const val USER_AGENT = "DreamDisplays-bootstrap"
     private const val MIB = 1_048_576.0
 
-    /** Downloads [url] to [dest], refusing it unless it hashes to [sha256] (hex) when one is given. */
+    /**
+     * Downloads [url] to [dest], refusing it unless it hashes to [sha256] (hex) when one is given.
+     */
     @Throws(IOException::class)
     fun download(url: String, dest: Path, label: String, readTimeoutMs: Long = 300_000, sha256: String? = null) {
         Files.createDirectories(dest.parent)
@@ -56,7 +60,9 @@ object SourceLoader {
         }
     }
 
-    /** Extracts the entries. */
+    /**
+     * Extracts the entries.
+     */
     @Throws(IOException::class)
     fun extract(archive: Path, destDir: Path, select: (entryName: String) -> String?): Int {
         Files.createDirectories(destDir)
@@ -112,7 +118,9 @@ object SourceLoader {
         return HexFormat.of().formatHex(digest.digest())
     }
 
-    /** Marks [file] executable and drops the macOS quarantine flag so it can be spawned. */
+    /**
+     * Marks [file] executable and drops the macOS quarantine flag so it can be spawned.
+     */
     fun makeExecutable(file: Path) {
         Processes.markExecutable(file)
         Processes.removeMacQuarantine(file)

@@ -13,7 +13,9 @@ import com.dreamdisplays.api.watchparty.WatchPartySession
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** Default implementation of [DisplaySystem]. */
+/**
+ * Default implementation of [DisplaySystem].
+ */
 class DefaultDisplaySystem(
     private val commands: DisplayExecutor = DisplayExecutor.Noop,
 ) : DisplaySystem {
@@ -21,6 +23,7 @@ class DefaultDisplaySystem(
     private val listeners = CopyOnWriteArrayList<(DisplayEvent) -> Unit>()
 
     override fun getDisplay(id: DisplayId): DisplayInfo? = displays[id]
+
     override fun listDisplays(): List<DisplayInfo> = displays.values.sortedBy { it.id.uuid.toString() }
 
     override fun onDisplayEvent(listener: (DisplayEvent) -> Unit): AutoCloseable {

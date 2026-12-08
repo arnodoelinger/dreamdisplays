@@ -1,5 +1,8 @@
+@file:OptIn(Experimental::class)
+
 package com.dreamdisplays.media.player.pipeline
 
+import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.audio.AudioDspStage
 import com.dreamdisplays.media.player.MediaPlayer
 import com.dreamdisplays.media.player.util.MediaBufferEffects
@@ -20,32 +23,6 @@ import javax.sound.sampled.*
 internal class AudioSink(private val debugLabel: String) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    companion object {
-        /** The PCM sample rate used by every session: 44.1 kHz, stereo, signed 16-bit little-endian. */
-        const val SAMPLE_RATE = 44100
-
-        /** Stereo 16-bit PCM: 4 bytes per frame. One second is SAMPLE_RATE * BYTES_PER_FRAME bytes. */
-        const val BYTES_PER_FRAME = 4
-
-        private const val CHUNK_BYTES = SAMPLE_RATE * 2 * 2 / 20
-        private const val LINE_BUFFER_BYTES = CHUNK_BYTES * 8
-        private const val MIN_PACE_BYTES = CHUNK_BYTES
-        private const val MAX_PACE_BYTES = CHUNK_BYTES * 6
-        private const val PACE_STEP_BYTES = CHUNK_BYTES
-        private const val PACE_RECOVER_CHUNKS = 400
-        private const val OPEN_RETRIES = 3
-        private const val RETRY_DELAY_MS = 200L
-        private const val CATCHUP_MIN_NANOS = 40_000_000L
-        private const val CATCHUP_MAX_PASSES = 4
-        private const val MAX_RESYNC_NANOS = 5_000_000_000L
-
-        /** Converts a count of stereo 16-bit PCM frames into nanos of content. */
-        fun framesToNanos(frames: Long): Long = frames * 1_000_000_000L / SAMPLE_RATE
-
-        /** Converts a byte count of stereo 16-bit PCM into nanos of content. */
-        fun bytesToNanos(bytes: Long): Long = framesToNanos(bytes / BYTES_PER_FRAME)
-    }
-
     /**
      * Sample of audio master clock (atomic read of position, session, and meaning).
      */
@@ -55,22 +32,25 @@ internal class AudioSink(private val debugLabel: String) {
         @JvmField val originKnown: Boolean,
     ) {
         companion object {
-            /** No line clock available. */
             val NONE = ClockSample(-1L, 0, false)
         }
     }
 
     private class LineSession(
-        @JvmField val epoch: Int,
-        @JvmField val originKnown: Boolean,
-        @Volatile @JvmField var contentStartNanos: Long,
-    ) {
+        @JvmField
+        val epoch: Int,
 
+        @JvmField
+        val originKnown: Boolean,
+
+        @Volatile
+        @JvmField
+        var contentStartNanos: Long,
+    ) {
         @Volatile
         @JvmField
         var line: SourceDataLine? = null
 
-        /** True once live PCM has actually been read from the process (see [AudioSink.sampleClock]). */
         @Volatile
         @JvmField
         var pcmFlowing = false
@@ -81,18 +61,11 @@ internal class AudioSink(private val debugLabel: String) {
      */
     class CatchUp(val contentStartNanos: Long, val playbackClock: () -> Long)
 
-    /** Current volume multiplier applied to each audio chunk. */
     @Volatile
     var currentVolume: Double = 1.0
 
     @Volatile
     private var dspStage: AudioDspStage? = null
-
-    /** Installs (or clears) the acoustics DSP stage for this session; resets its state immediately. */
-    fun setDspStage(stage: AudioDspStage?) {
-        dspStage = stage
-        stage?.reset()
-    }
 
     private var paceTargetBytes = MIN_PACE_BYTES
     private var paceCleanChunks = 0
@@ -101,11 +74,27 @@ internal class AudioSink(private val debugLabel: String) {
 
     @Volatile
     private var current: LineSession? = null
+
     private var epochCounter = 0
 
+    @Volatile
+    private var parked: AtomicBoolean? = null
+
+    private val pendingResyncNanos = AtomicLong(0)
+
     /**
-     * Samples the audio master clock. See [ClockSample]; [ClockSample.NONE] while no line clock is
-     * available, in which case callers fall back to the wall clock.
+     * Installs (or clears) the acoustics DSP stage for this session; resets its state immediately.
+     */
+    fun setDspStage(stage: AudioDspStage?) {
+        dspStage = stage
+        stage?.reset()
+    }
+
+    /**
+     * Samples the audio master clock.
+     *
+     * @see [ClockSample]
+     * @see [ClockSample.NONE]
      */
     fun sampleClock(): ClockSample {
         val s = current ?: return ClockSample.NONE
@@ -114,65 +103,19 @@ internal class AudioSink(private val debugLabel: String) {
         return ClockSample(s.contentStartNanos + framesToNanos(ln.longFramePosition), s.epoch, s.originKnown)
     }
 
-    @Volatile
-    private var parked: AtomicBoolean? = null
-
-    /** Installs the session park flag (see [parked]); set once by the owning session manager. */
+    /**
+     * Installs the session park flag (see [parked]); set once by the owning session manager.
+     */
     fun setParkFlag(flag: AtomicBoolean?) {
         parked = flag
     }
 
-    private val pendingResyncNanos = AtomicLong(0)
-
-    /** Asks pump to drop next nanos of audio to restore lip sync after line stall. */
+    /**
+     * Asks pump to drop next nanos of audio to restore lip sync after line stall.
+     */
     fun requestResync(nanos: Long) {
         if (nanos <= 0L) return
         pendingResyncNanos.accumulateAndGet(nanos.coerceAtMost(MAX_RESYNC_NANOS), ::maxOf)
-    }
-
-    private fun applyPendingResync(
-        session: LineSession, input: InputStream, terminated: AtomicBoolean, stopFlag: AtomicBoolean,
-    ) {
-        val target = pendingResyncNanos.getAndSet(0L)
-        if (target <= 0L || !owns(session)) return
-        val scratch = ByteArray(CHUNK_BYTES)
-        var toSkip = target * SAMPLE_RATE / 1_000_000_000L * BYTES_PER_FRAME
-        var skipped = 0L
-        while (toSkip > 0 && !terminated.get() && !stopFlag.get()) {
-            val n = MediaUtil.readFull(input, scratch, minOf(CHUNK_BYTES.toLong(), toSkip).toInt())
-            if (n <= 0) break // EOF mid-skip: the pump loop reports it on its next read
-            skipped += n
-            toSkip -= n
-        }
-        if (skipped <= 0L) return
-        session.contentStartNanos += bytesToNanos(skipped)
-        logger.debug("$debugLabel [audio] re-synced by skipping ${bytesToNanos(skipped) / 1_000_000} ms of PCM.")
-    }
-
-    private fun beginSession(contentStartNanos: Long, originKnown: Boolean): LineSession {
-        val session = synchronized(sessionLock) {
-            LineSession(++epochCounter, originKnown, contentStartNanos).also { current = it }
-        }
-        pendingResyncNanos.set(0L) // A skip owed by the previous line means nothing to a fresh one
-        dspStage?.reset()
-        return session
-    }
-
-    private fun publishLine(session: LineSession, ln: SourceDataLine): Boolean {
-        synchronized(sessionLock) {
-            if (current !== session) return false
-            session.line = ln
-            return true
-        }
-    }
-
-    private fun owns(session: LineSession): Boolean = current === session
-
-    private fun retireSession(session: LineSession, ln: SourceDataLine?) {
-        synchronized(sessionLock) {
-            if (session.line === ln) session.line = null
-            if (current === session) current = null
-        }
     }
 
     /**
@@ -231,6 +174,79 @@ internal class AudioSink(private val debugLabel: String) {
             },
             "MediaPlayer-audio-switch-line",
         ).also { it.start() }
+    }
+
+    /**
+     * Flushes and closes the audio line immediately, retiring the clock.
+     *
+     * Safe to call from any thread.
+     */
+    fun stop() {
+        val s = synchronized(sessionLock) { current.also { current = null } } ?: return
+        val ln = s.line ?: return
+        s.line = null
+        runCatching { ln.flush() }
+        runCatching { ln.stop() }
+        runCatching { ln.close() }
+    }
+
+    /**
+     * Pauses playback for a warm park without closing or flushing the queued PCM.
+     */
+    fun pauseForPark() {
+        current?.line?.let { runCatching { it.stop() } }
+    }
+
+    /**
+     * Resumes a line paused by [pauseForPark].
+     */
+    fun resumeFromPark() {
+        current?.line?.let { runCatching { it.start() } }
+    }
+
+    private fun applyPendingResync(
+        session: LineSession, input: InputStream, terminated: AtomicBoolean, stopFlag: AtomicBoolean,
+    ) {
+        val target = pendingResyncNanos.getAndSet(0L)
+        if (target <= 0L || !owns(session)) return
+        val scratch = ByteArray(CHUNK_BYTES)
+        var toSkip = target * SAMPLE_RATE / 1_000_000_000L * BYTES_PER_FRAME
+        var skipped = 0L
+        while (toSkip > 0 && !terminated.get() && !stopFlag.get()) {
+            val n = MediaUtil.readFull(input, scratch, minOf(CHUNK_BYTES.toLong(), toSkip).toInt())
+            if (n <= 0) break // EOF mid-skip: the pump loop reports it on its next read
+            skipped += n
+            toSkip -= n
+        }
+        if (skipped <= 0L) return
+        session.contentStartNanos += bytesToNanos(skipped)
+        logger.debug("$debugLabel [audio] re-synced by skipping ${bytesToNanos(skipped) / 1_000_000} ms of PCM.")
+    }
+
+    private fun beginSession(contentStartNanos: Long, originKnown: Boolean): LineSession {
+        val session = synchronized(sessionLock) {
+            LineSession(++epochCounter, originKnown, contentStartNanos).also { current = it }
+        }
+        pendingResyncNanos.set(0L) // A skip owed by the previous line means nothing to a fresh one
+        dspStage?.reset()
+        return session
+    }
+
+    private fun publishLine(session: LineSession, ln: SourceDataLine): Boolean {
+        synchronized(sessionLock) {
+            if (current !== session) return false
+            session.line = ln
+            return true
+        }
+    }
+
+    private fun owns(session: LineSession): Boolean = current === session
+
+    private fun retireSession(session: LineSession, ln: SourceDataLine?) {
+        synchronized(sessionLock) {
+            if (session.line === ln) session.line = null
+            if (current === session) current = null
+        }
     }
 
     private fun runSwitch(
@@ -322,26 +338,6 @@ internal class AudioSink(private val debugLabel: String) {
             buffered += n
         }
         return buffered > 0
-    }
-
-    /** Flushes and closes the audio line immediately, retiring the clock. Safe to call from any thread. */
-    fun stop() {
-        val s = synchronized(sessionLock) { current.also { current = null } } ?: return
-        val ln = s.line ?: return
-        s.line = null
-        runCatching { ln.flush() }
-        runCatching { ln.stop() }
-        runCatching { ln.close() }
-    }
-
-    /** Pauses playback for a warm park without closing or flushing the queued PCM. */
-    fun pauseForPark() {
-        current?.line?.let { runCatching { it.stop() } }
-    }
-
-    /** Resumes a line paused by [pauseForPark]. */
-    fun resumeFromPark() {
-        current?.line?.let { runCatching { it.start() } }
     }
 
     private fun run(
@@ -591,5 +587,26 @@ internal class AudioSink(private val debugLabel: String) {
             }
         }, "MediaPlayer-astderr").start()
         return buf
+    }
+
+    companion object {
+        const val SAMPLE_RATE = 44100
+        const val BYTES_PER_FRAME = 4
+
+        private const val CHUNK_BYTES = SAMPLE_RATE * 2 * 2 / 20
+        private const val LINE_BUFFER_BYTES = CHUNK_BYTES * 8
+        private const val MIN_PACE_BYTES = CHUNK_BYTES
+        private const val MAX_PACE_BYTES = CHUNK_BYTES * 6
+        private const val PACE_STEP_BYTES = CHUNK_BYTES
+        private const val PACE_RECOVER_CHUNKS = 400
+        private const val OPEN_RETRIES = 3
+        private const val RETRY_DELAY_MS = 200L
+        private const val CATCHUP_MIN_NANOS = 40_000_000L
+        private const val CATCHUP_MAX_PASSES = 4
+        private const val MAX_RESYNC_NANOS = 5_000_000_000L
+
+        fun framesToNanos(frames: Long): Long = frames * 1_000_000_000L / SAMPLE_RATE
+
+        fun bytesToNanos(bytes: Long): Long = framesToNanos(bytes / BYTES_PER_FRAME)
     }
 }

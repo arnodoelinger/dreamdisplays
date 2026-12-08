@@ -6,5 +6,8 @@ package com.dreamdisplays.api.media.player
  * @since 1.8.x
  */
 fun interface CacheInvalidator {
+    /**
+     * Invalidate cache.
+     */
     fun invalidate(url: String)
 }

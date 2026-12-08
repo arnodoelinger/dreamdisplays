@@ -14,7 +14,10 @@ import io.github.arnodoelinger.platformweaver.PaperOnly
  */
 @PaperOnly
 object ChannelRegistrar {
-    /** Registers all incoming and outgoing plugin messaging channels for this plugin. */
+    /**
+     * Registers all incoming and outgoing plugin messaging channels for this
+     * plugin.
+     */
     fun registerChannels(plugin: PaperServer) {
         val messenger = plugin.server.messenger
         messenger.registerIncomingPluginChannel(plugin, LEGACY_VERSION_CHANNEL, PacketReceiver())

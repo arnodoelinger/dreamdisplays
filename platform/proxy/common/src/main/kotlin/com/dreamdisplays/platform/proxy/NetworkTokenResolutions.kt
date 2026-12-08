@@ -3,11 +3,14 @@ package com.dreamdisplays.platform.proxy
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Proxy-side collection window for a [com.dreamdisplays.core.protocol.proxy.packets.ResolveDisplayToken] fan-out. More than
+ * Proxy-side collection window for a [com.dreamdisplays.core.protocol.proxy.packets.ResolveDisplayToken] fan-out. More
+ * than
  * one backend may reply; [settle] picks the winner once the window closes.
  */
 object NetworkTokenResolutions {
-    /** How long a fan-out waits for backend replies before [settle] decides. */
+    /**
+     * How long a fan-out waits for backend replies before [settle] decides.
+     */
     const val FANOUT_WINDOW_MS: Long = 500L
 
     private class Pending(val originServer: String) {
@@ -16,12 +19,17 @@ object NetworkTokenResolutions {
 
     private val pending = ConcurrentHashMap<String, Pending>()
 
-    /** Opens a collection window for [requestId], fanned out on behalf of [originServer]. */
+    /**
+     * Opens a collection window for [requestId], fanned out on behalf of [originServer].
+     */
     fun start(requestId: String, originServer: String) {
         pending[requestId] = Pending(originServer)
     }
 
-    /** Buffers one backend's answer. A false return means [requestId]'s window already closed — the reply arrived too late and is dropped. */
+    /**
+     * Buffers one backend's answer. A false return means [requestId]'s window already closed — the reply arrived too
+     * late and is dropped.
+     */
     fun addReply(requestId: String, url: String): Boolean {
         val entry = pending[requestId] ?: return false
         entry.urls.add(url)

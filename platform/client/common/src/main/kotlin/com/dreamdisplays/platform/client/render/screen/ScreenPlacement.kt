@@ -2,7 +2,7 @@ package com.dreamdisplays.platform.client.render.screen
 
 import com.dreamdisplays.api.display.geometry.DisplayTransform
 import com.dreamdisplays.platform.client.compat.render.RenderType
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.shared.geometry.ConformQuad
 import com.dreamdisplays.shared.geometry.ConformVertex
 import net.minecraft.world.phys.Vec3
@@ -22,7 +22,9 @@ internal class ScreenPlacement {
     private val basis = Matrix3f()
     private val rotation = Quaternionf()
 
-    /** Places [screen] for a camera at [camera], moved by [transform] when it has one. */
+    /**
+     * Places [screen] for a camera at [camera], moved by [transform] when it has one.
+     */
     fun set(screen: DisplayScreen, transform: DisplayTransform?, camera: Vec3) {
         if (transform == null) {
             val pos = screen.pos

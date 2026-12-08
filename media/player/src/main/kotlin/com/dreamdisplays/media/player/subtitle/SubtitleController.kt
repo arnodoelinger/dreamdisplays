@@ -29,14 +29,18 @@ internal class SubtitleController(private val debugLabel: String, private val is
     val currentLang: String? get() = state.track?.lang
     val enabled: Boolean get() = state.enabled
 
-    /** Replaces the track list after a (re-)resolve and switches subtitles off. */
+    /**
+     * Replaces the track list after a (re-)resolve and switches subtitles off.
+     */
     @Synchronized
     fun reset(tracks: List<SubtitleTrack>) {
         fetchId++
         state = State(tracks = tracks)
     }
 
-    /** Selects [lang] and fetches its cues in the background, or disables subtitles when `null` or blank. */
+    /**
+     * Selects [lang] and fetches its cues in the background, or disables subtitles when `null` or blank.
+     */
     @Synchronized
     fun select(lang: String?) {
         val wanted = lang?.takeIf { it.isNotBlank() }
@@ -69,7 +73,9 @@ internal class SubtitleController(private val debugLabel: String, private val is
         state = State(current.tracks, current.track, cues, current.enabled)
     }
 
-    /** The cue active at [positionNanos], or `null` when subtitles are off or none is showing. */
+    /**
+     * The cue active at [positionNanos], or `null` when subtitles are off or none is showing.
+     */
     fun textAt(positionNanos: Long): String? {
         val current = state
         if (!current.enabled) return null

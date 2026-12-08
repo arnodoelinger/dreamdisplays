@@ -15,7 +15,9 @@ object ProxyClock {
     private const val NO_SAMPLE = Long.MIN_VALUE
     private const val STALE_REBASE_MS = 15_000L
 
-    /** Feeds one [ClockReply] round trip, sampled against [nowLocal]. */
+    /**
+     * Feeds one [ClockReply] round trip, sampled against [nowLocal].
+     */
     fun onClockReply(reply: ClockReply, nowLocal: Long) {
         val rtt = nowLocal - reply.backendSendMs
         if (rtt < 0) return // Clock stepped backwards mid-flight; skip rather than poison the average
@@ -47,7 +49,9 @@ object ProxyClock {
      */
     fun toProxy(localMs: Long): Long = localMs + offsetMs.get()
 
-    /** This backend's best current estimate of the proxy's wall clock. */
+    /**
+     * This backend's best current estimate of the proxy's wall clock.
+     */
     fun proxyNow(): Long = System.currentTimeMillis() + offsetMs.get()
 
     /**

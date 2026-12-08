@@ -4,7 +4,9 @@ import com.dreamdisplays.shared.storage.DisplayData
 import java.util.*
 import com.dreamdisplays.shared.storage.StorageService as DisplayStorageContract
 
-/** In-memory registry for server-authoritative display snapshots. */
+/**
+ * In-memory registry for server-authoritative display snapshots.
+ */
 object DisplayStorage : DisplayStorageContract {
     private val serverDisplays = HashMap<String, MutableMap<UUID, DisplayData>>()
     private var currentServerId: String? = null

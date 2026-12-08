@@ -21,7 +21,9 @@ import org.bukkit.util.BoundingBox
 import java.util.UUID
 import kotlin.math.abs
 
-/** `Paper` implementation of the public server API. */
+/**
+ * `Paper` implementation of the public server API.
+ */
 @PaperOnly
 object PaperServerApi : BaseServerBackend() {
     override val displays: ServerDisplays get() = PaperServerDisplays()
@@ -29,7 +31,9 @@ object PaperServerApi : BaseServerBackend() {
     override fun wrap(data: DisplayData): ServerDisplay = PaperServerDisplay(data as PaperDisplayData, this)
 }
 
-/** [ServerDisplay] over Paper display data. Resolves the display on every call. */
+/**
+ * [ServerDisplay] over Paper display data. Resolves the display on every call.
+ */
 @PaperOnly
 internal class PaperServerDisplay(
     private val paper: PaperDisplayData,
@@ -74,7 +78,9 @@ internal class PaperServerDisplay(
     }
 }
 
-/** Lazy view over `Paper` displays. */
+/**
+ * Lazy view over `Paper` displays.
+ */
 @PaperOnly
 internal class PaperServerDisplays(
     filters: List<(PaperDisplayData) -> Boolean> = [],

@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.render.screen.layer
 
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.render.screen.surface.ClipSlot
 import com.dreamdisplays.platform.client.render.types.DisplayRenderTypes
 import com.dreamdisplays.shared.geometry.clipToUvRect

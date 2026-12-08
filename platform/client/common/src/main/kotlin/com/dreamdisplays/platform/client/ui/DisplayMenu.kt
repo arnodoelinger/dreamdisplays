@@ -1,14 +1,15 @@
 package com.dreamdisplays.platform.client.ui
 
+import com.dreamdisplays.platform.client.display.mode.isPoppedOut
 import com.dreamdisplays.platform.client.ui.kit.shown
 import com.dreamdisplays.core.popout.WindowConfig
-import com.dreamdisplays.platform.client.runtime.ClientServices
-import com.dreamdisplays.platform.client.popout.WindowBackends
+import com.dreamdisplays.platform.client.runtime.ServiceKeys
+import com.dreamdisplays.platform.client.compat.minecraft.window.WindowBackends
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.storage.ClientStores
-import com.dreamdisplays.platform.client.utils.literalText
-import com.dreamdisplays.platform.client.utils.translatableText
+import com.dreamdisplays.platform.client.runtime.Stores
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 //? if >=1.21.11 {
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
@@ -25,9 +26,9 @@ import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.media.source.youtube.cache.VideoMetadataCache
 import com.dreamdisplays.media.source.youtube.cache.VideoTitleCache
 import com.dreamdisplays.platform.client.runtime.DreamServices
-import com.dreamdisplays.platform.client.input.MouseButtons
-import com.dreamdisplays.platform.client.displays.DisplayScreen
-import com.dreamdisplays.platform.client.managers.ClientStateManager
+import com.dreamdisplays.platform.client.compat.minecraft.input.MouseButtons
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
+import com.dreamdisplays.platform.client.runtime.ClientState
 import com.dreamdisplays.core.popout.PopoutManager
 import com.dreamdisplays.platform.client.render.scrub.ScrubPreview
 import com.dreamdisplays.core.ui.UiRect
@@ -36,7 +37,7 @@ import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.drawPanel
 import com.dreamdisplays.platform.client.ui.menu.*
 import com.dreamdisplays.platform.client.ui.widgets.*
-import com.dreamdisplays.platform.client.utils.MinecraftScreenUtil
+import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
 import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
@@ -55,7 +56,7 @@ class DisplayMenu private constructor(
 ) : UiScreenBase(ClientMessage.UI_TITLE.component()) {
 
     private val modLabel = ModTitleLabel()
-    private val popout = DreamServices.registry.get(ClientServices.POPOUTS)
+    private val popout = DreamServices.registry.get(ServiceKeys.POPOUTS)
     private val dropdown = PopoutDropdown(
         onWindow = { popout.openWindow(DisplayId(displayScreen.uuid), WindowConfig(WindowBackends.detectDefault())) },
         onPip = { popout.openPip(DisplayId(displayScreen.uuid)) },
@@ -157,13 +158,13 @@ class DisplayMenu private constructor(
         audio3d = addUi(
             ModeSlider(
                 modes = AUDIO_3D_MODES,
-                initial = ClientStateManager.config.audioAcoustics,
-                current = { ClientStateManager.config.audioAcoustics },
+                initial = ClientState.current.config.audioAcoustics,
+                current = { ClientState.current.config.audioAcoustics },
                 enabledFor = { true },
                 label = { translatableText(audio3dModeLabel(it)) },
             ) { quality ->
-                ClientStateManager.config.audioAcoustics = quality
-                ClientStateManager.config.save()
+                ClientState.current.config.audioAcoustics = quality
+                ClientState.current.config.save()
                 DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.setGlobalQuality(quality)
             })
         audio3d.visibleWhen = notErrored
@@ -221,11 +222,11 @@ class DisplayMenu private constructor(
         brightnessReset.visibleWhen = notErrored
 
         val audio3dReset = addUi(IconButton("refresh") {
-            ClientStateManager.config.audioAcoustics = AUDIO_3D_DEFAULT
-            ClientStateManager.config.save()
+            ClientState.current.config.audioAcoustics = AUDIO_3D_DEFAULT
+            ClientState.current.config.save()
             DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.setGlobalQuality(AUDIO_3D_DEFAULT)
         })
-        audio3dReset.enabledWhen = { ClientStateManager.config.audioAcoustics != AUDIO_3D_DEFAULT }
+        audio3dReset.enabledWhen = { ClientState.current.config.audioAcoustics != AUDIO_3D_DEFAULT }
         audio3dReset.visibleWhen = notErrored
 
         val syncReset = addUi(IconButton("refresh") {
@@ -248,14 +249,14 @@ class DisplayMenu private constructor(
         muteButton.visibleWhen = notErrored
 
         popoutButton = addUi(IconButton("popout") {
-            if (ds.isPopoutActive) {
+            if (ds.displayMode.isPoppedOut) {
                 popout.close(displayId)
                 dropdown.hide()
             } else {
                 dropdown.toggle()
             }
         })
-        popoutButton.enabledWhen = { videoReady() && (ds.canPopoutHere || ds.isPopoutActive) }
+        popoutButton.enabledWhen = { videoReady() && (ds.canPopoutHere || ds.displayMode.isPoppedOut) }
         popoutButton.visibleWhen = notErrored
 
         audioTrackButton = addUi(IconButton("lang") { audioTrackDropdown.toggle() })
@@ -315,7 +316,7 @@ class DisplayMenu private constructor(
             })
         deleteButton.enabledWhen = { ds.owner || ds.isAdmin }
 
-        val reportButton = if (ClientStateManager.isReportingEnabled) {
+        val reportButton = if (ClientState.current.isReportingEnabled) {
             addUi(
                 IconButton(
                     icon = { IconButton.modIcon("report") },
@@ -476,7 +477,7 @@ class DisplayMenu private constructor(
 
         // A pasted link exists nowhere else, so remember it locally the moment it is used
         if (info.isCustom) {
-            ClientStores.custom.remember(info.getWatchUrl(), info.title)
+            Stores.custom.remember(info.getWatchUrl(), info.title)
             return
         }
 
@@ -613,7 +614,7 @@ class DisplayMenu private constructor(
             }
             KEY_P -> {
                 if (!videoReady) return false
-                if (ds.isPopoutActive) popout.close(displayId)
+                if (ds.displayMode.isPoppedOut) popout.close(displayId)
                 else if (ds.canPopoutHere) popout.openPip(displayId)
                 else return false
                 dropdown.hide()
@@ -768,9 +769,11 @@ class DisplayMenu private constructor(
             DisplayAccess.LOCKED -> ClientMessage.ACCESS_LOCKED.key
         }
 
-        /** Opens the menu for [displayScreen]. */
+        /**
+         * Opens the menu for [displayScreen].
+         */
         fun open(displayScreen: DisplayScreen) {
-            MinecraftScreenUtil.setScreen(Minecraft.getInstance(), DisplayMenu(displayScreen))
+            Screens.setScreen(Minecraft.getInstance(), DisplayMenu(displayScreen))
         }
     }
 }

@@ -17,8 +17,8 @@ import net.minecraft.client.renderer.texture.DynamicTexture*/
 import java.util.UUID
 
 /**
- * Manages the GPU textures backing a display pipeline, including the RGBA or YUV textures
- * and the render type.
+ * Manages the GPU textures backing a display pipeline, including the RGBA or
+ * YUV textures and the render type.
  */
 class DisplayTextureResource(private val uuid: UUID) {
     class Allocation internal constructor(
@@ -50,7 +50,9 @@ class DisplayTextureResource(private val uuid: UUID) {
          */
         fun rgba(): DynamicTexture? = if (isYuv) null else this[TextureSlot.RGBA] as? DynamicTexture
 
-        /** The registered ID of the RGBA texture, or `null` on the YUV path. */
+        /**
+         * The registered ID of the RGBA texture, or `null` on the YUV path.
+         */
         val rgbaId: Identifier? get() = if (isYuv) null else id(TextureSlot.RGBA)
 
         /**
@@ -64,7 +66,9 @@ class DisplayTextureResource(private val uuid: UUID) {
             textures.forEach { it.release() }
         }
 
-        /** Approximate GPU bytes, without driver overhead. */
+        /**
+         * Approximate GPU bytes, without driver overhead.
+         */
         internal fun estimatedBytes(): Long {
             val pixels = width.toLong() * height
             val planes = pixels + 2L * ((width + 1) / 2L) * ((height + 1) / 2L)
@@ -80,7 +84,9 @@ class DisplayTextureResource(private val uuid: UUID) {
          */
         internal operator fun get(slot: TextureSlot): AbstractTexture = textures[slot.index].texture
 
-        /** The registered ID of the texture in [slot]. */
+        /**
+         * The registered ID of the texture in [slot].
+         */
         internal fun id(slot: TextureSlot): Identifier = textures[slot.index].id
     }
 
@@ -96,7 +102,9 @@ class DisplayTextureResource(private val uuid: UUID) {
     @Volatile
     var height: Int = 0; private set
 
-    /** Approximate GPU bytes of the current and the staged allocation. */
+    /**
+     * Approximate GPU bytes of the current and the staged allocation.
+     */
     fun estimatedBytes(): Long = (current?.estimatedBytes() ?: 0L) + (pending?.estimatedBytes() ?: 0L)
 
     /**
@@ -155,7 +163,7 @@ class DisplayTextureResource(private val uuid: UUID) {
     }
 
     /**
-     * Drops the staged allocation from any thread; the GPU release runs on the render thread.
+     * Drops the staged allocation from any thread.
      *
      * Render thread only.
      */
@@ -178,7 +186,8 @@ class DisplayTextureResource(private val uuid: UUID) {
     }
 
     /**
-     * Clears both allocations now and releases them on the render thread; safe during teardown.
+     * Clears both allocations now and releases them on the render thread;
+     * safe during teardown.
      *
      * Render thread only.
      */

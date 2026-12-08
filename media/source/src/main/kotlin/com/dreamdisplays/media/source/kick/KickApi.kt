@@ -10,7 +10,10 @@ import com.dreamdisplays.media.source.platform.PlatformVideoMetadata
 import com.dreamdisplays.util.*
 import com.dreamdisplays.util.net.DreamHttpClient
 
-/** Resolves Kick channels and VODs through Kick's public site API — the same JSON the website uses, no API key or auth required. */
+/**
+ * Resolves Kick channels and VODs through Kick's public site API — the same
+ * JSON the website uses, no API key or auth required.
+ */
 object KickApi {
     private val HEADERS = DreamHttpClient.headersOf(
         "User-Agent" to PlatformHttp.BROWSER_USER_AGENT,
@@ -18,17 +21,25 @@ object KickApi {
         "Referer" to "https://kick.com/",
     )
 
-    /** Resolves [source] (a live channel or a VOD), or null when Kick has nothing playable for it. */
+    /**
+     * Resolves [source] (a live channel or a VOD), or `null` when
+     * Kick has nothing playable for it.
+     */
     fun resolve(source: MediaSource.Kick): PlatformPlayback? = when {
         source.videoUuid != null -> resolveVod(source.videoUuid!!)
         source.channel != null -> resolveLive(source.channel!!)
         else -> null
     }
 
-    /** Metadata-only lookup for the cache. */
+    /**
+     * Metadata-only lookup for the cache.
+     */
     fun metadata(source: MediaSource.Kick): PlatformVideoMetadata? = resolve(source)?.metadata
 
-    /** Live-channel lookup used both to resolve playback and to answer search-by-name. */
+    /**
+     * Live-channel lookup used both to resolve playback
+     * and to answer search-by-name.
+     */
     fun resolveLive(slug: String): PlatformPlayback? {
         val root = PlatformHttp.getJson("https://kick.com/api/v2/channels/$slug", HEADERS) ?: return null
         val livestream = root.obj("livestream")

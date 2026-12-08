@@ -31,14 +31,17 @@ object TimelineManager {
 
     internal const val MAX_SEEK_MS = 24L * 60 * 60 * 1_000
 
-    /** Wires the platform transport and seeds timelines for already-loaded displays. */
+    /**
+     * Wires the platform transport and seeds timelines for already-loaded displays.
+     */
     fun init(transport: PlaybackTransport) {
         this.transport = transport
         DisplayManager.getDisplays().forEach(::ensureTimeline)
     }
 
     /**
-     * Applies a client playback intent to a `SYNCED` display. Returns true when it was permitted, applied, and rebroadcast;
+     * Applies a client playback intent to a `SYNCED` display. Returns true when it was permitted, applied, and
+     * rebroadcast;
      * false otherwise.
      */
     fun onCommand(display: DisplayData, senderId: UUID, action: PlaybackAction, positionMs: Long): Boolean {
@@ -81,13 +84,17 @@ object TimelineManager {
         return true
     }
 
-    /** Sends the current timeline to one player (RequestSync reply / late-join catch-up). */
+    /**
+     * Sends the current timeline to one player (RequestSync reply / late-join catch-up).
+     */
     fun sendCurrent(display: DisplayData, playerId: UUID) {
         val timeline = ensureTimeline(display) ?: return
         transport.sendTo(playerId, timeline.toSync(display.id, display.mode, transport.nowMs()))
     }
 
-    /** Re-initializes the clock after a base-mode change and broadcasts the result. */
+    /**
+     * Re-initializes the clock after a base-mode change and broadcasts the result.
+     */
     fun onModeChanged(display: DisplayData, positionMs: Long = -1) {
         timelines.remove(display.id)
         startHolds.remove(display.id)
@@ -105,7 +112,9 @@ object TimelineManager {
         }
     }
 
-    /** Resets the clock to 0 when the video changes (`SYNCED` / `BROADCAST` only), held paused for [START_HOLD_MS]. */
+    /**
+     * Resets the clock to 0 when the video changes (`SYNCED` / `BROADCAST` only), held paused for [START_HOLD_MS].
+     */
     fun onVideoChanged(display: DisplayData) {
         if (display.mode != PlaybackMode.SYNCED && display.mode != PlaybackMode.BROADCAST) return
         display.duration = null // Fresh video
@@ -134,7 +143,9 @@ object TimelineManager {
         broadcast(display, timelines.getValue(display.id))
     }
 
-    /** Forgets a removed display. */
+    /**
+     * Forgets a removed display.
+     */
     fun remove(displayId: UUID) {
         timelines.remove(displayId)
         lastBroadcast.remove(displayId)

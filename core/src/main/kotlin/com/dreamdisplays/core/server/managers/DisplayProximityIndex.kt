@@ -3,29 +3,41 @@ package com.dreamdisplays.core.server.managers
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
-/** Display proximity index, tracking which players are near which displays. */
+/**
+ * Display proximity index, tracking which players are near which displays.
+ */
 class DisplayProximityIndex {
     private val nearbyPlayersByDisplay: MutableMap<UUID, MutableSet<UUID>> = ConcurrentHashMap()
     private val nearbyDisplaysByPlayer: MutableMap<UUID, Set<UUID>> = ConcurrentHashMap()
 
-    /** Removes a display from the cached proximity index. */
+    /**
+     * Removes a display from the cached proximity index.
+     */
     fun forgetDisplay(displayId: UUID) {
         nearbyPlayersByDisplay.remove(displayId)
         nearbyDisplaysByPlayer.replaceAll { _, ids -> ids - displayId }
     }
 
-    /** Removes [playerId] from the cached proximity index. */
+    /**
+     * Removes [playerId] from the cached proximity index.
+     */
     fun forgetPlayer(playerId: UUID) {
         nearbyDisplaysByPlayer.remove(playerId)?.forEach { displayId ->
             nearbyPlayersByDisplay[displayId]?.remove(playerId)
         }
     }
 
-    /** Cached nearby player ids for [displayId], safe to read from the global coordinator. */
+    /**
+     * Cached nearby player ids for [displayId], safe to read from
+     * the global coordinator.
+     */
     fun trackedNearbyPlayerIds(displayId: UUID): List<UUID> =
         nearbyPlayersByDisplay[displayId]?.toList() ?: []
 
-    /** Updates the cached index after [playerId]'s entity task computed their nearby displays. */
+    /**
+     * Updates the cached index after [playerId]'s entity task computed
+     * their nearby displays.
+     */
     fun update(playerId: UUID, nearbyDisplayIds: Set<UUID>) {
         val previous = nearbyDisplaysByPlayer.put(playerId, nearbyDisplayIds) ?: emptySet()
 

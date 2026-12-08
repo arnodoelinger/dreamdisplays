@@ -9,7 +9,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoBuf
 import kotlinx.serialization.protobuf.ProtoNumber
 
-/** Wire frame for the `dreamdisplays:proxy` channel: a type ID plus the encoded packet bytes. */
+/**
+ * Wire frame for the `dreamdisplays:proxy` channel: a type ID plus the encoded packet bytes.
+ */
 @Serializable
 data class ProxyEnvelope(
     @ProtoNumber(1) val type: Int = 0,
@@ -21,7 +23,9 @@ data class ProxyEnvelope(
     override fun hashCode(): Int = 31 * type + payload.contentHashCode()
 }
 
-/** Wraps [ProxyPacket]s into [ProxyEnvelope] frames for the `dreamdisplays:proxy` channel. */
+/**
+ * Wraps [ProxyPacket]s into [ProxyEnvelope] frames for the `dreamdisplays:proxy` channel.
+ */
 object ProxyPacketRegistry {
     private val proto = ProtoBuf { encodeDefaults = false }
     private val codec = PacketCodec(

@@ -20,14 +20,18 @@ import net.minecraft.world.phys.AABB
 import java.util.UUID
 import kotlin.math.abs
 
-/** `Fabric` / `NeoForge` implementation of the public server API. */
+/**
+ * `Fabric` / `NeoForge` implementation of the public server API.
+ */
 object VanillaServerApi : BaseServerBackend() {
     override val displays: ServerDisplays get() = VanillaServerDisplays()
 
     override fun wrap(data: DisplayData): ServerDisplay = VanillaServerDisplay(data as VanillaDisplayData, this)
 }
 
-/** [ServerDisplay] over vanilla display data. Resolves the display on every call. */
+/**
+ * [ServerDisplay] over vanilla display data. Resolves the display on every call.
+ */
 internal class VanillaServerDisplay(
     private val vanilla: VanillaDisplayData,
     backend: BaseServerBackend,
@@ -75,7 +79,9 @@ internal class VanillaServerDisplay(
     }
 }
 
-/** Lazy view over `Fabric` / `NeoForge` displays. */
+/**
+ * Lazy view over `Fabric` / `NeoForge` displays.
+ */
 internal class VanillaServerDisplays(
     filters: List<(VanillaDisplayData) -> Boolean> = [],
 ) : ServerDisplaysBase<VanillaDisplayData>(filters) {

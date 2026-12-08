@@ -33,13 +33,19 @@ class YtStream(
     val thumbnailUrl: String? = null,
     val viewCount: Long? = null,
 ) {
-    /** Returns true if the stream has a video track. */
+    /**
+     * Returns true if the stream has a video track.
+     */
     fun hasVideo(): Boolean = hasVideo
 
-    /** Returns true if the stream has audio, even if it's not a video stream. */
+    /**
+     * Returns true if the stream has audio, even if it's not a video stream.
+     */
     fun hasAudio(): Boolean = hasAudio
 
-    /** Maps this internal stream descriptor to the media-api contract type used by [MediaResolverService]. */
+    /**
+     * Maps this internal stream descriptor to the media-api contract type used by [MediaResolverService].
+     */
     fun toMediaStream(): MediaStream = MediaStream(
         url = url,
         type = when {

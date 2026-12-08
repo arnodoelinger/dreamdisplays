@@ -16,14 +16,21 @@ object MediaProcess {
             "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
 
-    /** Frame rate assumed when the source reports none, or reports something implausible. */
+    /**
+     * Frame rate assumed when the source reports none, or reports something implausible.
+     */
     const val DEFAULT_OUTPUT_FPS = 30.0
 
-    /** Sanitizes source frame rate to constant pipeline rate. Raw pipes carry no frame-rate metadata. */
+    /**
+     * Sanitizes source frame rate to constant pipeline rate. Raw pipes carry no frame-rate metadata.
+     */
     fun outputFps(sourceFps: Double?): Double =
         sourceFps?.takeIf { it.isFinite() && it > 1.0 && it <= 240.0 } ?: DEFAULT_OUTPUT_FPS
 
-    /** True when [stderr] is `FFmpeg` reporting that the input simply has no audio track, rather than any kind of real failure. */
+    /**
+     * True when [stderr] is `FFmpeg` reporting that the input simply has no audio track, rather than any kind of real
+     * failure.
+     */
     fun indicatesNoAudioStream(stderr: String): Boolean {
         return stderr.contains("does not contain any stream") && NO_AUDIO_DISQUALIFIERS.none { stderr.contains(it, ignoreCase = true) }
     }
@@ -39,16 +46,24 @@ object MediaProcess {
         return ["-headers", "User-Agent: $USER_AGENT\r\n$referer"]
     }
 
-    /** Wire format the video `FFmpeg` process writes to its stdout pipe. */
+    /**
+     * Wire format the video `FFmpeg` process writes to its stdout pipe.
+     */
     enum class VideoTransport {
-        /** PPM frames (header + RGB24), parsed by the JVM [VideoFramePipe]. */
+        /**
+         * PPM frames (header + RGB24), parsed by the JVM [VideoFramePipe].
+         */
         PPM,
 
-        /** Headerless NV12 rawvideo for the native pipeline, pinned to BT.709 so it can convert with a fixed matrix. */
+        /**
+         * Headerless NV12 rawvideo for the native pipeline, pinned to BT.709 so it can convert with a fixed matrix.
+         */
         RAW_NV12,
     }
 
-    /** Builds FFmpeg process to read video frames from [url] at offset, scaled and cropped to [w]x[h]. */
+    /**
+     * Builds FFmpeg process to read video frames from [url] at offset, scaled and cropped to [w]x[h].
+     */
     @Throws(IOException::class)
     fun buildVideo(
         ffmpeg: String, url: String, w: Int, h: Int, offsetNanos: Long, hwAccel: HwAccelBackend, fps: Double,
@@ -60,7 +75,9 @@ object MediaProcess {
             ),
         ).start()
 
-    /** Builds full FFmpeg argv for video session emitting [transport] on stdout. Used by native pipeline directly. */
+    /**
+     * Builds full FFmpeg argv for video session emitting [transport] on stdout. Used by native pipeline directly.
+     */
     fun videoArgs(
         ffmpeg: String, url: String, w: Int, h: Int, offsetNanos: Long, hwAccel: HwAccelBackend,
         transport: VideoTransport, fps: Double, alreadyResolved: Boolean = false,
@@ -92,7 +109,9 @@ object MediaProcess {
         hwAccel == HwAccelBackend.VIDEOTOOLBOX
                 && FFmpegCapabilities.hasFilter(ffmpeg, "scale_vt")
 
-    /** Builds FFmpeg process that seeks to offset in URL and writes a single letterboxed JPEG frame. */
+    /**
+     * Builds FFmpeg process that seeks to offset in URL and writes a single letterboxed JPEG frame.
+     */
     @Throws(IOException::class)
     fun buildFrameExtract(
         ffmpeg: String, url: String, offsetNanos: Long, w: Int, h: Int, seekByDecoding: Boolean = false,
@@ -117,8 +136,10 @@ object MediaProcess {
     }
 
     /**
-     * Builds an `FFmpeg` process to read audio samples from [url] at the given [offsetNanos], resampled to [sampleRate] Hz.
-     * @throws IOException if the process fails to start. The caller is responsible for destroying the process when done.
+     * Builds an `FFmpeg` process to read audio samples from [url] at the given [offsetNanos], resampled to [sampleRate]
+     * Hz.
+     * @throws IOException if the process fails to start. The caller is responsible for destroying the process when
+     *                     done.
      */
     @Throws(IOException::class)
     fun buildAudio(
@@ -132,7 +153,9 @@ object MediaProcess {
         return ProcessBuilder(cmd).start()
     }
 
-    /** Builds `FFmpeg` process that decodes audio from HLS segments (MPEG-TS or fragmented MP4) piped to stdin. */
+    /**
+     * Builds `FFmpeg` process that decodes audio from HLS segments (MPEG-TS or fragmented MP4) piped to stdin.
+     */
     @Throws(IOException::class)
     fun buildAudioPiped(ffmpeg: String, sampleRate: Int): Process {
         val cmd = [
@@ -146,7 +169,8 @@ object MediaProcess {
     }
 
     /**
-     * Closes the process's output stream and destroys it. Waits up to 1 second for graceful termination, then forcibly destroys if needed.
+     * Closes the process's output stream and destroys it. Waits up to 1 second for graceful termination, then forcibly
+     * destroys if needed.
      * Safe to call multiple times or from any thread. Does nothing if [proc] is null.
      */
     fun gracefulDestroy(proc: Process?) {
@@ -180,7 +204,9 @@ object MediaProcess {
         return inputCommand(ffmpeg, input, offsetNanos, hwAccel, seekByDecoding, trimmed)
     }
 
-    /** Input half of `FFmpeg` invocation with playlist trim already decided. */
+    /**
+     * Input half of `FFmpeg` invocation with playlist trim already decided.
+     */
     internal fun inputCommand(
         ffmpeg: String,
         safeUrl: String,

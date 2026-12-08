@@ -15,7 +15,9 @@ internal object OptiFineCompat : AbstractRenderFeature("OptiFine") {
 
     override val available: Boolean get() = CompatMod.OPTIFINE.isLoaded
 
-    /** `true` when `OptiFine` has a shader pack selected. */
+    /**
+     * `true` when `OptiFine` has a shader pack selected.
+     */
     val isShaderPackInUse: Boolean
         get() = guard(false) {
             val modified = file.lastModified()

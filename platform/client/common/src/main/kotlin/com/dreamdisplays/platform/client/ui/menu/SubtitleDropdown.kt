@@ -5,7 +5,7 @@ import com.dreamdisplays.platform.client.ui.kit.UiTheme
 
 import com.dreamdisplays.core.ui.UiRect
 
-import com.dreamdisplays.platform.client.utils.buttonClickUiSound
+import com.dreamdisplays.platform.client.compat.minecraft.sound.buttonClickUiSound
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.api.media.stream.SubtitleTrack
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat

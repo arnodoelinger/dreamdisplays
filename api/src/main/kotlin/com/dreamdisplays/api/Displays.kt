@@ -20,31 +20,42 @@ import java.util.function.Predicate
  * @since 1.10.x
  */
 interface Displays : Iterable<Display> {
-    /** Number of displays in this view right now. */
+    /**
+     * Number of displays in this view right now.
+     */
     val size: Int
 
     /**
-     * Keeps only displays within [radius] blocks of the point, measured to their nearest block where
-     * they really are.
+     * Keeps only displays within [radius] blocks of the point, measured
+     * to their nearest block where they really are.
      */
     fun near(x: Double, y: Double, z: Double, radius: Double): Displays
 
-    /** Keeps only displays that match [predicate]. */
+    /**
+     * Keeps only displays that match [predicate].
+     */
     fun filter(predicate: Predicate<Display>): Displays
 
     /**
-     * Runs [action] for displays that exist now and for every display that appears later.
+     * Runs [action] for displays that exist now and for every display
+     * that appears later.
      *
      * Close the handle to stop.
      */
     fun each(action: Consumer<Display>): AutoCloseable
 
-    /** Plays every display in this view. */
+    /**
+     * Plays every display in this view.
+     */
     fun play()
 
-    /** Pauses every display in this view. */
+    /**
+     * Pauses every display in this view.
+     */
     fun pause()
 
-    /** Stops every display in this view. */
+    /**
+     * Stops every display in this view.
+     */
     fun stop()
 }

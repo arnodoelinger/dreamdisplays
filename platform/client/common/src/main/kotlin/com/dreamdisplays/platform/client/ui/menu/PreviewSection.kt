@@ -4,8 +4,8 @@ import com.dreamdisplays.platform.client.compat.render.texture.registerTexture
 import com.dreamdisplays.core.ui.UiRect
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.utils.translatableText
-import com.dreamdisplays.platform.client.utils.identifier
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.resource.identifier
 //? if >=1.21.11 {
 //? if >=26.4 {
 import com.dreamdisplays.platform.client.compat.render.RenderPipelines
@@ -30,9 +30,9 @@ import com.dreamdisplays.media.source.twitch.TwitchMetadataCache
 import com.dreamdisplays.media.source.vimeo.VimeoMetadataCache
 import com.dreamdisplays.media.source.youtube.cache.VideoMetadataCache
 import com.dreamdisplays.media.source.youtube.cache.VideoTitleCache
-import com.dreamdisplays.platform.client.Initializer
+import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.runtime.DreamServices
-import com.dreamdisplays.platform.client.displays.DisplayScreen
+import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.render.ambient.AmbientGrid
 import com.dreamdisplays.platform.client.render.texture.PreviewFrameTexture
 import com.dreamdisplays.platform.client.render.thumbnail.Thumbnails
@@ -95,7 +95,9 @@ class PreviewSection(
         private const val VOLUME_W = 76
     }
 
-    /** Draws the panel content into [panel] and lays out the controls row along its bottom edge. */
+    /**
+     * Draws the panel content into [panel] and lays out the controls row along its bottom edge.
+     */
     fun render(g: GuiGraphicsCompat, panel: UiRect, mouseX: Int, mouseY: Int) {
         val font = Minecraft.getInstance().font
         val btn = UiTheme.CONTROL_BUTTON
@@ -675,7 +677,7 @@ class PreviewSection(
                 //?} else
                 /*tex = DynamicTexture(img)*/
                 textureId = identifier(
-                    Initializer.MOD_ID,
+                    DreamDisplaysInit.MOD_ID,
                     "ambient/${ds.uuid}-${UUID.randomUUID()}",
                 )
                 registerTexture(textureId!!, tex)

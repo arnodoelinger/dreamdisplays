@@ -18,14 +18,18 @@ internal class StatsReporter(
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    /** Raw counter values sampled at one reporting interval. */
+    /**
+     * Raw counter values sampled at one reporting interval.
+     */
     data class Snapshot(val samplesIn: Long, val framesToGpu: Long, val framesDropped: Long)
 
     @Volatile
     private var job: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineName("MediaPlayer-stats"))
 
-    /** Starts the periodic reporting task. No-op if already running. */
+    /**
+     * Starts the periodic reporting task. No-op if already running.
+     */
     fun start() {
         if (job?.isActive == true) return
         job = scope.launch {
@@ -37,7 +41,9 @@ internal class StatsReporter(
         }
     }
 
-    /** Stops the reporting task. */
+    /**
+     * Stops the reporting task.
+     */
     fun stop() {
         job?.cancel()
         job = null

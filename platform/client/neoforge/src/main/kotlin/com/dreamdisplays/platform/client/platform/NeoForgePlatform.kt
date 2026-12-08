@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.client.platform
 
-import com.dreamdisplays.platform.client.Initializer
+import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.api.platform.identity.Platform
 import com.dreamdisplays.api.platform.identity.PlatformId
 import com.dreamdisplays.api.platform.capability.PlatformLogger
@@ -13,7 +13,9 @@ import net.neoforged.fml.loading.FMLEnvironment
 import net.neoforged.fml.loading.FMLPaths
 import java.nio.file.Path
 
-/** `NeoForge` client [Platform]. Versions come from [ModList]; paths from [FMLPaths]. */
+/**
+ * `NeoForge` client [Platform]. Versions come from [ModList]; paths from [FMLPaths].
+ */
 object NeoForgePlatform : Platform {
 
     override val platformId: PlatformId = PlatformId.NEOFORGE
@@ -27,16 +29,16 @@ object NeoForgePlatform : Platform {
     }
 
     override val modVersion: String by lazy {
-        ModList.get().getModContainerById(Initializer.MOD_ID)
+        ModList.get().getModContainerById(DreamDisplaysInit.MOD_ID)
             .map { it.modInfo.version.toString() }
             .orElse(GeneralUtil.getModVersion())
     }
 
-    override val scheduler: PlatformScheduler = MinecraftClientScheduler
-    override val logger: PlatformLogger = Slf4jPlatformLogger("DreamDisplays")
+    override val scheduler: PlatformScheduler = MinecraftScheduler
+    override val logger: PlatformLogger = Slf4jLogger("DreamDisplays")
 
     override val paths: PlatformPaths = object : PlatformPaths {
-        override val configDir: Path get() = FMLPaths.CONFIGDIR.get().resolve(Initializer.MOD_ID)
+        override val configDir: Path get() = FMLPaths.CONFIGDIR.get().resolve(DreamDisplaysInit.MOD_ID)
         override val cacheDir: Path get() = configDir.resolve("yt-cache")
         override val dataDir: Path get() = FMLPaths.GAMEDIR.get().resolve("libs")
         override val modDir: Path get() = FMLPaths.MODSDIR.get()

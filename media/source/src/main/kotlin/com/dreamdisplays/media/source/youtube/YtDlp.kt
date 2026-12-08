@@ -44,7 +44,9 @@ object YtDlp {
     private val clientRace = YtDlpClientRace(cookies)
     private val formatCache = YtFormatCache(resolve = ::fetchUncached)
 
-    /** Returns stream list for videoUrl (in-memory -> disk -> `yt-dlp`). */
+    /**
+     * Returns stream list for videoUrl (in-memory -> disk -> `yt-dlp`).
+     */
     @Throws(IOException::class)
     fun fetch(videoUrl: String): List<YtStream> {
         if (!MediaUrlPolicy.isAllowed(videoUrl)) {
@@ -53,7 +55,9 @@ object YtDlp {
         return formatCache.fetch(videoUrl)
     }
 
-    /** Resolves the binary path, cookie browser, and cookie header in the background to reduce first-fetch latency. */
+    /**
+     * Resolves the binary path, cookie browser, and cookie header in the background to reduce first-fetch latency.
+     */
     fun prewarmAsync() {
         DreamCoroutines.clientIo.launch {
             runCatching {
@@ -68,47 +72,69 @@ object YtDlp {
         }
     }
 
-    /** Fires a background fetch for [videoUrl] if not already cached, so it is ready before [fetch] is called. */
+    /**
+     * Fires a background fetch for [videoUrl] if not already cached, so it is ready before [fetch] is called.
+     */
     fun prefetchFormats(videoUrl: String) {
         if (videoUrl.isBlank()) return
         if (!MediaUrlPolicy.isAllowed(videoUrl)) return
         formatCache.prefetch(videoUrl)
     }
 
-    /** Searches YouTube for [query] via InnerTube, returning up to [limit] results; uses a 30-minute in-memory cache. */
+    /**
+     * Searches YouTube for [query] via InnerTube, returning up to [limit] results; uses a 30-minute in-memory cache.
+     */
     @Throws(IOException::class)
     fun search(query: String, limit: Int): List<MediaSearchResult> = YtDlpSearchCache.search(query, limit)
 
-    /** Fetches up to [limit] related videos for [videoId] via InnerTube; falls back to title search if none found. */
+    /**
+     * Fetches up to [limit] related videos for [videoId] via InnerTube; falls back to title search if none found.
+     */
     @Throws(IOException::class)
     fun related(videoId: String, limit: Int): List<MediaSearchResult> = YtDlpSearchCache.related(videoId, limit)
 
-    /** Fetches the first page (up to [limit] results) matching [query] in [sortOrder]; a fresh network call each time (continuation isn't cacheable). */
+    /**
+     * Fetches the first page (up to [limit] results) matching [query] in [sortOrder]; a fresh network call each time
+     * (continuation isn't cacheable).
+     */
     @Throws(IOException::class)
     fun searchPage(query: String, limit: Int, sortOrder: SortOrder = SortOrder.RELEVANCE): MediaSearchPage =
         YtDlpSearchCache.searchPage(query, limit, sortOrder)
 
-    /** Fetches the page following [continuationToken] from a prior [searchPage]/[searchMore] call. */
+    /**
+     * Fetches the page following [continuationToken] from a prior [searchPage]/[searchMore] call.
+     */
     @Throws(IOException::class)
     fun searchMore(continuationToken: String, limit: Int): MediaSearchPage =
         YtDlpSearchCache.searchMore(continuationToken, limit)
 
-    /** Fetches the first page (up to [limit] results) related to [videoId]. */
+    /**
+     * Fetches the first page (up to [limit] results) related to [videoId].
+     */
     @Throws(IOException::class)
     fun relatedPage(videoId: String, limit: Int): MediaSearchPage = YtDlpSearchCache.relatedPage(videoId, limit)
 
-    /** Fetches the page following [continuationToken] from a prior [relatedPage]/[relatedMore] call. */
+    /**
+     * Fetches the page following [continuationToken] from a prior [relatedPage]/[relatedMore] call.
+     */
     @Throws(IOException::class)
     fun relatedMore(continuationToken: String, limit: Int): MediaSearchPage =
         YtDlpSearchCache.relatedMore(continuationToken, limit)
 
-    /** Extracts the 11-character YouTube video ID from a full URL, short URL, or bare ID. Returns null if not recognized. */
+    /**
+     * Extracts the 11-character YouTube video ID from a full URL, short URL, or bare ID. Returns null if not
+     * recognized.
+     */
     fun extractVideoId(url: String?): String? = YtDlpSearchCache.extractVideoId(url)
 
-    /** Removes [videoUrl] from the in-memory format cache, in-flight map, and disk cache. */
+    /**
+     * Removes [videoUrl] from the in-memory format cache, in-flight map, and disk cache.
+     */
     fun invalidateCache(videoUrl: String) = formatCache.invalidate(videoUrl)
 
-    /** Returns a cached YouTube cookie header string for use by HTTP clients other than `yt-dlp`. */
+    /**
+     * Returns a cached YouTube cookie header string for use by HTTP clients other than `yt-dlp`.
+     */
     fun getPublicCookieHeader(): String? = cookies.header()
 
     @Throws(IOException::class)

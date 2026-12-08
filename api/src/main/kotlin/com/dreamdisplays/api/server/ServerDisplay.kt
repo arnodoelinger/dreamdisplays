@@ -18,13 +18,19 @@ import java.util.UUID
  * @since 1.10.x
  */
 interface ServerDisplay {
-    /** Persistent ID. */
+    /**
+     * Persistent ID.
+     */
     val id: UUID
 
-    /** The player who created the display. */
+    /**
+     * The player who created the display.
+     */
     val ownerId: UUID
 
-    /** `false` once the display has been removed. */
+    /**
+     * `false` once the display has been removed.
+     */
     val isAlive: Boolean
 
     /**
@@ -35,17 +41,25 @@ interface ServerDisplay {
      */
     val world: String
 
-    /** The blocks the display occupies, as stored. */
+    /**
+     * The blocks the display occupies, as stored.
+     */
     val box: DisplayBox
 
-    /** Where the display really is. */
+    /**
+     * Where the display really is.
+     */
     val transform: DisplayTransform
 
-    /** The display's center and axes where it really is. */
+    /**
+     * The display's center and axes where it really is.
+     */
     val pose: DisplayPose
         get() = box.pose(transform)
 
-    /** Distance from the point ([x], [y], [z]) in [world] to the display where it really is. */
+    /**
+     * Distance from the point ([x], [y], [z]) in [world] to the display where it really is.
+     */
     fun distanceTo(x: Double, y: Double, z: Double): Double = box.distanceTo(x, y, z, transform)
 
     /**
@@ -75,25 +89,39 @@ interface ServerDisplay {
     val z: Double
         get() = box.centerZ
 
-    /** Width of display. */
+    /**
+     * Width of display.
+     */
     val width: Int
 
-    /** Height of display. */
+    /**
+     * Height of display.
+     */
     val height: Int
 
-    /** Optional short name, or `null`. */
+    /**
+     * Optional short name, or `null`.
+     */
     val name: String?
 
-    /** The video link, or empty when none is set. */
+    /**
+     * The video link, or empty when none is set.
+     */
     val url: String
 
-    /** Preferred audio language code of the video. */
+    /**
+     * Preferred audio language code of the video.
+     */
     val lang: String
 
-    /** Persistent base playback mode. */
+    /**
+     * Persistent base playback mode.
+     */
     val mode: PlaybackMode
 
-    /** Who may change this display. */
+    /**
+     * Who may change this display.
+     */
     val access: DisplayAccess
 
     /**
@@ -104,7 +132,9 @@ interface ServerDisplay {
      */
     val events: ServerEvents
 
-    /** Data addons keep on this display: saved with it and sent to every client that sees it. */
+    /**
+     * Data addons keep on this display: saved with it and sent to every client that sees it.
+     */
     val customData: MutableDisplayCustomData
 
     /**
@@ -115,7 +145,9 @@ interface ServerDisplay {
      */
     fun moveTo(world: String, box: DisplayBox): CommandResult
 
-    /** Same as the world version, staying in this display's [world]. */
+    /**
+     * Same as the world version, staying in this display's [world].
+     */
     fun moveTo(box: DisplayBox): CommandResult = moveTo(world, box)
 
     /**
@@ -159,9 +191,13 @@ interface ServerDisplay {
      */
     fun setUrl(url: String, lang: String = ""): CommandResult
 
-    /** Changes who may use the display. */
+    /**
+     * Changes who may use the display.
+     */
     fun setAccess(access: DisplayAccess): CommandResult
 
-    /** Removes the display and tells nearby players. */
+    /**
+     * Removes the display and tells nearby players.
+     */
     fun delete(): CommandResult
 }

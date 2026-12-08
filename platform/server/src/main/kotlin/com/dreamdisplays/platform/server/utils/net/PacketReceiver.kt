@@ -6,7 +6,9 @@ import org.bukkit.entity.Player
 import org.bukkit.plugin.messaging.PluginMessageListener
 import org.jspecify.annotations.NullMarked
 
-/** The protocol-v1 handshake channel. */
+/**
+ * The protocol-v1 handshake channel.
+ */
 const val LEGACY_VERSION_CHANNEL: String = "dreamdisplays:version"
 
 /**

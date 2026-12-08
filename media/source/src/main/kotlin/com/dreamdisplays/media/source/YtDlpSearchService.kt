@@ -7,7 +7,9 @@ import com.dreamdisplays.api.media.search.SortOrder
 import com.dreamdisplays.media.source.youtube.YouTubeInnerTube
 import com.dreamdisplays.media.source.youtube.YtDlp
 
-/** [MediaSearchService] backed by [YtDlp] and [YouTubeInnerTube]. */
+/**
+ * [MediaSearchService] backed by [YtDlp] and [YouTubeInnerTube].
+ */
 class YtDlpSearchService : MediaSearchService {
     override fun search(query: String, limit: Int): List<MediaSearchResult> = YtDlp.search(query, limit)
     override fun related(videoId: String, limit: Int): List<MediaSearchResult> = YtDlp.related(videoId, limit)

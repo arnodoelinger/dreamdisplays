@@ -67,7 +67,9 @@ internal class QuadBatch {
         run.size = i + STRIDE
     }
 
-    /** Hands every non-empty run to [target] and empties the batch. */
+    /**
+     * Hands every non-empty run to [target] and empties the batch.
+     */
     fun flush(target: DrawTarget) {
         for (i in 0 until used) {
             val run = runs[i]

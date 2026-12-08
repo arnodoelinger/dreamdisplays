@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.server.commands.subcommands
 
-import com.dreamdisplays.platform.client.utils.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.platform.server.PaperServer
@@ -18,8 +18,7 @@ import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 
 /**
- * Handles the `/display info` command. Prints owner, UUID, region, size, and media metadata
- * of the display named by `this` (looked-at) or a remote id/prefix.
+ * Handles the `/display info` command.
  */
 @PaperOnly
 class InfoCommand : SubCommand {
@@ -101,10 +100,14 @@ class InfoCommand : SubCommand {
     }
 }
 
-/** Shared `Fabric` / `NeoForge` implementation of the `/display info` command. */
+/**
+ * Shared `Fabric` / `NeoForge` implementation of the `/display info` command.
+ */
 @ModLoaderOnly
 object VanillaInfoCommand {
-    /** Prints owner, UUID, region, size, and media metadata of the targeted display. */
+    /**
+     * Prints owner, UUID, region, size, and media metadata of the targeted display.
+     */
     fun execute(ctx: CommandContext<CommandSourceStack>, token: String): Int {
         val player = ctx.source.entity as? ServerPlayer
             ?: return ctx.source.sendFailure(literalText("Players only.")).let { 0 }

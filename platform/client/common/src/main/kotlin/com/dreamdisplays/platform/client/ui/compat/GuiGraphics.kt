@@ -9,7 +9,9 @@ import net.minecraft.client.gui.GuiComponent
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 
-/** Pre-1.20 stand-in for vanilla's `GuiGraphics`. */
+/**
+ * Pre-1.20 stand-in for vanilla's `GuiGraphics`.
+ */
 class GuiGraphics(private val stack: PoseStack) {
     fun pose(): PoseStack = stack
 
@@ -60,7 +62,9 @@ class GuiGraphics(private val stack: PoseStack) {
 
     fun disableScissor() = RenderSystem.disableScissor()*/
 
-    /** Pre-1.20 GUI draws are immediate, so there is nothing to flush. */
+    /**
+     * Pre-1.20 GUI draws are immediate, so there is nothing to flush.
+     */
     fun flush() {}
 
     fun renderComponentTooltip(font: Font, lines: List<Component>, x: Int, y: Int) {

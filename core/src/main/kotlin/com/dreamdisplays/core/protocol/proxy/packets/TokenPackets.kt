@@ -6,7 +6,9 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
-/** Asks network what video the display named by [token] is playing. */
+/**
+ * Asks network what video the display named by [token] is playing.
+ */
 @Serializable
 data class ResolveDisplayToken(
     @ProtoNumber(1) val requestId: String = "",
@@ -14,7 +16,9 @@ data class ResolveDisplayToken(
     @ProtoNumber(3) val originServer: String = "",
 ) : ProxyPacket
 
-/** Answers [ResolveDisplayToken] from the backend hosting the display, with current video URL. */
+/**
+ * Answers [ResolveDisplayToken] from the backend hosting the display, with current video URL.
+ */
 @Serializable
 data class DisplayTokenResolved(
     @ProtoNumber(1) val requestId: String = "",
@@ -22,14 +26,18 @@ data class DisplayTokenResolved(
     @ProtoNumber(3) val url: String = "",
 ) : ProxyPacket
 
-/** One display a backend hosts, as advertised in a [BackendDisplayIndex]. */
+/**
+ * One display a backend hosts, as advertised in a [BackendDisplayIndex].
+ */
 @Serializable
 data class DisplayIndexEntry(
     @ProtoNumber(1) val id: String = "",
     @ProtoNumber(2) val url: String = "",
 )
 
-/** Backend advertises all displays it hosts, enabling proxy to answer [ResolveDisplayToken] queries. */
+/**
+ * Backend advertises all displays it hosts, enabling proxy to answer [ResolveDisplayToken] queries.
+ */
 @Serializable
 data class BackendDisplayIndex(
     @ProtoNumber(1) val displays: List<DisplayIndexEntry> = [],

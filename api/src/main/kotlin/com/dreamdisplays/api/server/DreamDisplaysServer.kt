@@ -23,21 +23,27 @@ object DreamDisplaysServer {
         get() = ServerHolder.current
             ?: error("Dream Displays server API is not available yet. Use DreamDisplaysServer.onReady { ... }.")
 
-    /** `true` once the plugin has finished loading and the API can be used. */
+    /**
+     * `true` once the plugin has finished loading and the API can be used.
+     */
     @JvmStatic
     val isAvailable: Boolean get() = ServerHolder.current != null
 
-    /** Events of every display on this server. */
+    /**
+     * Events of every display on this server.
+     */
     @JvmStatic
     val events: ServerEvents get() = BackendEvents
 
-    /** All displays on this server. */
+    /**
+     * All displays on this server.
+     */
     @JvmStatic
     val displays: ServerDisplays get() = backend.displays
 
     /**
-     * Tell the server where displays really are when something carries them away from their stored blocks,
-     * so the right players see them.
+     * Tell the server where displays really are when something carries them
+     * away from their stored blocks, so the right players see them.
      */
     @JvmStatic
     val transforms: DisplayTransforms get() = backend.transforms
@@ -49,13 +55,16 @@ object DreamDisplaysServer {
     @JvmStatic
     fun onReady(action: Runnable): Unit = ServerHolder.whenReady { action.run() }
 
-    /** The display with [id], or `null`. */
+    /**
+     * The display with [id], or `null`.
+     */
     @JvmStatic
     fun display(id: UUID): ServerDisplay? = backend.displays[id]
 
     /**
-     * Requests that listeners may refuse before they happen: video changes, creating and
-     * removing displays, and the automatic cleanup of displays whose blocks are gone.
+     * Requests that listeners may refuse before they happen: video changes,
+     * creating and removing displays, and the automatic cleanup of displays
+     * whose blocks are gone.
      */
     @JvmStatic
     val vetoes: DisplayVetoes get() = BackendVetoes
@@ -75,10 +84,11 @@ object DreamDisplaysServer {
     fun on(listener: Consumer<ServerDisplayEvent>): AutoCloseable = backend.on(listener)
 
     /**
-     * Registers an addon: an instance of a class annotated with `@Addon` (and optionally implementing
-     * `AddonLifecycle`).
+     * Registers an addon: an instance of a class annotated with `@Addon`
+     * (and optionally implementing `AddonLifecycle`).
      *
-     * It is enabled when the API is ready and disabled when the plugin shuts down.
+     * It is enabled when the API is ready and disabled when the plugin
+     * shuts down.
      */
     @JvmStatic
     fun register(addon: Any): Unit = ServerHolder.whenReady { backend.registerAddon(addon) }

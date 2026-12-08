@@ -3,7 +3,9 @@ package com.dreamdisplays.core.capabilities
 import com.dreamdisplays.api.media.stream.SupportedCodec
 import com.dreamdisplays.core.protocol.common.packets.ClientHello
 
-/** Detects the capabilities of the client device. */
+/**
+ * Detects the capabilities of the client device.
+ */
 interface ClientCapabilityDetector {
     val supportsPopout: Boolean
     val supportsHardwareDecode: Boolean
@@ -11,6 +13,8 @@ interface ClientCapabilityDetector {
     val probesFinished: Boolean
     val supportedCodecs: List<SupportedCodec>
 
-    /** @return the detected capabilities as a [ClientHello]. */
+    /**
+     * @return the detected capabilities as a [ClientHello].
+     */
     fun detect(): ClientHello
 }

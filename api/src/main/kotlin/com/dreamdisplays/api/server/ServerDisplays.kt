@@ -6,21 +6,30 @@ import java.util.UUID
 import java.util.function.Predicate
 
 /**
- * A lazy view over the displays on this server. Every iteration reads the displays that exist right now.
+ * A lazy view over the displays on this server. Every iteration reads the displays
+ * that exist right now.
  *
  * @since 1.10.x
  */
 interface ServerDisplays : Iterable<ServerDisplay> {
-    /** Number of displays in this view. */
+    /**
+     * Number of displays in this view.
+     */
     val size: Int
 
-    /** The display with [id], or `null`. */
+    /**
+     * The display with [id], or `null`.
+     */
     operator fun get(id: UUID): ServerDisplay?
 
-    /** The display called [name], or `null`. */
+    /**
+     * The display called [name], or `null`.
+     */
     fun byName(name: String): ServerDisplay?
 
-    /** Keeps only displays owned by [owner]. */
+    /**
+     * Keeps only displays owned by [owner].
+     */
     fun ownedBy(owner: UUID): ServerDisplays
 
     /**
@@ -29,7 +38,9 @@ interface ServerDisplays : Iterable<ServerDisplay> {
      */
     fun near(world: String, x: Double, y: Double, z: Double, radius: Double): ServerDisplays
 
-    /** Keeps only displays that match [predicate]. */
+    /**
+     * Keeps only displays that match [predicate].
+     */
     fun filter(predicate: Predicate<ServerDisplay>): ServerDisplays
 
     /**

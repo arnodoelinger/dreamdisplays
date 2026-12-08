@@ -47,11 +47,15 @@ class YtCookieManager {
     private var masterSanitized = false
     private val refreshInProgress = atomic(false)
 
-    /** True when the user explicitly disabled browser cookies in the config. */
+    /**
+     * True when the user explicitly disabled browser cookies in the config.
+     */
     fun disabledByConfig(): Boolean =
         ResolverConfig.ytdlpCookieSource.isDisabled
 
-    /** Resolves the browser and exports the header in the background to cut first-fetch latency. */
+    /**
+     * Resolves the browser and exports the header in the background to cut first-fetch latency.
+     */
     fun prewarm() {
         resolveBrowser()
         header()
@@ -102,7 +106,9 @@ class YtCookieManager {
         return null
     }
 
-    /** Returns the cached cookie header for plain HTTP clients, re-exporting if the TTL has expired. */
+    /**
+     * Returns the cached cookie header for plain HTTP clients, re-exporting if the TTL has expired.
+     */
     fun header(): String? {
         if (disabledByConfig()) return null
         val cached = cachedHeader

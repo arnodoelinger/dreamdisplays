@@ -49,14 +49,18 @@ object VanillaDisplayActions {
     private const val SET_VIDEO_COOLDOWN_MS = 250L
     private const val REQUEST_SYNC_COOLDOWN_MS = 250L
 
-    /** Tells a v1-only client that its Dream Displays is too old for this server. */
+    /**
+     * Tells a v1-only client that its Dream Displays is too old for this server.
+     */
     fun notifyOutdatedClient(player: ServerPlayer) {
         if (!outdatedNoticeThrottle.tryAcquire(player.uuid, 60_000L)) return
         logger.info("${player.name.string} joined with an outdated Dream Displays (protocol v1); asked to update.")
         ServerMessage.OUTDATED_CLIENT.sendTo(player)
     }
 
-    /** Records the player's reported mod version and runs the mod / plugin update checks. */
+    /**
+     * Records the player's reported mod version and runs the mod / plugin update checks.
+     */
     fun recordVersionAndCheckUpdates(player: ServerPlayer, version: String) {
         val parsedVersion = VersionUtil.parseOrNull(version)
         PlayerManager.setVersion(player.uuid, parsedVersion)
@@ -93,7 +97,9 @@ object VanillaDisplayActions {
         }
     }
 
-    /** Streams every display in [player]'s world to them in small staggered batches. */
+    /**
+     * Streams every display in [player]'s world to them in small staggered batches.
+     */
     fun sendAllDisplays(player: ServerPlayer, server: MinecraftServer) {
         val displays = DisplayManager.getDisplays()
             .filterIsInstance<VanillaDisplayData>()
@@ -114,7 +120,9 @@ object VanillaDisplayActions {
         }
     }
 
-    /** Handles a client-requested deletion, enforcing owner-or-permission check and physical proximity. */
+    /**
+     * Handles a client-requested deletion, enforcing owner-or-permission check and physical proximity.
+     */
     fun delete(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
             ?: return ServerMessage.NO_DISPLAY.sendTo(player)
@@ -142,7 +150,9 @@ object VanillaDisplayActions {
         ServerMessage.DISPLAY_DELETED.sendTo(player)
     }
 
-    /** Applies a client-supplied URL / language to a display, broadcasting and resetting the timeline. */
+    /**
+     * Applies a client-supplied URL / language to a display, broadcasting and resetting the timeline.
+     */
     fun setVideo(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, url: String, lang: String) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
         if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
@@ -178,7 +188,9 @@ object VanillaDisplayActions {
         ServerApiHost.current?.urlChanged(displayData)
     }
 
-    /** Sets who may use a display owned by [player] and rebroadcasts. */
+    /**
+     * Sets who may use a display owned by [player] and rebroadcasts.
+     */
     fun setAccess(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, access: DisplayAccess) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
             ?: return ServerMessage.NO_DISPLAY.sendTo(player)
@@ -199,7 +211,9 @@ object VanillaDisplayActions {
         VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
     }
 
-    /** Switches a display's persistent base mode (`LOCAL` / `SYNCED` / `BROADCAST`) and re-anchors its clock. */
+    /**
+     * Switches a display's persistent base mode (`LOCAL` / `SYNCED` / `BROADCAST`) and re-anchors its clock.
+     */
     fun setMode(
         player: ServerPlayer,
         server: MinecraftServer,
@@ -223,13 +237,17 @@ object VanillaDisplayActions {
         TimelineManager.onModeChanged(displayData, positionMs)
     }
 
-    /** Applies a playback intent (play / pause / seek / restart) to a `SYNCED` display's server clock. */
+    /**
+     * Applies a playback intent (play / pause / seek / restart) to a `SYNCED` display's server clock.
+     */
     fun playbackCommand(player: ServerPlayer, displayId: java.util.UUID, action: PlaybackAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
         TimelineManager.onCommand(displayData, player.uuid, action, positionMs)
     }
 
-    /** Starts a watch-party session with [player] as host. */
+    /**
+     * Starts a watch-party session with [player] as host.
+     */
     fun watchPartyStart(player: ServerPlayer, displayId: java.util.UUID, url: String, lang: String) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
         val perms = VanillaServerState.config.permissions
@@ -252,13 +270,17 @@ object VanillaDisplayActions {
         WatchPartyManager.start(displayData, player.uuid, url, MediaUrlPolicy.sanitizeLang(lang))
     }
 
-    /** Routes a watch-party control (ready / host action) to the session manager. */
+    /**
+     * Routes a watch-party control (ready / host action) to the session manager.
+     */
     fun watchPartyControl(player: ServerPlayer, displayId: java.util.UUID, action: WatchPartyAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
         WatchPartyManager.control(displayData, player.uuid, action, positionMs)
     }
 
-    /** Replies to a client's catch-up request with the current timeline and any live session. */
+    /**
+     * Replies to a client's catch-up request with the current timeline and any live session.
+     */
     fun requestSync(player: ServerPlayer, displayId: java.util.UUID) {
         if (!requestSyncThrottle.tryAcquire(displayId to player.uuid, REQUEST_SYNC_COOLDOWN_MS)) return
         if (FullscreenBroadcastManager.sendCurrentTo(displayId, player.uuid)) return
@@ -267,7 +289,9 @@ object VanillaDisplayActions {
         WatchPartyManager.sendCurrent(displayData, player.uuid)
     }
 
-    /** Applies a client-reported media duration to the display's server timeline (SYNCED/BROADCAST only). */
+    /**
+     * Applies a client-reported media duration to the display's server timeline (SYNCED/BROADCAST only).
+     */
     fun reportDuration(player: ServerPlayer, displayId: java.util.UUID, durationMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) ?: return
         TimelineManager.onDurationReported(displayData, player.uuid, durationMs)
@@ -289,15 +313,21 @@ object VanillaDisplayActions {
         return VanillaPermissions.has(player, node, VanillaPermissions.Fallback.EVERYONE)
     }
 
-    /** True if [player] counts as a display admin (the `delete` node, or op level 2 without `LuckPerms`). */
+    /**
+     * True if [player] counts as a display admin (the `delete` node, or op level 2 without `LuckPerms`).
+     */
     fun isAdmin(player: ServerPlayer): Boolean =
         VanillaPermissions.has(player, VanillaServerState.config.permissions.deleteOthers, VanillaPermissions.Fallback.OP)
 
-    /** True if [player] holds the premium node (op level 2 without LuckPerms, matching legacy behavior). */
+    /**
+     * True if [player] holds the premium node (op level 2 without LuckPerms, matching legacy behavior).
+     */
     fun isPremium(player: ServerPlayer): Boolean =
         VanillaPermissions.has(player, VanillaServerState.config.permissions.premium, VanillaPermissions.Fallback.OP)
 
-    /** [ServerHello.maxDisplays] for [player]: `-1` (unlimited) when they hold `create_bypass` or no cap is configured. */
+    /**
+     * [ServerHello.maxDisplays] for [player]: `-1` (unlimited) when they hold `create_bypass` or no cap is configured.
+     */
     fun maxDisplaysFor(player: ServerPlayer): Int {
         val cap = VanillaServerState.config.settings.maxDisplaysPerPlayer
         val hasBypass = VanillaPermissions.has(
@@ -306,7 +336,9 @@ object VanillaDisplayActions {
         return if (hasBypass || cap <= 0) -1 else cap
     }
 
-    /** Checks if [player] has operator level 2 permissions, the no-LuckPerms fallback for privileged actions. */
+    /**
+     * Checks if [player] has operator level 2 permissions, the no-LuckPerms fallback for privileged actions.
+     */
     fun isOpLevel2(player: ServerPlayer): Boolean {
         val server =
             //? if >=1.21.11 {

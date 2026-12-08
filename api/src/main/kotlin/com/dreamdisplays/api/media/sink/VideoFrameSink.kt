@@ -6,11 +6,15 @@ package com.dreamdisplays.api.media.sink
  * @since 1.8.x
  */
 fun interface VideoFrameSink {
-    /** Accepts one decoded [frame]. */
+    /**
+     * Accepts one decoded [frame].
+     */
     fun onFrame(frame: DecodedVideoFrame)
 
     companion object {
-        /** Sink that intentionally drops every frame. */
+        /**
+         * Sink that intentionally drops every frame.
+         */
         val DISCARD: VideoFrameSink = VideoFrameSink { }
     }
 }

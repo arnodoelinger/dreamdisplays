@@ -9,11 +9,15 @@ import com.dreamdisplays.media.player.util.MediaUtil
 internal class RetryPolicy(private val maxRetries: Int = 3) {
     private val backoffMs = longArrayOf(1000, 3000, 8000)
 
-    /** Number of retry attempts made so far. */
+    /**
+     * Number of retry attempts made so far.
+     */
     var retries = 0
         private set
 
-    /** True when all retries are exhausted. */
+    /**
+     * True when all retries are exhausted.
+     */
     val exhausted: Boolean get() = retries >= maxRetries
 
     /**
@@ -36,14 +40,20 @@ internal class RetryPolicy(private val maxRetries: Int = 3) {
      */
     fun nextDelay(): Long = backoffMs[retries.coerceAtMost(backoffMs.lastIndex)].also { retries++ }
 
-    /** Resets [retries] to 0 after a successful stream start. */
+    /**
+     * Resets [retries] to 0 after a successful stream start.
+     */
     fun reset() {
         retries = 0
     }
 
-    /** Describes how a retry should be performed. */
+    /**
+     * Describes how a retry should be performed.
+     */
     data class Decision(
-        /** If `true`, the `yt-dlp` cache must be purged before re-fetching stream URLs. */
+        /**
+         * If `true`, the `yt-dlp` cache must be purged before re-fetching stream URLs.
+         */
         val invalidateCache: Boolean,
     )
 }

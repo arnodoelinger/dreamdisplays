@@ -4,7 +4,10 @@ import com.dreamdisplays.platform.server.utils.net.VanillaDisplayActions
 import net.minecraft.server.level.ServerPlayer
 import java.util.*
 
-/** Permission-node resolution for the `Fabric` / `NeoForge` servers, giving parity with the Paper plugin's `hasPermission` checks. */
+/**
+ * Permission-node resolution for the `Fabric` / `NeoForge` servers, giving parity with the Paper plugin's
+ * `hasPermission` checks.
+ */
 object VanillaPermissions {
     /**
      * Fallback applied when LuckPerms is absent or leaves the node undefined. [NOBODY] is for literal membership checks
@@ -19,7 +22,9 @@ object VanillaPermissions {
     @Volatile
     private var luckPermsState = UNKNOWN
 
-    /** True if [player] holds [node], consulting `LuckPerms` first and [fallback] otherwise. */
+    /**
+     * True if [player] holds [node], consulting `LuckPerms` first and [fallback] otherwise.
+     */
     fun has(player: ServerPlayer, node: String, fallback: Fallback): Boolean =
         checkLuckPerms(player.uuid, node) ?: when (fallback) {
             Fallback.EVERYONE -> true
@@ -47,7 +52,10 @@ object VanillaPermissions {
 }
 
 private object LuckPermsBridge {
-    /** True / false when the node is set for the user, null while `LuckPerms` is still initializing or the node is undefined. */
+    /**
+     * True / false when the node is set for the user, null while `LuckPerms` is still initializing or the node is
+     * undefined.
+     */
     fun check(playerId: UUID, node: String): Boolean? {
         val luckPerms = try {
             net.luckperms.api.LuckPermsProvider.get()

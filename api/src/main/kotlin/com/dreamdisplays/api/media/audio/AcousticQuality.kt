@@ -9,18 +9,27 @@ import com.dreamdisplays.api.Experimental
  */
 @Experimental
 enum class AcousticQuality {
-    /** Legacy distance-gain only, no spatialization. */
+    /**
+     * Legacy distance-gain only, no spatialization.
+     */
     OFF,
 
-    /** Area-source distance + directivity + constant-power stereo pan, no filtering. */
+    /**
+     * Area-source distance + directivity + constant-power stereo pan, no
+     * filtering.
+     */
     BASIC,
 
     /**
-     * Adds loudness normalization, a dynamic limiter, parametric binaural rendering, and the full
-     * environmental chain: raytraced occlusion, distance air absorption, and algorithmic reverb.
+     * Adds loudness normalization, a dynamic limiter, parametric binaural
+     * rendering, and the full environmental chain: raytraced occlusion,
+     * distance air absorption, and algorithmic reverb.
      */
     ADVANCED,
 
-    /** Adds true HRIR convolution and emitter-grid LOD (not yet implemented; behaves as [ADVANCED]). */
+    /**
+     * Adds true HRIR convolution and emitter-grid LOD (not yet implemented;
+     * behaves as [ADVANCED]).
+     */
     ULTRA,
 }

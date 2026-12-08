@@ -16,7 +16,9 @@ internal object DirectMediaProbe {
     private const val SNIFF_BYTES = 512
     private const val TS_PACKET_BYTES = 188
 
-    /** What the server said about the URL.  makes a progressive file seekable. */
+    /**
+     * What the server said about the URL.
+     */
     data class Result(
         val finalUrl: String,
         val contentType: String?,
@@ -25,7 +27,6 @@ internal object DirectMediaProbe {
         val fileName: String? = null,
         val verifiedByBytes: Boolean = false,
     ) {
-        /** True when the MIME type names audio or video (or an HLS / DASH manifest type). */
         val isMediaType: Boolean
             get() {
                 val type = contentType ?: return false
@@ -33,10 +34,7 @@ internal object DirectMediaProbe {
                         type in MANIFEST_TYPES || type in TOLERATED_TYPES
             }
 
-        /** True when the server answered with a web page, the classic "that link is not the file" case. */
         val isHtml: Boolean get() = contentType == "text/html" || contentType == "application/xhtml+xml"
-
-        /** True when the MIME type names an audio container, so there is no picture to show. */
         val isAudioType: Boolean get() = contentType?.startsWith("audio/") == true
     }
 
@@ -48,9 +46,7 @@ internal object DirectMediaProbe {
     private val TOLERATED_TYPES = setOf("application/octet-stream", "binary/octet-stream")
 
     /**
-     * Probes [url], or returns null when the request failed outright (DNS, TLS, timeout, 4xx/5xx).
-     * Never throws: a failed probe means "the direct path cannot answer for this URL", and the
-     * caller decides whether to refuse or fall through to the extractor chain.
+     * Probes [url], or returns `null` when the request failed outright.
      */
     fun probe(url: String, requireBytes: Boolean = false): Result? {
         head(url)?.takeIf { it.contentType != null || it.contentLength != null }?.let { base ->
@@ -104,10 +100,8 @@ internal object DirectMediaProbe {
     }.onFailure { logger.debug("Sniff failed for {}: {}.", url.take(120), it.message) }.getOrNull()
 
     /**
-     * Maps a leading byte pattern to a content type for the container families players paste, or
-     * null when the bytes are not a container this player can name. Covers every mainstream one,
-     * because for a host nobody vouched for this is the only evidence that the link really is
-     * media — a `Content-Type` header is just what that host chose to write.
+     * Maps a leading byte pattern to a content type for the container families players
+     * paste, or `null` when the bytes are not a container this player can name.
      */
     internal fun magicContentType(bytes: ByteArray): String? {
         if (bytes.size < 12) return null

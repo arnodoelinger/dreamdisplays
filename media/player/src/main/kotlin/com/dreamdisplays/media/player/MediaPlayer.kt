@@ -35,7 +35,10 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
-/** Manages media playback lifecycle: stream selection, `FFmpeg`, playback state, error handling. */
+/**
+ * Manages media playback lifecycle: stream selection, `FFmpeg`,
+ * playback state, error handling.
+ */
 class MediaPlayer(
     private val url: String,
     private val lang: String,
@@ -74,9 +77,7 @@ class MediaPlayer(
     private var lastAudioFailureNanos = 0L
 
     private var preparedBootstrap: PreparedMedia? = replayBootstrap?.prepared
-
     private val state: PlayerState get() = if (terminated.get()) PlayerState.Stopped else lifecycle
-
     private val isReady: Boolean get() = state.isReady
 
     @Volatile
@@ -99,8 +100,6 @@ class MediaPlayer(
         getPositionMs = { getCurrentTime() / 1_000_000L },
         isLive = { liveStream },
     )
-
-    private enum class InitGate { IDLE, RUNNING, RUNNING_QUEUED }
 
     private val initGate = AtomicReference(InitGate.IDLE)
 
@@ -164,17 +163,19 @@ class MediaPlayer(
         sessionManager.setVolume(it)
     }
 
+    private enum class InitGate { IDLE, RUNNING, RUNNING_QUEUED }
+
     companion object {
         private val logger = LoggerFactory.getLogger(javaClass)
 
-        val DEBUG: Boolean = System.getProperty("dreamdisplays.debug")?.toBoolean() == true
-                || System.getenv("DREAMDISPLAYS_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
+        private val INIT_THREAD_COUNTER = AtomicInteger()
 
-        var captureSamples: Boolean = true
+        private val INIT_EXECUTOR: ExecutorService = Executors.newFixedThreadPool(
+            Runtime.getRuntime().availableProcessors().coerceIn(4, 8),
+        ) { r -> daemon(r, "MediaPlayer-init-${INIT_THREAD_COUNTER.incrementAndGet()}") }
 
-        internal val samplesIn = AtomicLong()
-        internal val framesToGpu = AtomicLong()
-        internal val framesDropped = AtomicLong()
+        private val RETRY_SCHEDULER: ScheduledExecutorService =
+            Executors.newSingleThreadScheduledExecutor { r -> daemon(r, "MediaPlayer-retry") }
 
         private const val MAX_FETCH_RETRIES = 3
         private const val MAX_AUDIO_RESTARTS = 3
@@ -186,17 +187,19 @@ class MediaPlayer(
         private const val MAX_STALL_RERESOLVES = 6
         private const val AUDIO_EOS_NEAR_END_GUARD_NS = 3_000_000_000L
 
-        private val INIT_THREAD_COUNTER = AtomicInteger()
+        internal val samplesIn = AtomicLong()
+        internal val framesToGpu = AtomicLong()
+        internal val framesDropped = AtomicLong()
 
-        private val INIT_EXECUTOR: ExecutorService = Executors.newFixedThreadPool(
-            Runtime.getRuntime().availableProcessors().coerceIn(4, 8),
-        ) { r -> daemon(r, "MediaPlayer-init-${INIT_THREAD_COUNTER.incrementAndGet()}") }
+        val DEBUG: Boolean = System.getProperty("dreamdisplays.debug")?.toBoolean() == true
+                || System.getenv("DREAMDISPLAYS_DEBUG").let { it == "1" || it.equals("true", ignoreCase = true) }
 
-        private val RETRY_SCHEDULER: ScheduledExecutorService =
-            Executors.newSingleThreadScheduledExecutor { r -> daemon(r, "MediaPlayer-retry") }
+        var captureSamples: Boolean = true
     }
 
-    /** One-shot native packet-cache bootstrap for display reappearance. */
+    /**
+     * One-shot native packet-cache bootstrap for display reappearance.
+     */
     class ReplayBootstrap(val snapshot: ByteArray, val positionNanos: Long) {
         var prepared: PreparedMedia? = null
     }
@@ -206,7 +209,9 @@ class MediaPlayer(
         dispatchInitialize()
     }
 
-    /** Resumes playback from the current seek position. No-op if already playing. */
+    /**
+     * Resumes playback from the current seek position. No-op if already playing.
+     */
     fun play() = safeExecute {
         if (!isReady || terminated.get()) return@safeExecute
         pauseRequested = false
@@ -231,7 +236,9 @@ class MediaPlayer(
         startStreams(ss, offset)
     }
 
-    /** Pauses playback, capturing the current position for later resume. */
+    /**
+     * Pauses playback, capturing the current position for later resume.
+     */
     fun pause() = safeExecute {
         pauseRequested = true
         if (!sessionManager.isPlaying) return@safeExecute
@@ -261,13 +268,17 @@ class MediaPlayer(
      */
     fun canPark(): Boolean = isReady && sessionManager.canPark()
 
-    /** Parks the player warm while its display sits out of render distance. */
+    /**
+     * Parks the player warm while its display sits out of render distance.
+     */
     fun park() = safeExecute {
         watchdog.stop()
         if (!sessionManager.suspend()) watchdog.start()
     }
 
-    /** Resumes a [park]ed player from its frozen position. */
+    /**
+     * Resumes a [park]ed player from its frozen position.
+     */
     fun unpark() = safeExecute {
         if (sessionManager.isParked()) {
             sessionManager.resume()
@@ -275,7 +286,9 @@ class MediaPlayer(
         }
     }
 
-    /** Stops playback permanently; the instance must not be used after this call. */
+    /**
+     * Stops playback permanently; the instance must not be used after this call.
+     */
     fun stop() {
         if (terminated.getAndSet(true)) return
         val submitted = runCatching {
@@ -292,10 +305,14 @@ class MediaPlayer(
         }
     }
 
-    /** Seeks to an absolute position in nanos. */
+    /**
+     * Seeks to an absolute position in nanos.
+     */
     fun seekTo(nanos: Long, fire: Boolean) = safeExecute { doSeek(nanos, fire) }
 
-    /** Seeks [s] seconds relative to the current position. */
+    /**
+     * Seeks [s] seconds relative to the current position.
+     */
     fun seekRelative(s: Double) = safeExecute {
         if (!isReady || !seekable) return@safeExecute
         val max = (getDuration() - 1).coerceAtLeast(0)
@@ -323,15 +340,21 @@ class MediaPlayer(
     fun getResumePositionNanos(): Long =
         sessionManager.parkedPositionNanos() ?: sessionManager.activeBridgeEdgeNanos() ?: getCurrentTime()
 
-    /** Stream duration in nanos, or 0 for live streams. */
+    /**
+     * Stream duration in nanos, or 0 for live streams.
+     */
     fun getDuration(): Long = if (liveStream) 0L else durationHintNanos
 
-    /** Primes the first live start offset before initialization opens the decoder. */
+    /**
+     * Primes the first live start offset before initialization opens the decoder.
+     */
     fun primeStartPosition(nanos: Long) {
         if (nanos >= 0L && !sessionManager.isPlaying) primedStartPositionNanos = nanos
     }
 
-    /** `true` when this player resumed from a cached replay bootstrap (already positioned at the saved time). */
+    /**
+     * `true` when this player resumed from a cached replay bootstrap (already positioned at the saved time).
+     */
     fun isResumingFromReplay(): Boolean = startedFromReplay
 
     /**
@@ -355,10 +378,14 @@ class MediaPlayer(
      */
     fun isLive(): Boolean = liveStream
 
-    /** @return `true` if the stream supports seeking. */
+    /**
+     * @return `true` if the stream supports seeking.
+     */
     fun canSeek(): Boolean = isReady && seekable
 
-    /** @return `true` once active playback is advancing (first frame arrived, not paused / parked). */
+    /**
+     * @return `true` once active playback is advancing (first frame arrived, not paused / parked).
+     */
     fun isClockRunning(): Boolean =
         sessionManager.isPlaying && !sessionManager.isParked() && clock.isRunning
 
@@ -380,10 +407,14 @@ class MediaPlayer(
         sessionManager.previewFrameSink = sink
     }
 
-    /** `true` once the first decoded frame is ready for GPU upload. */
+    /**
+     * `true` once the first decoded frame is ready for GPU upload.
+     */
     fun textureFilled(): Boolean = sessionManager.textureFilled()
 
-    /** Discards any ready raw frame so the renderer will not show stale content after a timeline jump. */
+    /**
+     * Discards any ready raw frame so the renderer will not show stale content after a timeline jump.
+     */
     fun clearFrame() = sessionManager.clearFrame()
 
     /**
@@ -404,7 +435,9 @@ class MediaPlayer(
     fun updateFramePlanar(y: GpuTextureRef, u: GpuTextureRef, v: GpuTextureRef, w: Int, h: Int): Boolean =
         sessionManager.updateFramePlanar(y, u, v, w, h)
 
-    /** `true` while a parallel quality switch is warming up the new resolution. */
+    /**
+     * `true` while a parallel quality switch is warming up the new resolution.
+     */
     fun hasIncomingVideo(): Boolean = sessionManager.hasIncoming()
 
     /**
@@ -455,18 +488,24 @@ class MediaPlayer(
      */
     fun setVolume(volume: Float) = this.volume.setUserVolume(volume)
 
-    /** Seeds volume up-front (before audio starts) to avoid loud burst on reappear. */
+    /**
+     * Seeds volume up-front (before audio starts) to avoid loud burst on reappear.
+     */
     fun primeVolume(userVolume: Float, distance: Double, maxRadius: Double) {
         volume.setUserVolume(userVolume)
         volume.updateAttenuation(distance, maxRadius)
     }
 
-    /** Sets the brightness multiplier applied to each frame before GPU upload (0.0–2.0). */
+    /**
+     * Sets the brightness multiplier applied to each frame before GPU upload (0.0–2.0).
+     */
     fun setBrightness(brightness: Float) {
         this.brightness = brightness.toDouble().coerceIn(0.0, 2.0)
     }
 
-    /** @return the list of available video quality levels (in pixels) for the current stream. */
+    /**
+     * @return the list of available video quality levels (in pixels) for the current stream.
+     */
     fun getAvailableQualities(): List<Int> {
         val cap = if (env.config.isPremium) 2160 else 1080
         return streams?.availableVideo.orEmpty().asSequence()
@@ -475,11 +514,15 @@ class MediaPlayer(
             .distinct().sorted().toList()
     }
 
-    /** Switches to [quality]. */
+    /**
+     * Switches to [quality].
+     */
     fun setQuality(quality: VideoQuality, userInitiated: Boolean = false) =
         safeExecute { changeQuality(quality, userInitiated) }
 
-    /** @return selectable audio tracks (deduped by language). */
+    /**
+     * @return selectable audio tracks (deduped by language).
+     */
     fun getAvailableAudioTracks(): List<MediaStream> {
         val audio = streams?.availableAudio?.filter { !it.type.hasVideo } ?: return []
         return audio
@@ -488,7 +531,9 @@ class MediaPlayer(
             .map { group -> group.maxByOrNull { it.bitrate ?: 0 } ?: group.first() }
     }
 
-    /** URL of currently-playing audio track for UI highlighting (`null` before stream resolves). */
+    /**
+     * URL of currently-playing audio track for UI highlighting (`null` before stream resolves).
+     */
     fun getCurrentAudioTrack(): String? {
         val current = streams?.currentAudio ?: return null
         val key = current.audioTrackLang ?: current.audioTrackName
@@ -497,19 +542,29 @@ class MediaPlayer(
             ?: current.url
     }
 
-    /** Switches the active audio track to the one identified by [trackUrl]. */
+    /**
+     * Switches the active audio track to the one identified by [trackUrl].
+     */
     fun setAudioTrack(trackUrl: String) = safeExecute { changeAudioTrack(trackUrl) }
 
-    /** `true` while a [setAudioTrack] switch is in flight; the actual audio can lag the UI selection by a few seconds. */
+    /**
+     * `true` while a [setAudioTrack] switch is in flight; the actual audio can lag the UI selection by a few seconds.
+     */
     fun isSwitchingAudioTrack(): Boolean = audioTrackSwitching
 
-    /** Selectable subtitle tracks for the current video (empty when the source exposed none). */
+    /**
+     * Selectable subtitle tracks for the current video (empty when the source exposed none).
+     */
     fun getAvailableSubtitleTracks(): List<SubtitleTrack> = subtitles.tracks
 
-    /** Language of the currently selected subtitle track, or `null` when subtitles are off. */
+    /**
+     * Language of the currently selected subtitle track, or `null` when subtitles are off.
+     */
     fun getCurrentSubtitleLang(): String? = subtitles.currentLang
 
-    /** `true` while subtitles are enabled for this viewer, regardless of whether a cue is showing right now. */
+    /**
+     * `true` while subtitles are enabled for this viewer, regardless of whether a cue is showing right now.
+     */
     fun isSubtitlesEnabled(): Boolean = subtitles.enabled
 
     /**
@@ -520,7 +575,9 @@ class MediaPlayer(
      */
     fun setSubtitleTrack(lang: String?) = subtitles.select(lang)
 
-    /** Current subtitle line for [getCurrentTime], or `null` when subtitles are off or no cue is active. */
+    /**
+     * Current subtitle line for [getCurrentTime], or `null` when subtitles are off or no cue is active.
+     */
     fun getCurrentSubtitleText(): String? = subtitles.textAt(getCurrentTime())
 
     /**
@@ -549,24 +606,34 @@ class MediaPlayer(
         }
     }
 
-    /** Captures the active native LAV packet-ring snapshot (whole window), if the live channel has one. */
+    /**
+     * Captures the active native LAV packet-ring snapshot (whole window), if the live channel has one.
+     */
     fun captureReplaySnapshot(): ByteArray? = sessionManager.captureVideoCacheSnapshot()
 
-    /** Captures resolved streams for fast reappear (`null` for live streams or before init). */
+    /**
+     * Captures resolved streams for fast reappear (`null` for live streams or before init).
+     */
     fun capturePreparedMedia(): PreparedMedia? {
         if (liveStream) return null
         val ss = streams ?: return null
         return PreparedMedia(ss, liveStream, seekable, durationHintNanos)
     }
 
-    /** Raw stream URL for scrub-preview extraction (`null` for live or unresolved). */
+    /**
+     * Raw stream URL for scrub-preview extraction (`null` for live or unresolved).
+     */
     fun capturedStreamRawUrl(): String? = capturePreparedMedia()?.streamSet?.currentVideo?.url
 
-    /** Whether captured stream uses decode-forward seek path. */
+    /**
+     * Whether captured stream uses decode-forward seek path.
+     */
     fun capturedStreamSeeksByDecoding(): Boolean =
         capturePreparedMedia()?.streamSet?.currentVideo?.seekByDecoding == true
 
-    /** Updates distance-based volume attenuation (call every tick from game thread). */
+    /**
+     * Updates distance-based volume attenuation (call every tick from game thread).
+     */
     fun tick(distance: Double, maxRadius: Double) {
         if (!isReady) return
         volume.updateAttenuation(distance, maxRadius)

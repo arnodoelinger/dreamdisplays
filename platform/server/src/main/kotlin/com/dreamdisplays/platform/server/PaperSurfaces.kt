@@ -19,7 +19,9 @@ import java.util.concurrent.ConcurrentHashMap
 object PaperSurfaces {
     private val cache = ConcurrentHashMap<Material, DisplaySurface>()
 
-    /** Surface for [base], resolved once per material. */
+    /**
+     * Surface for [base], resolved once per material.
+     */
     fun of(base: Material): DisplaySurface = cache.getOrPut(base) {
         DisplaySurface(base.key.toString(), shapedVariants(base))
     }

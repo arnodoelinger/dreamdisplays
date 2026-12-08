@@ -4,7 +4,9 @@ import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.watchparty.WatchPartyService
 import com.dreamdisplays.api.watchparty.WatchPartySession
 
-/** Default core implementation of [WatchPartyService]. */
+/**
+ * Default core implementation of [WatchPartyService].
+ */
 class DefaultWatchPartyService(
     private val watchParty: WatchPartyPort,
 ) : WatchPartyService {

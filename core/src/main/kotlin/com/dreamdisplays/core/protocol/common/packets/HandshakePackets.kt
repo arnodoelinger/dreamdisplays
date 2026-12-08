@@ -10,7 +10,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import java.util.*
 
-/** Client -> server hello; advertises the client's capabilities. */
+/**
+ * Client -> server hello; advertises the client's capabilities.
+ */
 @Serializable
 data class ClientHello(
     @ProtoNumber(1) val protocolVersion: Int = ProtocolVersion.CURRENT,
@@ -42,7 +44,9 @@ data class ClientHello(
     @ProtoNumber(27) val timeZoneOffsetMinutes: Int = 0,
 ) : DreamPacket
 
-/** Server -> client capability snapshot (premium, admin, reporting); field 5 retired. */
+/**
+ * Server -> client capability snapshot (premium, admin, reporting); field 5 retired.
+ */
 @Serializable
 data class ServerHello(
     @ProtoNumber(1) val protocolVersion: Int = ProtocolVersion.CURRENT,
@@ -55,7 +59,9 @@ data class ServerHello(
     @ProtoNumber(8) val defaultVolume: Float = -1f,
 ) : DreamPacket
 
-/** Server tells the client to evict the listed displays from local caches. */
+/**
+ * Server tells the client to evict the listed displays from local caches.
+ */
 @Serializable
 data class ClearCache(
     @ProtoNumber(1) val ids: List<@Serializable(UuidSerializer::class) UUID> = [],

@@ -6,7 +6,10 @@ import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.audio.AcousticEnvironment
 import com.dreamdisplays.api.media.audio.AcousticQuality
 
-/** Decides when a display re-runs the acoustic probe and caches the result between runs. */
+/**
+ * Decides when a display re-runs the acoustic probe and caches the result
+ * between runs.
+ */
 class AcousticEnvironmentTracker(
     private val probe: AcousticProbePort,
     private val tuning: AcousticProbeTuning,
@@ -17,12 +20,16 @@ class AcousticEnvironmentTracker(
     private var envCountdown: Int = seed.mod(tuning.envIntervalTicks)
     private var reverbCountdown: Int = seed.mod(tuning.reverbIntervalTicks)
 
-    /** Drops the cached reverb after the source plane changed. */
+    /**
+     * Drops the cached reverb after the source plane changed.
+     */
     fun onPlaneChanged() {
         cachedReverb = null
     }
 
-    /** @return the environment for this tick. */
+    /**
+     * @return the environment for this tick.
+     */
     fun update(
         tier: AcousticQuality,
         enabled: Boolean,

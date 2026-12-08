@@ -10,9 +10,9 @@ import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.shared.protocol.PacketDirection
 import com.dreamdisplays.core.protocol.common.PacketRegistry
 import com.dreamdisplays.core.protocol.common.packets.*
-import com.dreamdisplays.platform.client.net.V2Payload
+import com.dreamdisplays.platform.client.network.protocol.V2Payload
 //? if <1.20.5 {
-import com.dreamdisplays.platform.client.net.compat.CompatPayloads
+import com.dreamdisplays.platform.client.compat.minecraft.network.CompatPayloads
 //?}
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.managers.DisplayManager
@@ -34,7 +34,9 @@ import org.slf4j.LoggerFactory
 object FabricV2Networking {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    /** Encodes [packet] once and sends it to every player in [players]. */
+    /**
+     * Encodes [packet] once and sends it to every player in [players].
+     */
     fun send(players: List<ServerPlayer>, packet: DreamPacket) {
         if (players.isEmpty()) return
         val bytes = runCatching { PacketRegistry.encode(packet) }
@@ -48,7 +50,9 @@ object FabricV2Networking {
         }
     }
 
-    /** Registers the single v2 envelope receiver. */
+    /**
+     * Registers the single v2 envelope receiver.
+     */
     fun registerReceivers() {
         //? if >=1.20.5 {
         ServerPlayNetworking.registerGlobalReceiver(V2Payload.TYPE) { payload, context ->

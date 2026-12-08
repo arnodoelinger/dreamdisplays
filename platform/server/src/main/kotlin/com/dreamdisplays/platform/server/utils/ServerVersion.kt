@@ -9,7 +9,9 @@ import org.semver4j.Semver
  */
 @PaperOnly
 object ServerVersion {
-    /** The running server's Minecraft version, e.g. `1.21.1` / `26.2`; null if it can't be read. */
+    /**
+     * The running server's Minecraft version, e.g. `1.21.1` / `26.2`; null if it can't be read.
+     */
     val current: Semver? by lazy {
         runCatching { Semver.coerce(Bukkit.getMinecraftVersion()) }.getOrNull()
     }

@@ -12,10 +12,6 @@ import java.util.Collections
  */
 internal object HlsSeekPlaylist {
     private val logger = LoggerFactory.getLogger(javaClass)
-    private const val MAX_PLAYLIST_BYTES = 4 * 1024 * 1024
-    private const val MAX_URI_LENGTH = 192 * 1024
-    private const val CACHE_TTL_NANOS = 30L * 1_000_000_000L
-    private const val CACHE_LIMIT = 8
 
     private val HEADER_TAGS = [
         "#EXTM3U", "#EXT-X-VERSION", "#EXT-X-TARGETDURATION", "#EXT-X-PLAYLIST-TYPE",
@@ -24,31 +20,41 @@ internal object HlsSeekPlaylist {
 
     private val URI_ATTRIBUTE = Regex("""URI="([^"]*)"""")
 
-    /**
-     * A playlist trimmed to a seek target: [url] to feed the process, plus [residualNanos] left over for the caller to
-     * discard on the output side, which is cheap over one segment's worth of data.
-     */
-    class Trimmed(@JvmField val url: String, @JvmField val residualNanos: Long)
-
-    private class CachedBody(@JvmField val text: String, @JvmField val fetchedNanos: Long)
-
     private val cache: MutableMap<String, CachedBody> = Collections.synchronizedMap(
         object : LinkedHashMap<String, CachedBody>(16, 0.75f, true) {
             override fun removeEldestEntry(eldest: Map.Entry<String, CachedBody>): Boolean = size > CACHE_LIMIT
         },
     )
 
+    private const val MAX_PLAYLIST_BYTES = 4 * 1024 * 1024
+    private const val MAX_URI_LENGTH = 192 * 1024
+    private const val CACHE_TTL_NANOS = 30L * 1_000_000_000L
+    private const val CACHE_LIMIT = 8
+
+    private class CachedBody(@JvmField val text: String, @JvmField val fetchedNanos: Long)
+
     /**
-     * Builds a playlist that begins at [offsetNanos] within [playlistUrl], or null when that cannot
-     * be done — not an fMP4 playlist, unreadable, past the end, or too large to inline. Every null
-     * is a fall-back to the caller's ordinary seek, never a failure.
+     * A playlist trimmed to a seek target.
+     */
+    class Trimmed(@JvmField val url: String, @JvmField val residualNanos: Long)
+
+    /**
+     * Builds a playlist that begins at [offsetNanos] within [playlistUrl],
+     * or null when that cannot be done — not an fMP4 playlist, unreadable,
+     * past the end, or too large to inline.
+     *
+     * Every `null` is a fall-back to the caller's ordinary seek, never
+     * a failure.
      */
     fun trim(playlistUrl: String, offsetNanos: Long): Trimmed? {
         if (offsetNanos <= 0L) return null
         return trimText(body(playlistUrl) ?: return null, playlistUrl, offsetNanos)
     }
 
-    /** The pure half of [trim]: everything but the fetch, so it can be exercised without a network. */
+    /**
+     * The pure half of [trim]: everything but the fetch, so it can be
+     * exercised without a network.
+     */
     fun trimText(text: String, playlistUrl: String, offsetNanos: Long): Trimmed? {
         if (offsetNanos <= 0L) return null
         if (!text.contains("#EXT-X-MAP")) return null // Only fMP4 needs this; TS seeks correctly

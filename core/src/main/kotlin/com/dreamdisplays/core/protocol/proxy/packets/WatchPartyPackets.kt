@@ -6,7 +6,9 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
-/** Backend -> proxy: host requests network-wide watch party. */
+/**
+ * Backend -> proxy: host requests network-wide watch party.
+ */
 @Serializable
 data class StartNetworkWatchParty(
     @ProtoNumber(1) val hostId: String = "",
@@ -14,7 +16,9 @@ data class StartNetworkWatchParty(
     @ProtoNumber(3) val lang: String = "",
 ) : ProxyPacket
 
-/** Proxy -> backend: answer [StartNetworkWatchParty] with [sharedDisplayId]. */
+/**
+ * Proxy -> backend: answer [StartNetworkWatchParty] with [sharedDisplayId].
+ */
 @Serializable
 data class ApplyNetworkWatchParty(
     @ProtoNumber(1) val partyId: String = "",
@@ -24,7 +28,9 @@ data class ApplyNetworkWatchParty(
     @ProtoNumber(5) val lang: String = "",
 ) : ProxyPacket
 
-/** Proxy -> backend: register [playerId] as member of party [partyId]. */
+/**
+ * Proxy -> backend: register [playerId] as member of party [partyId].
+ */
 @Serializable
 data class JoinNetworkWatchParty(
     @ProtoNumber(1) val partyId: String = "",
@@ -35,7 +41,9 @@ data class JoinNetworkWatchParty(
     @ProtoNumber(6) val lang: String = "",
 ) : ProxyPacket
 
-/** Bidirectional: network watch party state. */
+/**
+ * Bidirectional: network watch party state.
+ */
 @Serializable
 data class NetworkWatchPartyState(
     @ProtoNumber(1) val partyId: String = "",

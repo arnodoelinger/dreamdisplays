@@ -39,7 +39,9 @@ fun GuiGraphicsCompat.drawText(font: Font, text: String, x: Int, y: Int, color: 
     this.drawString(font, text, x, y, color, shadow)
 }*/
 
-/** [Component] overload of [drawText]: `text()` on 26+, `drawString()` on pre-26. */
+/**
+ * [Component] overload of [drawText]: `text()` on 26+, `drawString()` on pre-26.
+ */
 //? if >=26 {
 fun GuiGraphicsCompat.drawText(font: Font, text: Component, x: Int, y: Int, color: Int, shadow: Boolean) {
     this.text(font, text, x, y, color, shadow)

@@ -21,7 +21,9 @@ object SchedulerRegistrar {
     private const val DISPLAY_UPDATE_INTERVAL_TICKS = 1L * TICKS_PER_SECOND
     private const val UPDATE_CHECK_INTERVAL_TICKS = 60L * 60L * TICKS_PER_SECOND
 
-    /** Schedules the periodic display update tick and, when enabled, the hourly update check. */
+    /**
+     * Schedules the periodic display update tick and, when enabled, the hourly update check.
+     */
     fun runRepeatingTasks(plugin: PaperServer) {
         runRepeatingSync(
             plugin,

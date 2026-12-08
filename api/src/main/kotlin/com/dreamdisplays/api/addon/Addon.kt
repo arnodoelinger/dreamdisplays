@@ -4,7 +4,8 @@ package com.dreamdisplays.api.addon
  * Marks a class as a `Dream Displays` addon.
  *
  * Register an instance with `DreamDisplays.register(...)` on the client or
- * `DreamDisplaysServer.register(...)` on the server; the class may also implement [AddonLifecycle].
+ * `DreamDisplaysServer.register(...)` on the server; the class may also implement
+ * [AddonLifecycle].
  * ```
  * @Addon(
  *     id = "my-addon",
@@ -24,19 +25,29 @@ package com.dreamdisplays.api.addon
 @Retention(AnnotationRetention.RUNTIME)
 @Target(AnnotationTarget.CLASS)
 annotation class Addon(
-    /** Unique ID, lowercase with dashes. */
+    /**
+     * Unique ID, lowercase with dashes.
+     */
     val id: String,
 
-    /** Display name; defaults to [id]. */
+    /**
+     * Display name; defaults to [id].
+     */
     val name: String = "",
 
-    /** Addon version text. */
+    /**
+     * Addon version text.
+     */
     val version: String = "",
 
-    /** One-line description. */
+    /**
+     * One-line description.
+     */
     val description: String = "",
 
-    /** Where the addon runs. */
+    /**
+     * Where the addon runs.
+     */
     val side: AddonSide = AddonSide.BOTH,
 
     /**

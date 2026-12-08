@@ -1,6 +1,8 @@
 package com.dreamdisplays.media.player.subtitle
 
-/** Minimal, but enough for `Dream Displays` WebVTT parser. */
+/**
+ * Minimal, but enough for `Dream Displays` WebVTT parser.
+ */
 object WebVttParser {
     private val timingLine = Regex(
         """(\d{2}:)?(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{2}:)?(\d{2}):(\d{2})[.,](\d{3})""",
@@ -18,7 +20,9 @@ object WebVttParser {
     private const val TRANSITION_CUE_NANOS = 50_000_000L
     private const val MAX_BRIDGED_GAP_NANOS = 250_000_000L
 
-    /** Parses [content] into a time-ordered, non-overlapping list of cues. */
+    /**
+     * Parses [content] into a time-ordered, non-overlapping list of cues.
+     */
     fun parse(content: String): List<SubtitleCue> {
         val lines = content.replace("\r\n", "\n").replace('\r', '\n').split('\n')
         val cues = ArrayList<SubtitleCue>()
@@ -43,7 +47,9 @@ object WebVttParser {
         return smooth(cues)
     }
 
-    /** Returns the cue active at [positionNanos], or null when none is showing. */
+    /**
+     * Returns the cue active at [positionNanos], or null when none is showing.
+     */
     fun cueAt(cues: List<SubtitleCue>, positionNanos: Long): SubtitleCue? {
         if (cues.isEmpty()) return null
         var lo = 0

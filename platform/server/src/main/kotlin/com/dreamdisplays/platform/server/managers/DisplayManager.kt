@@ -69,17 +69,27 @@ object DisplayManager {
 
     private const val REPORT_PLAYER_COOLDOWN_MS = 10_000L
 
-    /** Returns the display registered under [id], or null if none exists. */
+    /**
+     * @return the display registered under [id], or `null` if none exists.
+     */
     @JvmStatic
     fun getDisplayData(id: UUID?): DisplayData? = displays[id]
 
-    /** Returns a snapshot list of all currently registered displays. */
+    /**
+     * @return a snapshot list of all currently registered displays.
+     */
     fun getDisplays(): List<DisplayData> = displays.values.toList()
 
-    /** Number of displays currently owned by [ownerId], across every registered display. */
+    /**
+     * @return a number of displays currently owned by [ownerId], across every
+     * registered display.
+     */
     fun countOwnedBy(ownerId: UUID): Int = displays.values.count { it.ownerId == ownerId }
 
-    /** Resolves [idOrPrefix] against every registered display: an exact id match first, then an exact case-insensitive name match. */
+    /**
+     * Resolves [idOrPrefix] against every registered display: an exact ID
+     * match first, then an exact case-insensitive name match.
+     */
     fun resolveByIdOrPrefix(idOrPrefix: String): DisplayData? {
         runCatching { UUID.fromString(idOrPrefix) }.getOrNull()?.let { exact ->
             getDisplayData(exact)?.let { return it }
@@ -90,16 +100,23 @@ object DisplayManager {
         return matches.singleOrNull()
     }
 
-    /** True when another display (not [excludeId]) already carries [name], case-insensitively. */
+    /**
+     * `true` when another display (not [excludeId]) already carries [name],
+     * case-insensitively.
+     */
     fun isNameTaken(name: String, excludeId: UUID): Boolean =
         displays.values.any { it.id != excludeId && it.name.equals(name, ignoreCase = true) }
 
-    /** Bulk-registers displays loaded from storage without sending any updates. */
+    /**
+     * Bulk-registers displays loaded from storage without sending any updates.
+     */
     fun register(list: List<DisplayData>) {
         list.forEach { displays[it.id] = it }
     }
 
-    /** Removes the display referenced by [id], if it exists. */
+    /**
+     * Removes the display referenced by [id], if it exists.
+     */
     @PaperOnly
     @JvmStatic
     fun delete(id: UUID) {
@@ -107,34 +124,9 @@ object DisplayManager {
         delete(data)
     }
 
-    private fun isInRangeImpl(
-        x: Int, y: Int, z: Int,
-        minX: Int, minY: Int, minZ: Int,
-        maxX: Int, maxY: Int, maxZ: Int,
-        maxRender: Double,
-    ): Boolean {
-        val dx = x - x.coerceIn(minX, maxX)
-        val dy = y - y.coerceIn(minY, maxY)
-        val dz = z - z.coerceIn(minZ, maxZ)
-        return dx * dx + dy * dy + dz * dz <= maxRender * maxRender
-    }
-
-    private fun removeDisplays(toRemove: List<DisplayData>, delete: (DisplayData) -> Unit): List<UUID> {
-        return toRemove.map { display ->
-            displays.remove(display.id)
-            proximityIndex.forgetDisplay(display.id)
-            TimelineManager.remove(display.id)
-            WatchPartyManager.remove(display.id)
-            FullscreenBroadcastManager.onDisplayRemoved(display.id)
-            PipPinManager.onDisplayRemoved(display.id)
-            ScheduledPlaybackManager.onDisplayRemoved(display.id)
-            delete(display)
-            ServerApiHost.current?.removed(display)
-            display.id
-        }
-    }
-
-    /** Returns the first display whose bounding box contains [location], or null. */
+    /**
+     * @return the first display whose bounding box contains [location], or `null`.
+     */
     @PaperOnly
     fun isContains(location: Location): PaperDisplayData? {
         return displays.values.filterIsInstance<PaperDisplayData>().firstOrNull { d ->
@@ -142,7 +134,9 @@ object DisplayManager {
         }
     }
 
-    /** Returns true if the selection [data] intersects any existing display. */
+    /**
+     * @return `true` if the selection [data] intersects any existing display.
+     */
     @PaperOnly
     fun isOverlaps(data: PaperSelectionData): Boolean {
         val pos1 = data.pos1 ?: return false
@@ -158,7 +152,10 @@ object DisplayManager {
         }
     }
 
-    /** Registers a new display, persists it, and broadcasts an update to nearby players. */
+    /**
+     * Registers a new display, persists it, and broadcasts an update to
+     * nearby players.
+     */
     @PaperOnly
     fun register(data: PaperDisplayData) {
         displays[data.id] = data
@@ -167,47 +164,36 @@ object DisplayManager {
         ServerApiHost.current?.created(data)
     }
 
-    /** Returns the players currently in range of [display] in its world. */
+    /**
+     * @return the players currently in range of [display] in its world.
+     */
     @PaperOnly
     fun getReceivers(display: PaperDisplayData): List<Player> =
         display.pos1.world?.players?.filter { it.isInRange(display) } ?: []
 
-    /** True if [player] is currently within render range of [display] — the same predicate that decides who receives its frames. */
+    /**
+     * `true` if [player] is currently within render range of [display].
+     */
     @PaperOnly
     fun isPlayerInRange(player: Player, display: PaperDisplayData): Boolean = player.isInRange(display)
 
-    @PaperOnly
-    private fun Location.isInRange(display: PaperDisplayData): Boolean {
-        val maxRender = (minOf(
-            world?.viewDistance ?: Bukkit.getViewDistance(),
-            world?.simulationDistance ?: Bukkit.getSimulationDistance(),
-        ) * 16).toDouble()
-        ServerApiHost.current?.transformOf(display.stored)?.let { transform ->
-            return display.displayBox.distanceTo(blockX + 0.5, blockY + 0.5, blockZ + 0.5, transform) <= maxRender
-        }
-        return isInRangeImpl(
-            blockX, blockY, blockZ,
-            display.box.minX.toInt(), display.box.minY.toInt(), display.box.minZ.toInt(),
-            display.box.maxX.toInt(), display.box.maxY.toInt(), display.box.maxZ.toInt(),
-            maxRender,
-        )
-    }
-
-    @PaperOnly
-    private fun Player.isInRange(display: PaperDisplayData): Boolean {
-        return display.pos1.world == world && location.isInRange(display)
-    }
-
-    /** Removes [playerId] from the cached `Folia` proximity index. */
+    /**
+     * Removes [playerId] from the cached `Folia` proximity index.
+     */
     @PaperOnly
     fun forgetNearbyPlayer(playerId: UUID) = proximityIndex.forgetPlayer(playerId)
 
-    /** Cached nearby player ids for `Folia` global coordinators that cannot read entity locations directly. */
+    /**
+     * Cached nearby player ids for `Folia` global coordinators that
+     * cannot read entity locations directly.
+     */
     @PaperOnly
     fun getTrackedNearbyPlayerIds(display: PaperDisplayData): List<UUID> =
         proximityIndex.trackedNearbyPlayerIds(display.id)
 
-    /** Sends a `DisplayInfo` packet describing [display] to the given [players]. */
+    /**
+     * Sends a `DisplayInfo` packet describing [display] to the given [players].
+     */
     @PaperOnly
     fun sendUpdate(display: PaperDisplayData, players: List<Player>, forced: Boolean = false) {
         PacketUtil.sendDisplayInfo(
@@ -225,13 +211,19 @@ object DisplayManager {
         )
     }
 
-    /** Forgets what the proximity index knew about [display]: it is somewhere else now. */
+    /**
+     * Forgets what the proximity index knew about [display]:
+     * it is somewhere else now.
+     */
     @PaperOnly
     fun onMoved(display: PaperDisplayData) {
         proximityIndex.forgetDisplay(display.id)
     }
 
-    /** Broadcasts [display]'s current info through the appropriate `Paper` / `Folia` player scheduler path. */
+    /**
+     * Broadcasts [display]'s current info through the appropriate
+     * `Paper` / `Folia` player scheduler path.
+     */
     @PaperOnly
     fun broadcastUpdate(display: PaperDisplayData) {
         if (PlatformUtil.isFolia) {
@@ -243,7 +235,10 @@ object DisplayManager {
         }
     }
 
-    /** Broadcasts a display delete packet through the appropriate `Paper` / `Folia` player scheduler path. */
+    /**
+     * Broadcasts a display delete packet through the appropriate
+     * `Paper` / `Folia` player scheduler path.
+     */
     @PaperOnly
     fun broadcastDelete(display: PaperDisplayData) {
         if (PlatformUtil.isFolia) {
@@ -255,7 +250,10 @@ object DisplayManager {
         }
     }
 
-    /** Refreshes all displays visible to every tracked player through each player's entity scheduler. */
+    /**
+     * Refreshes all displays visible to every tracked player through
+     * each player's entity scheduler.
+     */
     @PaperOnly
     fun updateAllDisplaysForTrackedPlayers() {
         Scheduler.forEachTrackedPlayer { player ->
@@ -266,7 +264,10 @@ object DisplayManager {
         }
     }
 
-    /** Sends a v2 packet to tracked nearby v2 players, evaluating each location on that player's entity thread. */
+    /**
+     * Sends a v2 packet to tracked nearby v2 players, evaluating
+     * each location on that player's entity thread.
+     */
     @PaperOnly
     fun sendV2ToTrackedNearbyPlayers(display: PaperDisplayData, packet: DreamPacket) {
         Scheduler.forEachTrackedPlayer { player ->
@@ -276,7 +277,10 @@ object DisplayManager {
         }
     }
 
-    /** Sends a refresh packet for every display to in-range players in their respective worlds. */
+    /**
+     * Sends a refresh packet for every display to in-range players in
+     * their respective worlds.
+     */
     @PaperOnly
     fun updateAllDisplays() {
         val papers = displays.values.filterIsInstance<PaperDisplayData>()
@@ -291,7 +295,10 @@ object DisplayManager {
         }
     }
 
-    /** Removes [displayData] from storage and the registry and notifies nearby clients. */
+    /**
+     * Removes [displayData] from storage and the registry and notifies
+     * nearby clients.
+     */
     @PaperOnly
     fun delete(displayData: PaperDisplayData) {
         runAsync { getInstance().storage.deleteDisplay(displayData) }
@@ -306,8 +313,9 @@ object DisplayManager {
     }
 
     /**
-     * Posts a report about display [id] to the configured webhook, respecting per-display cooldown
-     * and informing [player] about the outcome.
+     * Posts a report about display [id] to the configured webhook,
+     * respecting per-display cooldown and informing [player] about
+     * the outcome.
      */
     @PaperOnly
     @JvmStatic
@@ -339,13 +347,19 @@ object DisplayManager {
         }
     }
 
-    /** Invokes [saveDisplay] for every currently registered display (used by storage flush). */
+    /**
+     * Invokes [saveDisplay] for every currently registered display
+     * (used by storage flush).
+     */
     @PaperOnly
     fun save(saveDisplay: Consumer<PaperDisplayData>) {
         displays.values.filterIsInstance<PaperDisplayData>().forEach(saveDisplay)
     }
 
-    /** Scans every display's bounding box for the configured base material; displays with none are removed from disk and registry. */
+    /**
+     * Scans every display's bounding box for the configured base material;
+     * displays with none are removed from disk and registry.
+     */
     @PaperOnly
     fun validateDisplaysAndCleanup(): List<UUID> {
         val surface = PaperSurfaces.of(config.settings.baseMaterial)
@@ -391,7 +405,10 @@ object DisplayManager {
         return removed
     }
 
-    /** Returns the first display whose bounding box contains [blockPos] in [worldKey]. */
+    /**
+     * @return the first display whose bounding box contains [blockPos]
+     * in [worldKey].
+     */
     fun isContains(worldKey: String, blockPos: BlockPos): VanillaDisplayData? {
         return displays.values.filterIsInstance<VanillaDisplayData>().firstOrNull { d ->
             d.worldKey == worldKey &&
@@ -399,7 +416,9 @@ object DisplayManager {
         }
     }
 
-    /** Returns true if the selection [sel] intersects any existing display. */
+    /**
+     * @return `true` if the selection [sel] intersects any existing display.
+     */
     fun isOverlaps(sel: VanillaSelectionData): Boolean {
         val selBox = sel.selectionBox() ?: return false
         val wk = sel.worldKey ?: return false
@@ -408,13 +427,17 @@ object DisplayManager {
         }
     }
 
-    /** Registers a new display. Caller is responsible for broadcasting. */
+    /**
+     * Registers a new display. Caller is responsible for broadcasting.
+     */
     fun register(data: VanillaDisplayData) {
         displays[data.id] = data
         ServerApiHost.current?.created(data)
     }
 
-    /** Returns the players currently in range of [display] in its world. */
+    /**
+     * @return the players currently in range of [display] in its world.
+     */
     fun getReceivers(display: VanillaDisplayData, server: MinecraftServer): List<ServerPlayer> {
         return server.playerList.players.filter { p ->
             RegionUtil.getPlayerLevelKey(p) == display.worldKey &&
@@ -422,7 +445,9 @@ object DisplayManager {
         }
     }
 
-    /** True if [player] is currently within render range of [display] — the same predicate that decides who receives its frames. */
+    /**
+     * `true`` if [player] is currently within render range of [display].
+     */
     fun isPlayerInRange(player: ServerPlayer, display: VanillaDisplayData): Boolean =
         RegionUtil.getPlayerLevelKey(player) == display.worldKey && player.blockPosition().isInRange(display)
 
@@ -440,12 +465,16 @@ object DisplayManager {
         )
     }
 
-    /** Sends a `DisplayInfo` packet describing [display] to the given [players]. */
+    /**
+     * Sends a `DisplayInfo` packet describing [display] to the given [players].
+     */
     fun sendUpdate(display: VanillaDisplayData, players: List<ServerPlayer>) {
         VanillaPacketUtil.sendDisplayInfo(players, display)
     }
 
-    /** Sends a refresh packet for every display to in-range players. */
+    /**
+     * Sends a refresh packet for every display to in-range players.
+     */
     fun updateAllDisplays(server: MinecraftServer) {
         displays.values.filterIsInstance<VanillaDisplayData>().forEach { display ->
             val receivers = getReceivers(display, server)
@@ -453,7 +482,11 @@ object DisplayManager {
         }
     }
 
-    /** Removes [data] from storage and the registry. The JDBC delete runs off-thread on [ServerCoroutines.io]. */
+    /**
+     * Removes [data] from storage and the registry.
+     *
+     * The JDBC delete runs off-thread on [ServerCoroutines.io].
+     */
     fun delete(data: VanillaDisplayData) {
         val receivers = VanillaServerState.server?.let { getReceivers(data, it) }.orEmpty()
         displays.remove(data.id)
@@ -467,8 +500,8 @@ object DisplayManager {
     }
 
     /**
-     * Posts a report about display [id] to the configured webhook, respecting per-display cooldown
-     * and informing [player] about the outcome.
+     * Posts a report about display [id] to the configured webhook, respecting
+     * per-display cooldown and informing [player] about the outcome.
      */
     fun report(id: UUID, player: ServerPlayer, server: MinecraftServer) {
         val displayData = displays[id] as? VanillaDisplayData ?: return
@@ -503,12 +536,18 @@ object DisplayManager {
         }
     }
 
-    /** Invokes [saveDisplay] for every currently registered display (used by storage flush). */
+    /**
+     * Invokes [saveDisplay] for every currently registered display
+     * (used by storage flush).
+     */
     fun save(saveDisplay: (VanillaDisplayData) -> Unit) {
         displays.values.filterIsInstance<VanillaDisplayData>().forEach(saveDisplay)
     }
 
-    /** Scans every display's bounding box for the configured base material; displays with none are removed from disk and registry. */
+    /**
+     * Scans every display's bounding box for the configured base material;
+     * displays with none are removed from disk and registry.
+     */
     fun validateDisplaysAndCleanup(server: MinecraftServer): List<UUID> {
         val cfg = VanillaServerState.config
         val surface = VanillaSurfaces.of(cfg.settings.baseMaterialId)
@@ -518,7 +557,7 @@ object DisplayManager {
             // An unloaded dimension is not an invalid display: skip it this pass instead of wiping
             // it from the database.
             val level = RegionUtil.getLevelByKey(server, display.worldKey) ?: run {
-                VanillaServerState.logger.warn("Skipping validation for display ${display.id}: dimension '${display.worldKey}' is not loaded.")
+                VanillaServerState.logger.warn("Skipping validation for display ${display.id}: dimension \"${display.worldKey}\" is not loaded.")
                 return@forEach
             }
             var hasBaseMaterial = false
@@ -544,5 +583,54 @@ object DisplayManager {
             VanillaPacketUtil.sendClearCache(server.playerList.players, removed)
         }
         return removed
+    }
+
+    private fun isInRangeImpl(
+        x: Int, y: Int, z: Int,
+        minX: Int, minY: Int, minZ: Int,
+        maxX: Int, maxY: Int, maxZ: Int,
+        maxRender: Double,
+    ): Boolean {
+        val dx = x - x.coerceIn(minX, maxX)
+        val dy = y - y.coerceIn(minY, maxY)
+        val dz = z - z.coerceIn(minZ, maxZ)
+        return dx * dx + dy * dy + dz * dz <= maxRender * maxRender
+    }
+
+    private fun removeDisplays(toRemove: List<DisplayData>, delete: (DisplayData) -> Unit): List<UUID> {
+        return toRemove.map { display ->
+            displays.remove(display.id)
+            proximityIndex.forgetDisplay(display.id)
+            TimelineManager.remove(display.id)
+            WatchPartyManager.remove(display.id)
+            FullscreenBroadcastManager.onDisplayRemoved(display.id)
+            PipPinManager.onDisplayRemoved(display.id)
+            ScheduledPlaybackManager.onDisplayRemoved(display.id)
+            delete(display)
+            ServerApiHost.current?.removed(display)
+            display.id
+        }
+    }
+
+    @PaperOnly
+    private fun Location.isInRange(display: PaperDisplayData): Boolean {
+        val maxRender = (minOf(
+            world?.viewDistance ?: Bukkit.getViewDistance(),
+            world?.simulationDistance ?: Bukkit.getSimulationDistance(),
+        ) * 16).toDouble()
+        ServerApiHost.current?.transformOf(display.stored)?.let { transform ->
+            return display.displayBox.distanceTo(blockX + 0.5, blockY + 0.5, blockZ + 0.5, transform) <= maxRender
+        }
+        return isInRangeImpl(
+            blockX, blockY, blockZ,
+            display.box.minX.toInt(), display.box.minY.toInt(), display.box.minZ.toInt(),
+            display.box.maxX.toInt(), display.box.maxY.toInt(), display.box.maxZ.toInt(),
+            maxRender,
+        )
+    }
+
+    @PaperOnly
+    private fun Player.isInRange(display: PaperDisplayData): Boolean {
+        return display.pos1.world == world && location.isInRange(display)
     }
 }

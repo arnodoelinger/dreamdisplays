@@ -8,7 +8,9 @@ internal object YtStreams {
     private const val LADDER_MIN_DISTINCT_HEIGHTS = 2
     private const val LADDER_MIN_SINGLE_HEIGHT = 720
 
-    /** The distinct video heights present across [streams], ignoring audio-only tracks. */
+    /**
+     * The distinct video heights present across [streams], ignoring audio-only tracks.
+     */
     fun distinctHeights(streams: List<YtStream>): List<Int> =
         streams.asSequence()
             .filter { it.hasVideo() }

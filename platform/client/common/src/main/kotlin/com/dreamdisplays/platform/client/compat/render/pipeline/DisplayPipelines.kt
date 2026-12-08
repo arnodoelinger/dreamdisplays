@@ -12,8 +12,8 @@ import com.dreamdisplays.platform.client.compat.render.GpuSampler
 import com.dreamdisplays.platform.client.compat.render.GpuTexture
 import com.dreamdisplays.platform.client.compat.render.VertexFormat
 //?}
-import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.utils.identifier
+import com.dreamdisplays.platform.client.DreamDisplaysInit
+import com.dreamdisplays.platform.client.compat.minecraft.resource.identifier
 //? if >=26.4 {
 import com.dreamdisplays.platform.client.compat.render.texture.AbstractTexture
 //?} else
@@ -92,11 +92,15 @@ internal object DisplayPipelines {
         pipeline("display_yuv", "display_yuv", [SAMPLER_Y, SAMPLER_U, SAMPLER_V])
     }
 
-    /** An unlit render type named [name] sampling texture [id]. */
+    /**
+     * An unlit render type named [name] sampling texture [id].
+     */
     fun unlit(name: String, id: Identifier): RenderType =
         RenderType.create(name, setup(unlitPipeline).withTexture(SAMPLER_Y, id).createRenderSetup())
 
-    /** The render type drawing a display from its [y], [u] and [v] plane textures. */
+    /**
+     * The render type drawing a display from its [y], [u] and [v] plane textures.
+     */
     fun yuv(y: Identifier, u: Identifier, v: Identifier): RenderType = RenderType.create(
         "dream-displays-yuv",
         setup(yuvPipeline)
@@ -114,9 +118,9 @@ internal object DisplayPipelines {
 
     private fun pipeline(name: String, fragment: String, samplers: List<String>): RenderPipeline {
         val builder = RenderPipeline.builder()
-            .withLocation(identifier(Initializer.MOD_ID, "pipeline/$name"))
-            .withVertexShader(identifier(Initializer.MOD_ID, "core/display_fog$SHADER_SUFFIX"))
-            .withFragmentShader(identifier(Initializer.MOD_ID, "core/$fragment$SHADER_SUFFIX"))
+            .withLocation(identifier(DreamDisplaysInit.MOD_ID, "pipeline/$name"))
+            .withVertexShader(identifier(DreamDisplaysInit.MOD_ID, "core/display_fog$SHADER_SUFFIX"))
+            .withFragmentShader(identifier(DreamDisplaysInit.MOD_ID, "core/$fragment$SHADER_SUFFIX"))
             .withCull(false)
         //? if >=26 {
         // Pull the quad toward the camera; with reversed-Z (26.x default) "toward" is a positive bias.
@@ -155,10 +159,14 @@ internal object DisplayPipelines {
         )
     }
 
-    /** One single-channel plane texture of a [width] x [height] I420 frame. */
+    /**
+     * One single-channel plane texture of a [width] x [height] I420 frame.
+     */
     fun planeTexture(label: String, width: Int, height: Int): AbstractTexture = gpuTexture(label, width, height, rgba = false)
 
-    /** An RGBA texture of [width] x [height] that a GPU pass can render into. */
+    /**
+     * An RGBA texture of [width] x [height] that a GPU pass can render into.
+     */
     fun targetTexture(label: String, width: Int, height: Int): AbstractTexture = gpuTexture(label, width, height, rgba = true)
 
     private fun gpuTexture(label: String, width: Int, height: Int, rgba: Boolean): AbstractTexture = object : AbstractTexture() {

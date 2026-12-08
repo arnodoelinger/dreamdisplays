@@ -14,12 +14,16 @@ import net.minecraft.server.level.ServerPlayer
 import org.joml.Vector3f
 //?}
 
-/** Draws particle outlines around the ready selections of players on `Fabric` / `NeoForge` servers. */
+/**
+ * Draws particle outlines around the ready selections of players on `Fabric` / `NeoForge` servers.
+ */
 @ModLoaderOnly
 object VanillaSelectionVisualizer {
     private const val DUST_SCALE = 0.5f
 
-    /** Draws every ready selection to the player who made it, when that player is still in the selection's world. */
+    /**
+     * Draws every ready selection to the player who made it, when that player is still in the selection's world.
+     */
     fun tick(server: MinecraftServer) {
         val dust = dust(VanillaServerState.config.settings.particleColorRgb)
         SelectionManager.selectionPoints.forEach { (playerId, selection) ->

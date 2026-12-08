@@ -2,7 +2,10 @@ package com.dreamdisplays.core.capabilities
 
 import kotlin.math.ceil
 
-/** Process-stable memory facts used by client capability reporting and warm-display budgeting. */
+/**
+ * Process-stable memory facts used by client capability reporting
+ * and warm-display budgeting.
+ */
 data class ClientMemoryInfo(
     val systemRamBytes: Long,
     val maxJvmMemoryBytes: Long,

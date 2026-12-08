@@ -1,6 +1,6 @@
 package com.dreamdisplays.platform.server.commands.subcommands
 
-import com.dreamdisplays.platform.client.utils.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.api.media.source.MediaSource
 import com.dreamdisplays.shared.playback.PlaybackPermissions
@@ -139,7 +139,9 @@ private fun canonicalUrl(raw: String): String? {
  */
 @ModLoaderOnly
 object VanillaVideoCommand {
-    /** Assigns a YouTube URL (and optional language) to the targeted display, after validating ownership. */
+    /**
+     * Assigns a YouTube URL (and optional language) to the targeted display, after validating ownership.
+     */
     fun execute(ctx: CommandContext<CommandSourceStack>, token: String, urlAndLang: String): Int {
         val player = ctx.source.entity as? ServerPlayer
             ?: return ctx.source.sendFailure(literalText("Players only.")).let { 0 }

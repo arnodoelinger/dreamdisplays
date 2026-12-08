@@ -2,7 +2,7 @@ package com.dreamdisplays.platform.server.commands.subcommands
 
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.platform.server.api.ServerApiHost
-import com.dreamdisplays.platform.client.utils.literalText
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.platform.server.PaperServer
 import com.dreamdisplays.platform.server.VanillaServerState
@@ -20,8 +20,7 @@ import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 
 /**
- * Handles the `/display delete` command. Used for deleting displays the player is currently looking at.
- * Players can delete their own displays; deleting others' requires the `delete.others` permission.
+ * Handles the `/display delete` command.
  */
 @PaperOnly
 class DeleteCommand : SubCommand {
@@ -53,10 +52,15 @@ class DeleteCommand : SubCommand {
     }
 }
 
-/** Shared `Fabric` / `NeoForge` implementation of the `/display delete` command. */
+/**
+ * Shared `Fabric` / `NeoForge` implementation of the `/display delete` command.
+ */
 @ModLoaderOnly
 object VanillaDeleteCommand {
-    /** Deletes the display named by `this` (looked-at, within 32 blocks) or a remote id/prefix. */
+    /**
+     * Deletes the display named by `this` (looked-at, within 32 blocks) or
+     * a remote ID / prefix.
+     */
     fun execute(ctx: CommandContext<CommandSourceStack>, token: String): Int {
         val player = ctx.source.entity as? ServerPlayer
             ?: return ctx.source.sendFailure(literalText("Players only.")).let { 0 }

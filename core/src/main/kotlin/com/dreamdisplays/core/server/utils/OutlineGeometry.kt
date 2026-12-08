@@ -1,6 +1,8 @@
 package com.dreamdisplays.core.server.utils
 
-/** Where particles go to outline a box. */
+/**
+ * Where particles go to outline a box.
+ */
 object OutlineGeometry {
     /**
      * Calls [point] for every outline position of the box from ([minX], [minY], [minZ]) to

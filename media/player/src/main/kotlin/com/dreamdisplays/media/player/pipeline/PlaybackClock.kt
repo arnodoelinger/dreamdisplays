@@ -15,19 +15,25 @@ internal class PlaybackClock {
     @Volatile
     private var startWallNanos = NOT_STARTED
 
-    /** The seek origin — the position [currentTime] reports while the clock is not running. */
+    /**
+     * The seek origin — the position [currentTime] reports while the clock is not running.
+     */
     val originNanos: Long get() = originNanosValue
 
     val isRunning: Boolean get() = startWallNanos != NOT_STARTED
 
-    /** Returns the current playback position in nanos, based on the seek origin and elapsed wall time. */
+    /**
+     * Returns the current playback position in nanos, based on the seek origin and elapsed wall time.
+     */
     fun currentTime(): Long {
         val start = startWallNanos
         return if (start == NOT_STARTED) originNanosValue
         else originNanosValue + (System.nanoTime() - start)
     }
 
-    /** Called once by the video thread when the first frame arrives. */
+    /**
+     * Called once by the video thread when the first frame arrives.
+     */
     fun markFirstFrame() {
         if (startWallNanos == NOT_STARTED) startWallNanos = System.nanoTime()
     }
@@ -41,7 +47,9 @@ internal class PlaybackClock {
         if (startWallNanos != NOT_STARTED && nanos > 0) startWallNanos += nanos
     }
 
-    /** Resets the clock to a new seek position (pauses the wall clock). */
+    /**
+     * Resets the clock to a new seek position (pauses the wall clock).
+     */
     fun reset(offsetNanos: Long) {
         originNanosValue = offsetNanos
         startWallNanos = NOT_STARTED

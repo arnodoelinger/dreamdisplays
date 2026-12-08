@@ -13,6 +13,5 @@ enum class CompatMod(vararg val ids: String) {
     CANVAS("canvas"),
     VULKAN_MOD("vulkanmod");
 
-    /** `true` when any of [ids] is installed. */
     val isLoaded: Boolean get() = ModPresence.isLoaded(*ids)
 }

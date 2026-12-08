@@ -5,8 +5,8 @@ import kotlin.math.exp
 import kotlin.math.max
 
 /**
- * Zero-added-latency peak limiter (fast attack, slower release feedback envelope, no lookahead buffer). A true lookahead
- * limiter would add delay we can't afford in a live pipeline.
+ * Zero-added-latency peak limiter (fast attack, slower release feedback
+ * envelope, no lookahead buffer).
  */
 class Limiter(sampleRate: Float, private val ceiling: Float = 0.891f /* -1 dBFS */) {
     private val peakDecayCoeff = exp(-1f / (0.050f * sampleRate)) // 50ms peak-follower release
@@ -17,7 +17,10 @@ class Limiter(sampleRate: Float, private val ceiling: Float = 0.891f /* -1 dBFS 
     var lastL = 0f
     var lastR = 0f
 
-    /** Applies linked-stereo gain reduction to one L / R sample pair, storing the result in [lastL] and [lastR]. */
+    /**
+     * Applies linked-stereo gain reduction to one L / R sample pair,
+     * storing the result in [lastL] and [lastR].
+     */
     fun process(l: Float, r: Float) {
         val instant = max(abs(l), abs(r))
         peakEnv = max(instant, peakEnv * peakDecayCoeff)
@@ -31,7 +34,10 @@ class Limiter(sampleRate: Float, private val ceiling: Float = 0.891f /* -1 dBFS 
         lastR = (r * gain).coerceIn(-ceiling, ceiling)
     }
 
-    /** Resets the peak envelope and gain-reduction state (call on session reset). */
+    /**
+     * Resets the peak envelope and gain-reduction state
+     * (call on session reset).
+     */
     fun reset() {
         peakEnv = 0f
         gain = 1f

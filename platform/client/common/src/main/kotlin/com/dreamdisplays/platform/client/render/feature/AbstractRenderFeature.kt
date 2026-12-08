@@ -4,7 +4,8 @@ import org.slf4j.LoggerFactory
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * A feature of the rendering environment that may be unavailable or fail at runtime.
+ * A feature of the rendering environment that may be unavailable or
+ * fail at runtime.
  */
 internal abstract class AbstractRenderFeature(val name: String) {
     @Volatile
@@ -25,7 +26,10 @@ internal abstract class AbstractRenderFeature(val name: String) {
         registered += this
     }
 
-    /** Runs [block] when active; an error turns the feature off and yields [fallback]. */
+    /**
+     * Runs [block] when active; an error turns the feature off and
+     * yields [fallback].
+     */
     @Suppress("SameParameterValue")
     protected inline fun <T> guard(fallback: T, block: () -> T): T {
         if (!isActive) return fallback
@@ -37,7 +41,9 @@ internal abstract class AbstractRenderFeature(val name: String) {
         }
     }
 
-    /** Turns the feature off for the session because of [error]. */
+    /**
+     * Turns the feature off for the session because of [error].
+     */
     protected fun fail(error: Throwable) {
         if (failure != null) return
         failure = error.message ?: error::class.java.name

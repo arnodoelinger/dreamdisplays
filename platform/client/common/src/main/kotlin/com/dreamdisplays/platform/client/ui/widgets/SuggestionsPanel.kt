@@ -3,11 +3,11 @@ package com.dreamdisplays.platform.client.ui.widgets
 import com.dreamdisplays.core.ui.UiRect
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.utils.buttonClickUiSound
-import com.dreamdisplays.platform.client.utils.translatableText
+import com.dreamdisplays.platform.client.compat.minecraft.sound.buttonClickUiSound
+import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.api.media.search.MediaSearchResult
-import com.dreamdisplays.platform.client.input.MouseButtons
+import com.dreamdisplays.platform.client.compat.minecraft.input.MouseButtons
 import com.dreamdisplays.platform.client.render.thumbnail.Thumbnails
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
@@ -48,7 +48,10 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** Scrollable search / related-videos panel: a search row (edit box + clear + search buttons) above a strip of result cards. */
+/**
+ * Scrollable search / related-videos panel: a search row (edit box + clear + search buttons) above a strip of result
+ * cards.
+ */
 class SuggestionsPanel(
     private val onPick: (MediaSearchResult) -> Unit,
     private val controller: SuggestionsController,
@@ -67,7 +70,9 @@ class SuggestionsPanel(
     )
     private val searchButton: IconButton
 
-    /** When this returns false the panel is locked: it shows an "unavailable" notice and ignores input. */
+    /**
+     * When this returns false the panel is locked: it shows an "unavailable" notice and ignores input.
+     */
     var available: () -> Boolean = { true }
 
     private var scrollOffset: Int = 0
@@ -116,17 +121,23 @@ class SuggestionsPanel(
         }
     }
 
-    /** Switches between vertical sidebar and horizontal strip card layout. */
+    /**
+     * Switches between vertical sidebar and horizontal strip card layout.
+     */
     fun setVertical(v: Boolean) {
         vertical = v
     }
 
-    /** Toggles compact cards (thumbnail only, no title/meta text). */
+    /**
+     * Toggles compact cards (thumbnail only, no title/meta text).
+     */
     fun setCompactCards(c: Boolean) {
         compactCards = c
     }
 
-    /** Shows videos related to [videoId]; clears the panel when null. */
+    /**
+     * Shows videos related to [videoId]; clears the panel when null.
+     */
     fun setRelatedTo(videoId: String?) = controller.setRelatedTo(videoId)
 
     private fun searchRowY(): Int = y + 10 + HEADER_H + 6
@@ -747,7 +758,9 @@ class SuggestionsPanel(
         return -1
     }
 
-    /** True while the search box has keyboard focus, so screen-level hotkeys must stand aside. */
+    /**
+     * True while the search box has keyboard focus, so screen-level hotkeys must stand aside.
+     */
     val isTyping: Boolean get() = searchBox.isFocused
 
     //? if >=1.21.11 {
@@ -812,10 +825,14 @@ class SuggestionsPanel(
          */
         const val STRIP_CHROME_H = 10 + HEADER_H + 6 + SEARCH_H + 8 + 10
 
-        /** Strip viewport height at which horizontal cards reach their full [THUMB_H] thumbnails. */
+        /**
+         * Strip viewport height at which horizontal cards reach their full [THUMB_H] thumbnails.
+         */
         const val FULL_CARD_VIEWPORT_H = CARD_H + CARD_INNER_PAD + BOTTOM_MARGIN
 
-        /** Smallest strip viewport that still shows a card (min 30px thumbnail) without clipping it. */
+        /**
+         * Smallest strip viewport that still shows a card (min 30px thumbnail) without clipping it.
+         */
         const val MIN_CARD_VIEWPORT_H = 30 + CARD_TEXT_H + CARD_INNER_PAD + BOTTOM_MARGIN
     }
 }

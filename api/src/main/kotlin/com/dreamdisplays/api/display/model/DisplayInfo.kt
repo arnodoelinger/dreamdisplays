@@ -13,39 +13,64 @@ import com.dreamdisplays.api.watchparty.WatchPartySession
  * @since 1.0.x
  */
 data class DisplayInfo(
-    /** The unique identifier of the display. */
+    /**
+     * The unique identifier of the display.
+     */
     val id: DisplayId,
 
-    /** The bounds of the display. */
+    /**
+     * The bounds of the display.
+     */
     val bounds: DisplayBounds,
 
-    /** The settings for the display. */
+    /**
+     * The settings for the display.
+     */
     val settings: DisplaySettings,
 
-    /** The URL of the video to display. */
+    /**
+     * The URL of the video to display.
+     */
     val url: String?,
 
-    /** The current runtime state of the display. */
+    /**
+     * The current runtime state of the display.
+     */
     val state: DisplayState,
 
-    /** The effective playback mode. */
+    /**
+     * The effective playback mode.
+     */
     val mode: PlaybackMode = PlaybackMode.LOCAL,
 
-    /** The live `Watch party` session over this display, or `null` when none is running. */
+    /**
+     * The live watch party session over this display, or `null` when
+     * none is running.
+     */
     val watchParty: WatchPartySession? = null,
 
-    /** Data addons keep on this display. */
+    /**
+     * Data addons keep on this display.
+     */
     val customData: Map<String, ByteArray> = emptyMap(),
 ) {
-    /** @return `true` if the display is currently playing. */
+    /**
+     * @return `true` if the display is currently playing.
+     */
     val isPlaying: Boolean get() = state is DisplayState.Playing
 
-    /** @return `true` if the display is currently paused. */
+    /**
+     * @return `true` if the display is currently paused.
+     */
     val isPaused: Boolean get() = state is DisplayState.Paused
 
-    /** @return `true` if the display is currently idle. */
+    /**
+     * @return `true` if the display is currently idle.
+     */
     val isIdle: Boolean get() = state is DisplayState.Idle
 
-    /** @return `true` if the display has a URL set. */
+    /**
+     * @return `true` if the display has a URL set.
+     */
     val hasUrl: Boolean get() = !url.isNullOrBlank()
 }

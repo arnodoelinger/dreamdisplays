@@ -29,7 +29,9 @@ import com.mojang.blaze3d.textures.GpuTexture
  * the backend allows it, through the command encoder everywhere else.
  */
 internal object TextureUploadCompat {
-    /** `true` when the window is in a state that accepts texture uploads. */
+    /**
+     * `true` when the window is in a state that accepts texture uploads.
+     */
     fun canUpload(): Boolean =
         //? if >=1.21.11 {
         //? if >=26.3 {
@@ -49,7 +51,9 @@ internal object TextureUploadCompat {
         //?} else
         /*GpuTextureHandle(texture.getId(), width, height)*/
 
-    /** Uploads a [w] x [h] frame in [format] from [src] into [texture]. */
+    /**
+     * Uploads a [w] x [h] frame in [format] from [src] into [texture].
+     */
     fun uploadDynamicTexture(
         texture: DynamicTexture, src: ByteBuffer, w: Int, h: Int, format: UploadPixelFormat,
         glUploader: () -> AsyncTextureUploader, rgbaScratch: ByteBuffer?, setRgbaScratch: (ByteBuffer) -> Unit,
@@ -60,7 +64,9 @@ internal object TextureUploadCompat {
         /*glUploader().upload(texture.getId(), src, w, h, format)*/
     }
 
-    /** Uploads an interleaved frame from [src] into the texture behind [target]. */
+    /**
+     * Uploads an interleaved frame from [src] into the texture behind [target].
+     */
     fun uploadInterleaved(
         target: GpuTextureRef, src: ByteBuffer, format: UploadPixelFormat,
         glUploader: () -> AsyncTextureUploader, rgbaScratch: ByteBuffer?, setRgbaScratch: (ByteBuffer) -> Unit,

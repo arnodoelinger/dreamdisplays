@@ -6,7 +6,9 @@ import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.model.settings.DisplaySettings
 import com.dreamdisplays.api.playback.model.DisplayAccess
 
-/** Default core implementation of [DisplayService]. */
+/**
+ * Default core implementation of [DisplayService].
+ */
 class DefaultDisplayService(
     private val lookup: DisplayLookup,
     private val mutations: DisplayMutationPort,

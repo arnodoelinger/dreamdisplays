@@ -14,8 +14,9 @@ import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 
 /**
- * Resolves [token] to a [DisplayData] for `/display info|delete|video`, shared across all three since they all accept
- * the same `this` / id / name target syntax.
+ * Resolves [token] to a [DisplayData] for `/display info|delete|video`,
+ * shared across all three since they all accept the same `this` / ID / name
+ * target syntax.
  */
 @PaperOnly
 fun resolvePaperDisplayTarget(sender: CommandSender, player: Player, token: String): DisplayData? {
@@ -36,7 +37,9 @@ fun resolvePaperDisplayTarget(sender: CommandSender, player: Player, token: Stri
     }
 }
 
-/** `Fabric` / `NeoForge` counterpart of [resolvePaperDisplayTarget]. */
+/**
+ * `Fabric` / `NeoForge` counterpart of [resolvePaperDisplayTarget].
+ */
 fun resolveVanillaDisplayTarget(player: ServerPlayer, token: String): DisplayData? {
     if (token.equals("this", ignoreCase = true)) {
         val targetPos = RegionUtil.getTargetedBlockPos(player) ?: run {

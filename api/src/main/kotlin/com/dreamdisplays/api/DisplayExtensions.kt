@@ -5,7 +5,8 @@ import com.dreamdisplays.api.display.event.Events
 import java.util.function.Consumer
 
 /**
- * Describes how to react to the display's life in one block. Ends by itself when the display is removed.
+ * Describes how to react to the display's life in one block.
+ * Ends by itself when the display is removed.
  *
  * Example:
  * ```

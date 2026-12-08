@@ -2,13 +2,18 @@ package com.dreamdisplays.util
 
 import kotlinx.io.IOException
 
-/** General utility functions for the mod. */
+/**
+ * General utility functions for the mod.
+ */
 object GeneralUtil {
     private val DEV_VERSION = Regex("""^([0-9]+(?:\.[0-9]+)*)-dev$""")
     private val PREVIEW_VERSION = Regex("""^([0-9]+(?:\.[0-9]+)*)-preview\.([0-9]+)$""")
     private val RELEASE_VERSION = Regex("""^[0-9]+(?:\.[0-9]+)*$""")
 
-    /** Reads the classpath resource at [resourcePath] and returns its content as a UTF-8 string. */
+    /**
+     * Reads the classpath resource at [resourcePath] and returns its content
+     * as a UTF-8 string.
+     */
     @Throws(IOException::class)
     fun readResource(resourcePath: String): String {
         val stream = GeneralUtil::class.java.getResourceAsStream(resourcePath)
@@ -16,12 +21,17 @@ object GeneralUtil {
         return stream.bufferedReader().use { it.readText() }
     }
 
-    /** Returns the mod version string from `version.txt`, or "unknown" if the resource is missing. */
+    /**
+     * @return the mod version string from `version.txt`, or "unknown" if
+     * the resource is missing.
+     */
     fun getModVersion(): String =
         runCatching { readResource("/assets/dreamdisplays/version.txt").trim() }
             .getOrDefault("unknown")
 
-    /** Formats version to human-readable label: `1.8.5-dev` -> `1.8.5 Developer`, `1.9.0-preview` -> `1.9.0 Preview`. */
+    /**
+     * Formats version to human-readable label.
+     */
     fun getPrettyModVersion(): String {
         val version = getModVersion()
         DEV_VERSION.matchEntire(version)?.let { return "${it.groupValues[1]} Developer" }

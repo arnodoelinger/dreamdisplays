@@ -4,7 +4,8 @@ import com.dreamdisplays.api.Experimental
 import java.util.*
 
 /**
- * Recognizes and dissects Bilibili URLs (VODs, bangumi episodes / seasons, live rooms, `b23.tv` short links).
+ * Recognizes and dissects Bilibili URLs (VODs, bangumi episodes / seasons,
+ * live rooms, `b23.tv` short links).
  *
  * @since 1.9.x
  */
@@ -15,10 +16,14 @@ object BilibiliUrls {
     private val EP_ID_RE = Regex("^[eE][pP](\\d+)$")
     private val SEASON_ID_RE = Regex("^[sS][sS](\\d+)$")
 
-    /** True when [url] points at a BIlibili VOD, live room, or short link. */
+    /**
+     * True when [url] points at a BIlibili VOD, live room, or short link.
+     */
     fun isBilibili(url: String): Boolean = parse(url) != null
 
-    /** Parses [url] into a Bilibili, or `null` if not recognizable. */
+    /**
+     * Parses [url] into a Bilibili, or `null` if not recognizable.
+     */
     fun parse(url: String): MediaSource.Bilibili? {
         val parsed = MediaHttpUrl.parse(url) ?: MediaHttpUrl.parse("https://${url.trim()}") ?: return null
         val host = parsed.uri.host?.lowercase(Locale.ROOT)?.removePrefix("www.")?.removePrefix("m.") ?: return null

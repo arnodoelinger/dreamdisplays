@@ -10,8 +10,8 @@ import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.shared.protocol.PacketDirection
 import com.dreamdisplays.core.protocol.common.PacketRegistry
 import com.dreamdisplays.core.protocol.common.packets.*
-import com.dreamdisplays.platform.client.Initializer
-import com.dreamdisplays.platform.client.net.V2Payload
+import com.dreamdisplays.platform.client.DreamDisplaysInit
+import com.dreamdisplays.platform.client.network.protocol.V2Payload
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.PlayerManager
@@ -26,12 +26,16 @@ import net.neoforged.neoforge.network.PacketDistributor
 import net.neoforged.neoforge.network.registration.PayloadRegistrar
 import org.slf4j.LoggerFactory
 
-/** Protocol-v2 networking for the `NeoForge` flavor. */
+/**
+ * Protocol-v2 networking for the `NeoForge` flavor.
+ */
 @NeoForgeOnly
 object NeoForgeV2Networking {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    /** Encodes [packet] once and sends it to every player in [players]. */
+    /**
+     * Encodes [packet] once and sends it to every player in [players].
+     */
     fun send(players: List<ServerPlayer>, packet: DreamPacket) {
         if (players.isEmpty()) return
         val bytes = runCatching { PacketRegistry.encode(packet) }
@@ -42,7 +46,10 @@ object NeoForgeV2Networking {
         }
     }
 
-    /** Registers the single v2 envelope receiver against [registrar]. Must be called exactly once total for the whole mod. */
+    /**
+     * Registers the single v2 envelope receiver against [registrar]. Must be called exactly once total for the whole
+     * mod.
+     */
     fun registerReceivers(registrar: PayloadRegistrar) {
         //? if >=1.21.11 {
         registrar.playBidirectional(
@@ -60,7 +67,7 @@ object NeoForgeV2Networking {
                     PacketFailureLog.report(sender.uuid, sender.name.string, e)
                 }
             },
-            clientHandler { payload, _ -> Initializer.onV2Packet(payload.bytes) },
+            clientHandler { payload, _ -> DreamDisplaysInit.onV2Packet(payload.bytes) },
         )
         //?} else
         /*registrar.playBidirectional(V2Payload.TYPE, V2Payload.CODEC) { payload, context ->
@@ -77,7 +84,7 @@ object NeoForgeV2Networking {
                     PacketFailureLog.report(sender.uuid, sender.name.string, e)
                 }
             } else if (isClientDist) {
-                Initializer.onV2Packet(payload.bytes)
+                DreamDisplaysInit.onV2Packet(payload.bytes)
             }
         }*/
     }

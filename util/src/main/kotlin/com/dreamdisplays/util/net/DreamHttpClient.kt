@@ -25,11 +25,17 @@ import java.util.zip.GZIPInputStream
 
 /**
  * Shared blocking HTTP facade for bootstrap downloads, GitHub API requests, thumbnail fetches,
- * and YouTube resolver traffic. Keeps `OkHttp`-specific types out of callers so the dependency
- * remains an implementation detail of `util`.
+ * and YouTube resolver traffic.
  */
 object DreamHttpClient {
     private val logger = LoggerFactory.getLogger(javaClass)
+
+    private val hostGates = ConcurrentHashMap<String, Semaphore>()
+
+    private val baseClient = OkHttpClient.Builder()
+        .retryOnConnectionFailure(true)
+        .build()
+
     private const val DEFAULT_CONNECT_TIMEOUT_MS = 10_000L
     private const val DEFAULT_READ_TIMEOUT_MS = 30_000L
     private const val MAX_UNLIMITED_BODY_BYTES = 64 * 1024 * 1024
@@ -37,26 +43,6 @@ object DreamHttpClient {
     private const val THIRD_PARTY_HOST_CONCURRENCY = 4
     private const val THIRD_PARTY_QUEUE_TIMEOUT_MS = 15_000L
     private const val MAX_TRACKED_HOSTS = 256
-    private val hostGates = ConcurrentHashMap<String, Semaphore>()
-
-    private fun <T> withHostGate(url: String, block: () -> T): T {
-        if (MediaHosts.isFirstParty(url)) return block()
-        val host = MediaHosts.hostOf(url) ?: return block()
-        if (hostGates.size > MAX_TRACKED_HOSTS) hostGates.clear()
-        val gate = hostGates.computeIfAbsent(host) { Semaphore(THIRD_PARTY_HOST_CONCURRENCY, true) }
-        if (!gate.tryAcquire(THIRD_PARTY_QUEUE_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
-            throw IOException("Too many requests already in flight to $host.")
-        }
-        try {
-            return block()
-        } finally {
-            gate.release()
-        }
-    }
-
-    private val baseClient = OkHttpClient.Builder()
-        .retryOnConnectionFailure(true)
-        .build()
 
     data class RequestOptions(
         val method: String = "GET",
@@ -242,6 +228,21 @@ object DreamHttpClient {
         val request = request(url, noRedirects)
         clientFor(noRedirects).newCall(request).execute().use { response ->
             return if (response.code in 300..399) response.header("Location") else null
+        }
+    }
+
+    private fun <T> withHostGate(url: String, block: () -> T): T {
+        if (MediaHosts.isFirstParty(url)) return block()
+        val host = MediaHosts.hostOf(url) ?: return block()
+        if (hostGates.size > MAX_TRACKED_HOSTS) hostGates.clear()
+        val gate = hostGates.computeIfAbsent(host) { Semaphore(THIRD_PARTY_HOST_CONCURRENCY, true) }
+        if (!gate.tryAcquire(THIRD_PARTY_QUEUE_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
+            throw IOException("Too many requests already in flight to $host.")
+        }
+        try {
+            return block()
+        } finally {
+            gate.release()
         }
     }
 

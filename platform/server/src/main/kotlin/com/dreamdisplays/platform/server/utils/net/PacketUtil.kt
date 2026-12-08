@@ -43,7 +43,9 @@ internal fun supportsConforming(uuid: UUID): Boolean {
     return v.isGreaterThanOrEqualTo(CONFORMING_SINCE)
 }
 
-/** Whether the client identified by [uuid] understands a display with these traits. */
+/**
+ * Whether the client identified by [uuid] understands a display with these traits.
+ */
 internal fun canReceive(uuid: UUID, vertical: Boolean, conforming: Boolean): Boolean =
     (!vertical || supportsVertical(uuid)) && (!conforming || supportsConforming(uuid))
 
@@ -54,7 +56,9 @@ internal fun canReceive(uuid: UUID, vertical: Boolean, conforming: Boolean): Boo
 @PaperOnly
 @NullMarked
 object PacketUtil {
-    /** Encodes and broadcasts a [DisplayInfo] packet describing a single display to [players]. */
+    /**
+     * Encodes and broadcasts a [DisplayInfo] packet describing a single display to [players].
+     */
     fun sendDisplayInfo(
         players: List<Player?>,
         id: UUID,
@@ -106,17 +110,23 @@ object PacketUtil {
         }
     }
 
-    /** Tells [players] to remove the display with [id] from their local registry. */
+    /**
+     * Tells [players] to remove the display with [id] from their local registry.
+     */
     fun sendDelete(players: List<Player?>, id: UUID) {
         PaperV2Networking.send(v2Players(players), DisplayDelete(id))
     }
 
-    /** Pushes the global displays-enabled flag for [player] to the client. */
+    /**
+     * Pushes the global displays-enabled flag for [player] to the client.
+     */
     fun sendDisplayEnabled(player: Player, isEnabled: Boolean) {
         PaperV2Networking.send(v2Players([player]), SetDisplaysEnabled(isEnabled))
     }
 
-    /** Tells [players] to evict the listed display UUIDs from any local caches. */
+    /**
+     * Tells [players] to evict the listed display UUIDs from any local caches.
+     */
     fun sendClearCache(players: List<Player?>, displayUuids: List<UUID>) {
         if (displayUuids.isEmpty()) return
         PaperV2Networking.send(v2Players(players), ClearCache(displayUuids))
