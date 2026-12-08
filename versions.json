@@ -1,5 +1,5 @@
 {
-  "active": "26.4",
+  "active": "1.21.11",
   "versions": {
     "1.18.2": {
       "minecraft.version": "1.18.2",
@@ -186,7 +186,7 @@
       "fabric.loader.version": "0.20.1",
       "quilt.loader.version": "0.31.0-beta.6",
       "fabric.api.version": "0.169.2+26.4",
-      "cloth.config.version": "26.4.9999",
+      "cloth.config.version": "26.3.161",
       "sodium.compile.version": "mc26.4-0.9.4-fabric",
       "iris.compile.version": "1.11.7+26.3-neoforge",
       "modmenu.version": "22.0.0-beta.2",
