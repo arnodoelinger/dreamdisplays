@@ -50,7 +50,9 @@ interface PlaybackPort {
     fun setAudioTrack(displayId: DisplayId, trackUrl: String)
 
     /**
-     * Sets the subtitle track language for [displayId], or null to turn subtitles off. Client-local, per-viewer.
+     * Sets the subtitle track language for [displayId], or null to turn subtitles off.
+     *
+     * Client-local, per-viewer.
      */
     fun setSubtitleTrack(displayId: DisplayId, lang: String?)
 
@@ -75,17 +77,18 @@ interface PlaybackPort {
     fun restart(displayId: DisplayId)
 
     /**
-     * The effective [PlaybackMode] of a display (`WATCH_PARTY` while a session is live).
+     * The effective [PlaybackMode] of a display.
      */
     fun getMode(displayId: DisplayId): PlaybackMode
 
     /**
-     * Requests a new persistent base mode (`LOCAL` / `SYNCED` / `BROADCAST`); the server validates it.
+     * Requests a new persistent base mode; the server validates it.
      */
     fun setMode(displayId: DisplayId, mode: PlaybackMode)
 
     /**
-     * Re-resolves and reloads the current video for [displayId] after a load failure (local recovery).
+     * Re-resolves and reloads the current video for [displayId] after a load failure
+     * (local recovery).
      */
     fun retry(displayId: DisplayId)
 }

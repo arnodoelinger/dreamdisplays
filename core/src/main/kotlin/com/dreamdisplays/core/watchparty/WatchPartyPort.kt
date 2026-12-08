@@ -28,17 +28,19 @@ interface WatchPartyPort {
     fun end(displayId: DisplayId)
 
     /**
-     * Host / owner / admin: closes the session, returning the display to its base mode.
+     * Host / owner / admin: closes the session, returning the display
+     * to its base mode.
      */
     fun restartSession(displayId: DisplayId)
 
     /**
-     * Host / owner / admin: closes the session, returning the display to its base mode.
+     * Host / owner / admin: closes the session, returning the display
+     * to its base mode.
      */
     fun close(displayId: DisplayId)
 
     /**
-     * The live session on [displayId], or null when none is running.
+     * The live session on [displayId], or `null` when none is running.
      */
     fun getSession(displayId: DisplayId): WatchPartySession?
 }

@@ -76,7 +76,7 @@ interface PopoutManager {
     /**
      * Subscribes to popout lifecycle events.
      *
-     * Returns an [AutoCloseable] that can be used to unsubscribe.
+     * @return an [AutoCloseable] that can be used to unsubscribe.
      */
     fun on(listener: (PopoutEvent) -> Unit): AutoCloseable
 

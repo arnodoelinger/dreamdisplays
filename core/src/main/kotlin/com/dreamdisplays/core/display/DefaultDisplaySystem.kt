@@ -23,6 +23,7 @@ class DefaultDisplaySystem(
     private val listeners = CopyOnWriteArrayList<(DisplayEvent) -> Unit>()
 
     override fun getDisplay(id: DisplayId): DisplayInfo? = displays[id]
+
     override fun listDisplays(): List<DisplayInfo> = displays.values.sortedBy { it.id.uuid.toString() }
 
     override fun onDisplayEvent(listener: (DisplayEvent) -> Unit): AutoCloseable {

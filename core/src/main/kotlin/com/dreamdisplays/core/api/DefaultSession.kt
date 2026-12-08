@@ -22,8 +22,7 @@ internal class DefaultSession(
     private val owned = ArrayDeque<AutoCloseable>()
 
     @Volatile
-    override var isClosed: Boolean = false
-        private set
+    override var isClosed: Boolean = false; private set
 
     override val events: Events = DefaultEvents(displayService, this, null)
 

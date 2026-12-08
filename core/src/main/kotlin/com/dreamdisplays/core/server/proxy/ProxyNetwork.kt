@@ -4,8 +4,7 @@ import com.dreamdisplays.core.protocol.proxy.packets.NetworkSessionInfo
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Backend-side view of the proxy network, filled in by ProxyBridge when a
- * [com.dreamdisplays.core.protocol.proxy.packets.ProxyWelcome] / `NetworkSessionList` arrives. Platform-neutral.
+ * Backend-side view of the proxy network.
  */
 object ProxyNetwork {
     private val ownName = AtomicReference<String?>(null)
@@ -33,7 +32,8 @@ object ProxyNetwork {
     }
 
     /**
-     * The most recently received network fullscreen roster (may be stale by up to one request round trip).
+     * The most recently received network fullscreen roster (may be stale by up to one
+     * request round trip).
      */
     fun networkSessions(): List<NetworkSessionInfo> = lastSessions.get()
 

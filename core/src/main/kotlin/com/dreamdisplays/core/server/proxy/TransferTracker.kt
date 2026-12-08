@@ -4,9 +4,8 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Tracks players the proxy has told this backend are mid-transfer to another backend, so their disconnect isn't
- * mistaken
- * for a real leave.
+ * Tracks players the proxy has told this backend are mid-transfer to another backend,
+ * so their disconnect isn't mistaken for a real leave.
  */
 object TransferTracker {
     private const val TTL_MS = 60_000L
@@ -32,7 +31,8 @@ object TransferTracker {
     }
 
     /**
-     * Clears any transfer mark for [playerId] — called when the proxy confirms a real network-wide quit.
+     * Clears any transfer mark for [playerId] — called when the proxy confirms
+     * a real network-wide quit.
      */
     fun clear(playerId: UUID) {
         transferring.remove(playerId)

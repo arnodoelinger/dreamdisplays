@@ -87,7 +87,8 @@ interface PlaybackService {
     fun setMode(displayId: DisplayId, mode: PlaybackMode)
 
     /**
-     * Re-resolves and reloads the current video for [displayId] after a load failure (local recovery).
+     * Re-resolves and reloads the current video for [displayId] after a load failure
+     * (local recovery).
      */
     fun retry(displayId: DisplayId)
 }

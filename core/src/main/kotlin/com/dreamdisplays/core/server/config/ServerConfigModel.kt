@@ -19,20 +19,6 @@ val LANGUAGE_FILES = [
     "zh.json",
 ]
 
-fun mapLocaleToLang(locale: String): String {
-    return when (val normalized = locale.lowercase()) {
-        "ru_ru", "ru-ru" -> "ru"
-        "uk_ua", "uk-ua" -> "uk"
-        "pl_pl", "pl-pl" -> "pl"
-        "de_de", "de-de" -> "de"
-        "cs_cz", "cs-cz" -> "cs"
-        "be_by", "be-by" -> "be"
-        "he_il", "he-il" -> "he"
-        "zh_cn", "zh-cn" -> "zh"
-        else -> normalized.substringBefore('_').substringBefore('-').ifEmpty { "en" }
-    }
-}
-
 /**
  * Language section of the config.
  */
@@ -260,6 +246,99 @@ data class ParsedServerConfig(
 )
 
 /**
+ * Extracts bundled per-language JSONs into [dataDir] / lang and loads
+ * them as message lookups.
+ */
+class LanguageStore(
+    private val dataDir: File,
+    private val resourceLookup: (String) -> InputStream?,
+    private val warn: (String) -> Unit,
+) {
+    val messages = mutableMapOf<String, Any>()
+    val languages = mutableMapOf<String, Map<String, Any>>()
+
+    fun extractLangFiles() {
+        val langFolder = File(dataDir, "lang")
+        if (!langFolder.exists() && !langFolder.mkdirs()) {
+            warn("Could not create lang folder")
+            return
+        }
+
+        LANGUAGE_FILES.forEach { fileName ->
+            runCatching {
+                val target = File(langFolder, fileName)
+                if (target.exists() && isValidLangFile(target)) return@forEach
+
+                val resource = resourceLookup("assets/dreamdisplays/lang/server/$fileName")
+                    ?: resourceLookup("assets/dreamdisplays/lang/$fileName")
+                resource?.use { input ->
+                    if (target.exists()) {
+                        warn("Language file $fileName is corrupt; restoring the bundled default.")
+                    }
+                    Files.copy(input, target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                }
+            }.onFailure {
+                warn("Could not extract $fileName: ${it.message}")
+            }
+        }
+    }
+
+    private fun bundledMessages(fileName: String): Map<String, Any> = runCatching {
+        val resource = resourceLookup("assets/dreamdisplays/lang/server/$fileName")
+            ?: resourceLookup("assets/dreamdisplays/lang/$fileName")
+        resource?.use { parseLanguageMessages(it.readBytes().decodeToString()) }
+    }.getOrNull() ?: emptyMap()
+
+    private fun isValidLangFile(file: File): Boolean =
+        runCatching { loadLanguageMessages(file) }.isSuccess
+
+    fun loadMessages(logger: Logger) {
+        languages.clear()
+        LANGUAGE_FILES.forEach { fileName ->
+            val langCode = fileName.removeSuffix(".json")
+            val langFile = File(dataDir, "lang/$fileName")
+            val bundled = bundledMessages(fileName)
+            if (langFile.exists()) {
+                runCatching {
+                    languages[langCode] = bundled + loadLanguageMessages(langFile)
+                }.onFailure {
+                    logger.error("Error loading language file: $fileName.", it)
+                }
+            } else if (bundled.isNotEmpty()) {
+                languages[langCode] = bundled
+            }
+        }
+        messages.clear()
+        messages.putAll(languages["en"] ?: emptyMap())
+    }
+
+    /**
+     * Resolves [key] in [locale], then in [defaultLocale], then in the English fallback.
+     */
+    fun getMessage(locale: String, defaultLocale: String, key: String): Any? {
+        val langCode = mapLocaleToLang(locale)
+        val defaultLangCode = mapLocaleToLang(defaultLocale)
+        return languages[langCode]?.get(key)
+            ?: languages[defaultLangCode]?.get(key)
+            ?: messages[key]
+    }
+}
+
+fun mapLocaleToLang(locale: String): String {
+    return when (val normalized = locale.lowercase()) {
+        "ru_ru", "ru-ru" -> "ru"
+        "uk_ua", "uk-ua" -> "uk"
+        "pl_pl", "pl-pl" -> "pl"
+        "de_de", "de-de" -> "de"
+        "cs_cz", "cs-cz" -> "cs"
+        "be_by", "be-by" -> "be"
+        "he_il", "he-il" -> "he"
+        "zh_cn", "zh-cn" -> "zh"
+        else -> normalized.substringBefore('_').substringBefore('-').ifEmpty { "en" }
+    }
+}
+
+/**
  * Parses [t] into a [ParsedServerConfig], falling back to defaults for missing or
  * malformed sections.
  */
@@ -351,85 +430,6 @@ fun parseServerConfig(t: TomlTable?): ParsedServerConfig = ParsedServerConfig(
         clock_sync_interval = t?.getLong("proxy.clock_sync_interval")?.toInt() ?: 5,
     ),
 )
-
-/**
- * Extracts bundled per-language JSONs into [dataDir] / lang and loads
- * them as message lookups.
- */
-class LanguageStore(
-    private val dataDir: File,
-    private val resourceLookup: (String) -> InputStream?,
-    private val warn: (String) -> Unit,
-) {
-    val messages = mutableMapOf<String, Any>()
-    val languages = mutableMapOf<String, Map<String, Any>>()
-
-    fun extractLangFiles() {
-        val langFolder = File(dataDir, "lang")
-        if (!langFolder.exists() && !langFolder.mkdirs()) {
-            warn("Could not create lang folder")
-            return
-        }
-
-        LANGUAGE_FILES.forEach { fileName ->
-            runCatching {
-                val target = File(langFolder, fileName)
-                if (target.exists() && isValidLangFile(target)) return@forEach
-
-                val resource = resourceLookup("assets/dreamdisplays/lang/server/$fileName")
-                    ?: resourceLookup("assets/dreamdisplays/lang/$fileName")
-                resource?.use { input ->
-                    if (target.exists()) {
-                        warn("Language file $fileName is corrupt; restoring the bundled default.")
-                    }
-                    Files.copy(input, target.toPath(), StandardCopyOption.REPLACE_EXISTING)
-                }
-            }.onFailure {
-                warn("Could not extract $fileName: ${it.message}")
-            }
-        }
-    }
-
-    private fun bundledMessages(fileName: String): Map<String, Any> = runCatching {
-        val resource = resourceLookup("assets/dreamdisplays/lang/server/$fileName")
-            ?: resourceLookup("assets/dreamdisplays/lang/$fileName")
-        resource?.use { parseLanguageMessages(it.readBytes().decodeToString()) }
-    }.getOrNull() ?: emptyMap()
-
-    private fun isValidLangFile(file: File): Boolean =
-        runCatching { loadLanguageMessages(file) }.isSuccess
-
-    fun loadMessages(logger: Logger) {
-        languages.clear()
-        LANGUAGE_FILES.forEach { fileName ->
-            val langCode = fileName.removeSuffix(".json")
-            val langFile = File(dataDir, "lang/$fileName")
-            val bundled = bundledMessages(fileName)
-            if (langFile.exists()) {
-                runCatching {
-                    languages[langCode] = bundled + loadLanguageMessages(langFile)
-                }.onFailure {
-                    logger.error("Error loading language file: $fileName.", it)
-                }
-            } else if (bundled.isNotEmpty()) {
-                languages[langCode] = bundled
-            }
-        }
-        messages.clear()
-        messages.putAll(languages["en"] ?: emptyMap())
-    }
-
-    /**
-     * Resolves [key] in [locale], then in [defaultLocale], then in the English fallback.
-     */
-    fun getMessage(locale: String, defaultLocale: String, key: String): Any? {
-        val langCode = mapLocaleToLang(locale)
-        val defaultLangCode = mapLocaleToLang(defaultLocale)
-        return languages[langCode]?.get(key)
-            ?: languages[defaultLangCode]?.get(key)
-            ?: messages[key]
-    }
-}
 
 private fun TomlTable?.intOr(key: String, default: Int): Int {
     val table = this ?: return default

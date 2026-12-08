@@ -15,7 +15,7 @@ interface ServiceRegistry {
     fun <T : Any> get(key: ServiceKey<T>): T = getOrNull(key) ?: error("No service registered for $key.")
 
     /**
-     * @return the instance bound to [key], or null if none was registered.
+     * @return the instance bound to [key], or `null` if none was registered.
      */
     fun <T : Any> getOrNull(key: ServiceKey<T>): T?
 
