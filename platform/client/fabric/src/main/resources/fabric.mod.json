@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "dreamdisplays",
-  "name": "Dream Displays",
+  "name": "Dream Displays 2.0",
   "version": "${version}",
   "license": "LGPL-3.0",
   "description": "Create in-game screens to stream your favorite videos in Minecraft.",

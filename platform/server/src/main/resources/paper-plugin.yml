@@ -3,7 +3,7 @@ version: '${version}'
 main: com.dreamdisplays.platform.server.PaperServer
 bootstrapper: com.dreamdisplays.platform.server.PaperBootstrap
 api-version: '${paperMinecraftApi}'
-description: 'Plugin for the Dream Displays mod.'
+description: 'Plugin for the Dream Displays 2.0 mod.'
 website: 'https://github.com/arnodoelinger/dreamdisplays'
 authors:
   - arnodoelinger

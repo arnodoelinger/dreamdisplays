@@ -7,7 +7,7 @@ issueTrackerURL = "https://github.com/arnodoelinger/dreamdisplays/issues"
 
 modId = "dreamdisplays"
 version = "${version}"
-displayName = "Dream Displays"
+displayName = "Dream Displays 2.0"
 displayURL = "https://github.com/arnodoelinger/dreamdisplays"
 logoFile = "assets/dreamdisplays/icon.png"
 authors = "arnodoelinger, INotSleep, Kolyakot33, Toffikk"

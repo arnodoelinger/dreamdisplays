@@ -1,5 +1,5 @@
 {
-  "dreamdisplays.ui.title": "Dream Displays",
+  "dreamdisplays.ui.title": "Dream Displays 2.0",
   "dreamdisplays.mode.local": "Local",
   "dreamdisplays.mode.loop_on": "On",
   "dreamdisplays.mode.loop_off": "Off",
@@ -128,8 +128,8 @@
   "dreamdisplays.access.staff": "Server Staff",
   "dreamdisplays.access.region": "Region members",
   "dreamdisplays.access.locked": "Locked",
-  "dreamdisplays.message.outdated_server": "This server's Dream Displays is too old, so displays can't be used here. Ask the server admins to update it",
-  "dreamdisplays.config.title": "Dream Displays settings",
+  "dreamdisplays.message.outdated_server": "This server's Dream Displays 2.0 is too old, so displays can't be used here. Ask the server admins to update it",
+  "dreamdisplays.config.title": "Dream Displays 2.0 settings",
   "dreamdisplays.config.category.general": "General",
   "dreamdisplays.config.value.auto": "Auto",
   "dreamdisplays.config.value.chunks": "%s chunks",

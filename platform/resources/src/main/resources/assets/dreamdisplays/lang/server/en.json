@@ -65,7 +65,7 @@
   "displayDeleted": "&7D |&f Display has been deleted!",
   "displayReported": "&7D |&f Display has been reported!",
   "reportNotConfigured": "&7D |&f Report system is disabled on this server!",
-  "outdatedClient": "&7D |&f Your Dream Displays mod is too old for this server. Please update it to use displays!",
+  "outdatedClient": "&7D |&f Your Dream Displays 2.0 mod is too old for this server. Please update it to use displays!",
   "newVersion": {
     "text": "",
     "extra": [
@@ -74,7 +74,7 @@
         "color": "#9D9D97"
       },
       {
-        "text": "New version %s of Dream Displays is available! Please ",
+        "text": "New version %s of Dream Displays 2.0 is available! Please ",
         "color": "#FFFFFF"
       },
       {
@@ -96,9 +96,9 @@
       }
     ]
   },
-  "newPluginVersion": "&7D |&f New version of Dream Displays plugin (%s) is available! Please update the server plugin!",
-  "configReloaded": "&7D | &fDream Displays has been reloaded!",
-  "configReloadFailed": "&7D |&f Failed to reload Dream Displays. Please check the console for errors",
+  "newPluginVersion": "&7D |&f New version of Dream Displays 2.0 plugin (%s) is available! Please update the server plugin!",
+  "configReloaded": "&7D | &fDream Displays 2.0 has been reloaded!",
+  "configReloadFailed": "&7D |&f Failed to reload Dream Displays 2.0. Please check the console for errors",
   "configReloadSummary": "&7D |&f Reloaded: config, language messages, command permissions",
   "noDisplaysFound": "&7D |&f No displays found",
   "displayListHeader": "&7D |&f Displays:",
@@ -122,7 +122,7 @@
         "color": "#FFFFFF"
       },
       {
-        "text": "Download Dream Displays",
+        "text": "Download Dream Displays 2.0",
         "color": "#5555FF",
         "underlined": true,
         "clickEvent": {
@@ -131,7 +131,7 @@
         },
         "hoverEvent": {
           "action": "show_text",
-          "value": "Click to download Dream Displays"
+          "value": "Click to download Dream Displays 2.0"
         }
       },
       {
@@ -152,7 +152,7 @@
         "color": "#FFFFFF"
       },
       {
-        "text": "Download Dream Displays",
+        "text": "Download Dream Displays 2.0",
         "color": "#5555FF",
         "underlined": true,
         "clickEvent": {
@@ -161,7 +161,7 @@
         },
         "hoverEvent": {
           "action": "show_text",
-          "value": "Click to download Dream Displays"
+          "value": "Click to download Dream Displays 2.0"
         }
       },
       {
@@ -224,7 +224,7 @@
   "fullscreenNoDisplay": "&7D |&f No display found and no world is loaded to host a URL broadcast",
   "fullscreenPlayerOnly": "&7D |&f \"this\" and \"@s\" only work when a player runs the command",
   "fullscreenNetworkNoPlayers": "&7D |&f A network broadcast needs at least one player online on this server",
-  "fullscreenNetworkNoProxy": "&7D |&f This backend is not connected to a Dream Displays proxy, check [proxy] in config.toml.",
+  "fullscreenNetworkNoProxy": "&7D |&f This backend is not connected to a Dream Displays 2.0 proxy, check [proxy] in config.toml.",
   "fullscreenNetworkNotYetSupported": "&7D |&f Network-wide fullscreen (server <name>/<global>) is not wired up.",
   "fullscreenNetworkUrlOnly": "&7D |&f Network-wide fullscreen only supports a video URL, not an existing display id",
   "fullscreenNetworkRadiusUnsupported": "&7D |&f radius is not supported with server — it applies only to this server, so start it locally there instead",
