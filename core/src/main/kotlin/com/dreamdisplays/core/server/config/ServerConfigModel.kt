@@ -61,6 +61,7 @@ data class SettingsSection(
     val maxWidth get() = display.max_width
     val maxHeight get() = display.max_height
     val maxDisplaysPerPlayer get() = display.max_displays_per_player
+    val maxLinksPerPlayer get() = display.max_links_per_player
     val defaultVolume get() = display.default_volume / 200f
 
     // Custom media (player-pasted links)
@@ -111,6 +112,13 @@ data class SettingsSection(
         val max_height: Int = 24,
         val default_volume: Int = 50,
         val max_displays_per_player: Int = 100,
+
+        /**
+         * How many Sync Group links a non-staff player may hold at once (counting a link once per
+         * player even though it is mutual between two displays). Staff ([PermissionsSection.deleteOthers])
+         * are never capped. `0` or less disables linking for non-staff players entirely.
+         */
+        val max_links_per_player: Int = 2,
     )
 
     /**
@@ -369,6 +377,7 @@ fun parseServerConfig(t: TomlTable?): ParsedServerConfig = ParsedServerConfig(
             max_height = t?.getLong("display.max_height")?.toInt() ?: 24,
             default_volume = t.intOr("display.default_volume", 50).coerceIn(0, 200),
             max_displays_per_player = t?.getLong("display.max_displays_per_player")?.toInt() ?: 100,
+            max_links_per_player = t?.getLong("display.max_links_per_player")?.toInt() ?: 2,
         ),
         customMedia = SettingsSection.CustomMediaConfig(
             enabled = t?.getBoolean("custom_media.enabled") ?: true,

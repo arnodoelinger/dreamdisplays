@@ -186,6 +186,16 @@ object VanillaDisplayActions {
         VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
         TimelineManager.onVideoChanged(displayData)
         ServerApiHost.current?.urlChanged(displayData)
+
+        // Sync Groups: echo the new video onto a linked sibling display, if any.
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData })?.let { sibling ->
+            sibling.url = url
+            sibling.lang = sanitizedLang
+            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
+            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
+            TimelineManager.onVideoChanged(sibling)
+            ServerApiHost.current?.urlChanged(sibling)
+        }
     }
 
     /**
@@ -293,6 +303,85 @@ object VanillaDisplayActions {
     fun playbackCommand(player: ServerPlayer, displayId: java.util.UUID, action: PlaybackAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
         TimelineManager.onCommand(displayData, player.uuid, action, positionMs)
+
+        // Sync Groups: echo the same intent to a linked sibling. onCommand already no-ops for a
+        // sibling that isn't in SYNCED mode or that the player isn't near, which is what we want.
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData })?.let { sibling ->
+            TimelineManager.onCommand(sibling, player.uuid, action, positionMs)
+        }
+    }
+
+    /**
+     * Links [displayId] and [otherId] into a Sync Group: from now on, a video change or playback
+     * command (play / pause / seek / restart) applied to either echoes onto the other. Each display
+     * still keeps its own independent mode and timeline otherwise -- this is not a shared timeline.
+     * Requires [player] to be allowed to lock *both* displays, requires the two displays to be
+     * physically adjacent (see [DisplayManager.areAdjacent]), requires neither is already linked to
+     * something else, and -- unless [player] is staff -- counts against their
+     * [com.dreamdisplays.core.server.config.ServerConfigModel.SettingsSection.maxLinksPerPlayer] cap.
+     */
+    fun link(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, otherId: java.util.UUID) {
+        if (displayId == otherId) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
+            ?: return ServerMessage.NO_DISPLAY.sendTo(player)
+        val otherData = DisplayManager.getDisplayData(otherId) as? VanillaDisplayData
+            ?: return ServerMessage.NO_DISPLAY.sendTo(player)
+        if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!PlaybackPermissions.canLink(lockContext(displayData, player)) ||
+            !PlaybackPermissions.canLink(lockContext(otherData, player))
+        ) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        if (displayData.linkedTo != null || otherData.linkedTo != null) return
+        if (!DisplayManager.areAdjacent(displayData, otherData)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!isAdmin(player) && DisplayManager.getDisplays()
+                .filterIsInstance<VanillaDisplayData>()
+                .count { it.ownerId == player.uuid && it.linkedTo != null } >= VanillaServerState.config.settings.maxLinksPerPlayer
+        ) return
+
+        displayData.linkedTo = otherData.id
+        otherData.linkedTo = displayData.id
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(otherData) }
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(otherData, server), otherData)
+    }
+
+    /**
+     * Unlinks [displayId] from its Sync Group sibling, if any, and clears the sibling's own
+     * [com.dreamdisplays.platform.server.datatypes.display.DisplayData.linkedTo] too, since a link
+     * is always mutual.
+     */
+    fun unlink(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
+            ?: return ServerMessage.NO_DISPLAY.sendTo(player)
+        val siblingId = displayData.linkedTo ?: return
+        if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!PlaybackPermissions.canLink(lockContext(displayData, player))) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+
+        displayData.linkedTo = null
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+
+        (DisplayManager.getDisplayData(siblingId) as? VanillaDisplayData)?.let { sibling ->
+            sibling.linkedTo = null
+            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
+            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
+        }
     }
 
     /**

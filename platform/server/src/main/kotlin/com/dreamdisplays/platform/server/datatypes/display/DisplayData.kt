@@ -51,6 +51,16 @@ interface DisplayData {
      */
     var audioRange: Int?
 
+    /**
+     * The display it is linked to for Sync Groups, or `null` when unlinked. Always mutual: when
+     * this is set, the other display's [linkedTo] points back here. Playing, pausing, seeking, or
+     * changing the video on either display echoes the same action to its sibling -- each keeps its
+     * own independent mode/timeline otherwise, this is not a shared timeline. Displays may only be
+     * linked while physically adjacent (see `DisplayManager.areAdjacent`), which is what keeps a
+     * group capped at two.
+     */
+    var linkedTo: UUID?
+
     var duration: Long?
     var scheduledStart: Instant?
     var scheduledAction: PlaybackAction?
@@ -72,6 +82,7 @@ abstract class BaseDisplayData(override val virtual: Boolean = false) : DisplayD
     override var access: DisplayAccess = DisplayAccess.DEFAULT
     override var loop: Boolean = true
     override var audioRange: Int? = null
+    override var linkedTo: UUID? = null
     override var duration: Long? = null
     override var scheduledStart: Instant? = null
     override var scheduledAction: PlaybackAction? = null

@@ -125,6 +125,7 @@ class DisplaysTable(prefix: String = "") : Table("${prefix}displays") {
      */
     val loop = bool("loop").default(true)
     val audioRange = integer("audioRange").nullable()
+    val linkedTo = binary("linkedTo", 16).nullable()
 
     /**
      * Integer representing the playback mode of the display.
@@ -323,6 +324,7 @@ class StorageManager(
                 it[access] = data.access.wire
                 it[loop] = data.loop
                 it[audioRange] = data.audioRange
+                it[linkedTo] = data.linkedTo?.toBytes()
                 it[mode] = data.mode.wire
                 it[name] = data.name
                 it[scheduledStart] = data.scheduledStart?.toEpochMilliseconds()
@@ -348,6 +350,7 @@ class StorageManager(
             ?: DisplayAccess.fromLegacyLocked(row[table.isLocked])
         loop = row[table.loop]
         audioRange = row[table.audioRange]
+        linkedTo = row[table.linkedTo]?.toUUID()
         name = row[table.name]
         scheduledStart = row[table.scheduledStart]?.let(Instant::fromEpochMilliseconds)
         scheduledAction = row[table.scheduledAction]?.let(PlaybackAction::fromWire)

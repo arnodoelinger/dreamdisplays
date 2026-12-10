@@ -67,6 +67,14 @@ object PlaybackPermissions {
         (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
 
     /**
+     * Link or unlink a display as part of a Sync Group. Owner / admin only, same as
+     * [canToggleLock] -- and, like locking, forbidden while a watch party or broadcast forces the
+     * display's own mode, since those already have their own notion of togetherness.
+     */
+    fun canLink(c: PlaybackContext): Boolean =
+        (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
+
+    /**
      * Change the (personal) video quality. broadcast is hard-capped and cannot be changed.
      */
     fun canChangeQuality(c: PlaybackContext): Boolean =

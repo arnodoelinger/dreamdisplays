@@ -50,6 +50,8 @@ object VanillaCommandTree {
             nameBranch()
             loopBranch()
             audioRangeBranch()
+            linkBranch()
+            unlinkBranch()
             infoBranch()
             listBranch()
             scheduleBranch()
@@ -172,6 +174,29 @@ object VanillaCommandTree {
                         )
                     }
                 }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.linkBranch() {
+        literal("link", tip("suggestLink")) {
+            requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                argument("other", BareTokenArgumentType) {
+                    suggests(suggesting(tips) { ctx, _, typed -> DisplaySuggestions.targets(typed, remote(ctx.source)) })
+                    executesCommand { ctx ->
+                        VanillaLinkCommand.executeLink(ctx, target(ctx), StringArgumentType.getString(ctx, "other"))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.unlinkBranch() {
+        literal("unlink", tip("suggestUnlink")) {
+            requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                executesCommand { ctx -> VanillaLinkCommand.executeUnlink(ctx, target(ctx)) }
             }
         }
     }

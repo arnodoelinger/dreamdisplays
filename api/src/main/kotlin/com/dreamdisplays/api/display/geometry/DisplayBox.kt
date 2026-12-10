@@ -254,6 +254,22 @@ class DisplayBox @JvmOverloads constructor(
     fun offset(dx: Int, dy: Int, dz: Int): DisplayBox =
         DisplayBox(minX + dx, minY + dy, minZ + dz, width, height, facing, depth)
 
+    /**
+     * `true` when this box and [other] sit immediately next to each other: aligned (overlapping
+     * or touching) on two axes, and separated by at most one block -- touching directly, or
+     * across a single wall's thickness -- on the third. Diagonal neighbors, and boxes separated
+     * by more than one block along their facing axis, are not adjacent. Does not consider which
+     * world either box is in; callers with more than one world must check that themselves first.
+     */
+    fun isAdjacentTo(other: DisplayBox): Boolean {
+        val gaps = [
+            axisGap(minX, maxX, other.minX, other.maxX),
+            axisGap(minY, maxY, other.minY, other.maxY),
+            axisGap(minZ, maxZ, other.minZ, other.maxZ),
+        ]
+        return gaps.count { it > 0 } <= 1 && gaps.all { it <= 1 }
+    }
+
     override fun equals(other: Any?): Boolean =
         other is DisplayBox && minX == other.minX && minY == other.minY && minZ == other.minZ &&
                 width == other.width && height == other.height && facing == other.facing && depth == other.depth
@@ -334,5 +350,15 @@ class DisplayBox @JvmOverloads constructor(
         }
 
         private fun sign(value: Double): Double = if (value < 0) -1.0 else 1.0
+
+        /**
+         * Blocks strictly between integer ranges `[aMin, aMax]` and `[bMin, bMax]` along one
+         * axis; `0` when they touch or overlap.
+         */
+        private fun axisGap(aMin: Int, aMax: Int, bMin: Int, bMax: Int): Int = when {
+            aMax < bMin -> bMin - aMax - 1
+            bMax < aMin -> aMin - bMax - 1
+            else -> 0
+        }
     }
 }

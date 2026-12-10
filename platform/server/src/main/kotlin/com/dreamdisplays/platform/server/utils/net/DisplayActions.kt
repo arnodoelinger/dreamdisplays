@@ -111,6 +111,16 @@ object DisplayActions {
         DisplayManager.broadcastUpdate(displayData)
         TimelineManager.onVideoChanged(displayData)
         ServerApiHost.current?.urlChanged(displayData)
+
+        // Sync Groups: echo the new video onto a linked sibling display, if any.
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
+            sibling.url = url
+            sibling.lang = sanitizedLang
+            runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
+            DisplayManager.broadcastUpdate(sibling)
+            TimelineManager.onVideoChanged(sibling)
+            ServerApiHost.current?.urlChanged(sibling)
+        }
     }
 
     /**
@@ -189,6 +199,69 @@ object DisplayActions {
     fun playbackCommand(player: Player, displayId: UUID, action: PlaybackAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
         TimelineManager.onCommand(displayData, player.uniqueId, action, positionMs)
+
+        // Sync Groups: echo the same intent to a linked sibling. onCommand already no-ops for a
+        // sibling that isn't in SYNCED mode or that the player isn't near, which is what we want.
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
+            TimelineManager.onCommand(sibling, player.uniqueId, action, positionMs)
+        }
+    }
+
+    /**
+     * Links [displayId] and [otherId] into a Sync Group: from now on, a video change or playback
+     * command (play / pause / seek / restart) applied to either echoes onto the other. Each display
+     * still keeps its own independent mode and timeline otherwise -- this is not a shared timeline.
+     * Requires [player] to be allowed to lock *both* displays, requires the two displays to be
+     * physically adjacent (see [DisplayManager.areAdjacent]), requires neither is already linked to
+     * something else, and -- unless [player] is staff -- counts against their
+     * [com.dreamdisplays.core.server.config.ServerConfigModel.SettingsSection.maxLinksPerPlayer] cap.
+     */
+    fun link(player: Player, displayId: UUID, otherId: UUID) {
+        if (displayId == otherId) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        val otherData = DisplayManager.getDisplayData(otherId) as? PaperDisplayData ?: return
+        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
+        if (!PlaybackPermissions.canLink(lockContext(displayData, player))) return
+        if (!PlaybackPermissions.canLink(lockContext(otherData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        if (displayData.linkedTo != null || otherData.linkedTo != null) return
+        if (!DisplayManager.areAdjacent(displayData, otherData)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!isAdmin(player) && DisplayManager.getDisplays()
+                .filterIsInstance<PaperDisplayData>()
+                .count { it.ownerId == player.uniqueId && it.linkedTo != null } >= PaperServer.config.settings.maxLinksPerPlayer
+        ) return
+
+        displayData.linkedTo = otherData.id
+        otherData.linkedTo = displayData.id
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        runAsync { PaperServer.getInstance().storage.saveDisplay(otherData) }
+        DisplayManager.broadcastUpdate(displayData)
+        DisplayManager.broadcastUpdate(otherData)
+    }
+
+    /**
+     * Unlinks [displayId] from its Sync Group sibling, if any, and clears the sibling's own
+     * [com.dreamdisplays.platform.server.datatypes.display.DisplayData.linkedTo] too, since a link
+     * is always mutual.
+     */
+    fun unlink(player: Player, displayId: UUID) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        val siblingId = displayData.linkedTo ?: return
+        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
+        if (!PlaybackPermissions.canLink(lockContext(displayData, player))) return
+
+        displayData.linkedTo = null
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        DisplayManager.broadcastUpdate(displayData)
+
+        (DisplayManager.getDisplayData(siblingId) as? PaperDisplayData)?.let { sibling ->
+            sibling.linkedTo = null
+            runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
+            DisplayManager.broadcastUpdate(sibling)
+        }
     }
 
     /**

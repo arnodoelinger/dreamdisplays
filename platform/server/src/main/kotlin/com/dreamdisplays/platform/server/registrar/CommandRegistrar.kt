@@ -46,6 +46,8 @@ object CommandRegistrar {
             nameBranch()
             loopBranch()
             audioRangeBranch()
+            linkBranch()
+            unlinkBranch()
             infoBranch()
             listBranch()
             scheduleBranch()
@@ -175,6 +177,32 @@ object CommandRegistrar {
                         )
                     }
                 }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.linkBranch() {
+        literal("link", tip("suggestLink")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
+            target {
+                argument("other", BareTokenArgumentType) {
+                    suggests(suggesting(tips) { ctx, _, typed -> DisplaySuggestions.targets(typed, remote(ctx.source)) })
+                    executesCommand { ctx ->
+                        LinkCommand().execute(
+                            ctx.source.sender,
+                            arrayOf(target(ctx), StringArgumentType.getString(ctx, "other")),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.unlinkBranch() {
+        literal("unlink", tip("suggestUnlink")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
+            target {
+                executesCommand { ctx -> UnlinkCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
             }
         }
     }
