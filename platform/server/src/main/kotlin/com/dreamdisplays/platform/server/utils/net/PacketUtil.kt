@@ -72,6 +72,7 @@ object PacketUtil {
         isSync: Boolean,
         isLocked: Boolean = true,
         access: DisplayAccess = DisplayAccess.DEFAULT,
+        loop: Boolean = true,
         mode: PlaybackMode = if (isSync) PlaybackMode.SYNCED else PlaybackMode.LOCAL,
         qualityCap: Int = 0,
         rotation: DisplayRotation = DisplayRotation.NONE,
@@ -100,6 +101,7 @@ object PacketUtil {
             access = access.wire, inRegion = inRegion,
             depth = depth.coerceAtLeast(1), conforming = conforming,
             customData = customData,
+            loop = loop,
         )
         if (access == DisplayAccess.REGION && isRegionMember != null) {
             recipients.forEach { player ->

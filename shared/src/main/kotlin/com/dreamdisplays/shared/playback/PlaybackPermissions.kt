@@ -52,6 +52,13 @@ object PlaybackPermissions {
         (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
 
     /**
+     * Toggle whether the display replays from the start instead of stopping at the end.
+     * Impossible in watch party (party-governed) / broadcast (always loops by design).
+     */
+    fun canToggleLoop(c: PlaybackContext): Boolean =
+        (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
+
+    /**
      * Change the (personal) video quality. broadcast is hard-capped and cannot be changed.
      */
     fun canChangeQuality(c: PlaybackContext): Boolean =

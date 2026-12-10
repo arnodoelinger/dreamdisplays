@@ -8,6 +8,7 @@ enum class DisplayCommand {
     UPDATE_SETTINGS,
     SET_URL,
     SET_ACCESS,
+    SET_LOOP,
     DELETE,
     REPORT,
     PLAY,

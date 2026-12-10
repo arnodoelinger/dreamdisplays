@@ -212,6 +212,31 @@ object VanillaDisplayActions {
     }
 
     /**
+     * Sets whether a display owned by [player] replays from the start instead of stopping
+     * at the end, persists it, and rebroadcasts.
+     */
+    fun setLoop(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, loop: Boolean) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
+            ?: return ServerMessage.NO_DISPLAY.sendTo(player)
+        if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!PlaybackPermissions.canToggleLoop(lockContext(displayData, player))) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+
+        displayData.loop = loop
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+
+        TimelineManager.onLoopChanged(displayData)
+        val receivers = DisplayManager.getReceivers(displayData, server)
+        VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
+    }
+
+    /**
      * Switches a display's persistent base mode (`LOCAL` / `SYNCED` / `BROADCAST`) and re-anchors its clock.
      */
     fun setMode(

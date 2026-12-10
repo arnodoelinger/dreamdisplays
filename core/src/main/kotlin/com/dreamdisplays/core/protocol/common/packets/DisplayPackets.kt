@@ -42,6 +42,7 @@ data class DisplayInfo(
     @ProtoNumber(23) val depth: Int = 1,
     @ProtoNumber(24) val conforming: Boolean = false,
     @ProtoNumber(25) val customData: Map<String, ByteArray> = emptyMap(),
+    @ProtoNumber(26) val loop: Boolean = true,
 ) : DreamPacket
 
 /**
@@ -97,6 +98,16 @@ data class SetLocked(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
     @ProtoNumber(2) val locked: Boolean = true,
     @ProtoNumber(3) val access: Int = -1,
+) : DreamPacket
+
+/**
+ * Client changes whether a display replays its video from the start instead of stopping
+ * at the end.
+ */
+@Serializable
+data class SetLoop(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+    @ProtoNumber(2) val loop: Boolean = true,
 ) : DreamPacket
 
 /**

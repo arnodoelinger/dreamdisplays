@@ -120,6 +120,12 @@ class DisplaysTable(prefix: String = "") : Table("${prefix}displays") {
     val access = integer("access").nullable()
 
     /**
+     * Whether the display replays its video from the start instead of stopping at the end.
+     * Defaulted `true` so existing rows (written before this column existed) keep today's behavior.
+     */
+    val loop = bool("loop").default(true)
+
+    /**
      * Integer representing the playback mode of the display.
      */
     val mode = integer("mode").default(PlaybackMode.LOCAL.wire)
@@ -314,6 +320,7 @@ class StorageManager(
                 it[lang] = data.lang
                 it[isLocked] = data.isLocked
                 it[access] = data.access.wire
+                it[loop] = data.loop
                 it[mode] = data.mode.wire
                 it[name] = data.name
                 it[scheduledStart] = data.scheduledStart?.toEpochMilliseconds()
@@ -337,6 +344,7 @@ class StorageManager(
         // Rows predating the access column carry only the old boolean; map it onto a level.
         access = row[table.access]?.let(DisplayAccess::fromWire)
             ?: DisplayAccess.fromLegacyLocked(row[table.isLocked])
+        loop = row[table.loop]
         name = row[table.name]
         scheduledStart = row[table.scheduledStart]?.let(Instant::fromEpochMilliseconds)
         scheduledAction = row[table.scheduledAction]?.let(PlaybackAction::fromWire)

@@ -10,6 +10,7 @@ import com.dreamdisplays.core.display.DisplayExecutor
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
 import com.dreamdisplays.core.protocol.common.packets.ReportDisplay
 import com.dreamdisplays.core.protocol.common.packets.SetLocked
+import com.dreamdisplays.core.protocol.common.packets.SetLoop
 import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.display.command.DisplayCommand.*
@@ -46,6 +47,11 @@ class ScreenCommands : DisplayExecutor {
         // TODO: remove this in 2.0.0
         // locked is filled in as well so a pre-1.10 server still gets the closest thing it understands
         DreamDisplaysInit.sendPacket(SetLocked(id.uuid, access != DisplayAccess.EVERYONE, access.wire))
+    }
+
+    override fun setLoop(id: DisplayId, loop: Boolean): DisplayInfo? = update(SET_LOOP, id) { screen ->
+        screen.loop = loop
+        DreamDisplaysInit.sendPacket(SetLoop(id.uuid, loop))
     }
 
     override fun delete(id: DisplayId): Boolean = execute(DELETE, id) { screen ->

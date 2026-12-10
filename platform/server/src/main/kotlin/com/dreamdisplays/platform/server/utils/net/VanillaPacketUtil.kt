@@ -41,6 +41,7 @@ object VanillaPacketUtil {
                 access = display.access.wire,
                 depth = display.depth, conforming = display.conforming,
                 customData = display.customData.toMap(),
+                loop = display.loop,
             ),
         )
     }

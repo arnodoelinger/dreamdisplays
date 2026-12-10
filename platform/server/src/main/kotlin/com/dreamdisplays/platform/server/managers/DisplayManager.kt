@@ -200,7 +200,7 @@ object DisplayManager {
             players,
             display.id, display.ownerId, display.box.min, display.width, display.height,
             display.url, display.lang, display.facing, display.isSync, display.isLocked,
-            display.access, display.mode, display.qualityCap, display.rotation,
+            display.access, display.loop, display.mode, display.qualityCap, display.rotation,
             virtual = display.virtual, forced = forced,
             scheduledStartEpochMillis = display.scheduledStart?.toEpochMilliseconds() ?: 0,
             scheduledAction = display.scheduledAction?.wire ?: -1,

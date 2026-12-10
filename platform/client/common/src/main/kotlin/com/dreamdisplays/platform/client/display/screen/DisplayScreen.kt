@@ -180,6 +180,7 @@ class DisplayScreen(
     var customData: Map<String, ByteArray> = emptyMap()
     var isLocked: Boolean? = null
     var access: DisplayAccess? = null
+    var loop: Boolean = true
     var inRegion: Boolean = false
     var scheduledStartEpochMillis: Long = 0
     var scheduledAction: Int = -1
@@ -291,6 +292,7 @@ class DisplayScreen(
     val isSync: Boolean get() = mode == PlaybackMode.SYNCED
     val canChangeQualityHere: Boolean get() = PlaybackPermissions.canChangeQuality(ctx())
     val canToggleLockHere: Boolean get() = PlaybackPermissions.canToggleLock(ctx())
+    val canToggleLoopHere: Boolean get() = PlaybackPermissions.canToggleLoop(ctx())
     val canStartWatchPartyHere: Boolean get() = PlaybackPermissions.canStartWatchParty(ctx())
     val canCloseWatchPartyHere: Boolean get() = PlaybackPermissions.canCloseWatchParty(ctx())
     val textureId: Identifier? get() = textureResource.current?.rgbaId
@@ -382,6 +384,7 @@ class DisplayScreen(
         qualityCap = packet.qualityCap
         isLocked = packet.isLocked
         access = DisplayAccess.fromWire(packet.access)
+        loop = packet.loop
         inRegion = packet.inRegion
         viewerInRegion = packet.viewerInRegion
         scheduledStartEpochMillis = packet.scheduledStartEpochMillis

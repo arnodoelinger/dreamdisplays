@@ -241,6 +241,19 @@ class DisplayMenu private constructor(
         accessReset.enabledWhen = { ds.canToggleLockHere && ds.access != ds.defaultAccess }
         accessReset.visibleWhen = { ds.access != null && !ds.errored }
 
+        val loopButton = addUi(
+            IconButton(
+                icon = { IconButton.modIcon(if (ds.loop) "loop" else "loop_off") },
+            ) { displays.setLoop(displayId, !ds.loop) })
+        loopButton.enabledWhen = { ds.canToggleLoopHere }
+        loopButton.visibleWhen = notErrored
+
+        val loopReset = addUi(IconButton("refresh") {
+            if (ds.canToggleLoopHere) displays.setLoop(displayId, true)
+        })
+        loopReset.enabledWhen = { ds.canToggleLoopHere && !ds.loop }
+        loopReset.visibleWhen = notErrored
+
         val muteButton = addUi(
             IconButton(
                 icon = { IconButton.modIcon(if (ds.muted) "mute" else "sound") },
@@ -339,7 +352,10 @@ class DisplayMenu private constructor(
                 dropdown, audioTrackDropdown, subtitleDropdown,
             )
         settings = SettingsSection(
-            rows = settingsRows(qualityReset, brightnessReset, audio3dReset, syncReset, accessReset),
+            rows = settingsRows(
+                qualityReset, brightnessReset, audio3dReset, syncReset, accessReset,
+                loopButton, loopReset,
+            ),
             ownerActions = [reportButton, deleteButton],
             buttonTooltips = [
                 deleteButton to { buttonTooltip(ClientMessage.BUTTON_DELETE.key) },
@@ -353,6 +369,7 @@ class DisplayMenu private constructor(
         qualityReset: IconButton,
         brightnessReset: IconButton, audio3dReset: IconButton, syncReset: IconButton,
         accessReset: IconButton,
+        loopButton: IconButton, loopReset: IconButton,
     ): List<SettingsSection.Row> {
         val ds = displayScreen
         return [
@@ -434,6 +451,17 @@ class DisplayMenu private constructor(
                         ),
                     )
                 }
+            },
+            SettingsSection.Row(ClientMessage.BUTTON_LOOP.key, loopButton, loopReset) {
+                [
+                    tooltipTitle(ClientMessage.BUTTON_LOOP_TOOLTIP_1.key),
+                    tooltipBody(ClientMessage.BUTTON_LOOP_TOOLTIP_2.key),
+                    literalText(""),
+                    tooltipValue(
+                        ClientMessage.BUTTON_LOOP_TOOLTIP_3.key,
+                        translatableText(if (ds.loop) ClientMessage.MODE_LOOP_ON.key else ClientMessage.MODE_LOOP_OFF.key),
+                    ),
+                ]
             },
         ]
     }

@@ -28,7 +28,8 @@ class ScreenHost(private val screen: DisplayScreen) : PlaybackHost {
 
     override val effectiveMode: PlaybackMode get() = screen.effectiveMode
 
-    override val shouldLoopOnEnd: Boolean get() = (screen.displayMode as? DisplayMode.Fullscreen)?.loop != false
+    override val shouldLoopOnEnd: Boolean
+        get() = (screen.displayMode as? DisplayMode.Fullscreen)?.loop ?: screen.loop
 
     override var videoContentAspect: Double
         get() = screen.videoContentAspect

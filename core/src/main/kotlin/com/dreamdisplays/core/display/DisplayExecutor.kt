@@ -27,6 +27,11 @@ interface DisplayExecutor {
     fun setAccess(id: DisplayId, access: DisplayAccess): DisplayInfo? = null
 
     /**
+     * Sets whether [id] replays its video from the start instead of stopping at the end.
+     */
+    fun setLoop(id: DisplayId, loop: Boolean): DisplayInfo? = null
+
+    /**
      * Deletes [id].
      */
     fun delete(id: DisplayId): Boolean = false

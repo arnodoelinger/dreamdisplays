@@ -129,6 +129,23 @@ object DisplayActions {
     }
 
     /**
+     * Sets whether a display owned by [player] replays from the start instead of stopping
+     * at the end, persists it, and rebroadcasts.
+     */
+    fun setLoop(player: Player, displayId: UUID, loop: Boolean) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
+        if (!PlaybackPermissions.canToggleLoop(lockContext(displayData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+
+        displayData.loop = loop
+
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        TimelineManager.onLoopChanged(displayData)
+        DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
      * Switches a display's persistent base mode and re-anchors its clock.
      */
     fun setMode(player: Player, displayId: UUID, mode: PlaybackMode, positionMs: Long) {
@@ -296,6 +313,7 @@ object DisplayActions {
                 display.isSync,
                 display.isLocked,
                 display.access,
+                display.loop,
                 display.mode,
                 display.qualityCap,
                 display.rotation,

@@ -38,6 +38,12 @@ interface DisplayData {
             access = DisplayAccess.fromLegacyLocked(value)
         }
 
+    /**
+     * Whether the display replays its video from the start when it reaches the end, instead of
+     * stopping. Forced `true` for [PlaybackMode.BROADCAST], which always loops by design.
+     */
+    var loop: Boolean
+
     var duration: Long?
     var scheduledStart: Instant?
     var scheduledAction: PlaybackAction?
@@ -57,6 +63,7 @@ abstract class BaseDisplayData(override val virtual: Boolean = false) : DisplayD
     override var name: String? = null
     override var mode: PlaybackMode = PlaybackMode.LOCAL
     override var access: DisplayAccess = DisplayAccess.DEFAULT
+    override var loop: Boolean = true
     override var duration: Long? = null
     override var scheduledStart: Instant? = null
     override var scheduledAction: PlaybackAction? = null

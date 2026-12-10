@@ -77,7 +77,8 @@ object TimelineManager {
         if (action != PlaybackAction.PLAY && action != PlaybackAction.PAUSE) return false
         val now = transport.nowMs()
         startHolds.remove(display.id)
-        val current = ensureTimeline(display) ?: Timeline.start(now, durationMs = durationMsOf(display), loop = true)
+        val current = ensureTimeline(display)
+            ?: Timeline.start(now, durationMs = durationMsOf(display), loop = effectiveLoop(display))
         val updated = current.withPaused(action == PlaybackAction.PAUSE, now)
         timelines[display.id] = updated
         broadcast(display, updated)
@@ -102,7 +103,10 @@ object TimelineManager {
         val durationMs = durationMsOf(display)
         val timeline = when (display.mode) {
             PlaybackMode.SYNCED, PlaybackMode.BROADCAST ->
-                Timeline(positionMs.coerceAtLeast(0), now, paused = false, durationMs = durationMs, loop = true)
+                Timeline(
+                    positionMs.coerceAtLeast(0), now, paused = false,
+                    durationMs = durationMs, loop = effectiveLoop(display)
+                )
 
             else -> null
         }
@@ -119,7 +123,7 @@ object TimelineManager {
         if (display.mode != PlaybackMode.SYNCED && display.mode != PlaybackMode.BROADCAST) return
         display.duration = null // Fresh video
         val now = transport.nowMs()
-        val fresh = Timeline.start(now, paused = true, loop = true)
+        val fresh = Timeline.start(now, paused = true, loop = effectiveLoop(display))
         timelines[display.id] = fresh
         startHolds[display.id] = now + START_HOLD_MS
         broadcast(display, fresh)
@@ -139,8 +143,20 @@ object TimelineManager {
 
         display.duration = durationMs * 1_000_000L
         val current = timelines[display.id] ?: return
-        timelines[display.id] = current.copy(durationMs = durationMs, loop = true)
+        timelines[display.id] = current.copy(durationMs = durationMs, loop = effectiveLoop(display))
         broadcast(display, timelines.getValue(display.id))
+    }
+
+    /**
+     * Applies a [DisplayData.loop] change to an already-running `SYNCED` / `BROADCAST` timeline
+     * and broadcasts it, so flipping the switch takes effect immediately instead of waiting for
+     * the next mode or video change. No-op for displays with no active server timeline.
+     */
+    fun onLoopChanged(display: DisplayData) {
+        val current = timelines[display.id] ?: return
+        val updated = current.copy(loop = effectiveLoop(display))
+        timelines[display.id] = updated
+        broadcast(display, updated)
     }
 
     /**
@@ -188,6 +204,13 @@ object TimelineManager {
 
     private fun durationMsOf(display: DisplayData): Long = display.duration?.let { it / 1_000_000L } ?: 0L
 
+    /**
+     * Whether [display]'s server timeline should wrap at the end instead of stopping.
+     * `BROADCAST` always loops by design, regardless of [DisplayData.loop].
+     */
+    private fun effectiveLoop(display: DisplayData): Boolean =
+        display.mode == PlaybackMode.BROADCAST || display.loop
+
     private fun ensureTimeline(display: DisplayData): Timeline? {
         if (WatchPartyManager.hasSession(display.id)) return null
         val durationMs = durationMsOf(display)
@@ -197,7 +220,7 @@ object TimelineManager {
                     Timeline.start(
                         transport.nowMs(),
                         durationMs = durationMs,
-                        loop = true
+                        loop = effectiveLoop(display)
                     )
                 }
 

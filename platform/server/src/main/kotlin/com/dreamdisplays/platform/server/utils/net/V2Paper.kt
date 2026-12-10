@@ -90,6 +90,7 @@ object PaperV2Networking : PluginMessageListener {
             is ReportDisplay -> DisplayManager.report(packet.id, player)
             is SetVideo -> DisplayActions.setVideo(player, packet.id, packet.url, packet.lang)
             is SetLocked -> DisplayActions.setAccess(player, packet.id, packet.accessLevel())
+            is SetLoop -> DisplayActions.setLoop(player, packet.id, packet.loop)
             is SetMode -> DisplayActions.setMode(
                 player,
                 packet.id,
