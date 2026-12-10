@@ -120,6 +120,26 @@ object FabricV2Networking {
                 PipPinManager.unpin(player.uuid, packet.id)
             }
 
+            is AdminSetPowered -> {
+                VanillaDisplayActions.adminSetPowered(player, server, packet.id, packet.powered)
+                VanillaDisplayActions.sendAdminList(player)
+            }
+
+            is AdminSetLoop -> {
+                VanillaDisplayActions.adminSetLoop(player, server, packet.id, packet.loop)
+                VanillaDisplayActions.sendAdminList(player)
+            }
+
+            is AdminDeleteDisplay -> {
+                VanillaDisplayActions.adminDelete(player, packet.id)
+                VanillaDisplayActions.sendAdminList(player)
+            }
+
+            is AdminSetAllPowered -> {
+                VanillaDisplayActions.adminSetAllPowered(player, server, packet.powered)
+                VanillaDisplayActions.sendAdminList(player)
+            }
+
             else -> logger.debug("Ignoring non-serverbound v2 packet {}.", packet::class.simpleName)
         }
     }

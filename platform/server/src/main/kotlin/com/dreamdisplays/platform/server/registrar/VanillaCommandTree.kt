@@ -60,6 +60,7 @@ object VanillaCommandTree {
             fullscreenBranch()
             statsBranch()
             reloadBranch()
+            adminBranch()
             toggleBranch("on", "suggestOn")
             toggleBranch("off", "suggestOff")
             helpBranch()
@@ -112,6 +113,13 @@ object VanillaCommandTree {
         literal("reload", tip("suggestReload")) {
             requires { permitted(it, { p -> p.reload }, VanillaPermissions.Fallback.OP) }
             executesCommand { ctx -> VanillaReloadCommand.execute(ctx) }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.adminBranch() {
+        literal("admin", tip("suggestAdmin")) {
+            requires { permitted(it, { p -> p.deleteOthers }, VanillaPermissions.Fallback.OP) }
+            executesCommand { ctx -> VanillaAdminCommand.execute(ctx) }
         }
     }
 

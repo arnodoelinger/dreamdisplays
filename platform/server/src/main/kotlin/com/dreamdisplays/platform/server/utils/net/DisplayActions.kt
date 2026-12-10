@@ -6,6 +6,7 @@ import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.api.playback.model.QueueEntry
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
@@ -29,6 +30,7 @@ import com.dreamdisplays.core.server.utils.VersionUtil
 import com.dreamdisplays.platform.server.utils.WorldGuardRegions
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import net.kyori.adventure.text.TextReplacementConfig
+import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.jspecify.annotations.NullMarked
 import org.semver4j.Semver
@@ -222,6 +224,104 @@ object DisplayActions {
 
         runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
         DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
+     * Gathers every display currently loaded on the server into one summary list for the
+     * requesting admin's `/display admin` screen. Requires [PaperServer.config.permissions.deleteOthers];
+     * returns an empty list for anyone else (the packet handler never trusts the client either way).
+     */
+    fun adminListDisplays(player: Player): List<AdminDisplaySummary> {
+        if (!isAdmin(player)) return []
+        val ownerNameCache = mutableMapOf<UUID, String?>()
+        return DisplayManager.getDisplays()
+            .filterIsInstance<PaperDisplayData>()
+            .sortedWith(
+                compareBy(
+                    { it.pos1.world?.name ?: "" },
+                    { it.pos1.blockX },
+                    { it.pos1.blockY },
+                    { it.pos1.blockZ },
+                    { it.id.toString() },
+                )
+            )
+            .map { d ->
+                AdminDisplaySummary(
+                    id = d.id,
+                    ownerId = d.ownerId,
+                    ownerName = ownerNameCache.getOrPut(d.ownerId) { Bukkit.getOfflinePlayer(d.ownerId).name } ?: "",
+                    world = d.pos1.world?.name ?: "",
+                    x = d.pos1.blockX, y = d.pos1.blockY, z = d.pos1.blockZ,
+                    url = d.url,
+                    powered = d.powered,
+                    loop = d.loop,
+                    locked = d.isLocked,
+                    isSync = d.isSync,
+                    modeLabel = d.mode.name,
+                )
+            }
+    }
+
+    /**
+     * Sends [player]'s `/display admin` screen the current server-wide display listing.
+     */
+    fun sendAdminList(player: Player) {
+        PacketUtil.sendAdminDisplayList(player, adminListDisplays(player))
+    }
+
+    /**
+     * Admin action: forces a specific display's `powered` state, bypassing the usual physical
+     * proximity check -- the Admin screen manages displays server-wide, not just nearby ones.
+     * Re-checks [isAdmin] itself regardless of how the packet reached here.
+     */
+    fun adminSetPowered(player: Player, displayId: UUID, powered: Boolean) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+
+        displayData.powered = powered
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
+     * Admin action: forces a specific display's `loop` state, bypassing the usual physical
+     * proximity check.
+     */
+    fun adminSetLoop(player: Player, displayId: UUID, loop: Boolean) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+
+        displayData.loop = loop
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        TimelineManager.onLoopChanged(displayData)
+        DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
+     * Admin action: deletes a display outright, bypassing the usual physical proximity check.
+     */
+    fun adminDelete(player: Player, displayId: UUID) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) ?: return
+
+        ServerApiHost.current?.askDelete(displayData, player.uniqueId)?.let { reason ->
+            if (reason.isNotEmpty()) MessageUtil.sendColoredMessage(player, reason)
+            return
+        }
+        DisplayManager.delete(displayId)
+    }
+
+    /**
+     * Admin bulk action: the Admin screen's "Enable all" / "Disable all" button -- forces every
+     * display currently loaded on the server to [powered] in one go.
+     */
+    fun adminSetAllPowered(player: Player, powered: Boolean) {
+        if (!isAdmin(player)) return
+        DisplayManager.getDisplays().filterIsInstance<PaperDisplayData>().forEach { displayData ->
+            displayData.powered = powered
+            runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+            DisplayManager.broadcastUpdate(displayData)
+        }
     }
 
     /**

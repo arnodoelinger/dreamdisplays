@@ -9,6 +9,7 @@ import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.api.playback.model.QueueEntry
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
@@ -333,6 +334,109 @@ object VanillaDisplayActions {
 
         val receivers = DisplayManager.getReceivers(displayData, server)
         VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
+    }
+
+    /**
+     * Gathers every display currently loaded on the server into one summary list for the
+     * requesting admin's `/display admin` screen. Requires [VanillaServerState.config]'s
+     * `delete_others` node; returns an empty list for anyone else (the packet handler never trusts
+     * the client either way). Owner names are resolved from currently-online players only, same as
+     * [VanillaListCommand].
+     */
+    fun adminListDisplays(player: ServerPlayer): List<AdminDisplaySummary> {
+        if (!isAdmin(player)) return []
+        val server = player.server
+        val ownerNameCache = mutableMapOf<java.util.UUID, String?>()
+        return DisplayManager.getDisplays()
+            .filterIsInstance<VanillaDisplayData>()
+            .sortedWith(
+                compareBy(
+                    { it.worldKey },
+                    { it.minX },
+                    { it.minY },
+                    { it.minZ },
+                    { it.id.toString() },
+                )
+            )
+            .map { d ->
+                AdminDisplaySummary(
+                    id = d.id,
+                    ownerId = d.ownerId,
+                    ownerName = ownerNameCache.getOrPut(d.ownerId) {
+                        server.playerList.players.find { it.uuid == d.ownerId }?.name?.string
+                    } ?: "",
+                    world = d.worldKey.substringAfterLast(':'),
+                    x = d.minX, y = d.minY, z = d.minZ,
+                    url = d.url,
+                    powered = d.powered,
+                    loop = d.loop,
+                    locked = d.isLocked,
+                    isSync = d.isSync,
+                    modeLabel = d.mode.name,
+                )
+            }
+    }
+
+    /**
+     * Sends [player]'s `/display admin` screen the current server-wide display listing.
+     */
+    fun sendAdminList(player: ServerPlayer) {
+        VanillaPacketUtil.sendAdminDisplayList(player, adminListDisplays(player))
+    }
+
+    /**
+     * Admin action: forces a specific display's `powered` state, bypassing the usual physical
+     * proximity check -- the Admin screen manages displays server-wide, not just nearby ones.
+     * Re-checks [isAdmin] itself regardless of how the packet reached here.
+     */
+    fun adminSetPowered(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, powered: Boolean) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
+
+        displayData.powered = powered
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+    }
+
+    /**
+     * Admin action: forces a specific display's `loop` state, bypassing the usual physical
+     * proximity check.
+     */
+    fun adminSetLoop(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, loop: Boolean) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
+
+        displayData.loop = loop
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        TimelineManager.onLoopChanged(displayData)
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+    }
+
+    /**
+     * Admin action: deletes a display outright, bypassing the usual physical proximity check.
+     */
+    fun adminDelete(player: ServerPlayer, displayId: java.util.UUID) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) ?: return
+
+        ServerApiHost.current?.askDelete(displayData, player.uuid)?.let { reason ->
+            if (reason.isNotEmpty()) MessageUtil.sendColoredMessage(player, reason)
+            return
+        }
+        DisplayManager.delete(displayData)
+    }
+
+    /**
+     * Admin bulk action: the Admin screen's "Enable all" / "Disable all" button -- forces every
+     * display currently loaded on the server to [powered] in one go.
+     */
+    fun adminSetAllPowered(player: ServerPlayer, server: MinecraftServer, powered: Boolean) {
+        if (!isAdmin(player)) return
+        DisplayManager.getDisplays().filterIsInstance<VanillaDisplayData>().forEach { displayData ->
+            displayData.powered = powered
+            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+        }
     }
 
     /**

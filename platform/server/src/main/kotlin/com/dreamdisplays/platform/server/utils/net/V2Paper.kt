@@ -121,6 +121,26 @@ object PaperV2Networking : PluginMessageListener {
                 PipPinManager.unpin(player.uniqueId, packet.id)
             }
 
+            is AdminSetPowered -> {
+                DisplayActions.adminSetPowered(player, packet.id, packet.powered)
+                DisplayActions.sendAdminList(player)
+            }
+
+            is AdminSetLoop -> {
+                DisplayActions.adminSetLoop(player, packet.id, packet.loop)
+                DisplayActions.sendAdminList(player)
+            }
+
+            is AdminDeleteDisplay -> {
+                DisplayActions.adminDelete(player, packet.id)
+                DisplayActions.sendAdminList(player)
+            }
+
+            is AdminSetAllPowered -> {
+                DisplayActions.adminSetAllPowered(player, packet.powered)
+                DisplayActions.sendAdminList(player)
+            }
+
             else -> logger.debug("Ignoring non-serverbound v2 packet {}.", packet::class.simpleName)
         }
     }

@@ -4,6 +4,8 @@ import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.api.display.model.property.DisplayRotation
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackMode
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.core.protocol.common.packets.ClearCache
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
@@ -136,6 +138,13 @@ object PacketUtil {
     fun sendClearCache(players: List<Player?>, displayUuids: List<UUID>) {
         if (displayUuids.isEmpty()) return
         PaperV2Networking.send(v2Players(players), ClearCache(displayUuids))
+    }
+
+    /**
+     * Sends [player]'s `/display admin` screen the full server-wide display listing.
+     */
+    fun sendAdminDisplayList(player: Player, displays: List<AdminDisplaySummary>) {
+        PaperV2Networking.send(v2Players([player]), AdminDisplayList(displays))
     }
 
     private fun v2Players(players: List<Player?>): List<Player> =

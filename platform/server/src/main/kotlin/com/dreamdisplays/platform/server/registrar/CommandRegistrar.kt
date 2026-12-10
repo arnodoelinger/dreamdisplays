@@ -56,6 +56,7 @@ object CommandRegistrar {
             fullscreenBranch()
             statsBranch()
             reloadBranch()
+            adminBranch()
             toggleBranch("on", "suggestOn", OnCommand())
             toggleBranch("off", "suggestOff", OffCommand())
             helpBranch()
@@ -109,6 +110,13 @@ object CommandRegistrar {
         literal("reload", tip("suggestReload")) {
             requires { it.sender.hasPermission(PaperServer.config.permissions.reload) }
             executesCommand { ctx -> ReloadCommand().execute(ctx.source.sender, emptyArray()) }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.adminBranch() {
+        literal("admin", tip("suggestAdmin")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.deleteOthers) }
+            executesCommand { ctx -> AdminCommand().execute(ctx.source.sender, emptyArray()) }
         }
     }
 

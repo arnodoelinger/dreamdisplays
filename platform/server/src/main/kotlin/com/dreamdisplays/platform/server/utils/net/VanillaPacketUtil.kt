@@ -1,6 +1,8 @@
 package com.dreamdisplays.platform.server.utils.net
 
 import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.core.protocol.common.packets.ClearCache
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
@@ -68,6 +70,13 @@ object VanillaPacketUtil {
     fun sendClearCache(players: List<ServerPlayer>, uuids: List<UUID>) {
         if (uuids.isEmpty()) return
         VanillaNetworking.adapter.sendV2(v2Players(players), ClearCache(uuids))
+    }
+
+    /**
+     * Sends [player]'s `/display admin` screen the current server-wide display listing.
+     */
+    fun sendAdminDisplayList(player: ServerPlayer, displays: List<AdminDisplaySummary>) {
+        VanillaNetworking.adapter.sendV2(v2Players([player]), AdminDisplayList(displays))
     }
 
     private fun directionToFacingUtil(direction: Direction): FacingUtil {

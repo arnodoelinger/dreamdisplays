@@ -1,6 +1,11 @@
 package com.dreamdisplays.core.protocol.common
 
 import com.dreamdisplays.core.protocol.PacketKind
+import com.dreamdisplays.core.protocol.common.packets.AdminDeleteDisplay
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
+import com.dreamdisplays.core.protocol.common.packets.AdminSetAllPowered
+import com.dreamdisplays.core.protocol.common.packets.AdminSetLoop
+import com.dreamdisplays.core.protocol.common.packets.AdminSetPowered
 import com.dreamdisplays.core.protocol.common.packets.ClearCache
 import com.dreamdisplays.core.protocol.common.packets.ClientHello
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
@@ -67,4 +72,9 @@ enum class PacketType(
     SET_AUDIO_RANGE(24, SetAudioRange::class, PacketDirection.CLIENT_TO_SERVER, SetAudioRange.serializer()),
     QUEUE_ADD(25, QueueAdd::class, PacketDirection.CLIENT_TO_SERVER, QueueAdd.serializer()),
     SET_POWERED(26, SetPowered::class, PacketDirection.CLIENT_TO_SERVER, SetPowered.serializer()),
+    ADMIN_DISPLAY_LIST(27, AdminDisplayList::class, PacketDirection.SERVER_TO_CLIENT, AdminDisplayList.serializer()),
+    ADMIN_SET_POWERED(28, AdminSetPowered::class, PacketDirection.CLIENT_TO_SERVER, AdminSetPowered.serializer()),
+    ADMIN_SET_LOOP(29, AdminSetLoop::class, PacketDirection.CLIENT_TO_SERVER, AdminSetLoop.serializer()),
+    ADMIN_DELETE_DISPLAY(30, AdminDeleteDisplay::class, PacketDirection.CLIENT_TO_SERVER, AdminDeleteDisplay.serializer()),
+    ADMIN_SET_ALL_POWERED(31, AdminSetAllPowered::class, PacketDirection.CLIENT_TO_SERVER, AdminSetAllPowered.serializer()),
 }
