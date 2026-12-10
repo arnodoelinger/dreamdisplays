@@ -43,6 +43,8 @@ data class DisplayInfo(
     @ProtoNumber(24) val conforming: Boolean = false,
     @ProtoNumber(25) val customData: Map<String, ByteArray> = emptyMap(),
     @ProtoNumber(26) val loop: Boolean = true,
+    /** Max audible distance in blocks; `-1` means "use each viewer's own default". */
+    @ProtoNumber(27) val audioRange: Int = -1,
 ) : DreamPacket
 
 /**
@@ -108,6 +110,16 @@ data class SetLocked(
 data class SetLoop(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
     @ProtoNumber(2) val loop: Boolean = true,
+) : DreamPacket
+
+/**
+ * Sets the max distance in blocks this display's audio can be heard at. `-1` resets it to
+ * "use each viewer's own default" -- it only ever narrows a viewer's own cap, never widens it.
+ */
+@Serializable
+data class SetAudioRange(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+    @ProtoNumber(2) val range: Int = -1,
 ) : DreamPacket
 
 /**

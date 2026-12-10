@@ -20,6 +20,7 @@ import com.dreamdisplays.core.protocol.common.packets.ServerHello
 import com.dreamdisplays.core.protocol.common.packets.SetDisplaysEnabled
 import com.dreamdisplays.core.protocol.common.packets.SetLocked
 import com.dreamdisplays.core.protocol.common.packets.SetLoop
+import com.dreamdisplays.core.protocol.common.packets.SetAudioRange
 import com.dreamdisplays.core.protocol.common.packets.SetMode
 import com.dreamdisplays.core.protocol.common.packets.SetVideo
 import com.dreamdisplays.core.protocol.common.packets.WatchPartyControl
@@ -61,4 +62,5 @@ enum class PacketType(
     REPORT_DURATION(21, ReportDuration::class, PacketDirection.CLIENT_TO_SERVER, ReportDuration.serializer()),
     REMOTE_PLAYBACK_TOGGLE(22, RemotePlaybackToggle::class, PacketDirection.SERVER_TO_CLIENT, RemotePlaybackToggle.serializer()),
     SET_LOOP(23, SetLoop::class, PacketDirection.CLIENT_TO_SERVER, SetLoop.serializer()),
+    SET_AUDIO_RANGE(24, SetAudioRange::class, PacketDirection.CLIENT_TO_SERVER, SetAudioRange.serializer()),
 }

@@ -84,6 +84,7 @@ class DisplayMenu private constructor(
     private lateinit var volume: ValueSlider
     private lateinit var quality: ValueSlider
     private lateinit var brightness: ValueSlider
+    private lateinit var audioRange: ValueSlider
     private lateinit var audio3d: ModeSlider<AcousticQuality>
     private lateinit var sync: ModeSlider<PlaybackMode>
     private lateinit var access: ModeSlider<DisplayAccess>
@@ -155,6 +156,15 @@ class DisplayMenu private constructor(
         brightness.enabledWhen = { !ds.isSync || ds.canEdit }
         brightness.visibleWhen = notErrored
 
+        audioRange = addUi(
+            ValueSlider(
+                initial = audioRangeFraction(ds.audioRange),
+                label = { literalText(audioRangeLabel(audioRangeFromFraction(it))) },
+                step = AUDIO_RANGE_STEP_FRACTION,
+            ) { frac -> displays.setAudioRange(displayId, audioRangeFromFraction(frac)) })
+        audioRange.enabledWhen = { ds.canChangeAudioRangeHere }
+        audioRange.visibleWhen = notErrored
+
         audio3d = addUi(
             ModeSlider(
                 modes = AUDIO_3D_MODES,
@@ -220,6 +230,13 @@ class DisplayMenu private constructor(
         })
         brightnessReset.enabledWhen = { abs(brightness.value - 1.0) > 0.01 }
         brightnessReset.visibleWhen = notErrored
+
+        val audioRangeReset = addUi(IconButton("refresh") {
+            if (ds.canChangeAudioRangeHere) displays.setAudioRange(displayId, null)
+            audioRange.value = 0.0
+        })
+        audioRangeReset.enabledWhen = { ds.canChangeAudioRangeHere && ds.audioRange != null }
+        audioRangeReset.visibleWhen = notErrored
 
         val audio3dReset = addUi(IconButton("refresh") {
             ClientState.current.config.audioAcoustics = AUDIO_3D_DEFAULT
@@ -354,7 +371,7 @@ class DisplayMenu private constructor(
         settings = SettingsSection(
             rows = settingsRows(
                 qualityReset, brightnessReset, audio3dReset, syncReset, accessReset,
-                loopButton, loopReset,
+                loopButton, loopReset, audioRangeReset,
             ),
             ownerActions = [reportButton, deleteButton],
             buttonTooltips = [
@@ -370,6 +387,7 @@ class DisplayMenu private constructor(
         brightnessReset: IconButton, audio3dReset: IconButton, syncReset: IconButton,
         accessReset: IconButton,
         loopButton: IconButton, loopReset: IconButton,
+        audioRangeReset: IconButton,
     ): List<SettingsSection.Row> {
         val ds = displayScreen
         return [
@@ -460,6 +478,17 @@ class DisplayMenu private constructor(
                     tooltipValue(
                         ClientMessage.BUTTON_LOOP_TOOLTIP_3.key,
                         translatableText(if (ds.loop) ClientMessage.MODE_LOOP_ON.key else ClientMessage.MODE_LOOP_OFF.key),
+                    ),
+                ]
+            },
+            SettingsSection.Row(ClientMessage.BUTTON_AUDIO_RANGE.key, audioRange, audioRangeReset) {
+                [
+                    tooltipTitle(ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_1.key),
+                    tooltipBody(ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_2.key),
+                    literalText(""),
+                    tooltipValue(
+                        ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_3.key,
+                        audioRangeLabel(ds.audioRange),
                     ),
                 ]
             },
@@ -729,9 +758,29 @@ class DisplayMenu private constructor(
         return list[idx].toString()
     }
 
+    /** Bottom of the slider (fraction 0.0) always means "Auto": `null`, use each viewer's own default. */
+    private fun audioRangeFraction(blocks: Int?): Double {
+        if (blocks == null) return 0.0
+        val clamped = blocks.coerceIn(AUDIO_RANGE_MIN, AUDIO_RANGE_MAX)
+        return (clamped - AUDIO_RANGE_MIN).toDouble() / (AUDIO_RANGE_MAX - AUDIO_RANGE_MIN)
+    }
+
+    private fun audioRangeFromFraction(fraction: Double): Int? {
+        if (fraction <= AUDIO_RANGE_STEP_FRACTION / 2) return null
+        val raw = AUDIO_RANGE_MIN + fraction * (AUDIO_RANGE_MAX - AUDIO_RANGE_MIN)
+        return (raw / AUDIO_RANGE_STEP).roundToInt() * AUDIO_RANGE_STEP
+    }
+
+    private fun audioRangeLabel(blocks: Int?): String =
+        blocks?.toString() ?: ClientMessage.MODE_AUDIO_RANGE_AUTO.component().string
+
     companion object {
         private const val SEEK_STEP_NANOS = 5_000_000_000L
         private const val VOLUME_STEP = 0.025
+        private const val AUDIO_RANGE_MIN = 8
+        private const val AUDIO_RANGE_MAX = 128
+        private const val AUDIO_RANGE_STEP = 8
+        private const val AUDIO_RANGE_STEP_FRACTION = AUDIO_RANGE_STEP.toDouble() / (AUDIO_RANGE_MAX - AUDIO_RANGE_MIN)
         private const val SEEK_STEP_COARSE_NANOS = 15_000_000_000L
         private const val VOLUME_STEP_COARSE = 0.05
         private const val KEY_SPACE = InputConstants.KEY_SPACE

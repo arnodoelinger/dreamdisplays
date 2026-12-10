@@ -44,6 +44,13 @@ interface DisplayData {
      */
     var loop: Boolean
 
+    /**
+     * The max distance in blocks this display's audio can be heard at, or `null` to use each
+     * viewer's own default. Only ever narrows a viewer's own cap -- never lets a display's audio
+     * reach farther than a viewer's client already allows.
+     */
+    var audioRange: Int?
+
     var duration: Long?
     var scheduledStart: Instant?
     var scheduledAction: PlaybackAction?
@@ -64,6 +71,7 @@ abstract class BaseDisplayData(override val virtual: Boolean = false) : DisplayD
     override var mode: PlaybackMode = PlaybackMode.LOCAL
     override var access: DisplayAccess = DisplayAccess.DEFAULT
     override var loop: Boolean = true
+    override var audioRange: Int? = null
     override var duration: Long? = null
     override var scheduledStart: Instant? = null
     override var scheduledAction: PlaybackAction? = null

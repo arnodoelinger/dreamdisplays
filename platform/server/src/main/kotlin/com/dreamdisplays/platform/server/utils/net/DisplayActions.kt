@@ -146,6 +146,23 @@ object DisplayActions {
     }
 
     /**
+     * Sets the max distance in blocks a display owned by [player] can be heard at. `range` of
+     * `null` resets it to "use each viewer's own default". Only ever narrows what a viewer's own
+     * client already allows; never widens it.
+     */
+    fun setAudioRange(player: Player, displayId: UUID, range: Int?) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
+        if (!PlaybackPermissions.canChangeAudioRange(lockContext(displayData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+
+        displayData.audioRange = range?.coerceAtLeast(1)
+
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
      * Switches a display's persistent base mode and re-anchors its clock.
      */
     fun setMode(player: Player, displayId: UUID, mode: PlaybackMode, positionMs: Long) {
@@ -314,6 +331,7 @@ object DisplayActions {
                 display.isLocked,
                 display.access,
                 display.loop,
+                display.audioRange ?: -1,
                 display.mode,
                 display.qualityCap,
                 display.rotation,

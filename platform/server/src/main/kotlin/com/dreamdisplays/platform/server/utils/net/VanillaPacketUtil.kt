@@ -42,6 +42,7 @@ object VanillaPacketUtil {
                 depth = display.depth, conforming = display.conforming,
                 customData = display.customData.toMap(),
                 loop = display.loop,
+                audioRange = display.audioRange ?: -1,
             ),
         )
     }

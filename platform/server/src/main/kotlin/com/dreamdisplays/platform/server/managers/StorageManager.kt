@@ -124,6 +124,7 @@ class DisplaysTable(prefix: String = "") : Table("${prefix}displays") {
      * Defaulted `true` so existing rows (written before this column existed) keep today's behavior.
      */
     val loop = bool("loop").default(true)
+    val audioRange = integer("audioRange").nullable()
 
     /**
      * Integer representing the playback mode of the display.
@@ -321,6 +322,7 @@ class StorageManager(
                 it[isLocked] = data.isLocked
                 it[access] = data.access.wire
                 it[loop] = data.loop
+                it[audioRange] = data.audioRange
                 it[mode] = data.mode.wire
                 it[name] = data.name
                 it[scheduledStart] = data.scheduledStart?.toEpochMilliseconds()
@@ -345,6 +347,7 @@ class StorageManager(
         access = row[table.access]?.let(DisplayAccess::fromWire)
             ?: DisplayAccess.fromLegacyLocked(row[table.isLocked])
         loop = row[table.loop]
+        audioRange = row[table.audioRange]
         name = row[table.name]
         scheduledStart = row[table.scheduledStart]?.let(Instant::fromEpochMilliseconds)
         scheduledAction = row[table.scheduledAction]?.let(PlaybackAction::fromWire)

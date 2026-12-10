@@ -181,6 +181,7 @@ class DisplayScreen(
     var isLocked: Boolean? = null
     var access: DisplayAccess? = null
     var loop: Boolean = true
+    var audioRange: Int? = null
     var inRegion: Boolean = false
     var scheduledStartEpochMillis: Long = 0
     var scheduledAction: Int = -1
@@ -293,6 +294,7 @@ class DisplayScreen(
     val canChangeQualityHere: Boolean get() = PlaybackPermissions.canChangeQuality(ctx())
     val canToggleLockHere: Boolean get() = PlaybackPermissions.canToggleLock(ctx())
     val canToggleLoopHere: Boolean get() = PlaybackPermissions.canToggleLoop(ctx())
+    val canChangeAudioRangeHere: Boolean get() = PlaybackPermissions.canChangeAudioRange(ctx())
     val canStartWatchPartyHere: Boolean get() = PlaybackPermissions.canStartWatchParty(ctx())
     val canCloseWatchPartyHere: Boolean get() = PlaybackPermissions.canCloseWatchParty(ctx())
     val textureId: Identifier? get() = textureResource.current?.rgbaId
@@ -385,6 +387,7 @@ class DisplayScreen(
         isLocked = packet.isLocked
         access = DisplayAccess.fromWire(packet.access)
         loop = packet.loop
+        audioRange = packet.audioRange.takeIf { it > 0 }
         inRegion = packet.inRegion
         viewerInRegion = packet.viewerInRegion
         scheduledStartEpochMillis = packet.scheduledStartEpochMillis
@@ -1035,7 +1038,13 @@ class DisplayScreen(
         hasEverRendered = true
     }
 
-    private fun maxAudibleRadius(): Double = if (displayMode.isPoppedOut) Double.MAX_VALUE else audibleRadius()
+    private fun maxAudibleRadius(): Double = if (displayMode.isPoppedOut) {
+        Double.MAX_VALUE
+    } else {
+        // The display's own audioRange only ever narrows this viewer's own cap -- it never lets
+        // a display's audio reach farther than this client's own render-distance-derived ceiling.
+        minOf(audioRange?.toDouble() ?: Double.MAX_VALUE, audibleRadius())
+    }
 
     private fun effectiveQuality(requested: VideoQuality = quality): VideoQuality {
         val base = if (qualityCap > 0) VideoQuality.Fixed(qualityCap) else requested

@@ -59,6 +59,14 @@ object PlaybackPermissions {
         (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
 
     /**
+     * Change the max distance this display's audio can be heard at. Owner / admin only, same
+     * as [canToggleLoop] -- this changes what everyone nearby hears, not just the caller's own
+     * viewing experience.
+     */
+    fun canChangeAudioRange(c: PlaybackContext): Boolean =
+        (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
+
+    /**
      * Change the (personal) video quality. broadcast is hard-capped and cannot be changed.
      */
     fun canChangeQuality(c: PlaybackContext): Boolean =

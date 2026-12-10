@@ -32,6 +32,12 @@ interface DisplayExecutor {
     fun setLoop(id: DisplayId, loop: Boolean): DisplayInfo? = null
 
     /**
+     * Sets the max distance in blocks [id]'s audio can be heard at, or `null` to use each
+     * viewer's own default.
+     */
+    fun setAudioRange(id: DisplayId, range: Int?): DisplayInfo? = null
+
+    /**
      * Deletes [id].
      */
     fun delete(id: DisplayId): Boolean = false
