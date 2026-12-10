@@ -27,7 +27,10 @@ data class AdminDisplaySummary(
     @ProtoNumber(9) val powered: Boolean = true,
     @ProtoNumber(10) val loop: Boolean = false,
     @ProtoNumber(11) val locked: Boolean = true,
-    @ProtoNumber(12) val isSync: Boolean = false,
+    // Whether this display is paired with another in a Sync Group (DisplayData.linkedTo != null) --
+    // distinct from [modeLabel] already saying "SYNCED" for PlaybackMode.SYNCED, which is a
+    // different concept (nearby-player playback sync, not a linked pair).
+    @ProtoNumber(12) val linked: Boolean = false,
     @ProtoNumber(13) val modeLabel: String = "",
 )
 

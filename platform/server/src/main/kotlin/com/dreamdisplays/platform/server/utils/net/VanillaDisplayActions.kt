@@ -371,7 +371,7 @@ object VanillaDisplayActions {
                     powered = d.powered,
                     loop = d.loop,
                     locked = d.isLocked,
-                    isSync = d.isSync,
+                    linked = d.linkedTo != null,
                     modeLabel = d.mode.name,
                 )
             }

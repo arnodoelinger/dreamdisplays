@@ -153,7 +153,7 @@ class AdminScreen private constructor(
         val textW = (w - controlsW - 8).coerceAtLeast(20)
         val d = row.summary
         val text = "${d.ownerName.ifBlank { "?" }}  •  ${d.world} (${d.x}, ${d.y}, ${d.z})  •  " +
-            "${d.modeLabel}${if (d.isSync) " (synced)" else ""}  •  ${d.url.ifBlank { "-" }}"
+            "${d.modeLabel}${if (d.linked) " (linked)" else ""}  •  ${d.url.ifBlank { "-" }}"
         val trimmed = UiText.trim(f, text, textW)
         g.drawText(f, trimmed, x + 6, y + UiTheme.ROW_H / 2 - f.lineHeight / 2, UiTheme.TEXT_PRIMARY, false)
 
