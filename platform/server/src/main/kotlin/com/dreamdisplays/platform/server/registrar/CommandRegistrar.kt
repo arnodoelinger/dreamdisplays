@@ -45,6 +45,7 @@ object CommandRegistrar {
             videoBranch()
             nameBranch()
             loopBranch()
+            powerBranch()
             audioRangeBranch()
             linkBranch()
             unlinkBranch()
@@ -157,6 +158,21 @@ object CommandRegistrar {
                 }
                 literal("off") {
                     executesCommand { ctx -> LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx), "off")) }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.powerBranch() {
+        literal("power", tip("suggestPower")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
+            target {
+                executesCommand { ctx -> PowerCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
+                literal("on") {
+                    executesCommand { ctx -> PowerCommand().execute(ctx.source.sender, arrayOf(target(ctx), "on")) }
+                }
+                literal("off") {
+                    executesCommand { ctx -> PowerCommand().execute(ctx.source.sender, arrayOf(target(ctx), "off")) }
                 }
             }
         }

@@ -49,6 +49,7 @@ object VanillaCommandTree {
             videoBranch()
             nameBranch()
             loopBranch()
+            powerBranch()
             audioRangeBranch()
             linkBranch()
             unlinkBranch()
@@ -153,6 +154,21 @@ object VanillaCommandTree {
                 }
                 literal("off") {
                     executesCommand { ctx -> VanillaLoopCommand.execute(ctx, target(ctx), "off") }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.powerBranch() {
+        literal("power", tip("suggestPower")) {
+            requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                executesCommand { ctx -> VanillaPowerCommand.execute(ctx, target(ctx), null) }
+                literal("on") {
+                    executesCommand { ctx -> VanillaPowerCommand.execute(ctx, target(ctx), "on") }
+                }
+                literal("off") {
+                    executesCommand { ctx -> VanillaPowerCommand.execute(ctx, target(ctx), "off") }
                 }
             }
         }
