@@ -42,6 +42,7 @@ import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.Style
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
@@ -626,6 +627,7 @@ class DisplayMenu private constructor(
         val ds = displayScreen
 
         modLabel.draw(g, UiTheme.SCREEN_PADDING, 6)
+        drawHoverHint(g)
         resyncQualitySlider()
         resyncModeSlider()
         audio3d.syncToCurrent()
@@ -665,6 +667,21 @@ class DisplayMenu private constructor(
         suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
         //?}
         settings.renderTooltips(g, mouseX, mouseY, toRealX(mouseX), toRealY(mouseY))
+    }
+
+    /**
+     * Draws the "Hover a setting to see what it does." hint right-aligned on the same header row
+     * as [modLabel], so the two never collide -- the hint is simply skipped on a window too narrow
+     * to fit both, the same graceful-degradation this screen already applies to the settings-search
+     * box in [placeSettingsSearch].
+     */
+    private fun drawHoverHint(g: GuiGraphicsCompat) {
+        val hint = ClientMessage.UI_HOVER_HINT.component().withStyle(Style.EMPTY.withBold(true))
+        val hintW = font.width(hint)
+        val creditsRight = UiTheme.SCREEN_PADDING + modLabel.occupiedWidth
+        val hintX = width - UiTheme.SCREEN_PADDING - hintW
+        if (hintX <= creditsRight + 16) return
+        g.drawText(font, hint, hintX, 6, UiTheme.TEXT_SECONDARY, true)
     }
 
     /**

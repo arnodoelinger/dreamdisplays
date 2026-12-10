@@ -22,6 +22,12 @@ class ModTitleLabel {
     private var hoverArea: UiRect? = null
 
     /**
+     * Width in pixels of the label as last drawn (including the update arrow, when shown), so
+     * callers can lay out other header content without overlapping it.
+     */
+    val occupiedWidth: Int get() = hoverArea?.w ?: 0
+
+    /**
      * Draws the label (and the update arrow when applicable) at ([x], [y]).
      */
     fun draw(g: GuiGraphicsCompat, x: Int, y: Int) {
