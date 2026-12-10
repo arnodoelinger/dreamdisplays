@@ -217,6 +217,7 @@ object DisplayManager {
             isRegionMember = { WorldGuardRegions.isRegionMember(it, display.pos1) },
             depth = display.depth, conforming = display.conforming,
             customData = display.customData.toMap(),
+            powered = display.powered,
         )
     }
 

@@ -181,6 +181,24 @@ class DisplayScreen(
     var isLocked: Boolean? = null
     var access: DisplayAccess? = null
     var loop: Boolean = true
+
+    /**
+     * Whether the display is turned on. While `false`, the screen blanks and its local
+     * [MediaPlayer] is torn down (same as [retryVideo]'s reload path, run in reverse); the
+     * stored [videoUrl] is untouched, so flipping this back to `true` resumes the same video
+     * right where the authoritative timeline (if any) says it should be.
+     */
+    var powered: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!value) {
+                val currentPlayer = media.shutdown()
+                currentPlayer?.stop()
+            } else {
+                videoUrl?.let { url -> media.load(url, lang ?: "", preservePausedState = true) }
+            }
+        }
     var audioRange: Int? = null
     var inRegion: Boolean = false
     var scheduledStartEpochMillis: Long = 0
@@ -297,6 +315,7 @@ class DisplayScreen(
     val canChangeQualityHere: Boolean get() = PlaybackPermissions.canChangeQuality(ctx())
     val canToggleLockHere: Boolean get() = PlaybackPermissions.canToggleLock(ctx())
     val canToggleLoopHere: Boolean get() = PlaybackPermissions.canToggleLoop(ctx())
+    val canTogglePowerHere: Boolean get() = PlaybackPermissions.canTogglePower(ctx())
     val canChangeAudioRangeHere: Boolean get() = PlaybackPermissions.canChangeAudioRange(ctx())
     val canStartWatchPartyHere: Boolean get() = PlaybackPermissions.canStartWatchParty(ctx())
     val canCloseWatchPartyHere: Boolean get() = PlaybackPermissions.canCloseWatchParty(ctx())
@@ -390,6 +409,7 @@ class DisplayScreen(
         isLocked = packet.isLocked
         access = DisplayAccess.fromWire(packet.access)
         loop = packet.loop
+        powered = packet.powered
         audioRange = packet.audioRange.takeIf { it > 0 }
         inRegion = packet.inRegion
         viewerInRegion = packet.viewerInRegion

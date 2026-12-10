@@ -83,6 +83,16 @@ interface DisplayData {
     var scheduledAction: PlaybackAction?
     val isSync: Boolean get() = mode == PlaybackMode.SYNCED
     val qualityCap: Int; get() = if (mode == PlaybackMode.BROADCAST) PlaybackPermissions.BROADCAST_QUALITY_CAP else 0
+
+    /**
+     * Whether the display is turned on. Defaults to `true`. While `false`, every client viewing
+     * it blanks its screen and tears down its own local player -- the stored [url] / position are
+     * untouched, so turning it back on resumes the same video from where it was. This is purely a
+     * per-display "is anything showing" switch: it does not pause the authoritative timeline for
+     * [PlaybackMode.SYNCED] / [PlaybackMode.BROADCAST] displays, which keeps ticking underneath so
+     * re-powering a display never desyncs it from a Sync Group sibling or other viewers.
+     */
+    var powered: Boolean
 }
 
 val DisplayData.shortLabel: String get() = name ?: id.toString().take(8)
@@ -104,4 +114,5 @@ abstract class BaseDisplayData(override val virtual: Boolean = false) : DisplayD
     override var duration: Long? = null
     override var scheduledStart: Instant? = null
     override var scheduledAction: PlaybackAction? = null
+    override var powered: Boolean = true
 }

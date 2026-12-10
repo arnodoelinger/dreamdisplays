@@ -64,7 +64,7 @@ object ScreenRenderer {
             (if (replay) REPLAY_LIFT else 0f)
         for (i in visibility.indices) visibility[i].begin(camera, cameraPos)
         for (screen in LiveDisplays.current.getScreens()) {
-            if (screen.isDormant || !screen.hasTexture) continue
+            if (screen.isDormant || !screen.powered || !screen.hasTexture) continue
             val transform = MovedDisplays.screenTransform(screen, partialTick)
             if (transform == null) screen.box.boundingSphere(sphere) else screen.box.boundingSphere(sphere, transform)
             if (!visible(screen, transform != null)) {

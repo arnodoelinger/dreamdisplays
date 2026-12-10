@@ -32,6 +32,12 @@ interface DisplayExecutor {
     fun setLoop(id: DisplayId, loop: Boolean): DisplayInfo? = null
 
     /**
+     * Turns [id] on or off. While off, every client viewing it blanks its screen and tears down
+     * its own local player; the authoritative timeline (if any) keeps running underneath.
+     */
+    fun setPowered(id: DisplayId, powered: Boolean): DisplayInfo? = null
+
+    /**
      * Sets the max distance in blocks [id]'s audio can be heard at, or `null` to use each
      * viewer's own default.
      */

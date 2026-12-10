@@ -277,6 +277,22 @@ class DisplayMenu private constructor(
         loopReset.enabledWhen = { ds.canToggleLoopHere && !ds.isLive && ds.loop }
         loopReset.visibleWhen = notErrored
 
+        val poweredSwitch = addUi(ToggleSwitch(value = { ds.powered }, onToggle = { displays.setPowered(displayId, it) }))
+        poweredSwitch.enabledWhen = { ds.canTogglePowerHere }
+        poweredSwitch.visibleWhen = notErrored
+
+        // Reset-to-default (on). Locked (shown as a lock icon instead of the usual refresh one)
+        // while a watch party or broadcast session is live -- those already have their own
+        // host-driven notion of when the display is "on".
+        val poweredReset = addUi(
+            IconButton(
+                icon = { if (!ds.canTogglePowerHere) IconButton.modIcon("lock") else IconButton.modIcon("refresh") },
+            ) {
+                if (ds.canTogglePowerHere) displays.setPowered(displayId, true)
+            })
+        poweredReset.enabledWhen = { ds.canTogglePowerHere && !ds.powered }
+        poweredReset.visibleWhen = notErrored
+
         val muteButton = addUi(
             IconButton(
                 icon = { IconButton.modIcon(if (ds.muted) "mute" else "sound") },
@@ -377,7 +393,7 @@ class DisplayMenu private constructor(
         settings = SettingsSection(
             rows = settingsRows(
                 qualityReset, brightnessReset, audio3dReset, syncReset, accessReset,
-                loopButton, loopReset, audioRangeReset,
+                loopButton, loopReset, poweredSwitch, poweredReset, audioRangeReset,
             ),
             ownerActions = [reportButton, deleteButton],
             buttonTooltips = [
@@ -396,6 +412,7 @@ class DisplayMenu private constructor(
         brightnessReset: IconButton, audio3dReset: IconButton, syncReset: IconButton,
         accessReset: IconButton,
         loopButton: IconButton, loopReset: IconButton,
+        poweredSwitch: ToggleSwitch, poweredReset: IconButton,
         audioRangeReset: IconButton,
     ): List<SettingsSection.Row> {
         val ds = displayScreen
@@ -494,6 +511,26 @@ class DisplayMenu private constructor(
                         add(literalText(""))
                         add(
                             ClientMessage.BUTTON_LOOP_TOOLTIP_4.component()
+                                .withStyle { it.withColor(ChatFormatting.YELLOW) },
+                        )
+                    }
+                }
+            },
+            SettingsSection.Row(ClientMessage.BUTTON_POWERED.key, poweredSwitch, poweredReset) {
+                buildList {
+                    add(tooltipTitle(ClientMessage.BUTTON_POWERED_TOOLTIP_1.key))
+                    add(tooltipBody(ClientMessage.BUTTON_POWERED_TOOLTIP_2.key))
+                    add(literalText(""))
+                    add(
+                        tooltipValue(
+                            ClientMessage.BUTTON_POWERED_TOOLTIP_3.key,
+                            translatableText(if (ds.powered) ClientMessage.MODE_POWERED_ON.key else ClientMessage.MODE_POWERED_OFF.key),
+                        ),
+                    )
+                    if (!ds.canTogglePowerHere) {
+                        add(literalText(""))
+                        add(
+                            ClientMessage.BUTTON_POWERED_TOOLTIP_4.component()
                                 .withStyle { it.withColor(ChatFormatting.YELLOW) },
                         )
                     }

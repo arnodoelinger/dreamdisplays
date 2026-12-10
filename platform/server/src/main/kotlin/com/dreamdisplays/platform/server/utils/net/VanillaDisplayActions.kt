@@ -286,6 +286,31 @@ object VanillaDisplayActions {
     }
 
     /**
+     * Turns a display owned by [player] on or off, persists it, and rebroadcasts. The
+     * authoritative timeline (if any) is left untouched -- only the `powered` flag changes -- so
+     * clients independently stop/resume rendering without the shared clock ever being paused.
+     */
+    fun setPowered(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, powered: Boolean) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
+            ?: return ServerMessage.NO_DISPLAY.sendTo(player)
+        if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!PlaybackPermissions.canTogglePower(lockContext(displayData, player))) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+
+        displayData.powered = powered
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+
+        val receivers = DisplayManager.getReceivers(displayData, server)
+        VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
+    }
+
+    /**
      * Sets the max distance in blocks a display owned by [player] can be heard at. `range` of
      * `null` resets it to "use each viewer's own default". Only ever narrows what a viewer's own
      * client already allows; never widens it.

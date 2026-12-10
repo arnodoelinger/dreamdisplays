@@ -45,6 +45,8 @@ data class DisplayInfo(
     @ProtoNumber(26) val loop: Boolean = false,
     /** Max audible distance in blocks; `-1` means "use each viewer's own default". */
     @ProtoNumber(27) val audioRange: Int = -1,
+    /** Whether the display is turned on; `false` means every viewer blanks its screen. */
+    @ProtoNumber(28) val powered: Boolean = true,
 ) : DreamPacket
 
 /**
@@ -110,6 +112,18 @@ data class SetLocked(
 data class SetLoop(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
     @ProtoNumber(2) val loop: Boolean = true,
+) : DreamPacket
+
+/**
+ * Client turns a display on or off. While off, every client viewing it blanks its screen and
+ * tears down its own local player; the authoritative timeline (for [SYNCED][com.dreamdisplays.api.playback.model.PlaybackMode.SYNCED]
+ * / [BROADCAST][com.dreamdisplays.api.playback.model.PlaybackMode.BROADCAST] displays) keeps
+ * ticking underneath, so turning the display back on never desyncs it.
+ */
+@Serializable
+data class SetPowered(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+    @ProtoNumber(2) val powered: Boolean = true,
 ) : DreamPacket
 
 /**

@@ -91,6 +91,7 @@ object PaperV2Networking : PluginMessageListener {
             is SetVideo -> DisplayActions.setVideo(player, packet.id, packet.url, packet.lang)
             is SetLocked -> DisplayActions.setAccess(player, packet.id, packet.accessLevel())
             is SetLoop -> DisplayActions.setLoop(player, packet.id, packet.loop)
+            is SetPowered -> DisplayActions.setPowered(player, packet.id, packet.powered)
             is SetAudioRange -> DisplayActions.setAudioRange(player, packet.id, packet.range.takeIf { it > 0 })
             is QueueAdd -> DisplayActions.queueAdd(player, packet.id, packet.url, packet.lang)
             is SetMode -> DisplayActions.setMode(

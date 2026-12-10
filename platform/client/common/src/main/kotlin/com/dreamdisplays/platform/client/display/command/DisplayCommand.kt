@@ -9,6 +9,7 @@ enum class DisplayCommand {
     SET_URL,
     SET_ACCESS,
     SET_LOOP,
+    SET_POWERED,
     SET_AUDIO_RANGE,
     QUEUE_ADD,
     DELETE,

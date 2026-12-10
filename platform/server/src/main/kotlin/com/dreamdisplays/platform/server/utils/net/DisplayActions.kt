@@ -191,6 +191,23 @@ object DisplayActions {
     }
 
     /**
+     * Turns a display owned by [player] on or off, persists it, and rebroadcasts. The
+     * authoritative timeline (if any) is left untouched -- only the `powered` flag changes -- so
+     * clients independently stop/resume rendering without the shared clock ever being paused.
+     */
+    fun setPowered(player: Player, displayId: UUID, powered: Boolean) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
+        if (!PlaybackPermissions.canTogglePower(lockContext(displayData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+
+        displayData.powered = powered
+
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
      * Sets the max distance in blocks a display owned by [player] can be heard at. `range` of
      * `null` resets it to "use each viewer's own default". Only ever narrows what a viewer's own
      * client already allows; never widens it.
@@ -447,6 +464,7 @@ object DisplayActions {
                 isRegionMember = { WorldGuardRegions.isRegionMember(it, display.pos1) },
                 depth = display.depth, conforming = display.conforming,
                 customData = display.customData.toMap(),
+                powered = display.powered,
             )
         }
     }

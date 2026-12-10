@@ -75,6 +75,7 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
         displays.screens[packet.id]?.let {
             it.virtual = packet.virtual
             it.customData = acceptedCustomData(packet)
+            it.powered = packet.powered
         }
     }
 

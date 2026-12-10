@@ -43,6 +43,7 @@ object VanillaPacketUtil {
                 customData = display.customData.toMap(),
                 loop = display.loop,
                 audioRange = display.audioRange ?: -1,
+                powered = display.powered,
             ),
         )
     }

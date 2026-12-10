@@ -86,6 +86,7 @@ object PacketUtil {
         depth: Int = 1,
         conforming: Boolean = false,
         customData: Map<String, ByteArray> = emptyMap(),
+        powered: Boolean = true,
     ) {
         val isVertical = facing == BlockFace.UP || facing == BlockFace.DOWN
         val recipients = v2Players(players).filter { canReceive(it.uniqueId, isVertical, conforming) }
@@ -104,6 +105,7 @@ object PacketUtil {
             customData = customData,
             loop = loop,
             audioRange = audioRange,
+            powered = powered,
         )
         if (access == DisplayAccess.REGION && isRegionMember != null) {
             recipients.forEach { player ->

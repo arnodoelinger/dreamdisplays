@@ -125,6 +125,12 @@ class DisplaysTable(prefix: String = "") : Table("${prefix}displays") {
      * Defaulted `true` so existing rows (written before this column existed) keep today's behavior.
      */
     val loop = bool("loop").default(true)
+
+    /**
+     * Whether the display is turned on. Defaulted `true` so existing rows (written before this
+     * column existed) keep showing their video, exactly like [loop] above.
+     */
+    val powered = bool("powered").default(true)
     val audioRange = integer("audioRange").nullable()
     val linkedTo = binary("linkedTo", 16).nullable()
     val queue = text("queue").nullable()
@@ -325,6 +331,7 @@ class StorageManager(
                 it[isLocked] = data.isLocked
                 it[access] = data.access.wire
                 it[loop] = data.loop
+                it[powered] = data.powered
                 it[audioRange] = data.audioRange
                 it[linkedTo] = data.linkedTo?.toBytes()
                 it[queue] = QueueCodec.encode(data.queue)
@@ -352,6 +359,7 @@ class StorageManager(
         access = row[table.access]?.let(DisplayAccess::fromWire)
             ?: DisplayAccess.fromLegacyLocked(row[table.isLocked])
         loop = row[table.loop]
+        powered = row[table.powered]
         audioRange = row[table.audioRange]
         linkedTo = row[table.linkedTo]?.toUUID()
         queue.addAll(QueueCodec.decode(row[table.queue]))

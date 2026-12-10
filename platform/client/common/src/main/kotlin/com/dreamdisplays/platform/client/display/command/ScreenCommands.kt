@@ -12,6 +12,7 @@ import com.dreamdisplays.core.protocol.common.packets.QueueAdd
 import com.dreamdisplays.core.protocol.common.packets.ReportDisplay
 import com.dreamdisplays.core.protocol.common.packets.SetLocked
 import com.dreamdisplays.core.protocol.common.packets.SetLoop
+import com.dreamdisplays.core.protocol.common.packets.SetPowered
 import com.dreamdisplays.core.protocol.common.packets.SetAudioRange
 import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.DreamDisplaysInit
@@ -54,6 +55,11 @@ class ScreenCommands : DisplayExecutor {
     override fun setLoop(id: DisplayId, loop: Boolean): DisplayInfo? = update(SET_LOOP, id) { screen ->
         screen.loop = loop
         DreamDisplaysInit.sendPacket(SetLoop(id.uuid, loop))
+    }
+
+    override fun setPowered(id: DisplayId, powered: Boolean): DisplayInfo? = update(SET_POWERED, id) { screen ->
+        screen.powered = powered
+        DreamDisplaysInit.sendPacket(SetPowered(id.uuid, powered))
     }
 
     override fun setAudioRange(id: DisplayId, range: Int?): DisplayInfo? = update(SET_AUDIO_RANGE, id) { screen ->

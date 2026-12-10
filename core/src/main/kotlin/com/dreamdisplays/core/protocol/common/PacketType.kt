@@ -23,6 +23,7 @@ import com.dreamdisplays.core.protocol.common.packets.SetLocked
 import com.dreamdisplays.core.protocol.common.packets.SetLoop
 import com.dreamdisplays.core.protocol.common.packets.SetAudioRange
 import com.dreamdisplays.core.protocol.common.packets.SetMode
+import com.dreamdisplays.core.protocol.common.packets.SetPowered
 import com.dreamdisplays.core.protocol.common.packets.SetVideo
 import com.dreamdisplays.core.protocol.common.packets.WatchPartyControl
 import com.dreamdisplays.core.protocol.common.packets.WatchPartyStart
@@ -65,4 +66,5 @@ enum class PacketType(
     SET_LOOP(23, SetLoop::class, PacketDirection.CLIENT_TO_SERVER, SetLoop.serializer()),
     SET_AUDIO_RANGE(24, SetAudioRange::class, PacketDirection.CLIENT_TO_SERVER, SetAudioRange.serializer()),
     QUEUE_ADD(25, QueueAdd::class, PacketDirection.CLIENT_TO_SERVER, QueueAdd.serializer()),
+    SET_POWERED(26, SetPowered::class, PacketDirection.CLIENT_TO_SERVER, SetPowered.serializer()),
 }
