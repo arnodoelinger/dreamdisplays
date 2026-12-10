@@ -100,6 +100,7 @@ object NeoForgeV2Networking {
             is SetLocked -> VanillaDisplayActions.setAccess(player, server, packet.id, packet.accessLevel())
             is SetLoop -> VanillaDisplayActions.setLoop(player, server, packet.id, packet.loop)
             is SetAudioRange -> VanillaDisplayActions.setAudioRange(player, server, packet.id, packet.range.takeIf { it > 0 })
+            is QueueAdd -> VanillaDisplayActions.queueAdd(player, server, packet.id, packet.url, packet.lang)
             is SetMode -> VanillaDisplayActions.setMode(
                 player,
                 server,

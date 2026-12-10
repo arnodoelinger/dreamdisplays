@@ -55,6 +55,9 @@ import kotlin.math.roundToInt
 class SuggestionsPanel(
     private val onPick: (MediaSearchResult) -> Unit,
     private val controller: SuggestionsController,
+    // Picking a card still plays it immediately by default (onPick, whole-card click, unchanged);
+    // this is the small "+" badge in a card's corner for adding it to the Queue instead.
+    private val onQueue: (MediaSearchResult) -> Unit = {},
 ) : UiWidget(ClientMessage.BUTTON_SUGGESTIONS.component()) {
 
     init {
@@ -80,6 +83,10 @@ class SuggestionsPanel(
     private var targetScroll: Int = 0
     private var lastScrollFrameNanos = 0L
     private var hoveredCard: Int = -1
+
+    // Per-card "add to queue" badge hit-rects, rebuilt from scratch each draw -- only the
+    // currently-hovered card gets an entry, since the badge only shows on hover.
+    private val queueBadgeRects = HashMap<Int, UiRect>()
     private var sbActive = false
     private var sbVertical = true
     private var sbStart = 0        // track origin along the scroll axis (stripTop / stripLeft)
@@ -188,6 +195,16 @@ class SuggestionsPanel(
 
     private fun dynCardH(): Int = dynThumbH() + 2 + 3 + CARD_TEXT_H + 2
 
+    /**
+     * Where a card's thumbnail sits within its [x]/[y]/[w] box -- the same calculation
+     * [drawCard] does, factored out so the queue-badge hit-rect can be derived without
+     * duplicating (and risking drifting from) that math.
+     */
+    private fun thumbRect(x: Int, y: Int, w: Int, thumbH: Int): UiRect {
+        val thumbW = if (vertical) w else (thumbH.toDouble() * CARD_W / THUMB_H).roundToInt().coerceAtMost(w)
+        return UiRect(x + (w - thumbW) / 2, y, thumbW, thumbH)
+    }
+
     private fun dynCardW(): Int {
         val th = dynThumbH()
         if (th >= THUMB_H) return CARD_W
@@ -261,6 +278,7 @@ class SuggestionsPanel(
         //?} else
         /*g.enableScissorPoseAware(stripLeft, stripTop, stripRight, stripBottom)*/
         hoveredCard = -1
+        queueBadgeRects.clear()
         val rowY = if (vertical) 0 else stripTop + max(0, (viewportH - refCh) / 2)
         var pos = (if (vertical) stripTop else stripLeft) - scrollOffset
         for (i in cards.indices) {
@@ -280,6 +298,16 @@ class SuggestionsPanel(
                 drawCard(g, f, info, cardX, cardY, cw, th, ch, hover)
                 if (cardThumbnail(info) == null) requestCardThumbnail(info)
                 info.channelAvatarUrl?.let { url -> if (Thumbnails.get(url) == null) Thumbnails.request(url, url) }
+                // "Add to queue" badge: only drawn (and only clickable) while the card is hovered,
+                // so it reads as a secondary action and doesn't clutter the grid at rest.
+                if (hover) {
+                    val thumb = thumbRect(cardX, cardY, cw, th)
+                    val badge = UiRect(thumb.x + 2, thumb.bottom - QUEUE_BADGE_SIZE - 2, QUEUE_BADGE_SIZE, QUEUE_BADGE_SIZE)
+                    queueBadgeRects[i] = badge
+                    val badgeHover = mouseX >= badge.x && mouseX < badge.x + badge.w &&
+                            mouseY >= badge.y && mouseY < badge.y + badge.h
+                    drawQueueBadge(g, f, badge, badgeHover)
+                }
             }
             pos += (if (vertical) ch else cw) + CARD_GAP
         }
@@ -420,9 +448,10 @@ class SuggestionsPanel(
         val hoverBorder = ambient?.let { lightenRgb(it, 0.40f) } ?: UiTheme.CARD_BORDER_HOVER
         g.fill(x, y, x + w, y + cardH, if (hover) hoverBg else UiTheme.CARD_BG)
 
-        val thumbY = y
-        val thumbW = if (vertical) w else (thumbH.toDouble() * CARD_W / THUMB_H).roundToInt().coerceAtMost(w)
-        val thumbX = x + (w - thumbW) / 2
+        val tr = thumbRect(x, y, w, thumbH)
+        val thumbX = tr.x
+        val thumbY = tr.y
+        val thumbW = tr.w
         val thumb = cardThumbnail(info)
 
         // A card still has an image on the way when it is a custom-art card, a YouTube result whose
@@ -553,6 +582,21 @@ class SuggestionsPanel(
         g.drawText(f, label, thumbX + 5, thumbY + 4, textColor, false)
     }
 
+    /**
+     * The small "+" badge in a hovered card's corner that adds it to the Queue instead of
+     * playing it now (the whole-card click, [onPick], still does that).
+     */
+    private fun drawQueueBadge(g: GuiGraphicsCompat, f: Font, rect: UiRect, hovered: Boolean) {
+        g.fill(rect.x, rect.y, rect.right, rect.bottom, if (hovered) UiTheme.ACCENT else 0xB0000000.toInt())
+        if (hovered) g.drawOutline(rect, UiTheme.ACCENT)
+        val plus = "+"
+        g.drawText(
+            f, plus,
+            rect.x + (rect.w - f.width(plus)) / 2, rect.y + (rect.h - f.lineHeight) / 2 + 1,
+            UiTheme.TEXT_PRIMARY, false,
+        )
+    }
+
     private fun drawCustomCardArt(
         g: GuiGraphicsCompat, f: Font, info: MediaSearchResult,
         x: Int, y: Int, w: Int, h: Int,
@@ -634,6 +678,7 @@ class SuggestionsPanel(
             scrollFromPos(if (sbVertical) mouseY else mouseX)
             return true
         }
+        if (MouseButtons.isLeft(event.button()) && queueBadgeClickedAt(mx, my)) return true
         // Right-clicking a remembered link removes it from "My links"; a plain left-click plays it.
         if (MouseButtons.isRight(event.button()) && forgetCardAt(mx, my)) return true
         val card = if (MouseButtons.isLeft(event.button())) cardAt(mouseX, mouseY) else -1
@@ -692,6 +737,7 @@ class SuggestionsPanel(
             scrollFromPos(if (sbVertical) mouseY else mouseX)
             return true
         }
+        if (button == 0 && queueBadgeClickedAt(mx, my)) return true
         // Right-clicking a remembered link removes it from "My links"; a plain left-click plays it.
         if (button == 1 && forgetCardAt(mx, my)) return true
         val card = if (button == 0) cardAt(mouseX, mouseY) else -1
@@ -719,6 +765,24 @@ class SuggestionsPanel(
         }
         return super.mouseReleased(mouseX, mouseY, button)
     }*/
+
+    /**
+     * If [mx]/[my] lands on the currently-drawn "add to queue" badge of some card, queues that
+     * card's video and reports the click as handled -- checked ahead of the whole-card pick so the
+     * badge wins when both overlap.
+     */
+    private fun queueBadgeClickedAt(mx: Int, my: Int): Boolean {
+        for ((idx, rect) in queueBadgeRects) {
+            if (mx >= rect.x && mx < rect.x + rect.w && my >= rect.y && my < rect.y + rect.h) {
+                val info = controller.visibleCards.getOrNull(idx) ?: return false
+                val s = buttonClickUiSound(0.8f)
+                Minecraft.getInstance().soundManager.play(s)
+                onQueue(info)
+                return true
+            }
+        }
+        return false
+    }
 
     private fun forgetCardAt(mx: Int, my: Int): Boolean {
         val card = cardAt(mx.toDouble(), my.toDouble())
@@ -808,6 +872,7 @@ class SuggestionsPanel(
         private const val SCROLL_EASE_RATE = 8f
         private const val SB_GRAB = 4
         private const val CARD_GAP = 6
+        private const val QUEUE_BADGE_SIZE = 14
         private const val CARD_W = 152
         private const val CARD_TEXT_H = 32
         private const val THUMB_H = 86

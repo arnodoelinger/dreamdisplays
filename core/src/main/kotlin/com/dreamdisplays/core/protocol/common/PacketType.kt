@@ -11,6 +11,7 @@ import com.dreamdisplays.core.protocol.common.packets.FullscreenAck
 import com.dreamdisplays.core.protocol.common.packets.FullscreenState
 import com.dreamdisplays.core.protocol.common.packets.PipPin
 import com.dreamdisplays.core.protocol.common.packets.PlaybackCommand
+import com.dreamdisplays.core.protocol.common.packets.QueueAdd
 import com.dreamdisplays.core.protocol.common.packets.RadiusPreview
 import com.dreamdisplays.core.protocol.common.packets.RemotePlaybackToggle
 import com.dreamdisplays.core.protocol.common.packets.ReportDisplay
@@ -63,4 +64,5 @@ enum class PacketType(
     REMOTE_PLAYBACK_TOGGLE(22, RemotePlaybackToggle::class, PacketDirection.SERVER_TO_CLIENT, RemotePlaybackToggle.serializer()),
     SET_LOOP(23, SetLoop::class, PacketDirection.CLIENT_TO_SERVER, SetLoop.serializer()),
     SET_AUDIO_RANGE(24, SetAudioRange::class, PacketDirection.CLIENT_TO_SERVER, SetAudioRange.serializer()),
+    QUEUE_ADD(25, QueueAdd::class, PacketDirection.CLIENT_TO_SERVER, QueueAdd.serializer()),
 }

@@ -10,6 +10,7 @@ enum class DisplayCommand {
     SET_ACCESS,
     SET_LOOP,
     SET_AUDIO_RANGE,
+    QUEUE_ADD,
     DELETE,
     REPORT,
     PLAY,

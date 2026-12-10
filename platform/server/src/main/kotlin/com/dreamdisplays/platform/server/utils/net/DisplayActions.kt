@@ -5,6 +5,7 @@ import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
+import com.dreamdisplays.api.playback.model.QueueEntry
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
@@ -120,6 +121,40 @@ object DisplayActions {
             DisplayManager.broadcastUpdate(sibling)
             TimelineManager.onVideoChanged(sibling)
             ServerApiHost.current?.urlChanged(sibling)
+        }
+    }
+
+    /**
+     * Appends a client-supplied URL / language to a display's Queue -- e.g. picking a search
+     * result or pasting a link and choosing "Add to queue" over "Play now". Subject to the same
+     * permission, URL policy, and proximity checks as [setVideo] (queueing is just a deferred
+     * video change), plus the queue's own size cap. Mirrors onto a linked Sync Group sibling, same
+     * as `/display queue add`.
+     */
+    fun queueAdd(player: Player, displayId: UUID, url: String, lang: String) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!MediaUrlPolicy.isAllowed(url)) return
+        CustomMediaGate.refusalKey(
+            url,
+            PaperServer.config.settings.customMediaPolicy,
+            player.hasPermission(PaperServer.config.permissions.custom),
+            player.uniqueId,
+        )?.let { return MessageUtil.sendMessage(player, it) }
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        if (displayData.queue.size >= PaperServer.config.settings.maxQueueSize) {
+            ServerMessage.DISPLAY_QUEUE_FULL.sendTo(player)
+            return
+        }
+
+        val entry = QueueEntry(url, MediaUrlPolicy.sanitizeLang(lang))
+        displayData.queue.add(entry)
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        ServerMessage.SETTED_QUEUE_ADD.sendTo(player, displayData.queue.size.toString())
+
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
+            sibling.queue.add(entry)
+            runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
         }
     }
 

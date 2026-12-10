@@ -8,6 +8,7 @@ import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.core.display.DisplayExecutor
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
+import com.dreamdisplays.core.protocol.common.packets.QueueAdd
 import com.dreamdisplays.core.protocol.common.packets.ReportDisplay
 import com.dreamdisplays.core.protocol.common.packets.SetLocked
 import com.dreamdisplays.core.protocol.common.packets.SetLoop
@@ -58,6 +59,13 @@ class ScreenCommands : DisplayExecutor {
     override fun setAudioRange(id: DisplayId, range: Int?): DisplayInfo? = update(SET_AUDIO_RANGE, id) { screen ->
         screen.audioRange = range
         DreamDisplaysInit.sendPacket(SetAudioRange(id.uuid, range ?: -1))
+    }
+
+    // No local field to update optimistically -- the queue itself isn't tracked client-side, so
+    // this just fires the request and returns the display's unchanged current snapshot. The
+    // server sends a chat confirmation (or refusal) back, same as `/display queue add`.
+    override fun queueAdd(id: DisplayId, url: String, lang: String?): DisplayInfo? = update(QUEUE_ADD, id) { screen ->
+        DreamDisplaysInit.sendPacket(QueueAdd(id.uuid, url, lang ?: screen.lang ?: ""))
     }
 
     override fun delete(id: DisplayId): Boolean = execute(DELETE, id) { screen ->

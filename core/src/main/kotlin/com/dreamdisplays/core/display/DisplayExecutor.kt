@@ -38,6 +38,11 @@ interface DisplayExecutor {
     fun setAudioRange(id: DisplayId, range: Int?): DisplayInfo? = null
 
     /**
+     * Appends [url] / [lang] to [id]'s Queue instead of setting it as the video playing now.
+     */
+    fun queueAdd(id: DisplayId, url: String, lang: String? = null): DisplayInfo? = null
+
+    /**
      * Deletes [id].
      */
     fun delete(id: DisplayId): Boolean = false

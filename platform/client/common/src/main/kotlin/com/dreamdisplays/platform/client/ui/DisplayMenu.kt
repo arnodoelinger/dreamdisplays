@@ -357,7 +357,7 @@ class DisplayMenu private constructor(
                 })
         } else null
 
-        suggestions = addUi(SuggestionsPanel(::onPickSuggested, ds.suggestionsController))
+        suggestions = addUi(SuggestionsPanel(::onPickSuggested, ds.suggestionsController, ::onQueueSuggested))
         suggestions.visibleWhen = { !ds.errored && suggestionsRect != null }
         // Locked / Broadcast / Watch party displays only let the owner / admin change the video, so
         // the panel shows an "unavailable" notice to everyone else instead of pickable suggestions.
@@ -547,6 +547,23 @@ class DisplayMenu private constructor(
         VideoMetadataCache.put(videoId, info)
         lastSuggestedVideoId = videoId
         suggestions.setRelatedTo(videoId)
+    }
+
+    /**
+     * Adds a suggested/searched result (or a pasted link) to the Queue instead of playing it now --
+     * the small "+" badge on a [SuggestionsPanel] card. Same permission as [onPickSuggested]
+     * (queueing is just a deferred video change); unlike picking, nothing here is playing yet, so
+     * there's no related-video list or title/metadata cache to update.
+     */
+    private fun onQueueSuggested(info: MediaSearchResult) {
+        val ds = displayScreen
+        if (!ds.canSetVideoHere) return
+        DreamServices.registry.get(CoreServices.DISPLAY).queueAdd(DisplayId(ds.uuid), info.getWatchUrl(), ds.lang)
+
+        // A pasted link exists nowhere else, so remember it locally the moment it is used
+        if (info.isCustom) {
+            Stores.custom.remember(info.getWatchUrl(), info.title)
+        }
     }
 
     override fun drawScreen(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
