@@ -3,6 +3,7 @@ package com.dreamdisplays.platform.client.ui.menu
 import com.dreamdisplays.platform.client.ui.kit.shown
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
+import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
 import com.dreamdisplays.core.ui.UiRect
@@ -40,6 +41,13 @@ class SettingsSection(
     }
 
     /**
+     * Current text of the settings-search box (set from [DisplayMenu][com.dreamdisplays.platform.client.ui.DisplayMenu]
+     * each frame), or blank for no filter. Rows whose label doesn't contain it are skipped entirely
+     * -- hidden and excluded from layout, so the remaining rows close up rather than leaving gaps.
+     */
+    var filter: String = ""
+
+    /**
      * Draws all rows into [panel] and places the owner action buttons in its bottom-right corner.
      */
     fun render(g: GuiGraphicsCompat, panel: UiRect) {
@@ -48,12 +56,37 @@ class SettingsSection(
         val innerW = panel.w - UiTheme.PANEL_PADDING_X * 2
         var rowY = panel.y + UiTheme.PANEL_PADDING_Y + font.lineHeight + 6
 
-        // Reserve a shared label column as wide as the widest label so every control gets the same
-        // width and left edge, instead of each being squeezed by its own label length (which made
-        // the sliders visibly different widths from row to row).
-        val labelColW = rows.maxOf { font.width(translatableText(it.labelKey)) }
+        // Filtering only ever narrows further -- a row already hidden this frame by its own
+        // enabledWhen/visibleWhen state (e.g. Access when the viewer can't change it) never gets
+        // force-shown just because it happens to match the search text.
+        val query = filter.trim()
+        val visibleRows = rows.filter { row ->
+            val wasVisible = row.control.shown
+            val matches = query.isEmpty() || translatableText(row.labelKey).string.contains(query, ignoreCase = true)
+            if (wasVisible && !matches) {
+                row.control.shown = false
+                row.reset.shown = false
+            }
+            wasVisible && matches
+        }
 
-        for (row in rows) {
+        if (visibleRows.isEmpty()) {
+            if (query.isNotEmpty()) {
+                g.drawText(
+                    font, translatableText(ClientMessage.UI_SETTINGS_SEARCH_EMPTY.key).string,
+                    innerX, rowY, UiTheme.TEXT_SECONDARY, false,
+                )
+            }
+            placeOwnerActions(panel)
+            return
+        }
+
+        // Reserve a shared label column as wide as the widest VISIBLE label so every control gets
+        // the same width and left edge, instead of each being squeezed by its own label length
+        // (which made the sliders visibly different widths from row to row).
+        val labelColW = visibleRows.maxOf { font.width(translatableText(it.labelKey)) }
+
+        for (row in visibleRows) {
             rowY += row.extraGapBefore
             renderRow(g, row, innerX, rowY, innerW, labelColW)
             rowY += UiTheme.ROW_H + UiTheme.ROW_GAP

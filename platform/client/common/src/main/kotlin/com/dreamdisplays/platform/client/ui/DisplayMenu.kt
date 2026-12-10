@@ -92,6 +92,7 @@ class DisplayMenu private constructor(
     private lateinit var suggestions: SuggestionsPanel
     private lateinit var preview: PreviewSection
     private lateinit var settings: SettingsSection
+    private lateinit var settingsSearch: SettingsSearchBox
     private lateinit var errorPanel: ErrorPanel
     private lateinit var popoutButton: IconButton
     private lateinit var audioTrackButton: IconButton
@@ -385,6 +386,9 @@ class DisplayMenu private constructor(
             ],
         )
         errorPanel = ErrorPanel(retryButton, deleteButton, reportButton) { ds.mediaError }
+
+        settingsSearch = addUi(SettingsSearchBox())
+        settingsSearch.visibleWhen = notErrored
     }
 
     private fun settingsRows(
@@ -601,7 +605,10 @@ class DisplayMenu private constructor(
         suggestionsRect = layout.suggestions
 
         g.drawPanel(font, layout.preview, ClientMessage.UI_PREVIEW.component().string)
-        g.drawPanel(font, layout.settings, ClientMessage.UI_SETTINGS.component().string)
+        val settingsTitle = ClientMessage.UI_SETTINGS.component().string
+        g.drawPanel(font, layout.settings, settingsTitle)
+        placeSettingsSearch(layout.settings, settingsTitle)
+        settings.filter = settingsSearch.value
         preview.render(g, layout.preview, mouseX, mouseY)
         settings.render(g, layout.settings)
 
@@ -621,6 +628,28 @@ class DisplayMenu private constructor(
         suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
         //?}
         settings.renderTooltips(g, mouseX, mouseY, toRealX(mouseX), toRealY(mouseY))
+    }
+
+    /**
+     * Right-aligns the settings-search box into the same title row as [title], so it never
+     * overlaps the panel's own label -- narrow panels get a correspondingly narrow box instead of
+     * clipping or sitting on top of the text. [UiWidget.visibleWhen] (set once in [init], to
+     * [notErrored]) already covers the error-panel case; this only ever narrows that further for
+     * this one frame, the same pattern [SettingsSection] itself uses to filter its rows.
+     */
+    private fun placeSettingsSearch(panel: UiRect, title: String) {
+        val titleW = font.width(title)
+        val boxH = font.lineHeight + 4
+        val boxY = panel.y + UiTheme.PANEL_PADDING_Y - 2
+        val available = panel.w - UiTheme.PANEL_PADDING_X * 2 - titleW - 10
+        val boxW = available.coerceIn(0, 110)
+        if (boxW < 40) {
+            // Too little room next to the title to be usable -- hide it rather than draw an
+            // unreadably narrow sliver.
+            settingsSearch.shown = false
+            return
+        }
+        settingsSearch.place(UiRect(panel.right - UiTheme.PANEL_PADDING_X - boxW, boxY, boxW, boxH))
     }
 
     private fun resyncQualitySlider() {
@@ -665,6 +694,7 @@ class DisplayMenu private constructor(
         val seekStep = if (coarse) SEEK_STEP_COARSE_NANOS else SEEK_STEP_NANOS
         val volumeStep = if (coarse) VOLUME_STEP_COARSE else VOLUME_STEP
         if (::suggestions.isInitialized && suggestions.isTyping) return false
+        if (::settingsSearch.isInitialized && settingsSearch.isTyping) return false
         val ds = displayScreen
         if (ds.errored) return false
         val displayId = DisplayId(ds.uuid)
@@ -720,6 +750,13 @@ class DisplayMenu private constructor(
     override fun onMouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         val mx = event.x().toInt()
         val my = event.y().toInt()
+        // Unlike the suggestions panel's own nested search box, this one is a standalone screen
+        // child -- clicking a slider or the video preview never calls into it, so it never notices
+        // on its own that focus moved elsewhere. Tell it explicitly on every click outside its own
+        // bounds, same as every other click dispatched here, before the vanilla child dispatch below.
+        if (::settingsSearch.isInitialized && !settingsSearch.isMouseOver(mx.toDouble(), my.toDouble())) {
+            settingsSearch.unfocus()
+        }
         val onPopoutButton = popoutButton.isMouseOver(mx.toDouble(), my.toDouble())
         if (dropdown.visible && MouseButtons.isLeft(event.button()) && !onPopoutButton && dropdown.handleClick(mx, my)) return true
         val onAudioTrackButton = audioTrackButton.isMouseOver(mx.toDouble(), my.toDouble())
@@ -742,6 +779,9 @@ class DisplayMenu private constructor(
     /*override fun onMouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         val mx = mouseX.toInt()
         val my = mouseY.toInt()
+        if (::settingsSearch.isInitialized && !settingsSearch.isMouseOver(mx.toDouble(), my.toDouble())) {
+            settingsSearch.unfocus()
+        }
         val onPopoutButton = popoutButton.isMouseOver(mouseX, mouseY)
         if (dropdown.visible && button == 0 && !onPopoutButton && dropdown.handleClick(mx, my)) return true
         val onAudioTrackButton = audioTrackButton.isMouseOver(mouseX, mouseY)

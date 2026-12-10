@@ -79,6 +79,8 @@
   "dreamdisplays.ui.schedule_pause": "Pauses in %s",
   "dreamdisplays.ui.preview": "Preview",
   "dreamdisplays.ui.settings": "Display settings",
+  "dreamdisplays.ui.settings_search": "Search settings...",
+  "dreamdisplays.ui.settings_search_empty": "No settings match your search",
   "dreamdisplays.ui.error": "Display error",
   "dreamdisplays.ui.new": "New",
   "dreamdisplays.ui.twitch": "Twitch",

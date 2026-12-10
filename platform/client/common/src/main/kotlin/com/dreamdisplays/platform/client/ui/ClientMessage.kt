@@ -96,6 +96,8 @@ enum class ClientMessage(val key: String) {
     UI_SCHEDULE_PAUSE("dreamdisplays.ui.schedule_pause"),
     UI_SCHEDULE_PLAY("dreamdisplays.ui.schedule_play"),
     UI_SETTINGS("dreamdisplays.ui.settings"),
+    UI_SETTINGS_SEARCH("dreamdisplays.ui.settings_search"),
+    UI_SETTINGS_SEARCH_EMPTY("dreamdisplays.ui.settings_search_empty"),
     UI_SUBTITLES_OFF("dreamdisplays.ui.subtitles_off"),
     UI_TITLE("dreamdisplays.ui.title"),
     UI_TWITCH("dreamdisplays.ui.twitch"),
