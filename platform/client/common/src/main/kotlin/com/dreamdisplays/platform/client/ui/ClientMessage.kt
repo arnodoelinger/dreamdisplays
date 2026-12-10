@@ -36,6 +36,7 @@ enum class ClientMessage(val key: String) {
     BUTTON_LOOP_TOOLTIP_1("dreamdisplays.button.loop.tooltip.1"),
     BUTTON_LOOP_TOOLTIP_2("dreamdisplays.button.loop.tooltip.2"),
     BUTTON_LOOP_TOOLTIP_3("dreamdisplays.button.loop.tooltip.3"),
+    BUTTON_LOOP_TOOLTIP_4("dreamdisplays.button.loop.tooltip.4"),
     BUTTON_AUDIO_RANGE("dreamdisplays.button.audio_range"),
     BUTTON_AUDIO_RANGE_TOOLTIP_1("dreamdisplays.button.audio_range.tooltip.1"),
     BUTTON_AUDIO_RANGE_TOOLTIP_2("dreamdisplays.button.audio_range.tooltip.2"),

@@ -41,7 +41,10 @@ interface DisplayData {
 
     /**
      * Whether the display replays its video from the start when it reaches the end, instead of
-     * stopping. Forced `true` for [PlaybackMode.BROADCAST], which always loops by design.
+     * stopping. Defaults to `false`. Forced `true` for [PlaybackMode.BROADCAST], which always loops
+     * by design. The client-side toggle also locks while the current video is a live stream (no
+     * fixed end to loop from) -- that gating is client-only, since "is this live" is read off the
+     * local media player, not tracked here.
      */
     var loop: Boolean
 
@@ -94,7 +97,7 @@ abstract class BaseDisplayData(override val virtual: Boolean = false) : DisplayD
     override var name: String? = null
     override var mode: PlaybackMode = PlaybackMode.LOCAL
     override var access: DisplayAccess = DisplayAccess.DEFAULT
-    override var loop: Boolean = true
+    override var loop: Boolean = false
     override var audioRange: Int? = null
     override var linkedTo: UUID? = null
     override val queue: MutableList<QueueEntry> = mutableListOf()

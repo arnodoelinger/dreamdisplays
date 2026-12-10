@@ -262,13 +262,18 @@ class DisplayMenu private constructor(
             IconButton(
                 icon = { IconButton.modIcon(if (ds.loop) "loop" else "loop_off") },
             ) { displays.setLoop(displayId, !ds.loop) })
-        loopButton.enabledWhen = { ds.canToggleLoopHere }
+        loopButton.enabledWhen = { ds.canToggleLoopHere && !ds.isLive }
         loopButton.visibleWhen = notErrored
 
-        val loopReset = addUi(IconButton("refresh") {
-            if (ds.canToggleLoopHere) displays.setLoop(displayId, true)
-        })
-        loopReset.enabledWhen = { ds.canToggleLoopHere && !ds.loop }
+        // Reset-to-default (off). While the current video is live there is no end to loop from, so
+        // the whole control locks -- this slot shows a lock icon instead of the usual refresh one.
+        val loopReset = addUi(
+            IconButton(
+                icon = { if (ds.isLive) IconButton.modIcon("lock") else IconButton.modIcon("refresh") },
+            ) {
+                if (ds.canToggleLoopHere && !ds.isLive) displays.setLoop(displayId, false)
+            })
+        loopReset.enabledWhen = { ds.canToggleLoopHere && !ds.isLive && ds.loop }
         loopReset.visibleWhen = notErrored
 
         val muteButton = addUi(
@@ -471,15 +476,24 @@ class DisplayMenu private constructor(
                 }
             },
             SettingsSection.Row(ClientMessage.BUTTON_LOOP.key, loopButton, loopReset) {
-                [
-                    tooltipTitle(ClientMessage.BUTTON_LOOP_TOOLTIP_1.key),
-                    tooltipBody(ClientMessage.BUTTON_LOOP_TOOLTIP_2.key),
-                    literalText(""),
-                    tooltipValue(
-                        ClientMessage.BUTTON_LOOP_TOOLTIP_3.key,
-                        translatableText(if (ds.loop) ClientMessage.MODE_LOOP_ON.key else ClientMessage.MODE_LOOP_OFF.key),
-                    ),
-                ]
+                buildList {
+                    add(tooltipTitle(ClientMessage.BUTTON_LOOP_TOOLTIP_1.key))
+                    add(tooltipBody(ClientMessage.BUTTON_LOOP_TOOLTIP_2.key))
+                    add(literalText(""))
+                    add(
+                        tooltipValue(
+                            ClientMessage.BUTTON_LOOP_TOOLTIP_3.key,
+                            translatableText(if (ds.loop) ClientMessage.MODE_LOOP_ON.key else ClientMessage.MODE_LOOP_OFF.key),
+                        ),
+                    )
+                    if (ds.isLive) {
+                        add(literalText(""))
+                        add(
+                            ClientMessage.BUTTON_LOOP_TOOLTIP_4.component()
+                                .withStyle { it.withColor(ChatFormatting.YELLOW) },
+                        )
+                    }
+                }
             },
             SettingsSection.Row(ClientMessage.BUTTON_AUDIO_RANGE.key, audioRange, audioRangeReset) {
                 [

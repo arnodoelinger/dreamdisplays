@@ -62,6 +62,7 @@
   "dreamdisplays.button.loop.tooltip.1": "Replay the video from the start when it ends",
   "dreamdisplays.button.loop.tooltip.2": "Off stops the display at the last frame instead",
   "dreamdisplays.button.loop.tooltip.3": "Now: %s",
+  "dreamdisplays.button.loop.tooltip.4": "Locked while playing a live stream -- live video has no end to loop from",
   "dreamdisplays.button.audio_range": "Audio range",
   "dreamdisplays.button.audio_range.tooltip.1": "Audio range",
   "dreamdisplays.button.audio_range.tooltip.2": "The max distance in blocks this display can be heard at. Only ever narrows what a viewer's own settings already allow -- never widens it",
