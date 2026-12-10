@@ -6,6 +6,7 @@ import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
+import com.dreamdisplays.api.playback.model.QueueEntry
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -61,6 +62,14 @@ interface DisplayData {
      */
     var linkedTo: UUID?
 
+    /**
+     * Videos waiting their turn after the one currently playing, in order. Turning [loop] off
+     * is what lets the queue advance on its own when the current video ends -- with [loop] on,
+     * the current video just keeps repeating and the queue waits (it isn't cleared). Manually
+     * skipping (`/display queue skip`) works either way.
+     */
+    val queue: MutableList<QueueEntry>
+
     var duration: Long?
     var scheduledStart: Instant?
     var scheduledAction: PlaybackAction?
@@ -83,6 +92,7 @@ abstract class BaseDisplayData(override val virtual: Boolean = false) : DisplayD
     override var loop: Boolean = true
     override var audioRange: Int? = null
     override var linkedTo: UUID? = null
+    override val queue: MutableList<QueueEntry> = mutableListOf()
     override var duration: Long? = null
     override var scheduledStart: Instant? = null
     override var scheduledAction: PlaybackAction? = null

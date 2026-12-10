@@ -52,6 +52,7 @@ object VanillaCommandTree {
             audioRangeBranch()
             linkBranch()
             unlinkBranch()
+            queueBranch()
             infoBranch()
             listBranch()
             scheduleBranch()
@@ -197,6 +198,39 @@ object VanillaCommandTree {
             requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
             target {
                 executesCommand { ctx -> VanillaLinkCommand.executeUnlink(ctx, target(ctx)) }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.queueBranch() {
+        literal("queue", tip("suggestQueue")) {
+            requires { permitted(it, { p -> p.video }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                literal("add") {
+                    argument("url_and_lang", StringArgumentType.greedyString()) {
+                        executesCommand { ctx ->
+                            val parts = StringArgumentType.getString(ctx, "url_and_lang").trim().split(" ")
+                            val lang = if (parts.size > 1) parts.last() else ""
+                            VanillaQueueCommand.execute(ctx, target(ctx), "add", parts[0], lang)
+                        }
+                    }
+                }
+                literal("remove") {
+                    argument("index", IntegerArgumentType.integer(1)) {
+                        executesCommand { ctx ->
+                            VanillaQueueCommand.execute(ctx, target(ctx), "remove", IntegerArgumentType.getInteger(ctx, "index").toString(), null)
+                        }
+                    }
+                }
+                literal("clear") {
+                    executesCommand { ctx -> VanillaQueueCommand.execute(ctx, target(ctx), "clear", null, null) }
+                }
+                literal("skip") {
+                    executesCommand { ctx -> VanillaQueueCommand.execute(ctx, target(ctx), "skip", null, null) }
+                }
+                literal("list") {
+                    executesCommand { ctx -> VanillaQueueCommand.execute(ctx, target(ctx), "list", null, null) }
+                }
             }
         }
     }

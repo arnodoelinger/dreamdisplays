@@ -178,10 +178,41 @@ object TimelineManager {
         val now = transport.nowMs()
         releaseStartHolds(now)
         for ((displayId, timeline) in timelines) {
-            if (now - (lastBroadcast[displayId] ?: 0L) < PERIODIC_BROADCAST_MS) continue
             val display = DisplayManager.getDisplayData(displayId) ?: continue
+            if (hasFinished(timeline, now) && display.queue.isNotEmpty()) {
+                skipQueue(display)
+                continue
+            }
+            if (now - (lastBroadcast[displayId] ?: 0L) < PERIODIC_BROADCAST_MS) continue
             broadcast(display, timeline)
         }
+    }
+
+    /**
+     * `true` once a non-looping timeline's video has played past its reported duration. Always
+     * `false` while [Timeline.loop] is set (the video just wraps and never "finishes") or before a
+     * duration has been reported, so Queue advancement only ever engages for a display whose
+     * [DisplayData.loop] is off -- see [DisplayData.queue]'s own doc for why that pairing is
+     * intentional.
+     */
+    private fun hasFinished(timeline: Timeline, now: Long): Boolean =
+        !timeline.paused && !timeline.loop && timeline.durationMs > 0 && timeline.positionAt(now) >= timeline.durationMs
+
+    /**
+     * Pops the next queued video onto [display] and applies it exactly like a player changing the
+     * video by hand would ([onVideoChanged]): fresh duration, a short start hold, rebroadcast.
+     * `false` (no-op) when the queue is already empty. Works for every base mode, not just
+     * `SYNCED`/`BROADCAST` -- a `LOCAL` display has no server timeline to reset, but still gets its
+     * new url pushed to nearby viewers.
+     */
+    fun skipQueue(display: DisplayData): Boolean {
+        val next = display.queue.removeFirstOrNull() ?: return false
+        display.url = next.url
+        display.lang = next.lang
+        transport.saveDisplay(display)
+        transport.nearbyPlayerIds(display).forEach { transport.sendDisplayInfo(it, display, false) }
+        onVideoChanged(display)
+        return true
     }
 
     private fun releaseStartHolds(now: Long) {

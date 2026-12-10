@@ -48,6 +48,7 @@ object CommandRegistrar {
             audioRangeBranch()
             linkBranch()
             unlinkBranch()
+            queueBranch()
             infoBranch()
             listBranch()
             scheduleBranch()
@@ -203,6 +204,42 @@ object CommandRegistrar {
             requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
             target {
                 executesCommand { ctx -> UnlinkCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.queueBranch() {
+        literal("queue", tip("suggestQueue")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.video) }
+            target {
+                literal("add") {
+                    argument("url_and_lang", StringArgumentType.greedyString()) {
+                        executesCommand { ctx ->
+                            val parts = StringArgumentType.getString(ctx, "url_and_lang").trim().split(" ")
+                            val lang = if (parts.size > 1) parts.last() else ""
+                            QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "add", parts[0], lang))
+                        }
+                    }
+                }
+                literal("remove") {
+                    argument("index", IntegerArgumentType.integer(1)) {
+                        executesCommand { ctx ->
+                            QueueCommand().execute(
+                                ctx.source.sender,
+                                arrayOf(target(ctx), "remove", IntegerArgumentType.getInteger(ctx, "index").toString()),
+                            )
+                        }
+                    }
+                }
+                literal("clear") {
+                    executesCommand { ctx -> QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "clear")) }
+                }
+                literal("skip") {
+                    executesCommand { ctx -> QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "skip")) }
+                }
+                literal("list") {
+                    executesCommand { ctx -> QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "list")) }
+                }
             }
         }
     }

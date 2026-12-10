@@ -62,6 +62,7 @@ data class SettingsSection(
     val maxHeight get() = display.max_height
     val maxDisplaysPerPlayer get() = display.max_displays_per_player
     val maxLinksPerPlayer get() = display.max_links_per_player
+    val maxQueueSize get() = display.max_queue_size
     val defaultVolume get() = display.default_volume / 200f
 
     // Custom media (player-pasted links)
@@ -119,6 +120,12 @@ data class SettingsSection(
          * are never capped. `0` or less disables linking for non-staff players entirely.
          */
         val max_links_per_player: Int = 2,
+
+        /**
+         * How many videos a display's Queue may hold at once. Adding beyond this is refused rather
+         * than silently dropping the oldest entry.
+         */
+        val max_queue_size: Int = 25,
     )
 
     /**
@@ -378,6 +385,7 @@ fun parseServerConfig(t: TomlTable?): ParsedServerConfig = ParsedServerConfig(
             default_volume = t.intOr("display.default_volume", 50).coerceIn(0, 200),
             max_displays_per_player = t?.getLong("display.max_displays_per_player")?.toInt() ?: 100,
             max_links_per_player = t?.getLong("display.max_links_per_player")?.toInt() ?: 2,
+            max_queue_size = t?.getLong("display.max_queue_size")?.toInt() ?: 25,
         ),
         customMedia = SettingsSection.CustomMediaConfig(
             enabled = t?.getBoolean("custom_media.enabled") ?: true,

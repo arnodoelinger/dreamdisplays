@@ -8,6 +8,7 @@ import com.dreamdisplays.platform.server.datatypes.display.DisplayData
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
 import com.dreamdisplays.platform.server.datatypes.display.VanillaDisplayData
 import com.dreamdisplays.core.server.storage.CustomDataCodec
+import com.dreamdisplays.core.server.storage.QueueCodec
 import com.dreamdisplays.platform.server.storage.IsolatedSqliteDataSource
 import com.dreamdisplays.core.server.storage.StorageBackend
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.DIRECTION_TO_ORDINAL
@@ -126,6 +127,7 @@ class DisplaysTable(prefix: String = "") : Table("${prefix}displays") {
     val loop = bool("loop").default(true)
     val audioRange = integer("audioRange").nullable()
     val linkedTo = binary("linkedTo", 16).nullable()
+    val queue = text("queue").nullable()
 
     /**
      * Integer representing the playback mode of the display.
@@ -325,6 +327,7 @@ class StorageManager(
                 it[loop] = data.loop
                 it[audioRange] = data.audioRange
                 it[linkedTo] = data.linkedTo?.toBytes()
+                it[queue] = QueueCodec.encode(data.queue)
                 it[mode] = data.mode.wire
                 it[name] = data.name
                 it[scheduledStart] = data.scheduledStart?.toEpochMilliseconds()
@@ -351,6 +354,7 @@ class StorageManager(
         loop = row[table.loop]
         audioRange = row[table.audioRange]
         linkedTo = row[table.linkedTo]?.toUUID()
+        queue.addAll(QueueCodec.decode(row[table.queue]))
         name = row[table.name]
         scheduledStart = row[table.scheduledStart]?.let(Instant::fromEpochMilliseconds)
         scheduledAction = row[table.scheduledAction]?.let(PlaybackAction::fromWire)
