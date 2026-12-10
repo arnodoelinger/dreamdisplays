@@ -67,6 +67,11 @@ interface DisplayData {
      * is what lets the queue advance on its own when the current video ends -- with [loop] on,
      * the current video just keeps repeating and the queue waits (it isn't cleared). Manually
      * skipping (`/display queue skip`) works either way.
+     *
+     * When this display is part of a Sync Group ([linkedTo] set), `/display queue` mirrors
+     * every add/remove/clear onto the sibling too, and advancing (automatic or manual) pops both
+     * queues and applies the same video to both -- so a linked pair always has the same queue and
+     * plays the same thing, the same way their video and playback commands already echo.
      */
     val queue: MutableList<QueueEntry>
 
