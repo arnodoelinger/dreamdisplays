@@ -20,6 +20,7 @@ import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.platform.server.utils.ScheduleTimeUtil
 import com.dreamdisplays.platform.server.utils.VanillaPermissions
+import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.builder.RequiredArgumentBuilder
@@ -47,6 +48,8 @@ object VanillaCommandTree {
             deleteBranch()
             videoBranch()
             nameBranch()
+            loopBranch()
+            audioRangeBranch()
             infoBranch()
             listBranch()
             scheduleBranch()
@@ -131,6 +134,42 @@ object VanillaCommandTree {
                     suggests(suggesting(tips) { ctx, _, typed -> DisplaySuggestions.currentName(target(ctx), typed) })
                     executes { ctx ->
                         VanillaNameCommand.execute(ctx, target(ctx), StringArgumentType.getString(ctx, "name"))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.loopBranch() {
+        literal("loop", tip("suggestLoop")) {
+            requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                executesCommand { ctx -> VanillaLoopCommand.execute(ctx, target(ctx), null) }
+                literal("on") {
+                    executesCommand { ctx -> VanillaLoopCommand.execute(ctx, target(ctx), "on") }
+                }
+                literal("off") {
+                    executesCommand { ctx -> VanillaLoopCommand.execute(ctx, target(ctx), "off") }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.audioRangeBranch() {
+        literal("audiorange", tip("suggestAudioRange")) {
+            requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                executesCommand { ctx -> VanillaAudioRangeCommand.execute(ctx, target(ctx), null) }
+                literal("auto") {
+                    executesCommand { ctx -> VanillaAudioRangeCommand.execute(ctx, target(ctx), "auto") }
+                }
+                argument("blocks", IntegerArgumentType.integer(1)) {
+                    executesCommand { ctx ->
+                        VanillaAudioRangeCommand.execute(
+                            ctx,
+                            target(ctx),
+                            IntegerArgumentType.getInteger(ctx, "blocks").toString(),
+                        )
                     }
                 }
             }

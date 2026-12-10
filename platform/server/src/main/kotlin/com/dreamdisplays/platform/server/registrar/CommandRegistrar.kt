@@ -15,6 +15,7 @@ import com.dreamdisplays.platform.server.commands.tree.FullscreenFlags
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.platform.server.utils.ScheduleTimeUtil
 import com.mojang.brigadier.Command
+import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.builder.RequiredArgumentBuilder
@@ -43,6 +44,8 @@ object CommandRegistrar {
             deleteBranch()
             videoBranch()
             nameBranch()
+            loopBranch()
+            audioRangeBranch()
             infoBranch()
             listBranch()
             scheduleBranch()
@@ -134,6 +137,41 @@ object CommandRegistrar {
                         NameCommand().execute(
                             ctx.source.sender,
                             arrayOf(target(ctx), StringArgumentType.getString(ctx, "name")),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.loopBranch() {
+        literal("loop", tip("suggestLoop")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
+            target {
+                executesCommand { ctx -> LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
+                literal("on") {
+                    executesCommand { ctx -> LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx), "on")) }
+                }
+                literal("off") {
+                    executesCommand { ctx -> LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx), "off")) }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.audioRangeBranch() {
+        literal("audiorange", tip("suggestAudioRange")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
+            target {
+                executesCommand { ctx -> AudioRangeCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
+                literal("auto") {
+                    executesCommand { ctx -> AudioRangeCommand().execute(ctx.source.sender, arrayOf(target(ctx), "auto")) }
+                }
+                argument("blocks", IntegerArgumentType.integer(1)) {
+                    executesCommand { ctx ->
+                        AudioRangeCommand().execute(
+                            ctx.source.sender,
+                            arrayOf(target(ctx), IntegerArgumentType.getInteger(ctx, "blocks").toString()),
                         )
                     }
                 }

@@ -11,6 +11,7 @@ enum class ClientMessage(val key: String) {
     ACCESS_EVERYONE("dreamdisplays.access.everyone"),
     ACCESS_LOCKED("dreamdisplays.access.locked"),
     ACCESS_REGION("dreamdisplays.access.region"),
+    ACCESS_STAFF("dreamdisplays.access.staff"),
     BUTTON_ACCESS("dreamdisplays.button.access"),
     BUTTON_ACCESS_TOOLTIP_1("dreamdisplays.button.access.tooltip.1"),
     BUTTON_ACCESS_TOOLTIP_2("dreamdisplays.button.access.tooltip.2"),

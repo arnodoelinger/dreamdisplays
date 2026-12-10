@@ -32,11 +32,17 @@ object PlaybackContexts {
             forcedLock -> true
             display.access == DisplayAccess.EVERYONE -> false
             display.access == DisplayAccess.REGION -> !territoryMember()
+            display.access == DisplayAccess.STAFF -> !isAdmin
             else -> true
         }
+        // Staff access deliberately excludes the owner: every permission check downstream reads
+        // isOwner, so suppressing it here -- rather than adding a separate flag -- is what makes
+        // the exclusion total (play/pause, mode changes, loop/audio-range toggles, all of it),
+        // without PlaybackPermissions needing to know access levels exist at all.
+        val effectiveOwner = display.ownerId == senderId && display.access != DisplayAccess.STAFF
         return PlaybackContext(
             mode = mode,
-            isOwner = display.ownerId == senderId,
+            isOwner = effectiveOwner,
             isAdmin = isAdmin,
             isLocked = locked,
             hasActiveParty = WatchPartyManager.hasSession(display.id),

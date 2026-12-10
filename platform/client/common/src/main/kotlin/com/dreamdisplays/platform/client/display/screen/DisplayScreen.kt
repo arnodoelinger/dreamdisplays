@@ -289,7 +289,10 @@ class DisplayScreen(
     val defaultAccess: DisplayAccess get() = if (inRegion) DisplayAccess.REGION else DisplayAccess.DEFAULT
     val supportsRegionAccess: Boolean get() = Packets.current.serverSnapshot.hasFeature(ServerFeature.REGION_ACCESS)
     val errored: Boolean get() = mediaError != null
-    val canEdit: Boolean get() = owner || isAdmin || !effectiveLocked
+    // Staff access excludes the owner entirely -- same suppression as the server's
+    // PlaybackContexts.of, so the UI's own "can I edit this" mirror matches the enforced one.
+    private val effectiveOwner: Boolean get() = owner && access != DisplayAccess.STAFF
+    val canEdit: Boolean get() = effectiveOwner || isAdmin || !effectiveLocked
     val isSync: Boolean get() = mode == PlaybackMode.SYNCED
     val canChangeQualityHere: Boolean get() = PlaybackPermissions.canChangeQuality(ctx())
     val canToggleLockHere: Boolean get() = PlaybackPermissions.canToggleLock(ctx())
@@ -1104,7 +1107,7 @@ class DisplayScreen(
 
     private fun ctx(): PlaybackContext = PlaybackContext(
         mode = effectiveMode,
-        isOwner = owner,
+        isOwner = effectiveOwner,
         isAdmin = isAdmin,
         isLocked = effectiveLocked,
         hasActiveParty = watchParty != null,
@@ -1114,7 +1117,9 @@ class DisplayScreen(
     private fun isLocalPlayer(id: UUID): Boolean = Minecraft.getInstance().player?.gameProfile?.id == id
 
     private fun lockedForMe(): Boolean = when (access) {
-        DisplayAccess.EVERYONE -> false
+        // EVERYONE is retired and unreachable post-migration (see DisplayAccess.fromWire) --
+        // kept only so this stays exhaustive -- but treat it the same as STAFF defensively.
+        DisplayAccess.EVERYONE, DisplayAccess.STAFF -> !isAdmin
         DisplayAccess.REGION -> !viewerInRegion
         DisplayAccess.LOCKED -> true
         null -> isLocked == true // Pre-hello, or a server too old to send a level
