@@ -1,17 +1,24 @@
 # Dream Displays 2.0
 
-> **Fabric-only, work in progress.** This fork currently targets **Fabric** exclusively — Paper,
-> Folia, Forge, and NeoForge builds from the original project are not part of this rework (yet, if
-> ever). Expect rough edges; this is an active rework, not a finished release.
+> **Work in progress.** This is an active rework, not a finished release — expect rough edges, and
+> note that no build of it has been verified yet (see [Build status](#build-status)).
+
+Every 2.0 feature below is wired for **all four targets the original mod supports** — Fabric,
+NeoForge, Forge, and the Paper server plugin. The 2.0 additions are not Fabric-only: all eight new
+client-to-server packets are dispatched on each of the four, through the same permission checks.
 
 | | |
 |---|---|
-| **Supported Minecraft version** | `1.21.11` |
-| **Required loader** | Fabric Loader `>= 0.19` |
-| **Required dependency** | Fabric API |
-| **Java** | `21+` |
+| **Client loaders** | Fabric, NeoForge, Forge |
+| **Server** | Paper plugin, or the mod's own server side on Fabric / NeoForge / Forge |
+| **Minecraft version built by default** | `1.21.11` |
+| **Other selectable versions** | `1.18.2`, `1.19.4`, `1.20.1`, `1.21.1`, `26.1.2`, `26.2`, `26.3`, `26.4` |
+| **Java** | `21` for `1.21.11`; `25` for the `26.x` targets |
+| **Fabric requirements** | Fabric Loader `>= 0.19` + Fabric API |
 
-(Pulled directly from this repo's `versions.json` active entry and `fabric.mod.json`.)
+The project builds one Minecraft version at a time via [Stonecutter](https://github.com/kikugie/stonecutter) —
+`versions/active.txt` selects it, and each entry in `versions.json` pins that version's loader,
+API and toolchain versions. The table above comes from those two files plus `fabric.mod.json`.
 
 ## Attribution & ownership
 
@@ -116,7 +123,8 @@ stand next to the display.
 ## Commands
 
 All commands live under `/display`. `this` targets the display you're looking at; `<id>` targets
-one by name or remote id (verified against `VanillaCommandTree.kt`).
+one by name or remote id. The same tree is registered on every target: `VanillaCommandTree.kt` for
+Fabric / NeoForge / Forge, `CommandRegistrar.kt` for the Paper plugin. Verified against both.
 
 | Command | Arguments | What it does |
 |---|---|---|
@@ -144,9 +152,11 @@ one by name or remote id (verified against `VanillaCommandTree.kt`).
 
 ## Permissions
 
-Node strings and fallbacks come straight from `ServerConfigModel.kt`'s `PermissionsSection` and
-each command branch's `requires { permitted(...) }` call in `VanillaCommandTree.kt`. "Fallback"
-is what applies when no permissions plugin (e.g. LuckPerms) is installed, or the node is undefined.
+Node strings come straight from `ServerConfigModel.kt`'s `PermissionsSection`, and the checks from
+each command branch in `VanillaCommandTree.kt` / `CommandRegistrar.kt`. "Fallback" is what applies
+when no permissions plugin (e.g. LuckPerms) is installed, or the node is undefined: on Fabric /
+NeoForge / Forge "Operator" means op level 2, and on Paper it is whatever the server grants by
+default.
 
 | Command | Permission node | Fallback without a perms plugin |
 |---|---|---|
@@ -173,6 +183,35 @@ is what applies when no permissions plugin (e.g. LuckPerms) is installed, or the
 | `stats` | `dreamdisplays.stats` | Operator |
 | `reload` | `dreamdisplays.reload` | Operator |
 | `help` | `dreamdisplays.help` | Everyone |
+
+## Build status
+
+**No build of this fork has been verified.** The 2.0 work was reviewed statically — code read,
+structural checks, and the command/permission tables above derived from source — but it has not been
+compiled, nor booted on a server or client. Treat it as unverified until it is.
+
+If you are building it yourself, the order that catches the most for the least effort:
+
+1. `clean compileJava` (an incremental error count is misleading — javac short-circuits per file)
+2. Boot a dedicated server to `Done`, grepping the log for `FAILED during APPLY` / `was not applied`
+3. Validate client mixins against the merged jar — a server boot never loads them
+4. Open the per-display menu and the `/display admin` screen on a real client
+
+### Targeting 26.3 or later
+
+The code itself looks ready: the 2.0 additions touch none of the APIs that moved at 26.2 or 26.3,
+because the new UI draws through the existing `compat/` layer rather than Blaze3D or renderpearl
+directly. Two build-configuration items are known to need attention first:
+
+- **`pack_format` is stale.** `platform/client/forge/src/main/resources/pack.mcmeta` declares `15`,
+  which is a 1.20.x number. It is static, so it cannot be correct for more than one of the nine
+  selectable versions — 26.3 wants resource format `97`. Fixing it properly means templating it
+  per-version the way `META-INF/mods.toml` already is.
+- **LWJGL is pinned for the transformer, from 26.3 up.** Minecraft ships LWJGL 3.4.3 there, whose
+  Java-27 multi-release classes the Architectury transformer's bundled ASM cannot read. The Forge
+  and NeoForge builds now force build-time resolution to 3.4.1; runtime still uses the game's own
+  copy. If `transformProduction*` still fails with `Unsupported class file major version`, the
+  Loom version in `versions.json` is the next thing to raise.
 
 ## License
 

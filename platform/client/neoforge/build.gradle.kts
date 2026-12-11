@@ -100,8 +100,22 @@ if (isLegacyObfuscated) {
     evaluationDependsOn(":platform:client:fabric")
 }
 
+// Minecraft ships LWJGL 3.4.3 from 26.3 on, whose META-INF/versions/27 multi-release classes are
+// Java-27 classfiles. The Architectury transformer's bundled ASM can't parse those, so leaving 3.4.3
+// on the transformer's classpath fails transformProductionNeoForge with
+// "Unsupported class file major version". Pinning the *build-time* resolution to 3.4.1 keeps the
+// transformer readable; LWJGL is never bundled into a mod jar, so at runtime the game still loads
+// whichever LWJGL it shipped with. Fabric is unaffected -- it resolves 3.4.1 already.
+val shipsJava27Lwjgl = (scVersion("minecraft.version").split(".").map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0))
+    .let { (major, minor, patch) -> major * 1_000_000 + minor * 1_000 + patch >= 26_003_000 }
+
 configurations.all {
     resolutionStrategy.force("org.slf4j:slf4j-api:2.0.9")
+    if (shipsJava27Lwjgl) {
+        resolutionStrategy.eachDependency {
+            if (requested.group == "org.lwjgl") useVersion("3.4.1")
+        }
+    }
 }
 
 val isolatedSqliteJdbc = configurations.register("isolatedSqliteJdbc") {

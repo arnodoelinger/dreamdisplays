@@ -91,8 +91,23 @@ sourceSets.create("vendoredLibraries") {
     output.dir(unpackVendoredLibraries.map { it.destinationDir })
 }
 
+// Minecraft ships LWJGL 3.4.3 from 26.3 on, whose META-INF/versions/27 multi-release classes are
+// Java-27 classfiles. The Architectury transformer's bundled ASM can't parse those, so leaving 3.4.3
+// on the transformer's classpath fails transformProductionForge with
+// "Unsupported class file major version". Pinning the *build-time* resolution to 3.4.1 keeps the
+// transformer readable; LWJGL is never bundled into a mod jar, so at runtime the game still loads
+// whichever LWJGL it shipped with. Disjoint from the Apple-Silicon 3.3.1 pin below, which only
+// applies to 1.18.
+val shipsJava27Lwjgl = (scVersion("minecraft.version").split(".").map { it.toIntOrNull() ?: 0 } + listOf(0, 0, 0))
+    .let { (major, minor, patch) -> major * 1_000_000 + minor * 1_000 + patch >= 26_003_000 }
+
 configurations.all {
     resolutionStrategy.force("org.slf4j:slf4j-api:2.0.9")
+    if (shipsJava27Lwjgl) {
+        resolutionStrategy.eachDependency {
+            if (requested.group == "org.lwjgl") useVersion("3.4.1")
+        }
+    }
 }
 
 // Compile-time-only APIs published for Java 21 (source-retention annotations, WorldGuard, whose runtime copy is
