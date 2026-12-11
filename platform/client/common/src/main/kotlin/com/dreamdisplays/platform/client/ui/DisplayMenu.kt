@@ -20,6 +20,7 @@ import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.api.media.audio.AcousticQuality
 import com.dreamdisplays.api.media.search.MediaSearchResult
 import com.dreamdisplays.shared.playback.FullscreenMode
+import com.dreamdisplays.api.playback.model.AudioRange
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackMode
@@ -902,8 +903,8 @@ class DisplayMenu private constructor(
     companion object {
         private const val SEEK_STEP_NANOS = 5_000_000_000L
         private const val VOLUME_STEP = 0.025
-        private const val AUDIO_RANGE_MIN = 8
-        private const val AUDIO_RANGE_MAX = 128
+        private const val AUDIO_RANGE_MIN = AudioRange.MIN
+        private const val AUDIO_RANGE_MAX = AudioRange.MAX
         private const val AUDIO_RANGE_STEP = 8
         private const val AUDIO_RANGE_STEP_FRACTION = AUDIO_RANGE_STEP.toDouble() / (AUDIO_RANGE_MAX - AUDIO_RANGE_MIN)
         private const val SEEK_STEP_COARSE_NANOS = 15_000_000_000L

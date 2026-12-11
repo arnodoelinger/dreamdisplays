@@ -41,7 +41,20 @@ data class AdminDisplaySummary(
 @Serializable
 data class AdminDisplayList(
     @ProtoNumber(1) val displays: List<AdminDisplaySummary> = [],
-) : DreamPacket
+) : DreamPacket {
+    companion object {
+        /**
+         * Most rows one [AdminDisplayList] may carry.
+         *
+         * Each summary runs a couple of hundred bytes once its two UUIDs and URL are counted, and
+         * the whole listing travels as a single custom payload -- so an uncapped list on a server
+         * with thousands of displays would build a payload near (or past) the packet-size ceiling
+         * and drop the very admin who opened the screen. The cap keeps the screen usable on any
+         * server size; the server tells the admin when it has truncated.
+         */
+        const val MAX_ROWS: Int = 500
+    }
+}
 
 /**
  * Admin action: forces a specific display's `powered` state, bypassing the usual

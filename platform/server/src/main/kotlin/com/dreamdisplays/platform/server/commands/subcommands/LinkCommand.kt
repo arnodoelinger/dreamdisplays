@@ -67,7 +67,7 @@ class LinkCommand : SubCommand {
             ServerMessage.DISPLAY_NOT_ADJACENT.sendTo(player)
             return
         }
-        if (!isAdmin && linkCountFor(player.uniqueId) >= PaperServer.config.settings.maxLinksPerPlayer) {
+        if (!isAdmin && DisplayManager.syncGroupCountFor(player.uniqueId) >= PaperServer.config.settings.maxLinksPerPlayer) {
             ServerMessage.DISPLAY_LINK_LIMIT.sendTo(player)
             return
         }
@@ -80,10 +80,6 @@ class LinkCommand : SubCommand {
         DisplayManager.broadcastUpdate(other)
         ServerMessage.SETTED_LINK.sendTo(player)
     }
-
-    private fun linkCountFor(ownerId: java.util.UUID): Int =
-        DisplayManager.getDisplays().filterIsInstance<PaperDisplayData>()
-            .count { it.ownerId == ownerId && it.linkedTo != null }
 }
 
 /**
@@ -157,7 +153,7 @@ object VanillaLinkCommand {
             ServerMessage.DISPLAY_NOT_ADJACENT.sendTo(player)
             return 0
         }
-        if (!isAdmin && linkCountFor(player.uuid) >= VanillaServerState.config.settings.maxLinksPerPlayer) {
+        if (!isAdmin && DisplayManager.syncGroupCountFor(player.uuid) >= VanillaServerState.config.settings.maxLinksPerPlayer) {
             ServerMessage.DISPLAY_LINK_LIMIT.sendTo(player)
             return 0
         }
@@ -200,8 +196,4 @@ object VanillaLinkCommand {
         ServerMessage.SETTED_UNLINK.sendTo(player)
         return 1
     }
-
-    private fun linkCountFor(ownerId: java.util.UUID): Int =
-        DisplayManager.getDisplays().filterIsInstance<VanillaDisplayData>()
-            .count { it.ownerId == ownerId && it.linkedTo != null }
 }

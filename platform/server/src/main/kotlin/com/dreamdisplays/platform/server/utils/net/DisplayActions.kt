@@ -2,10 +2,12 @@ package com.dreamdisplays.platform.server.utils.net
 
 import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 
+import com.dreamdisplays.api.playback.model.AudioRange
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.api.playback.model.QueueEntry
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.WatchPartyAction
@@ -220,7 +222,7 @@ object DisplayActions {
         if (!PlaybackPermissions.canChangeAudioRange(lockContext(displayData, player))) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
-        displayData.audioRange = range?.coerceAtLeast(1)
+        displayData.audioRange = AudioRange.clamp(range)
 
         runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
         DisplayManager.broadcastUpdate(displayData)
@@ -234,17 +236,25 @@ object DisplayActions {
     fun adminListDisplays(player: Player): List<AdminDisplaySummary> {
         if (!isAdmin(player)) return []
         val ownerNameCache = mutableMapOf<UUID, String?>()
-        return DisplayManager.getDisplays()
-            .filterIsInstance<PaperDisplayData>()
+        val all = DisplayManager.getDisplays().filterIsInstance<PaperDisplayData>()
+        if (all.size > AdminDisplayList.MAX_ROWS) {
+            ServerMessage.DISPLAY_ADMIN_LIST_TRUNCATED
+                .sendTo(player, AdminDisplayList.MAX_ROWS.toString(), all.size.toString())
+        }
+        return all
             .sortedWith(
                 compareBy(
                     { it.pos1.world?.name ?: "" },
                     { it.pos1.blockX },
                     { it.pos1.blockY },
                     { it.pos1.blockZ },
-                    { it.id.toString() },
+                    // UUID is Comparable, so compare it directly -- toString() here allocated a
+                    // 36-char string per comparison, which on a large server is tens of thousands
+                    // of throwaway strings every time the screen opens or refreshes.
+                    { it.id },
                 )
             )
+            .take(AdminDisplayList.MAX_ROWS)
             .map { d ->
                 AdminDisplaySummary(
                     id = d.id,
@@ -317,11 +327,24 @@ object DisplayActions {
      */
     fun adminSetAllPowered(player: Player, powered: Boolean) {
         if (!isAdmin(player)) return
-        DisplayManager.getDisplays().filterIsInstance<PaperDisplayData>().forEach { displayData ->
-            displayData.powered = powered
-            runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
-            DisplayManager.broadcastUpdate(displayData)
+        val affected = DisplayManager.getDisplays()
+            .filterIsInstance<PaperDisplayData>()
+            .filter { it.powered != powered }
+        if (affected.isEmpty()) return
+
+        affected.forEach { it.powered = powered }
+
+        // One async task for the whole sweep, not one per display: a per-display task opens a
+        // separate transaction each and, on a server with thousands of displays, floods the
+        // connection pool and burns a scheduler thread per display from one button press.
+        // Sequential saves also give deterministic ordering, so a fast off-then-on toggle cannot
+        // persist out of order.
+        runAsync {
+            val storage = PaperServer.getInstance().storage
+            affected.forEach { storage.saveDisplay(it) }
         }
+
+        affected.forEach { DisplayManager.broadcastUpdate(it) }
     }
 
     /**
@@ -376,15 +399,23 @@ object DisplayActions {
         if (!PlaybackPermissions.canLink(lockContext(displayData, player))) return
         if (!PlaybackPermissions.canLink(lockContext(otherData, player))) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
-        if (displayData.linkedTo != null || otherData.linkedTo != null) return
-        if (!DisplayManager.areAdjacent(displayData, otherData)) {
-            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+        if (displayData.linkedTo != null || otherData.linkedTo != null) {
+            // Say so rather than failing silently: a display left pointing at a deleted sibling
+            // used to look identical to "nothing happened", with no hint that /display unlink is
+            // the way out. The chat-command path has always reported this.
+            ServerMessage.DISPLAY_ALREADY_LINKED.sendTo(player)
             return
         }
-        if (!isAdmin(player) && DisplayManager.getDisplays()
-                .filterIsInstance<PaperDisplayData>()
-                .count { it.ownerId == player.uniqueId && it.linkedTo != null } >= PaperServer.config.settings.maxLinksPerPlayer
-        ) return
+        if (!DisplayManager.areAdjacent(displayData, otherData)) {
+            ServerMessage.DISPLAY_NOT_ADJACENT.sendTo(player)
+            return
+        }
+        if (!isAdmin(player) &&
+            DisplayManager.syncGroupCountFor(player.uniqueId) >= PaperServer.config.settings.maxLinksPerPlayer
+        ) {
+            ServerMessage.DISPLAY_LINK_LIMIT.sendTo(player)
+            return
+        }
 
         displayData.linkedTo = otherData.id
         otherData.linkedTo = displayData.id

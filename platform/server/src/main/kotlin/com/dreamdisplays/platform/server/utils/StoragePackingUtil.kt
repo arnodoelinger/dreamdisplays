@@ -87,4 +87,15 @@ object StoragePackingUtil {
      * Converts a byte array to a UUID.
      */
     fun ByteArray.toUUID(): UUID = ByteBuffer.wrap(this).let { UUID(it.getLong(), it.getLong()) }
+
+    /**
+     * Like [toUUID], but `null` for a blob that isn't a whole UUID instead of throwing.
+     *
+     * SQLite doesn't enforce the declared `binary(16)` width, so a hand-edited or truncated row can
+     * hold fewer than 16 bytes -- which makes [toUUID]'s second `getLong` underflow. For an
+     * optional reference such as a Sync Group sibling, losing the link is a far better outcome than
+     * an exception that takes the display's whole row down with it.
+     */
+    fun ByteArray.toUUIDOrNull(): UUID? =
+        if (size < 16) null else ByteBuffer.wrap(this).let { UUID(it.getLong(), it.getLong()) }
 }

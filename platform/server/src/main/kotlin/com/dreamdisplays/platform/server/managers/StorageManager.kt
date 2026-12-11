@@ -18,6 +18,7 @@ import com.dreamdisplays.platform.server.utils.StoragePackingUtil.packInts
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.packPos
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.toBytes
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.toUUID
+import com.dreamdisplays.platform.server.utils.StoragePackingUtil.toUUIDOrNull
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.unpackConforming
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.unpackFacingOrdinal
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.unpackInts
@@ -361,7 +362,7 @@ class StorageManager(
         loop = row[table.loop]
         powered = row[table.powered]
         audioRange = row[table.audioRange]
-        linkedTo = row[table.linkedTo]?.toUUID()
+        linkedTo = row[table.linkedTo]?.toUUIDOrNull()
         queue.addAll(QueueCodec.decode(row[table.queue]))
         name = row[table.name]
         scheduledStart = row[table.scheduledStart]?.let(Instant::fromEpochMilliseconds)

@@ -20,6 +20,7 @@ enum class ServerMessage(val key: String) {
     DISPLAY_ALREADY_DISABLED_TARGET("display.already-disabled.target"),
     DISPLAY_ALREADY_ENABLED("display.already-enabled"),
     DISPLAY_ALREADY_ENABLED_TARGET("display.already-enabled.target"),
+    DISPLAY_ADMIN_LIST_TRUNCATED("displayAdminListTruncated"),
     DISPLAY_ALREADY_LINKED("displayAlreadyLinked"),
     DISPLAY_LINK_LIMIT("displayLinkLimit"),
     DISPLAY_NOT_ADJACENT("displayNotAdjacent"),

@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.commands.subcommands
 
+import com.dreamdisplays.api.playback.model.AudioRange
 import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.platform.server.PaperServer
@@ -75,7 +76,7 @@ private val INVALID: Int? = -1
  */
 private fun parseAudioRange(raw: String): Int? = when (raw.lowercase()) {
     "auto", "reset", "default" -> null
-    else -> raw.toIntOrNull()?.takeIf { it > 0 } ?: INVALID
+    else -> raw.toIntOrNull()?.takeIf { AudioRange.isValid(it) } ?: INVALID
 }
 
 private fun audioRangeLabel(blocks: Int?): String = blocks?.toString() ?: "Auto"

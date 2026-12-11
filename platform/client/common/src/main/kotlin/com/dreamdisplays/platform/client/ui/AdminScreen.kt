@@ -52,7 +52,43 @@ class AdminScreen private constructor(
         val powered: ToggleSwitch,
         val loop: ToggleSwitch,
         val delete: IconButton,
-    )
+    ) {
+        /**
+         * The row's one-line label, built once. [summary] is an immutable snapshot and the whole
+         * screen is rebuilt whenever a fresh listing arrives, so this can never go stale.
+         */
+        val text: String = buildString {
+            append(summary.ownerName.ifBlank { "?" })
+            append("  •  ")
+            append(summary.world)
+            append(" (").append(summary.x).append(", ").append(summary.y).append(", ")
+            append(summary.z).append(")  •  ")
+            append(summary.modeLabel)
+            if (summary.linked) append(" (linked)")
+            append("  •  ")
+            append(summary.url.ifBlank { "-" })
+        }
+
+        private var trimmedWidth: Int = -1
+        private var trimmedText: String = ""
+
+        /**
+         * [text] trimmed to [maxW] pixels, memoized on the width it was computed for.
+         *
+         * [UiText.trim] walks the label a code point at a time and re-measures the whole prefix at
+         * each step, so its cost grows with the square of the label length -- and these are among
+         * the longest labels in the UI (owner, world, coordinates, mode and URL). Recomputing that
+         * for every visible row on every frame, when neither the text nor the width has changed,
+         * was pure waste; it now only runs when the row is first drawn or the panel is resized.
+         */
+        fun trimmed(font: Font, maxW: Int): String {
+            if (trimmedWidth != maxW) {
+                trimmedText = UiText.trim(font, text, maxW)
+                trimmedWidth = maxW
+            }
+            return trimmedText
+        }
+    }
 
     private val rows: List<Row> = displays.map { d ->
         Row(
@@ -151,10 +187,7 @@ class AdminScreen private constructor(
 
         val controlsW = UiTheme.CONTROL_BUTTON * 3 + 8
         val textW = (w - controlsW - 8).coerceAtLeast(20)
-        val d = row.summary
-        val text = "${d.ownerName.ifBlank { "?" }}  •  ${d.world} (${d.x}, ${d.y}, ${d.z})  •  " +
-            "${d.modeLabel}${if (d.linked) " (linked)" else ""}  •  ${d.url.ifBlank { "-" }}"
-        val trimmed = UiText.trim(f, text, textW)
+        val trimmed = row.trimmed(f, textW)
         g.drawText(f, trimmed, x + 6, y + UiTheme.ROW_H / 2 - f.lineHeight / 2, UiTheme.TEXT_PRIMARY, false)
 
         var rightEdge = x + w

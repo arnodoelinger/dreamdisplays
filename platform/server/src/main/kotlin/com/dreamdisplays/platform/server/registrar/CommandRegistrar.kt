@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.registrar
 
+import com.dreamdisplays.api.playback.model.AudioRange
 import com.dreamdisplays.platform.server.PaperServer
 import com.dreamdisplays.platform.server.commands.brigadier.answeredByServer
 import com.dreamdisplays.platform.server.commands.brigadier.argument
@@ -194,7 +195,7 @@ object CommandRegistrar {
                 literal("auto") {
                     executesCommand { ctx -> AudioRangeCommand().execute(ctx.source.sender, arrayOf(target(ctx), "auto")) }
                 }
-                argument("blocks", IntegerArgumentType.integer(1)) {
+                argument("blocks", IntegerArgumentType.integer(AudioRange.MIN, AudioRange.MAX)) {
                     executesCommand { ctx ->
                         AudioRangeCommand().execute(
                             ctx.source.sender,

@@ -81,6 +81,27 @@ object DisplayManager {
     fun getDisplays(): List<DisplayData> = displays.values.toList()
 
     /**
+     * @return how many distinct Sync Groups [ownerId] currently participates in.
+     *
+     * Counts *pairs*, not linked displays. Linking sets `linkedTo` on both ends, so counting
+     * endpoints would charge an owner twice for a group they own outright -- making a configured
+     * allowance of 2 yield a single group. Pairing each link with its sibling under a canonical
+     * (ordered) key collapses the two ends of one group into a single entry, while a group shared
+     * with another owner still counts once for each of them.
+     */
+    fun syncGroupCountFor(ownerId: UUID): Int =
+        getDisplays()
+            .asSequence()
+            .filter { it.ownerId == ownerId }
+            .mapNotNull { display ->
+                display.linkedTo?.let { siblingId ->
+                    if (display.id < siblingId) display.id to siblingId else siblingId to display.id
+                }
+            }
+            .distinct()
+            .count()
+
+    /**
      * @return a number of displays currently owned by [ownerId], across every
      * registered display.
      */
@@ -413,7 +434,15 @@ object DisplayManager {
             if (!hasBaseMaterial && ServerApiHost.current?.askCleanup(display) == null) invalidDisplays.add(display)
         }
 
-        val removed = removeDisplays(invalidDisplays) { display ->
+        val removed = removeDisplays(
+            invalidDisplays,
+            unlinkSibling = { sibling ->
+                (sibling as? PaperDisplayData)?.let {
+                    runAsync { getInstance().storage.saveDisplay(it) }
+                    broadcastUpdate(it)
+                }
+            },
+        ) { display ->
             runAsync { getInstance().storage.deleteDisplay(display as PaperDisplayData) }
         }
         if (removed.isNotEmpty()) {
@@ -610,7 +639,15 @@ object DisplayManager {
             if (!hasBaseMaterial && ServerApiHost.current?.askCleanup(display) == null) invalidDisplays.add(display)
         }
 
-        val removed = removeDisplays(invalidDisplays) { display ->
+        val removed = removeDisplays(
+            invalidDisplays,
+            unlinkSibling = { sibling ->
+                (sibling as? VanillaDisplayData)?.let {
+                    ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(it) }
+                    VanillaPacketUtil.sendDisplayInfo(getReceivers(it, server), it)
+                }
+            },
+        ) { display ->
             ServerCoroutines.io.launch { VanillaServerState.storage?.deleteDisplay(display as VanillaDisplayData) }
         }
         if (removed.isNotEmpty()) {
@@ -631,8 +668,33 @@ object DisplayManager {
         return dx * dx + dy * dy + dz * dz <= maxRender * maxRender
     }
 
-    private fun removeDisplays(toRemove: List<DisplayData>, delete: (DisplayData) -> Unit): List<UUID> {
+    /**
+     * Shared tail of the bulk cleanup sweeps: drops every display in [toRemove] from the registry
+     * and the various per-display managers, persists the removal via [delete], and unlinks any
+     * surviving Sync Group sibling via [unlinkSibling].
+     *
+     * The sibling step matters because this runs on a schedule (see the `validateDisplaysAndCleanup`
+     * overloads, fired shortly after every player join), not just on an explicit delete. Leaving a
+     * dangling `linkedTo` behind would mark the survivor as linked forever: it could never be
+     * re-linked (the link guards refuse a display that already has a sibling) and would keep
+     * consuming its owner's Sync Group allowance. The single-delete overloads already handle this;
+     * the bulk path has to match them.
+     */
+    private fun removeDisplays(
+        toRemove: List<DisplayData>,
+        unlinkSibling: (DisplayData) -> Unit,
+        delete: (DisplayData) -> Unit,
+    ): List<UUID> {
+        val removingIds = toRemove.mapTo(HashSet()) { it.id }
         return toRemove.map { display ->
+            // A sibling that is itself being removed needs nothing; clearing it would only queue a
+            // pointless save for a row that is about to be deleted.
+            display.linkedTo?.takeIf { it !in removingIds }?.let { siblingId ->
+                displays[siblingId]?.let { sibling ->
+                    sibling.linkedTo = null
+                    unlinkSibling(sibling)
+                }
+            }
             displays.remove(display.id)
             proximityIndex.forgetDisplay(display.id)
             TimelineManager.remove(display.id)

@@ -5,10 +5,12 @@ import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 //? if >=1.21.11 {
 import net.minecraft.server.players.NameAndId
 //?}
+import com.dreamdisplays.api.playback.model.AudioRange
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.api.playback.model.QueueEntry
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.WatchPartyAction
@@ -329,7 +331,7 @@ object VanillaDisplayActions {
         }
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
-        displayData.audioRange = range?.coerceAtLeast(1)
+        displayData.audioRange = AudioRange.clamp(range)
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
 
         val receivers = DisplayManager.getReceivers(displayData, server)
@@ -347,17 +349,25 @@ object VanillaDisplayActions {
         if (!isAdmin(player)) return []
         val server = player.server
         val ownerNameCache = mutableMapOf<java.util.UUID, String?>()
-        return DisplayManager.getDisplays()
-            .filterIsInstance<VanillaDisplayData>()
+        val all = DisplayManager.getDisplays().filterIsInstance<VanillaDisplayData>()
+        if (all.size > AdminDisplayList.MAX_ROWS) {
+            ServerMessage.DISPLAY_ADMIN_LIST_TRUNCATED
+                .sendTo(player, AdminDisplayList.MAX_ROWS.toString(), all.size.toString())
+        }
+        return all
             .sortedWith(
                 compareBy(
                     { it.worldKey },
                     { it.minX },
                     { it.minY },
                     { it.minZ },
-                    { it.id.toString() },
+                    // UUID is Comparable, so compare it directly -- toString() here allocated a
+                    // 36-char string per comparison, which on a large server is tens of thousands
+                    // of throwaway strings every time the screen opens or refreshes.
+                    { it.id },
                 )
             )
+            .take(AdminDisplayList.MAX_ROWS)
             .map { d ->
                 AdminDisplaySummary(
                     id = d.id,
@@ -432,9 +442,24 @@ object VanillaDisplayActions {
      */
     fun adminSetAllPowered(player: ServerPlayer, server: MinecraftServer, powered: Boolean) {
         if (!isAdmin(player)) return
-        DisplayManager.getDisplays().filterIsInstance<VanillaDisplayData>().forEach { displayData ->
-            displayData.powered = powered
-            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        val affected = DisplayManager.getDisplays()
+            .filterIsInstance<VanillaDisplayData>()
+            .filter { it.powered != powered }
+        if (affected.isEmpty()) return
+
+        affected.forEach { it.powered = powered }
+
+        // One coroutine for the whole sweep, not one per display: a per-display launch opens a
+        // separate transaction each and, on a server with thousands of displays, floods the
+        // connection pool and contends on the write lock from one button press. Sequential saves
+        // on a single IO thread also give deterministic ordering, so a fast off-then-on toggle
+        // cannot persist out of order.
+        ServerCoroutines.io.launch {
+            val storage = VanillaServerState.storage ?: return@launch
+            affected.forEach { storage.saveDisplay(it) }
+        }
+
+        affected.forEach { displayData ->
             VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
         }
     }
@@ -505,15 +530,23 @@ object VanillaDisplayActions {
             return
         }
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
-        if (displayData.linkedTo != null || otherData.linkedTo != null) return
-        if (!DisplayManager.areAdjacent(displayData, otherData)) {
-            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+        if (displayData.linkedTo != null || otherData.linkedTo != null) {
+            // Say so rather than failing silently: a display left pointing at a deleted sibling
+            // used to look identical to "nothing happened", with no hint that /display unlink is
+            // the way out. The chat-command path has always reported this.
+            ServerMessage.DISPLAY_ALREADY_LINKED.sendTo(player)
             return
         }
-        if (!isAdmin(player) && DisplayManager.getDisplays()
-                .filterIsInstance<VanillaDisplayData>()
-                .count { it.ownerId == player.uuid && it.linkedTo != null } >= VanillaServerState.config.settings.maxLinksPerPlayer
-        ) return
+        if (!DisplayManager.areAdjacent(displayData, otherData)) {
+            ServerMessage.DISPLAY_NOT_ADJACENT.sendTo(player)
+            return
+        }
+        if (!isAdmin(player) &&
+            DisplayManager.syncGroupCountFor(player.uuid) >= VanillaServerState.config.settings.maxLinksPerPlayer
+        ) {
+            ServerMessage.DISPLAY_LINK_LIMIT.sendTo(player)
+            return
+        }
 
         displayData.linkedTo = otherData.id
         otherData.linkedTo = displayData.id

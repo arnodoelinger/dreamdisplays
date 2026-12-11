@@ -10,6 +10,7 @@ import com.dreamdisplays.api.playback.model.QueueEntry
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Instant
 
 /**
@@ -110,7 +111,12 @@ abstract class BaseDisplayData(override val virtual: Boolean = false) : DisplayD
     override var loop: Boolean = false
     override var audioRange: Int? = null
     override var linkedTo: UUID? = null
-    override val queue: MutableList<QueueEntry> = mutableListOf()
+    // Concurrent for the same reason [customData] is: the queue is mutated on the main thread
+    // (queue commands, and TimelineManager advancing to the next entry) but iterated off-thread by
+    // QueueCodec.encode during the fire-and-forget save. A plain ArrayList throws
+    // ConcurrentModificationException there, and because the save runs inside a coroutine /
+    // async task the exception is swallowed -- the write is simply lost, silently.
+    override val queue: MutableList<QueueEntry> = CopyOnWriteArrayList()
     override var duration: Long? = null
     override var scheduledStart: Instant? = null
     override var scheduledAction: PlaybackAction? = null

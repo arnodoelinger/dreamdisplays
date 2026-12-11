@@ -38,6 +38,23 @@ class SettingsSection(
         val tooltip: () -> List<Component>,
     ) {
         internal var labelHover: UiRect? = null
+
+        /**
+         * The row's translated label, folded to lower case for search matching.
+         *
+         * Resolved once for the lifetime of this row rather than per frame: the filter runs on
+         * every frame the menu is open, and building a translatable Component and reading its
+         * string for every row each time was the bulk of its cost. Rows live only as long as the
+         * screen, and a language change reloads resources and rebuilds the screen, so this is
+         * refreshed when it needs to be. It feeds matching only -- drawing still resolves the
+         * label live, so nothing on screen can show stale text.
+         */
+        private val searchKey: String by lazy { translatableText(labelKey).string.lowercase() }
+
+        /**
+         * `true` if this row should survive a search for [query], which must already be lower case.
+         */
+        internal fun matches(query: String): Boolean = query.isEmpty() || searchKey.contains(query)
     }
 
     /**
@@ -59,10 +76,10 @@ class SettingsSection(
         // Filtering only ever narrows further -- a row already hidden this frame by its own
         // enabledWhen/visibleWhen state (e.g. Access when the viewer can't change it) never gets
         // force-shown just because it happens to match the search text.
-        val query = filter.trim()
+        val query = filter.trim().lowercase()
         val visibleRows = rows.filter { row ->
             val wasVisible = row.control.shown
-            val matches = query.isEmpty() || translatableText(row.labelKey).string.contains(query, ignoreCase = true)
+            val matches = row.matches(query)
             if (wasVisible && !matches) {
                 row.control.shown = false
                 row.reset.shown = false

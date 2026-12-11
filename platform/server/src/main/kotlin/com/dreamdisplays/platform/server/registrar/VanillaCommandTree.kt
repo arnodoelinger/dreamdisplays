@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.registrar
 
+import com.dreamdisplays.api.playback.model.AudioRange
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.core.server.config.PermissionsSection
 import com.dreamdisplays.platform.server.VanillaServerState
@@ -190,7 +191,7 @@ object VanillaCommandTree {
                 literal("auto") {
                     executesCommand { ctx -> VanillaAudioRangeCommand.execute(ctx, target(ctx), "auto") }
                 }
-                argument("blocks", IntegerArgumentType.integer(1)) {
+                argument("blocks", IntegerArgumentType.integer(AudioRange.MIN, AudioRange.MAX)) {
                     executesCommand { ctx ->
                         VanillaAudioRangeCommand.execute(
                             ctx,

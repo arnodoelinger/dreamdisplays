@@ -115,9 +115,11 @@ data class SettingsSection(
         val max_displays_per_player: Int = 100,
 
         /**
-         * How many Sync Group links a non-staff player may hold at once (counting a link once per
-         * player even though it is mutual between two displays). Staff ([PermissionsSection.deleteOthers])
-         * are never capped. `0` or less disables linking for non-staff players entirely.
+         * How many Sync Groups a non-staff player may hold at once. A group is counted once per
+         * player even though linking is mutual and sets `linkedTo` on both displays, so a value of
+         * `2` means two groups -- see [com.dreamdisplays.platform.server.managers.DisplayManager]'s
+         * `syncGroupCountFor`. Staff ([PermissionsSection.deleteOthers]) are never capped.
+         * `0` or less disables linking for non-staff players entirely.
          */
         val max_links_per_player: Int = 2,
 
