@@ -33,6 +33,8 @@ enum class HwAccelBackend(val ffmpegName: String?, val hwOutputFormat: String?, 
             "no usable hwaccel",
             "decoder does not support",
             "scale_vt",
+            "hwdownload",
+            "hwframe",
             "no such filter",
         ]
 
