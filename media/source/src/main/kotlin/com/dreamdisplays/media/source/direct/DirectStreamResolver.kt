@@ -75,6 +75,7 @@ object DirectStreamResolver : MediaResolverService {
         val probe = DirectMediaProbe.probe(safeUrl, requireBytes = !firstParty)
 
         if (probe == null) {
+            logger.debug("Probe of {} got no answer (declared {}).", CustomMediaUrls.hostOf(safeUrl), declaredKind)
             // A direct link that cannot even be probed is worth reporting as such; an unrecognized
             // remote URL just moves on to the extractors, which may well know how to open it.
             if (declaredKind.isDirect) {
@@ -116,6 +117,7 @@ object DirectStreamResolver : MediaResolverService {
     ) {
         if (probe.isHtml) {
             if (CustomMediaUrls.hostOf(probe.finalUrl)?.endsWith("google.com") == true) {
+                logger.debug("Google Drive answered with a web page instead of the file (host {}).", CustomMediaUrls.hostOf(probe.finalUrl))
                 throw DreamMediaException.NotFound(
                     "Google Drive did not hand out this file. Share it as \"Anyone with the link\"; " +
                         "if it already is, Drive has hit its download limit for it, so try again later.",
@@ -174,8 +176,9 @@ object DirectStreamResolver : MediaResolverService {
             null
         }
         logger.debug(
-            "Direct file {}: type={} length={} ranges={} duration={}ns.",
-            originalUrl.take(120), probe.contentType, probe.contentLength, probe.acceptsRanges, durationNanos,
+            "Direct file {}: type={} length={} ranges={} duration={}ns name={}.",
+            CustomMediaUrls.hostOf(originalUrl), probe.contentType, probe.contentLength, probe.acceptsRanges,
+            durationNanos, probe.fileName,
         )
         return ResolvedMedia(
             streams = [muxedStream(probe.finalUrl)],

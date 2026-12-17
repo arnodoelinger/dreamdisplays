@@ -18,6 +18,7 @@ import com.dreamdisplays.media.player.pipeline.PlaybackClock
 import com.dreamdisplays.media.player.policy.RetryPolicy
 import com.dreamdisplays.media.player.preparation.MediaPreparationService
 import com.dreamdisplays.media.player.preparation.PreparedMedia
+import com.dreamdisplays.media.player.process.GoogleVideoRangeProxy
 import com.dreamdisplays.media.player.process.HwAccelBackend
 import com.dreamdisplays.media.player.process.MediaProcess
 import com.dreamdisplays.media.player.stream.ActiveStreams
@@ -804,6 +805,8 @@ class MediaPlayer(
             return@onControl
         }
 
+        if (failOnDriveQuota()) return@onControl
+
         val decision = retryPolicy.evaluate(stderr, normalEos, liveStream)
         if (decision != null) {
             scheduleRetry(decision.invalidateCache)
@@ -826,6 +829,18 @@ class MediaPlayer(
         }
         lifecycle = PlayerState.Error
         host.mediaError = DreamMediaException.Decode("Unrecoverable stream failure", isFatal = true)
+    }
+
+    private fun failOnDriveQuota(): Boolean {
+        if (!GoogleVideoRangeProxy.driveQuotaHitSince(sessionStartNanos)) return false
+        logger.warn("$debugLabel Google Drive refused the file: its download quota is exhausted. Not retrying.")
+        lifecycle = PlayerState.Error
+        host.mediaError = DreamMediaException.Network(
+            "Google Drive refused the download: too many people have downloaded this file recently. " +
+                    "Make a copy of the file and use its link, or try again in about a day.",
+            isFatal = true,
+        )
+        return true
     }
 
     private fun restartFromBeginning() {
@@ -906,6 +921,7 @@ class MediaPlayer(
 
     private fun handleSessionStall(reason: String): Unit = onControl {
         if (terminated.get()) return@onControl
+        if (failOnDriveQuota()) return@onControl
         val ss = streams ?: return@onControl
         val now = System.nanoTime()
         val repeated = lastStallNanos != 0L && now - lastStallNanos < REPEATED_STALL_WINDOW_NS

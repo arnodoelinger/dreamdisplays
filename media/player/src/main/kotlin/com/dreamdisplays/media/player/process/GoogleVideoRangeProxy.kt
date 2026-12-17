@@ -1,6 +1,7 @@
 package com.dreamdisplays.media.player.process
 
 import com.dreamdisplays.shared.policy.MediaHosts
+import org.slf4j.LoggerFactory
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
@@ -15,9 +16,17 @@ import java.net.http.HttpResponse
  * Drive answers every request after about a second, so it is streamed in one response rather than in chunks.
  */
 internal object GoogleVideoRangeProxy {
+    private val logger = LoggerFactory.getLogger(javaClass)
+
     private const val GOOGLEVIDEO_SUFFIX = ".googlevideo.com"
     private const val DRIVE_HOST = "drive.usercontent.google.com"
     private const val MAX_REDIRECTS = 3
+
+    @Volatile
+    private var quotaHitNanos = 0L
+
+    fun driveQuotaHitSince(sinceNanos: Long): Boolean = quotaHitNanos != 0L && quotaHitNanos - sinceNanos >= 0L
+    private const val MAX_PAGE_BYTES = 256 * 1024
 
     private val client: HttpClient by lazy {
         HttpClient.newBuilder()
@@ -88,6 +97,7 @@ internal object GoogleVideoRangeProxy {
     private fun open(url: String, from: Long, to: Long?): UpstreamStream {
         val origin = URI(url)
         var target = url
+        var confirmed = false
         repeat(MAX_REDIRECTS + 1) {
             val connection = URI(target).toURL().openConnection() as HttpURLConnection
             connection.instanceFollowRedirects = false
@@ -100,6 +110,7 @@ internal object GoogleVideoRangeProxy {
                 connection.responseCode
             } catch (e: IOException) {
                 connection.disconnect()
+                logger.warn("Drive stream request to {} failed: {}: {}.", URI(target).host, e.javaClass.simpleName, e.message)
                 throw e
             }
             if (status in 300..399) {
@@ -109,9 +120,32 @@ internal object GoogleVideoRangeProxy {
                 val next = URI(target).resolve(location).toString()
                 if (!next.startsWith("https://", ignoreCase = true) ||
                     !sameFamily(origin, URI(next).host)
-                ) throw IOException("Refusing redirect off-platform.")
+                ) throw IOException("Refusing redirect off-platform to ${URI(next).host}.")
                 target = next
                 return@repeat
+            }
+            val page = connection.contentType?.startsWith("text/html", ignoreCase = true) == true
+            if (status == 200 && page && isDrive(origin)) {
+                val html = try {
+                    connection.inputStream.use { it.readNBytes(MAX_PAGE_BYTES) }.toString(Charsets.UTF_8)
+                } catch (e: IOException) {
+                    ""
+                } finally {
+                    connection.disconnect()
+                }
+                val confirm = if (!confirmed) DriveConfirmPage.confirmUrl(html, target) else null
+                if (confirm != null && sameFamily(origin, URI(confirm).host) && confirm.startsWith("https://")) {
+                    confirmed = true
+                    target = confirm
+                    return@repeat
+                }
+                val summary = DriveConfirmPage.summary(html)
+                if (DriveConfirmPage.isQuotaExceeded(summary)) {
+                    quotaHitNanos = System.nanoTime()
+                } else {
+                    logger.warn("Drive answered with a page instead of the file: {}", summary)
+                }
+                return UpstreamStream(status, null, null, "text/html", null)
             }
             val contentRange = connection.getHeaderField("Content-Range")
             val start = contentRange?.substringAfter("bytes ", "")?.substringBefore('-')?.trim()?.toLongOrNull()

@@ -1,5 +1,6 @@
 package com.dreamdisplays.media.source.direct
 
+import com.dreamdisplays.api.media.source.CustomMediaUrls
 import com.dreamdisplays.util.net.DreamHttpClient
 import org.slf4j.LoggerFactory
 import java.net.URLDecoder
@@ -89,7 +90,7 @@ internal object DirectMediaProbe {
                     response.headerValue("accept-ranges")?.contains("bytes", ignoreCase = true) == true,
         )
         result to response.body
-    }.onFailure { logger.debug("Ranged GET probe failed for {}: {}.", url.take(120), it.message) }.getOrNull()
+    }.onFailure { logger.debug("Ranged GET probe failed for {}: {}: {}.", CustomMediaUrls.hostOf(url), it.javaClass.simpleName, it.message) }.getOrNull()
 
     private fun sniffContentType(url: String): String? = runCatching {
         val response = DreamHttpClient.executeLimited(

@@ -158,11 +158,12 @@ internal class RangeProxyServer(
         var current = try {
             openWithRetry(entry.url, from, lastWanted)
         } catch (e: IOException) {
-            logger.debug("Range proxy upstream failed before any byte was sent: ${e.message}.")
+            logger.warn("Range proxy could not open upstream at $from: ${e.javaClass.simpleName}: ${e.message}.")
             return writeStatus(out, 502, "Bad Gateway")
         }
         try {
             if (current.status != 206 || current.body == null) {
+                logger.debug("Range proxy upstream answered ${current.status} (${current.contentType}) for bytes from $from.")
                 val code = if (current.status in 200..299) 502 else current.status
                 return writeStatus(out, code, reasonFor(code))
             }
@@ -181,7 +182,7 @@ internal class RangeProxyServer(
                 val read = try {
                     body.read(buffer, 0, minOf(buffer.size.toLong(), end - pos + 1).toInt())
                 } catch (e: IOException) {
-                    logger.debug("Range proxy upstream read failed at {}: {}.", pos, e.message)
+                    logger.warn("Range proxy upstream read failed at {}: {}: {}.", pos, e.javaClass.simpleName, e.message)
                     -1
                 }
                 if (read > 0) {
@@ -191,6 +192,7 @@ internal class RangeProxyServer(
                     continue
                 }
                 current.close()
+                logger.warn("Range proxy upstream stream ended early at {} of {}; resuming ({}/{}).", pos, total, failures + 1, STREAM_RESUMES)
                 if (++failures > STREAM_RESUMES) throw IOException("Upstream stream gave up at $pos of $total.")
                 sleepBeforeRetry(failures)
                 current = openWithRetry(entry.url, pos, end)
@@ -211,11 +213,13 @@ internal class RangeProxyServer(
             val opened = try {
                 streamer.open(url, from, to)
             } catch (e: IOException) {
+                logger.debug("Range proxy open failed: {}: {}; attempt {}/{}.", e.javaClass.simpleName, e.message, attempt + 1, OPEN_RETRIES + 1)
                 if (++attempt > OPEN_RETRIES) throw e
                 sleepBeforeRetry(attempt)
                 continue
             }
             if ((opened.status == 429 || opened.status >= 500) && ++attempt <= OPEN_RETRIES) {
+                logger.debug("Range proxy upstream answered {}; retrying ({}/{}).", opened.status, attempt, OPEN_RETRIES)
                 opened.close()
                 sleepBeforeRetry(attempt)
                 continue
