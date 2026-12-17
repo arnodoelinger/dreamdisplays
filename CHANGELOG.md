@@ -1,3 +1,39 @@
+# 1.10.13 Release
+
+## Highlights
+
+- Stable Minecraft 26.4 support; added support for 26.4.1
+- Improved Google Drive playback
+- Fixed crashes on newer `NeoForge` betas
+- Minor fixes and improvements
+
+## Client
+
+### Features
+
+- Stable Minecraft 26.4 support
+- Added Minecraft 26.4.1 support
+- Full `Iris` and `Cloth Config` compatibility on 26.4
+
+### Improvements
+
+- More reliable Google Drive video playback and clearer warnings when a link can't be played
+- `Iris` integration on 26.4 now calls the `Iris` API directly
+- Updated `Gradle` dependency to 9.9.4
+
+### Fixes
+
+- Fixed the crash on `NeoForge` 26.4.0.6-beta and newer ([#302](https://github.com/arnodoelinger/dreamdisplays/issues/302))
+- Fixed Google Drive hardware acceleration issues
+- Fixed the config screen being unavailable with an outdated `Cloth Config` on 26.4
+
+## Server
+
+### Features
+
+- Stable Minecraft 26.4 support
+- Added Minecraft 26.4.1 support
+
 # 1.10.12 Release
 
 ## Highlights
