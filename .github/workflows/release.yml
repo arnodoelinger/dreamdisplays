@@ -143,7 +143,7 @@ jobs:
           paper_1_19 = ["1.19"] + [f"1.19.{p}" for p in range(1, 5)]
           paper_1_20 = ["1.20"] + [f"1.20.{p}" for p in range(1, 7)]
           paper_1_21 = ["1.21"] + [f"1.21.{p}" for p in range(1, 12)]
-          paper_26 = ["26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4"]
+          paper_26 = ["26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1"]
           paper_versions = paper_1_18 + paper_1_19 + paper_1_20 + paper_1_21 + paper_26
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
@@ -349,6 +349,11 @@ jobs:
 
           minecraft_version = props.get("minecraft.version", mc)
           base_mc = minecraft_version.split("-", 1)[0]
+          extra_versions = [
+              v.strip()
+              for v in props.get("minecraft.extra.versions", "").split(",")
+              if v.strip()
+          ]
           curseforge_publishable = (
               re.fullmatch(r"\d+(?:\.\d+)*", minecraft_version) is not None
           )
@@ -357,7 +362,7 @@ jobs:
               f.write(f"mc={mc}\n")
               f.write(f"curseforge_publishable={str(curseforge_publishable).lower()}\n")
               f.write("mc_versions<<VERSIONS_EOF\n")
-              f.write(minecraft_version + "\n")
+              f.write("\n".join([minecraft_version, *extra_versions]) + "\n")
               f.write("VERSIONS_EOF\n")
           EOF
 
