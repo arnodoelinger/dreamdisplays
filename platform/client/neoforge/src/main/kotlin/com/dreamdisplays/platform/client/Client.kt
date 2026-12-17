@@ -21,7 +21,10 @@ import net.neoforged.fml.common.Mod
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent
 import net.neoforged.neoforge.client.event.ClientTickEvent
-import net.neoforged.neoforge.client.event.RenderGuiEvent
+//? if >=26.4 {
+import net.neoforged.neoforge.client.event.RenderHudEvent
+//?} else
+/*import net.neoforged.neoforge.client.event.RenderGuiEvent*/
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent
 //? if >=26.3 {
 import com.dreamdisplays.platform.client.compat.render.draw.SubmitTarget
@@ -154,7 +157,10 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamDisplaysMod
      * On render events.
      */
     @SubscribeEvent
-    fun onRenderGui(event: RenderGuiEvent.Post) {
+    //? if >=26.4 {
+    fun onRenderGui(event: RenderHudEvent.Post) {
+    //?} else
+    /*fun onRenderGui(event: RenderGuiEvent.Post) {*/
         DreamDisplaysInit.onRenderHud(
             Minecraft.getInstance(),
             event.guiGraphics,

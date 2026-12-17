@@ -1,5 +1,5 @@
 {
-  "active": "1.21.11",
+  "active": "26.4",
   "versions": {
     "1.18.2": {
       "minecraft.version": "1.18.2",
@@ -193,10 +193,10 @@
       "fabric.minecraft.version": "26.4",
       "fabric.minecraft.dependency": "~26.4-",
       "neoform.version": "26.4-1",
-      "neoforge.version": "26.4.0.0-beta",
+      "neoforge.version": "26.4.0.34-beta",
       "paper.api.version": "26.4.build.50-alpha",
       "paper.minecraft.api": "26.4",
-      "neoforge.loader.range": "[26.4.0.0-beta,)",
+      "neoforge.loader.range": "[26.4.0.6-beta,)",
       "neoforge.minecraft.range": "[26.4,)"
     }
   }
