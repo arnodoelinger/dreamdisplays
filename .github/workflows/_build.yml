@@ -114,13 +114,6 @@ jobs:
                   "lav_library": "libdreamdisplays_lav.so",
               },
               {
-                  "platform": "macos-x64",
-                  "runner": "macos-26-intel",
-                  "target": "x86_64-apple-darwin",
-                  "native_library": "libdreamdisplays_native.dylib",
-                  "lav_library": "libdreamdisplays_lav.dylib",
-              },
-              {
                   "platform": "macos-aarch64",
                   "runner": "macos-26",
                   "target": "aarch64-apple-darwin",

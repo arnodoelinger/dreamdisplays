@@ -14,6 +14,7 @@
 - Stable Minecraft 26.4 support
 - Added Minecraft 26.4.1 support
 - Full `Iris` and `Cloth Config` compatibility on 26.4
+- Removed the native libraries for Intel Macs
 
 ### Improvements
 

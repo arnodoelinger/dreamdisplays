@@ -5,7 +5,6 @@ import java.io.File
 val nativePlatformKeys = listOf(
     "linux-x64",
     "linux-aarch64",
-    "macos-x64",
     "macos-aarch64",
     "windows-x64",
     "windows-aarch64",
