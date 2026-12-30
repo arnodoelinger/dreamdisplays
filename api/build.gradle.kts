@@ -4,6 +4,7 @@ import com.vanniktech.maven.publish.KotlinJvm
 plugins {
     id("dreamdisplays.kotlin-conventions")
     id("dreamdisplays.serialization-conventions")
+    id("org.jetbrains.dokka")
     id("com.vanniktech.maven.publish")
 }
 
@@ -15,8 +16,25 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     compilerOptions.freeCompilerArgs.add("-Xno-source-debug-extension")
 }
 
+dokka {
+    moduleName.set("Dream Displays API")
+
+    dokkaSourceSets.configureEach {
+        sourceLink {
+            localDirectory.set(rootProject.layout.projectDirectory)
+            remoteUrl("https://github.com/arnodoelinger/dreamdisplays/blob/main")
+            remoteLineSuffix.set("#L")
+        }
+
+        perPackageOption {
+            matchingRegex.set("""com\.dreamdisplays\.api\.internal(\..*)?""")
+            suppress.set(true)
+        }
+    }
+}
+
 mavenPublishing {
-    configure(KotlinJvm(javadocJar = JavadocJar.Empty()))
+    configure(KotlinJvm(javadocJar = JavadocJar.Dokka("dokkaGeneratePublicationHtml")))
     publishToMavenCentral(automaticRelease = true)
     if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
 
