@@ -556,7 +556,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Publish the API to Maven Central
-        run: ./gradlew :api:publishToMavenCentral --no-daemon --no-configuration-cache
+        run: ./gradlew :api:publishToMavenCentral --no-daemon --configure-on-demand --no-configuration-cache
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}

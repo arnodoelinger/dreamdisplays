@@ -1,0 +1,2281 @@
+public final class com/dreamdisplays/api/CommandResult : java/lang/Enum {
+	public static final field OK Lcom/dreamdisplays/api/CommandResult;
+	public static final field REFUSED Lcom/dreamdisplays/api/CommandResult;
+	public static final field STALE Lcom/dreamdisplays/api/CommandResult;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isOk ()Z
+	public final fun onStale (Lkotlin/jvm/functions/Function0;)Lcom/dreamdisplays/api/CommandResult;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/CommandResult;
+	public static fun values ()[Lcom/dreamdisplays/api/CommandResult;
+}
+
+public abstract interface class com/dreamdisplays/api/Display {
+	public abstract fun delete ()Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun distanceTo (DDD)D
+	public abstract fun getBox ()Lcom/dreamdisplays/api/display/geometry/DisplayBox;
+	public abstract fun getBrightness ()F
+	public abstract fun getCustomData ()Lcom/dreamdisplays/api/display/data/DisplayCustomData;
+	public abstract fun getEvents ()Lcom/dreamdisplays/api/display/event/DisplayEvents;
+	public abstract fun getId ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public abstract fun getInfo ()Lcom/dreamdisplays/api/display/model/DisplayInfo;
+	public abstract fun getMode ()Lcom/dreamdisplays/api/playback/model/PlaybackMode;
+	public abstract fun getMuted ()Z
+	public abstract fun getPose ()Lcom/dreamdisplays/api/display/geometry/DisplayPose;
+	public abstract fun getQuality ()Lcom/dreamdisplays/api/media/model/VideoQuality;
+	public abstract fun getState ()Lcom/dreamdisplays/api/display/model/property/DisplayState;
+	public abstract fun getTransform ()Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+	public abstract fun getUrl ()Ljava/lang/String;
+	public abstract fun getVolume ()F
+	public abstract fun isAlive ()Z
+	public abstract fun isPlaying ()Z
+	public abstract fun on (Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+	public abstract fun pause ()Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun play ()Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun report ()Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun restart ()Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun retry ()Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun seek (J)Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun seekBy (J)Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun setAudioTrack (Ljava/lang/String;)Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun setBrightness (F)V
+	public abstract fun setMode (Lcom/dreamdisplays/api/playback/model/PlaybackMode;)V
+	public abstract fun setMuted (Z)V
+	public abstract fun setQuality (Lcom/dreamdisplays/api/media/model/VideoQuality;)V
+	public abstract fun setSubtitles (Ljava/lang/String;)Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun setUrl (Ljava/lang/String;)V
+	public abstract fun setUrl (Ljava/lang/String;Ljava/lang/String;)Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun setVolume (F)V
+	public abstract fun stop ()Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun transformAt (F)Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+	public abstract fun watch (Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+}
+
+public abstract interface class com/dreamdisplays/api/DisplayBudget {
+	public abstract fun getMaxActive ()I
+	public abstract fun getMaxActiveLimit ()I
+	public abstract fun setMaxActive (I)V
+}
+
+public final class com/dreamdisplays/api/DisplayExtensionsKt {
+	public static final fun lifecycle (Lcom/dreamdisplays/api/Display;Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+}
+
+public abstract interface class com/dreamdisplays/api/DisplayLifecycle {
+	public abstract fun onBuffering (Ljava/util/function/Consumer;)V
+	public abstract fun onDataChanged (Ljava/util/function/Consumer;)V
+	public abstract fun onFailed (Ljava/util/function/Consumer;)V
+	public abstract fun onPaused (Ljava/util/function/Consumer;)V
+	public abstract fun onPlaying (Ljava/util/function/Consumer;)V
+	public abstract fun onRemoved (Ljava/lang/Runnable;)V
+	public abstract fun onStopped (Ljava/lang/Runnable;)V
+	public abstract fun onUrlChanged (Ljava/util/function/Consumer;)V
+}
+
+public abstract interface class com/dreamdisplays/api/Displays : java/lang/Iterable, kotlin/jvm/internal/markers/KMappedMarker {
+	public abstract fun each (Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+	public abstract fun filter (Ljava/util/function/Predicate;)Lcom/dreamdisplays/api/Displays;
+	public abstract fun getSize ()I
+	public abstract fun near (DDDD)Lcom/dreamdisplays/api/Displays;
+	public abstract fun pause ()V
+	public abstract fun play ()V
+	public abstract fun stop ()V
+}
+
+public final class com/dreamdisplays/api/DreamDisplays {
+	public static final field INSTANCE Lcom/dreamdisplays/api/DreamDisplays;
+	public static final fun display (Lcom/dreamdisplays/api/display/model/property/DisplayId;)Lcom/dreamdisplays/api/Display;
+	public static final fun display (Ljava/lang/String;)Lcom/dreamdisplays/api/Display;
+	public static final fun getBudget ()Lcom/dreamdisplays/api/DisplayBudget;
+	public static final fun getDisplays ()Lcom/dreamdisplays/api/Displays;
+	public static final fun getEvents ()Lcom/dreamdisplays/api/display/event/Events;
+	public static final fun getPlacements ()Lcom/dreamdisplays/api/display/placement/DisplayPlacements;
+	public static final fun getPlatform ()Lcom/dreamdisplays/api/platform/identity/Platform;
+	public static final fun getResolvers ()Lcom/dreamdisplays/api/media/source/MediaResolverRegistry;
+	public static final fun getSearch ()Lcom/dreamdisplays/api/media/search/MediaSearchService;
+	public static final fun getTransforms ()Lcom/dreamdisplays/api/display/transform/DisplayTransforms;
+	public static final fun getWatchParty ()Lcom/dreamdisplays/api/watchparty/WatchPartyService;
+	public static final fun isAvailable ()Z
+	public static final fun onReady (Ljava/lang/Runnable;)V
+	public static final fun register (Ljava/lang/Object;)V
+	public static final fun session (Ljava/lang/String;)Lcom/dreamdisplays/api/Session;
+	public final fun session (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public abstract interface annotation class com/dreamdisplays/api/Experimental : java/lang/annotation/Annotation {
+}
+
+public abstract interface class com/dreamdisplays/api/Session : java/lang/AutoCloseable {
+	public abstract fun close ()V
+	public abstract fun display (Lcom/dreamdisplays/api/display/model/property/DisplayId;)Lcom/dreamdisplays/api/Display;
+	public abstract fun getDisplays ()Lcom/dreamdisplays/api/Displays;
+	public abstract fun getEvents ()Lcom/dreamdisplays/api/display/event/Events;
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun isClosed ()Z
+	public abstract fun own (Ljava/lang/AutoCloseable;)Ljava/lang/AutoCloseable;
+}
+
+public abstract interface annotation class com/dreamdisplays/api/addon/Addon : java/lang/annotation/Annotation {
+	public abstract fun dependsOn ()[Ljava/lang/String;
+	public abstract fun description ()Ljava/lang/String;
+	public abstract fun id ()Ljava/lang/String;
+	public abstract fun name ()Ljava/lang/String;
+	public abstract fun side ()Lcom/dreamdisplays/api/addon/AddonSide;
+	public abstract fun version ()Ljava/lang/String;
+}
+
+public abstract interface class com/dreamdisplays/api/addon/AddonContext {
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun getSide ()Lcom/dreamdisplays/api/addon/AddonSide;
+	public abstract fun own (Ljava/lang/AutoCloseable;)Ljava/lang/AutoCloseable;
+}
+
+public abstract interface class com/dreamdisplays/api/addon/AddonLifecycle {
+	public fun onDisable ()V
+	public fun onEnable (Lcom/dreamdisplays/api/addon/AddonContext;)V
+}
+
+public final class com/dreamdisplays/api/addon/AddonLifecycle$DefaultImpls {
+	public static fun onDisable (Lcom/dreamdisplays/api/addon/AddonLifecycle;)V
+	public static fun onEnable (Lcom/dreamdisplays/api/addon/AddonLifecycle;Lcom/dreamdisplays/api/addon/AddonContext;)V
+}
+
+public final class com/dreamdisplays/api/addon/AddonSide : java/lang/Enum {
+	public static final field BOTH Lcom/dreamdisplays/api/addon/AddonSide;
+	public static final field CLIENT Lcom/dreamdisplays/api/addon/AddonSide;
+	public static final field SERVER Lcom/dreamdisplays/api/addon/AddonSide;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/addon/AddonSide;
+	public static fun values ()[Lcom/dreamdisplays/api/addon/AddonSide;
+}
+
+public abstract interface class com/dreamdisplays/api/addon/DreamDisplaysAddon : com/dreamdisplays/api/addon/AddonLifecycle {
+}
+
+public final class com/dreamdisplays/api/addon/DreamDisplaysAddon$DefaultImpls {
+	public static fun onDisable (Lcom/dreamdisplays/api/addon/DreamDisplaysAddon;)V
+	public static fun onEnable (Lcom/dreamdisplays/api/addon/DreamDisplaysAddon;Lcom/dreamdisplays/api/addon/AddonContext;)V
+}
+
+public abstract interface annotation class com/dreamdisplays/api/addon/OnDisplay : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class com/dreamdisplays/api/addon/OnDisplayCreated : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class com/dreamdisplays/api/addon/OnDisplayRemoved : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class com/dreamdisplays/api/addon/OnFailed : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class com/dreamdisplays/api/addon/OnPlaying : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class com/dreamdisplays/api/addon/OnUrlChanged : java/lang/annotation/Annotation {
+}
+
+public abstract interface class com/dreamdisplays/api/display/data/DisplayCustomData {
+	public abstract fun get (Ljava/lang/String;)[B
+	public abstract fun getKeys ()Ljava/util/Set;
+	public abstract fun isEmpty ()Z
+}
+
+public final class com/dreamdisplays/api/display/data/DisplayCustomDataLimits {
+	public static final field INSTANCE Lcom/dreamdisplays/api/display/data/DisplayCustomDataLimits;
+	public static final field MAX_ENTRIES I
+	public static final field MAX_KEY_LENGTH I
+	public static final field MAX_TOTAL_BYTES I
+	public static final field MAX_VALUE_BYTES I
+	public static final fun accepts (Ljava/util/Map;Ljava/lang/String;[B)Z
+	public static final fun isValid (Ljava/util/Map;)Z
+	public static final fun isValidKey (Ljava/lang/String;)Z
+}
+
+public final class com/dreamdisplays/api/display/data/MapCustomData : com/dreamdisplays/api/display/data/DisplayCustomData {
+	public fun <init> (Lkotlin/jvm/functions/Function0;)V
+	public fun get (Ljava/lang/String;)[B
+	public fun getKeys ()Ljava/util/Set;
+	public fun isEmpty ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/dreamdisplays/api/display/data/MutableDisplayCustomData : com/dreamdisplays/api/display/data/DisplayCustomData {
+	public abstract fun clear ()Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun remove (Ljava/lang/String;)Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun set (Ljava/lang/String;[B)Lcom/dreamdisplays/api/CommandResult;
+}
+
+public abstract interface class com/dreamdisplays/api/display/event/DisplayEvent {
+	public abstract fun getDisplayId ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+}
+
+public final class com/dreamdisplays/api/display/event/DisplayEvent$Created : com/dreamdisplays/api/display/event/DisplayEvent {
+	public fun <init> (Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/DisplayInfo;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun component2 ()Lcom/dreamdisplays/api/display/model/DisplayInfo;
+	public final fun copy (Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/DisplayInfo;)Lcom/dreamdisplays/api/display/event/DisplayEvent$Created;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/event/DisplayEvent$Created;Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/DisplayInfo;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/event/DisplayEvent$Created;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisplay ()Lcom/dreamdisplays/api/display/model/DisplayInfo;
+	public fun getDisplayId ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/event/DisplayEvent$CustomDataChanged : com/dreamdisplays/api/display/event/DisplayEvent {
+	public fun <init> (Lcom/dreamdisplays/api/display/model/property/DisplayId;Ljava/util/Set;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun component2 ()Ljava/util/Set;
+	public final fun copy (Lcom/dreamdisplays/api/display/model/property/DisplayId;Ljava/util/Set;)Lcom/dreamdisplays/api/display/event/DisplayEvent$CustomDataChanged;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/event/DisplayEvent$CustomDataChanged;Lcom/dreamdisplays/api/display/model/property/DisplayId;Ljava/util/Set;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/event/DisplayEvent$CustomDataChanged;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDisplayId ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun getKeys ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/event/DisplayEvent$MediaError : com/dreamdisplays/api/display/event/DisplayEvent {
+	public fun <init> (Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/media/model/DreamMediaException;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun component2 ()Lcom/dreamdisplays/api/media/model/DreamMediaException;
+	public final fun copy (Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/media/model/DreamMediaException;)Lcom/dreamdisplays/api/display/event/DisplayEvent$MediaError;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/event/DisplayEvent$MediaError;Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/media/model/DreamMediaException;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/event/DisplayEvent$MediaError;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Lcom/dreamdisplays/api/media/model/DreamMediaException;
+	public fun getDisplayId ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/event/DisplayEvent$Removed : com/dreamdisplays/api/display/event/DisplayEvent {
+	public fun <init> (Lcom/dreamdisplays/api/display/model/property/DisplayId;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun copy (Lcom/dreamdisplays/api/display/model/property/DisplayId;)Lcom/dreamdisplays/api/display/event/DisplayEvent$Removed;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/event/DisplayEvent$Removed;Lcom/dreamdisplays/api/display/model/property/DisplayId;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/event/DisplayEvent$Removed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDisplayId ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/event/DisplayEvent$SettingsChanged : com/dreamdisplays/api/display/event/DisplayEvent {
+	public fun <init> (Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun component2 ()Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;
+	public final fun component3 ()Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;
+	public final fun copy (Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;)Lcom/dreamdisplays/api/display/event/DisplayEvent$SettingsChanged;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/event/DisplayEvent$SettingsChanged;Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/event/DisplayEvent$SettingsChanged;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCurrent ()Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;
+	public fun getDisplayId ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun getPrevious ()Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/event/DisplayEvent$StateChanged : com/dreamdisplays/api/display/event/DisplayEvent {
+	public fun <init> (Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/property/DisplayState;Lcom/dreamdisplays/api/display/model/property/DisplayState;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun component2 ()Lcom/dreamdisplays/api/display/model/property/DisplayState;
+	public final fun component3 ()Lcom/dreamdisplays/api/display/model/property/DisplayState;
+	public final fun copy (Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/property/DisplayState;Lcom/dreamdisplays/api/display/model/property/DisplayState;)Lcom/dreamdisplays/api/display/event/DisplayEvent$StateChanged;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/event/DisplayEvent$StateChanged;Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/property/DisplayState;Lcom/dreamdisplays/api/display/model/property/DisplayState;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/event/DisplayEvent$StateChanged;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCurrent ()Lcom/dreamdisplays/api/display/model/property/DisplayState;
+	public fun getDisplayId ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun getPrevious ()Lcom/dreamdisplays/api/display/model/property/DisplayState;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/event/DisplayEvent$UrlChanged : com/dreamdisplays/api/display/event/DisplayEvent {
+	public fun <init> (Lcom/dreamdisplays/api/display/model/property/DisplayId;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/dreamdisplays/api/display/model/property/DisplayId;Ljava/lang/String;)Lcom/dreamdisplays/api/display/event/DisplayEvent$UrlChanged;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/event/DisplayEvent$UrlChanged;Lcom/dreamdisplays/api/display/model/property/DisplayId;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/event/DisplayEvent$UrlChanged;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDisplayId ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/dreamdisplays/api/display/event/DisplayEvents : com/dreamdisplays/api/display/event/Events {
+	public abstract fun lifecycle (Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+}
+
+public abstract interface class com/dreamdisplays/api/display/event/Events {
+	public abstract fun on (Ljava/lang/Class;Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+}
+
+public final class com/dreamdisplays/api/display/geometry/DisplayBox {
+	public static final field Companion Lcom/dreamdisplays/api/display/geometry/DisplayBox$Companion;
+	public fun <init> (IIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)V
+	public fun <init> (IIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;I)V
+	public synthetic fun <init> (IIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public static final fun between (IIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)Lcom/dreamdisplays/api/display/geometry/DisplayBox;
+	public final fun boundingSphere ([D)V
+	public final fun boundingSphere ([DLcom/dreamdisplays/api/display/geometry/DisplayTransform;)V
+	public static synthetic fun boundingSphere$default (Lcom/dreamdisplays/api/display/geometry/DisplayBox;[DLcom/dreamdisplays/api/display/geometry/DisplayTransform;ILjava/lang/Object;)V
+	public final fun contains (DDD)Z
+	public final fun contains (DDDLcom/dreamdisplays/api/display/geometry/DisplayTransform;)Z
+	public final fun contains (III)Z
+	public static synthetic fun contains$default (Lcom/dreamdisplays/api/display/geometry/DisplayBox;DDDLcom/dreamdisplays/api/display/geometry/DisplayTransform;ILjava/lang/Object;)Z
+	public final fun distanceTo (DDD)D
+	public final fun distanceTo (DDDLcom/dreamdisplays/api/display/geometry/DisplayTransform;)D
+	public final fun distanceTo (III)D
+	public static synthetic fun distanceTo$default (Lcom/dreamdisplays/api/display/geometry/DisplayBox;DDDLcom/dreamdisplays/api/display/geometry/DisplayTransform;ILjava/lang/Object;)D
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCenterX ()D
+	public final fun getCenterY ()D
+	public final fun getCenterZ ()D
+	public final fun getDepth ()I
+	public final fun getFacing ()Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+	public final fun getHeight ()I
+	public final fun getMaxX ()I
+	public final fun getMaxY ()I
+	public final fun getMaxZ ()I
+	public final fun getMinX ()I
+	public final fun getMinY ()I
+	public final fun getMinZ ()I
+	public final fun getSizeX ()I
+	public final fun getSizeY ()I
+	public final fun getSizeZ ()I
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public final fun offset (III)Lcom/dreamdisplays/api/display/geometry/DisplayBox;
+	public final fun pose ()Lcom/dreamdisplays/api/display/geometry/DisplayPose;
+	public final fun pose (Lcom/dreamdisplays/api/display/geometry/DisplayTransform;)Lcom/dreamdisplays/api/display/geometry/DisplayPose;
+	public static synthetic fun pose$default (Lcom/dreamdisplays/api/display/geometry/DisplayBox;Lcom/dreamdisplays/api/display/geometry/DisplayTransform;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/geometry/DisplayPose;
+	public final fun raycast (DDDDDD)D
+	public final fun raycast (DDDDDDLcom/dreamdisplays/api/display/geometry/DisplayTransform;)D
+	public static synthetic fun raycast$default (Lcom/dreamdisplays/api/display/geometry/DisplayBox;DDDDDDLcom/dreamdisplays/api/display/geometry/DisplayTransform;ILjava/lang/Object;)D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/geometry/DisplayBox$Companion {
+	public final fun between (IIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)Lcom/dreamdisplays/api/display/geometry/DisplayBox;
+}
+
+public final class com/dreamdisplays/api/display/geometry/DisplayGeometry {
+	public static final field INSTANCE Lcom/dreamdisplays/api/display/geometry/DisplayGeometry;
+	public static final fun boundingSphere (IIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;I[D)V
+	public static final fun distanceTo (DDDIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)D
+	public static final fun distanceTo (DDDIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;I)D
+	public static final fun distanceTo (IIIIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)D
+	public static final fun distanceTo (IIIIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;I)D
+	public static synthetic fun distanceTo$default (DDDIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;IILjava/lang/Object;)D
+	public static synthetic fun distanceTo$default (IIIIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;IILjava/lang/Object;)D
+	public static final fun isInBounds (DDDIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)Z
+	public static final fun isInBounds (DDDIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;I)Z
+	public static final fun isInBounds (IIIIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)Z
+	public static final fun isInBounds (IIIIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;I)Z
+	public static synthetic fun isInBounds$default (DDDIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;IILjava/lang/Object;)Z
+	public static synthetic fun isInBounds$default (IIIIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;IILjava/lang/Object;)Z
+	public static final fun pose (IIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)Lcom/dreamdisplays/api/display/geometry/DisplayPose;
+	public static final fun pose (IIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;I)Lcom/dreamdisplays/api/display/geometry/DisplayPose;
+	public static synthetic fun pose$default (IIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;IILjava/lang/Object;)Lcom/dreamdisplays/api/display/geometry/DisplayPose;
+}
+
+public final class com/dreamdisplays/api/display/geometry/DisplayPose {
+	public fun <init> (DDDDDDDDDDDD)V
+	public final fun component1 ()D
+	public final fun component10 ()D
+	public final fun component11 ()D
+	public final fun component12 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun component5 ()D
+	public final fun component6 ()D
+	public final fun component7 ()D
+	public final fun component8 ()D
+	public final fun component9 ()D
+	public final fun copy (DDDDDDDDDDDD)Lcom/dreamdisplays/api/display/geometry/DisplayPose;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/geometry/DisplayPose;DDDDDDDDDDDDILjava/lang/Object;)Lcom/dreamdisplays/api/display/geometry/DisplayPose;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCenterX ()D
+	public final fun getCenterY ()D
+	public final fun getCenterZ ()D
+	public final fun getNormalX ()D
+	public final fun getNormalY ()D
+	public final fun getNormalZ ()D
+	public final fun getUAxisX ()D
+	public final fun getUAxisY ()D
+	public final fun getUAxisZ ()D
+	public final fun getVAxisX ()D
+	public final fun getVAxisY ()D
+	public final fun getVAxisZ ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/geometry/DisplayTransform {
+	public static final field Companion Lcom/dreamdisplays/api/display/geometry/DisplayTransform$Companion;
+	public static final field IDENTITY Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+	public fun <init> (DDDDDD)V
+	public fun <init> (DDDDDDD)V
+	public fun <init> (DDDDDDDD)V
+	public fun <init> (DDDDDDDDD)V
+	public fun <init> (DDDDDDDDDD)V
+	public fun <init> (DDDDDDDDDDD)V
+	public fun <init> (DDDDDDDDDDDD)V
+	public fun <init> (DDDDDDDDDDDDD)V
+	public synthetic fun <init> (DDDDDDDDDDDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPivotX ()D
+	public final fun getPivotY ()D
+	public final fun getPivotZ ()D
+	public final fun getPositionX ()D
+	public final fun getPositionY ()D
+	public final fun getPositionZ ()D
+	public final fun getRotationW ()D
+	public final fun getRotationX ()D
+	public final fun getRotationY ()D
+	public final fun getRotationZ ()D
+	public final fun getScaleX ()D
+	public final fun getScaleY ()D
+	public final fun getScaleZ ()D
+	public fun hashCode ()I
+	public final fun interpolate (Lcom/dreamdisplays/api/display/geometry/DisplayTransform;D)Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+	public final fun inverseRotate (DDD)Lcom/dreamdisplays/api/display/geometry/Vector3;
+	public final fun isIdentity ()Z
+	public final fun rotate (DDD)Lcom/dreamdisplays/api/display/geometry/Vector3;
+	public final fun toLocal (DDD)Lcom/dreamdisplays/api/display/geometry/Vector3;
+	public fun toString ()Ljava/lang/String;
+	public final fun toWorld (DDD)Lcom/dreamdisplays/api/display/geometry/Vector3;
+	public static final fun translation (DDD)Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+	public final fun withAxisAngle (DDDD)Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+	public final fun withPivot (DDD)Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+	public final fun withPosition (DDD)Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+	public final fun withRotation (DDDD)Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+	public final fun withScale (D)Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+	public final fun withScale (DDD)Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+}
+
+public final class com/dreamdisplays/api/display/geometry/DisplayTransform$Companion {
+	public final fun translation (DDD)Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+}
+
+public final class com/dreamdisplays/api/display/geometry/Vector3 {
+	public static final field Companion Lcom/dreamdisplays/api/display/geometry/Vector3$Companion;
+	public static final field ZERO Lcom/dreamdisplays/api/display/geometry/Vector3;
+	public fun <init> (DDD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun copy (DDD)Lcom/dreamdisplays/api/display/geometry/Vector3;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/geometry/Vector3;DDDILjava/lang/Object;)Lcom/dreamdisplays/api/display/geometry/Vector3;
+	public final fun distanceTo (Lcom/dreamdisplays/api/display/geometry/Vector3;)D
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLength ()D
+	public final fun getX ()D
+	public final fun getY ()D
+	public final fun getZ ()D
+	public fun hashCode ()I
+	public final fun minus (Lcom/dreamdisplays/api/display/geometry/Vector3;)Lcom/dreamdisplays/api/display/geometry/Vector3;
+	public final fun plus (Lcom/dreamdisplays/api/display/geometry/Vector3;)Lcom/dreamdisplays/api/display/geometry/Vector3;
+	public final fun times (D)Lcom/dreamdisplays/api/display/geometry/Vector3;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/geometry/Vector3$Companion {
+}
+
+public final class com/dreamdisplays/api/display/model/DisplayInfo {
+	public fun <init> (Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/property/DisplayBounds;Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;Ljava/lang/String;Lcom/dreamdisplays/api/display/model/property/DisplayState;Lcom/dreamdisplays/api/playback/model/PlaybackMode;Lcom/dreamdisplays/api/watchparty/WatchPartySession;Ljava/util/Map;)V
+	public synthetic fun <init> (Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/property/DisplayBounds;Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;Ljava/lang/String;Lcom/dreamdisplays/api/display/model/property/DisplayState;Lcom/dreamdisplays/api/playback/model/PlaybackMode;Lcom/dreamdisplays/api/watchparty/WatchPartySession;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun component2 ()Lcom/dreamdisplays/api/display/model/property/DisplayBounds;
+	public final fun component3 ()Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lcom/dreamdisplays/api/display/model/property/DisplayState;
+	public final fun component6 ()Lcom/dreamdisplays/api/playback/model/PlaybackMode;
+	public final fun component7 ()Lcom/dreamdisplays/api/watchparty/WatchPartySession;
+	public final fun component8 ()Ljava/util/Map;
+	public final fun copy (Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/property/DisplayBounds;Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;Ljava/lang/String;Lcom/dreamdisplays/api/display/model/property/DisplayState;Lcom/dreamdisplays/api/playback/model/PlaybackMode;Lcom/dreamdisplays/api/watchparty/WatchPartySession;Ljava/util/Map;)Lcom/dreamdisplays/api/display/model/DisplayInfo;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/model/DisplayInfo;Lcom/dreamdisplays/api/display/model/property/DisplayId;Lcom/dreamdisplays/api/display/model/property/DisplayBounds;Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;Ljava/lang/String;Lcom/dreamdisplays/api/display/model/property/DisplayState;Lcom/dreamdisplays/api/playback/model/PlaybackMode;Lcom/dreamdisplays/api/watchparty/WatchPartySession;Ljava/util/Map;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/model/DisplayInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBounds ()Lcom/dreamdisplays/api/display/model/property/DisplayBounds;
+	public final fun getCustomData ()Ljava/util/Map;
+	public final fun getHasUrl ()Z
+	public final fun getId ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun getMode ()Lcom/dreamdisplays/api/playback/model/PlaybackMode;
+	public final fun getSettings ()Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;
+	public final fun getState ()Lcom/dreamdisplays/api/display/model/property/DisplayState;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getWatchParty ()Lcom/dreamdisplays/api/watchparty/WatchPartySession;
+	public fun hashCode ()I
+	public final fun isIdle ()Z
+	public final fun isPaused ()Z
+	public final fun isPlaying ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayBounds {
+	public fun <init> (DDDIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+	public final fun copy (DDDIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)Lcom/dreamdisplays/api/display/model/property/DisplayBounds;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/model/property/DisplayBounds;DDDIILcom/dreamdisplays/api/display/model/property/DisplayFacing;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/model/property/DisplayBounds;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFacing ()Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+	public final fun getHeight ()I
+	public final fun getWidth ()I
+	public final fun getX ()D
+	public final fun getY ()D
+	public final fun getZ ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayFacing : java/lang/Enum {
+	public static final field Companion Lcom/dreamdisplays/api/display/model/property/DisplayFacing$Companion;
+	public static final field DOWN Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+	public static final field EAST Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+	public static final field NORTH Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+	public static final field SOUTH Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+	public static final field UP Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+	public static final field WEST Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+	public final fun getByte ()B
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getOpposite ()Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+	public final fun getStepX ()I
+	public final fun getStepY ()I
+	public final fun getStepZ ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+	public static fun values ()[Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayFacing$Companion {
+	public final fun fromByte (B)Lcom/dreamdisplays/api/display/model/property/DisplayFacing;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayId {
+	public static final field Companion Lcom/dreamdisplays/api/display/model/property/DisplayId$Companion;
+	public fun <init> (Ljava/util/UUID;)V
+	public final fun component1 ()Ljava/util/UUID;
+	public final fun copy (Ljava/util/UUID;)Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/model/property/DisplayId;Ljava/util/UUID;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUuid ()Ljava/util/UUID;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayId$Companion {
+	public final fun from (Ljava/lang/String;)Lcom/dreamdisplays/api/display/model/property/DisplayId;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayRotation : java/lang/Enum {
+	public static final field Companion Lcom/dreamdisplays/api/display/model/property/DisplayRotation$Companion;
+	public static final field HALF_TURN Lcom/dreamdisplays/api/display/model/property/DisplayRotation;
+	public static final field LEFT Lcom/dreamdisplays/api/display/model/property/DisplayRotation;
+	public static final field NONE Lcom/dreamdisplays/api/display/model/property/DisplayRotation;
+	public static final field RIGHT Lcom/dreamdisplays/api/display/model/property/DisplayRotation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getQuarterTurns ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/display/model/property/DisplayRotation;
+	public static fun values ()[Lcom/dreamdisplays/api/display/model/property/DisplayRotation;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayRotation$Companion {
+	public final fun fromQuarterTurns (I)Lcom/dreamdisplays/api/display/model/property/DisplayRotation;
+}
+
+public abstract interface class com/dreamdisplays/api/display/model/property/DisplayState {
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayState$Buffering : com/dreamdisplays/api/display/model/property/DisplayState {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/dreamdisplays/api/display/model/property/DisplayState$Buffering;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/model/property/DisplayState$Buffering;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/model/property/DisplayState$Buffering;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSessionId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayState$Failed : com/dreamdisplays/api/display/model/property/DisplayState {
+	public fun <init> (Lcom/dreamdisplays/api/media/model/DreamMediaException;I)V
+	public synthetic fun <init> (Lcom/dreamdisplays/api/media/model/DreamMediaException;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/media/model/DreamMediaException;
+	public final fun component2 ()I
+	public final fun copy (Lcom/dreamdisplays/api/media/model/DreamMediaException;I)Lcom/dreamdisplays/api/display/model/property/DisplayState$Failed;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/model/property/DisplayState$Failed;Lcom/dreamdisplays/api/media/model/DreamMediaException;IILjava/lang/Object;)Lcom/dreamdisplays/api/display/model/property/DisplayState$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Lcom/dreamdisplays/api/media/model/DreamMediaException;
+	public final fun getRetryCount ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayState$Idle : com/dreamdisplays/api/display/model/property/DisplayState {
+	public static final field INSTANCE Lcom/dreamdisplays/api/display/model/property/DisplayState$Idle;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayState$OutOfRange : com/dreamdisplays/api/display/model/property/DisplayState {
+	public static final field INSTANCE Lcom/dreamdisplays/api/display/model/property/DisplayState$OutOfRange;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayState$Paused : com/dreamdisplays/api/display/model/property/DisplayState {
+	public fun <init> (Ljava/lang/String;J)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun copy (Ljava/lang/String;J)Lcom/dreamdisplays/api/display/model/property/DisplayState$Paused;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/model/property/DisplayState$Paused;Ljava/lang/String;JILjava/lang/Object;)Lcom/dreamdisplays/api/display/model/property/DisplayState$Paused;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPositionMs ()J
+	public final fun getSessionId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayState$Playing : com/dreamdisplays/api/display/model/property/DisplayState {
+	public fun <init> (Ljava/lang/String;JLjava/lang/Long;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;JLjava/lang/Long;)Lcom/dreamdisplays/api/display/model/property/DisplayState$Playing;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/model/property/DisplayState$Playing;Ljava/lang/String;JLjava/lang/Long;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/model/property/DisplayState$Playing;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDurationMs ()Ljava/lang/Long;
+	public final fun getPositionMs ()J
+	public final fun getSessionId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayState$Preparing : com/dreamdisplays/api/display/model/property/DisplayState {
+	public static final field INSTANCE Lcom/dreamdisplays/api/display/model/property/DisplayState$Preparing;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/model/property/DisplayState$Stopped : com/dreamdisplays/api/display/model/property/DisplayState {
+	public static final field INSTANCE Lcom/dreamdisplays/api/display/model/property/DisplayState$Stopped;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/model/settings/ClientDisplaySettings {
+	public static final field Companion Lcom/dreamdisplays/api/display/model/settings/ClientDisplaySettings$Companion;
+	public static final field DEFAULT_VOLUME F
+	public fun <init> ()V
+	public fun <init> (FLjava/lang/String;FZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;JZLjava/lang/String;FZ)V
+	public synthetic fun <init> (FLjava/lang/String;FZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;JZLjava/lang/String;FZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()F
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()J
+	public final fun component12 ()Z
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()F
+	public final fun component15 ()Z
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()F
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Z
+	public final fun copy (FLjava/lang/String;FZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;JZLjava/lang/String;FZ)Lcom/dreamdisplays/api/display/model/settings/ClientDisplaySettings;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/model/settings/ClientDisplaySettings;FLjava/lang/String;FZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;JZLjava/lang/String;FZILjava/lang/Object;)Lcom/dreamdisplays/api/display/model/settings/ClientDisplaySettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAcousticsEnabled ()Z
+	public final fun getAudioTrackLang ()Ljava/lang/String;
+	public final fun getBrightness ()F
+	public final fun getLangOverride ()Ljava/lang/String;
+	public final fun getMuted ()Z
+	public final fun getPaused ()Z
+	public final fun getPipAnchor ()Ljava/lang/String;
+	public final fun getPipOpen ()Z
+	public final fun getPipSizeFraction ()F
+	public final fun getQuality ()Ljava/lang/String;
+	public final fun getSavedTimeNanos ()J
+	public final fun getSubtitleTrackLang ()Ljava/lang/String;
+	public final fun getSubtitlesEnabled ()Z
+	public final fun getUrlOverride ()Ljava/lang/String;
+	public final fun getVolume ()F
+	public fun hashCode ()I
+	public final fun setAcousticsEnabled (Z)V
+	public final fun setAudioTrackLang (Ljava/lang/String;)V
+	public final fun setBrightness (F)V
+	public final fun setLangOverride (Ljava/lang/String;)V
+	public final fun setMuted (Z)V
+	public final fun setPaused (Z)V
+	public final fun setPipAnchor (Ljava/lang/String;)V
+	public final fun setPipOpen (Z)V
+	public final fun setPipSizeFraction (F)V
+	public final fun setQuality (Ljava/lang/String;)V
+	public final fun setSavedTimeNanos (J)V
+	public final fun setSubtitleTrackLang (Ljava/lang/String;)V
+	public final fun setSubtitlesEnabled (Z)V
+	public final fun setUrlOverride (Ljava/lang/String;)V
+	public final fun setVolume (F)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/dreamdisplays/api/display/model/settings/ClientDisplaySettings$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/dreamdisplays/api/display/model/settings/ClientDisplaySettings$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/dreamdisplays/api/display/model/settings/ClientDisplaySettings;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/dreamdisplays/api/display/model/settings/ClientDisplaySettings;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/dreamdisplays/api/display/model/settings/ClientDisplaySettings$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/dreamdisplays/api/display/model/settings/ClientSettingsStorage {
+	public abstract fun getSettings (Ljava/util/UUID;F)Lcom/dreamdisplays/api/display/model/settings/ClientDisplaySettings;
+	public static synthetic fun getSettings$default (Lcom/dreamdisplays/api/display/model/settings/ClientSettingsStorage;Ljava/util/UUID;FILjava/lang/Object;)Lcom/dreamdisplays/api/display/model/settings/ClientDisplaySettings;
+	public abstract fun load ()V
+	public abstract fun remove (Ljava/util/UUID;)Z
+	public abstract fun save ()V
+	public abstract fun setAcousticsEnabled (Ljava/util/UUID;Z)V
+	public abstract fun setAudioTrackLang (Ljava/util/UUID;Ljava/lang/String;)V
+	public abstract fun setPipOpen (Ljava/util/UUID;Z)V
+	public abstract fun setSavedTimeNanos (Ljava/util/UUID;J)V
+	public abstract fun setSubtitleTrackLang (Ljava/util/UUID;Ljava/lang/String;)V
+	public abstract fun setUrlOverride (Ljava/util/UUID;Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun updateSettings (Ljava/util/UUID;FLcom/dreamdisplays/api/media/model/VideoQuality;FZZ)V
+}
+
+public final class com/dreamdisplays/api/display/model/settings/ClientSettingsStorage$DefaultImpls {
+	public static synthetic fun getSettings$default (Lcom/dreamdisplays/api/display/model/settings/ClientSettingsStorage;Ljava/util/UUID;FILjava/lang/Object;)Lcom/dreamdisplays/api/display/model/settings/ClientDisplaySettings;
+}
+
+public final class com/dreamdisplays/api/display/model/settings/DisplaySettings {
+	public static final field Companion Lcom/dreamdisplays/api/display/model/settings/DisplaySettings$Companion;
+	public fun <init> ()V
+	public fun <init> (FLcom/dreamdisplays/api/media/model/VideoQuality;FZZLjava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (FLcom/dreamdisplays/api/media/model/VideoQuality;FZZLjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()F
+	public final fun component2 ()Lcom/dreamdisplays/api/media/model/VideoQuality;
+	public final fun component3 ()F
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (FLcom/dreamdisplays/api/media/model/VideoQuality;FZZLjava/lang/String;Ljava/lang/String;)Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;FLcom/dreamdisplays/api/media/model/VideoQuality;FZZLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAudioTrackName ()Ljava/lang/String;
+	public final fun getBrightness ()F
+	public final fun getMuted ()Z
+	public final fun getPaused ()Z
+	public final fun getQuality ()Lcom/dreamdisplays/api/media/model/VideoQuality;
+	public final fun getUrlOverride ()Ljava/lang/String;
+	public final fun getVolume ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/display/model/settings/DisplaySettings$Companion {
+	public final fun getDEFAULT ()Lcom/dreamdisplays/api/display/model/settings/DisplaySettings;
+}
+
+public abstract interface class com/dreamdisplays/api/display/placement/DisplayPlacement {
+	public abstract fun transform (F)Lcom/dreamdisplays/api/display/placement/PlacementTransform;
+}
+
+public abstract interface class com/dreamdisplays/api/display/placement/DisplayPlacementProvider {
+	public abstract fun placementOf (Lcom/dreamdisplays/api/display/model/property/DisplayId;)Lcom/dreamdisplays/api/display/placement/DisplayPlacement;
+}
+
+public abstract interface class com/dreamdisplays/api/display/placement/DisplayPlacements {
+	public abstract fun register (Lcom/dreamdisplays/api/display/placement/DisplayPlacementProvider;)Ljava/lang/AutoCloseable;
+}
+
+public final class com/dreamdisplays/api/display/placement/PlacementTransform {
+	public fun <init> (IIIDDD)V
+	public fun <init> (IIIDDDD)V
+	public fun <init> (IIIDDDDD)V
+	public fun <init> (IIIDDDDDD)V
+	public fun <init> (IIIDDDDDDD)V
+	public fun <init> (IIIDDDDDDDD)V
+	public fun <init> (IIIDDDDDDDDD)V
+	public fun <init> (IIIDDDDDDDDDD)V
+	public synthetic fun <init> (IIIDDDDDDDDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAnchorX ()I
+	public final fun getAnchorY ()I
+	public final fun getAnchorZ ()I
+	public final fun getOriginX ()D
+	public final fun getOriginY ()D
+	public final fun getOriginZ ()D
+	public final fun getRotationW ()D
+	public final fun getRotationX ()D
+	public final fun getRotationY ()D
+	public final fun getRotationZ ()D
+	public final fun getScaleX ()D
+	public final fun getScaleY ()D
+	public final fun getScaleZ ()D
+	public final fun inverseRotate (DDD)Lcom/dreamdisplays/api/display/placement/Vec3;
+	public final fun rotate (DDD)Lcom/dreamdisplays/api/display/placement/Vec3;
+	public final fun toDisplayTransform ()Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+	public final fun toLocal (DDD)Lcom/dreamdisplays/api/display/placement/Vec3;
+	public final fun toWorld (DDD)Lcom/dreamdisplays/api/display/placement/Vec3;
+}
+
+public final class com/dreamdisplays/api/display/placement/Vec3 {
+	public fun <init> (DDD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun copy (DDD)Lcom/dreamdisplays/api/display/placement/Vec3;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/display/placement/Vec3;DDDILjava/lang/Object;)Lcom/dreamdisplays/api/display/placement/Vec3;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getX ()D
+	public final fun getY ()D
+	public final fun getZ ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/dreamdisplays/api/display/transform/DisplayTransformProvider {
+	public abstract fun transformOf (Lcom/dreamdisplays/api/display/transform/StoredDisplay;F)Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+}
+
+public abstract interface class com/dreamdisplays/api/display/transform/DisplayTransforms {
+	public abstract fun register (Lcom/dreamdisplays/api/display/transform/DisplayTransformProvider;)Ljava/lang/AutoCloseable;
+	public abstract fun resolve (Lcom/dreamdisplays/api/display/transform/StoredDisplay;F)Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+}
+
+public final class com/dreamdisplays/api/display/transform/StoredDisplay {
+	public fun <init> (Lcom/dreamdisplays/api/display/model/property/DisplayId;Ljava/lang/String;Lcom/dreamdisplays/api/display/geometry/DisplayBox;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBox ()Lcom/dreamdisplays/api/display/geometry/DisplayBox;
+	public final fun getId ()Lcom/dreamdisplays/api/display/model/property/DisplayId;
+	public final fun getUuid ()Ljava/util/UUID;
+	public final fun getWorld ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/dreamdisplays/api/internal/ApiBackend {
+	public abstract fun display (Lcom/dreamdisplays/api/display/model/property/DisplayId;)Lcom/dreamdisplays/api/Display;
+	public abstract fun getBudget ()Lcom/dreamdisplays/api/DisplayBudget;
+	public abstract fun getDisplays ()Lcom/dreamdisplays/api/Displays;
+	public abstract fun getEvents ()Lcom/dreamdisplays/api/display/event/Events;
+	public fun getPlacements ()Lcom/dreamdisplays/api/display/placement/DisplayPlacements;
+	public abstract fun getPlatform ()Lcom/dreamdisplays/api/platform/identity/Platform;
+	public abstract fun getResolvers ()Lcom/dreamdisplays/api/media/source/MediaResolverRegistry;
+	public abstract fun getSearch ()Lcom/dreamdisplays/api/media/search/MediaSearchService;
+	public abstract fun getTransforms ()Lcom/dreamdisplays/api/display/transform/DisplayTransforms;
+	public abstract fun getWatchParty ()Lcom/dreamdisplays/api/watchparty/WatchPartyService;
+	public abstract fun registerAddon (Ljava/lang/Object;)V
+	public abstract fun session (Ljava/lang/String;)Lcom/dreamdisplays/api/Session;
+}
+
+public final class com/dreamdisplays/api/internal/ApiBackend$DefaultImpls {
+	public static fun getPlacements (Lcom/dreamdisplays/api/internal/ApiBackend;)Lcom/dreamdisplays/api/display/placement/DisplayPlacements;
+}
+
+public final class com/dreamdisplays/api/internal/ApiHolder {
+	public static final field INSTANCE Lcom/dreamdisplays/api/internal/ApiHolder;
+	public final fun attach (Lcom/dreamdisplays/api/internal/ApiBackend;)V
+	public final fun detach ()V
+	public final fun getCurrent ()Lcom/dreamdisplays/api/internal/ApiBackend;
+	public final fun whenReady (Lkotlin/jvm/functions/Function1;)V
+}
+
+public abstract interface class com/dreamdisplays/api/internal/ServerBackend {
+	public abstract fun getDisplays ()Lcom/dreamdisplays/api/server/ServerDisplays;
+	public abstract fun getTransforms ()Lcom/dreamdisplays/api/display/transform/DisplayTransforms;
+	public abstract fun on (Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+	public abstract fun onVeto (Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+	public abstract fun registerAddon (Ljava/lang/Object;)V
+}
+
+public final class com/dreamdisplays/api/internal/ServerHolder {
+	public static final field INSTANCE Lcom/dreamdisplays/api/internal/ServerHolder;
+	public final fun attach (Lcom/dreamdisplays/api/internal/ServerBackend;)V
+	public final fun detach ()V
+	public final fun getCurrent ()Lcom/dreamdisplays/api/internal/ServerBackend;
+	public final fun whenReady (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/dreamdisplays/api/media/audio/AcousticEnvironment {
+	public static final field Companion Lcom/dreamdisplays/api/media/audio/AcousticEnvironment$Companion;
+	public fun <init> (FFFF)V
+	public final fun component1 ()F
+	public final fun component2 ()F
+	public final fun component3 ()F
+	public final fun component4 ()F
+	public final fun copy (FFFF)Lcom/dreamdisplays/api/media/audio/AcousticEnvironment;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/audio/AcousticEnvironment;FFFFILjava/lang/Object;)Lcom/dreamdisplays/api/media/audio/AcousticEnvironment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOcclusion ()F
+	public final fun getReverbDamping ()F
+	public final fun getReverbDecaySeconds ()F
+	public final fun getReverbWetGain ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/audio/AcousticEnvironment$Companion {
+	public final fun getOPEN_AIR ()Lcom/dreamdisplays/api/media/audio/AcousticEnvironment;
+}
+
+public final class com/dreamdisplays/api/media/audio/AcousticMaterial {
+	public static final field Companion Lcom/dreamdisplays/api/media/audio/AcousticMaterial$Companion;
+	public fun <init> (FF)V
+	public final fun component1 ()F
+	public final fun component2 ()F
+	public final fun copy (FF)Lcom/dreamdisplays/api/media/audio/AcousticMaterial;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/audio/AcousticMaterial;FFILjava/lang/Object;)Lcom/dreamdisplays/api/media/audio/AcousticMaterial;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOcclusion ()F
+	public final fun getReflectivity ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/audio/AcousticMaterial$Companion {
+	public final fun getAIR ()Lcom/dreamdisplays/api/media/audio/AcousticMaterial;
+	public final fun getDEFAULT ()Lcom/dreamdisplays/api/media/audio/AcousticMaterial;
+}
+
+public final class com/dreamdisplays/api/media/audio/AcousticQuality : java/lang/Enum {
+	public static final field ADVANCED Lcom/dreamdisplays/api/media/audio/AcousticQuality;
+	public static final field BASIC Lcom/dreamdisplays/api/media/audio/AcousticQuality;
+	public static final field OFF Lcom/dreamdisplays/api/media/audio/AcousticQuality;
+	public static final field ULTRA Lcom/dreamdisplays/api/media/audio/AcousticQuality;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/media/audio/AcousticQuality;
+	public static fun values ()[Lcom/dreamdisplays/api/media/audio/AcousticQuality;
+}
+
+public abstract interface class com/dreamdisplays/api/media/audio/AudioAcousticsService {
+	public abstract fun registerSource (Ljava/util/UUID;)Lcom/dreamdisplays/api/media/audio/AudioDspStage;
+	public abstract fun setGlobalQuality (Lcom/dreamdisplays/api/media/audio/AcousticQuality;)V
+	public abstract fun unregisterSource (Ljava/util/UUID;)V
+	public abstract fun updateListener (Lcom/dreamdisplays/api/media/audio/ListenerPose;)V
+	public abstract fun updateSource (Ljava/util/UUID;Lcom/dreamdisplays/api/media/audio/SourceAcousticState;)V
+}
+
+public abstract interface class com/dreamdisplays/api/media/audio/AudioDspStage : java/lang/AutoCloseable {
+	public fun close ()V
+	public abstract fun process ([BID)V
+	public abstract fun reset ()V
+}
+
+public final class com/dreamdisplays/api/media/audio/AudioDspStage$DefaultImpls {
+	public static fun close (Lcom/dreamdisplays/api/media/audio/AudioDspStage;)V
+}
+
+public final class com/dreamdisplays/api/media/audio/ListenerPose {
+	public static final field Companion Lcom/dreamdisplays/api/media/audio/ListenerPose$Companion;
+	public fun <init> (DDDDDDDDD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun component5 ()D
+	public final fun component6 ()D
+	public final fun component7 ()D
+	public final fun component8 ()D
+	public final fun component9 ()D
+	public final fun copy (DDDDDDDDD)Lcom/dreamdisplays/api/media/audio/ListenerPose;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/audio/ListenerPose;DDDDDDDDDILjava/lang/Object;)Lcom/dreamdisplays/api/media/audio/ListenerPose;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getForwardX ()D
+	public final fun getForwardY ()D
+	public final fun getForwardZ ()D
+	public final fun getUpX ()D
+	public final fun getUpY ()D
+	public final fun getUpZ ()D
+	public final fun getX ()D
+	public final fun getY ()D
+	public final fun getZ ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/audio/ListenerPose$Companion {
+	public final fun getIDENTITY ()Lcom/dreamdisplays/api/media/audio/ListenerPose;
+}
+
+public final class com/dreamdisplays/api/media/audio/SourceAcousticState {
+	public fun <init> (Lcom/dreamdisplays/api/media/audio/SourcePlane;FZZIZLcom/dreamdisplays/api/media/audio/AcousticEnvironment;)V
+	public synthetic fun <init> (Lcom/dreamdisplays/api/media/audio/SourcePlane;FZZIZLcom/dreamdisplays/api/media/audio/AcousticEnvironment;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/media/audio/SourcePlane;
+	public final fun component2 ()F
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()I
+	public final fun component6 ()Z
+	public final fun component7 ()Lcom/dreamdisplays/api/media/audio/AcousticEnvironment;
+	public final fun copy (Lcom/dreamdisplays/api/media/audio/SourcePlane;FZZIZLcom/dreamdisplays/api/media/audio/AcousticEnvironment;)Lcom/dreamdisplays/api/media/audio/SourceAcousticState;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/audio/SourceAcousticState;Lcom/dreamdisplays/api/media/audio/SourcePlane;FZZIZLcom/dreamdisplays/api/media/audio/AcousticEnvironment;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/audio/SourceAcousticState;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAcousticsEnabled ()Z
+	public final fun getBypassSpatial ()Z
+	public final fun getEnvironment ()Lcom/dreamdisplays/api/media/audio/AcousticEnvironment;
+	public final fun getMuted ()Z
+	public final fun getPlane ()Lcom/dreamdisplays/api/media/audio/SourcePlane;
+	public final fun getPriority ()I
+	public final fun getUserVolume ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/audio/SourcePlane {
+	public fun <init> (DDDDDDDDDDDDDD)V
+	public final fun component1 ()D
+	public final fun component10 ()D
+	public final fun component11 ()D
+	public final fun component12 ()D
+	public final fun component13 ()D
+	public final fun component14 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun component5 ()D
+	public final fun component6 ()D
+	public final fun component7 ()D
+	public final fun component8 ()D
+	public final fun component9 ()D
+	public final fun copy (DDDDDDDDDDDDDD)Lcom/dreamdisplays/api/media/audio/SourcePlane;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/audio/SourcePlane;DDDDDDDDDDDDDDILjava/lang/Object;)Lcom/dreamdisplays/api/media/audio/SourcePlane;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCenterX ()D
+	public final fun getCenterY ()D
+	public final fun getCenterZ ()D
+	public final fun getHeight ()D
+	public final fun getNormalX ()D
+	public final fun getNormalY ()D
+	public final fun getNormalZ ()D
+	public final fun getUAxisX ()D
+	public final fun getUAxisY ()D
+	public final fun getUAxisZ ()D
+	public final fun getVAxisX ()D
+	public final fun getVAxisY ()D
+	public final fun getVAxisZ ()D
+	public final fun getWidth ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class com/dreamdisplays/api/media/model/DreamMediaException : java/lang/Exception {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Lcom/dreamdisplays/api/media/model/MediaFailureKind;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getKind ()Lcom/dreamdisplays/api/media/model/MediaFailureKind;
+	public final fun isFatal ()Z
+}
+
+public final class com/dreamdisplays/api/media/model/DreamMediaException$Decode : com/dreamdisplays/api/media/model/DreamMediaException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/dreamdisplays/api/media/model/DreamMediaException$GeoBlocked : com/dreamdisplays/api/media/model/DreamMediaException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/dreamdisplays/api/media/model/DreamMediaException$Network : com/dreamdisplays/api/media/model/DreamMediaException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/dreamdisplays/api/media/model/DreamMediaException$NotFound : com/dreamdisplays/api/media/model/DreamMediaException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/dreamdisplays/api/media/model/DreamMediaException$Timeout : com/dreamdisplays/api/media/model/DreamMediaException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/dreamdisplays/api/media/model/DreamMediaException$Unknown : com/dreamdisplays/api/media/model/DreamMediaException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class com/dreamdisplays/api/media/model/FramePixelFormat : java/lang/Enum {
+	public static final field R8 Lcom/dreamdisplays/api/media/model/FramePixelFormat;
+	public static final field RGB24 Lcom/dreamdisplays/api/media/model/FramePixelFormat;
+	public static final field RGBA32 Lcom/dreamdisplays/api/media/model/FramePixelFormat;
+	public final fun getBytesPerPixel ()I
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/media/model/FramePixelFormat;
+	public static fun values ()[Lcom/dreamdisplays/api/media/model/FramePixelFormat;
+}
+
+public final class com/dreamdisplays/api/media/model/MediaFailureKind : java/lang/Enum {
+	public static final field DECODE Lcom/dreamdisplays/api/media/model/MediaFailureKind;
+	public static final field GEO_BLOCKED Lcom/dreamdisplays/api/media/model/MediaFailureKind;
+	public static final field NETWORK Lcom/dreamdisplays/api/media/model/MediaFailureKind;
+	public static final field NOT_FOUND Lcom/dreamdisplays/api/media/model/MediaFailureKind;
+	public static final field TIMEOUT Lcom/dreamdisplays/api/media/model/MediaFailureKind;
+	public static final field UNKNOWN Lcom/dreamdisplays/api/media/model/MediaFailureKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/media/model/MediaFailureKind;
+	public static fun values ()[Lcom/dreamdisplays/api/media/model/MediaFailureKind;
+}
+
+public abstract interface class com/dreamdisplays/api/media/model/VideoQuality {
+	public static final field AUTO_LABEL Ljava/lang/String;
+	public static final field Companion Lcom/dreamdisplays/api/media/model/VideoQuality$Companion;
+	public fun getTargetHeight ()Ljava/lang/Integer;
+	public fun serialize ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/model/VideoQuality$Auto : com/dreamdisplays/api/media/model/VideoQuality {
+	public static final field INSTANCE Lcom/dreamdisplays/api/media/model/VideoQuality$Auto;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getTargetHeight ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun serialize ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/model/VideoQuality$Companion {
+	public static final field AUTO_LABEL Ljava/lang/String;
+	public final fun getDEFAULT ()Lcom/dreamdisplays/api/media/model/VideoQuality;
+	public final fun parse (Ljava/lang/String;)Lcom/dreamdisplays/api/media/model/VideoQuality;
+}
+
+public final class com/dreamdisplays/api/media/model/VideoQuality$DefaultImpls {
+	public static fun getTargetHeight (Lcom/dreamdisplays/api/media/model/VideoQuality;)Ljava/lang/Integer;
+	public static fun serialize (Lcom/dreamdisplays/api/media/model/VideoQuality;)Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/model/VideoQuality$Fixed : com/dreamdisplays/api/media/model/VideoQuality {
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lcom/dreamdisplays/api/media/model/VideoQuality$Fixed;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/model/VideoQuality$Fixed;IILjava/lang/Object;)Lcom/dreamdisplays/api/media/model/VideoQuality$Fixed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()I
+	public fun getTargetHeight ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun serialize ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/dreamdisplays/api/media/player/CacheInvalidator {
+	public abstract fun invalidate (Ljava/lang/String;)V
+}
+
+public abstract interface class com/dreamdisplays/api/media/player/FrameUploader {
+	public abstract fun canUpload ()Z
+	public abstract fun cleanup ()V
+	public abstract fun uploadInterleaved (Lcom/dreamdisplays/api/media/player/GpuTextureRef;Ljava/nio/ByteBuffer;Lcom/dreamdisplays/api/media/model/FramePixelFormat;)Z
+	public abstract fun uploadPlanar (Lcom/dreamdisplays/api/media/player/GpuTextureRef;Lcom/dreamdisplays/api/media/player/GpuTextureRef;Lcom/dreamdisplays/api/media/player/GpuTextureRef;Ljava/nio/ByteBuffer;)Z
+}
+
+public abstract interface class com/dreamdisplays/api/media/player/FrameUploaderFactory {
+	public abstract fun create ()Lcom/dreamdisplays/api/media/player/FrameUploader;
+}
+
+public abstract interface class com/dreamdisplays/api/media/player/GpuTextureRef {
+}
+
+public abstract interface class com/dreamdisplays/api/media/player/PlaybackConfig {
+	public abstract fun getDefaultDisplayVolume ()D
+	public abstract fun getGpuYuvActive ()Z
+	public abstract fun getUseHwAccel ()Z
+	public abstract fun isPremium ()Z
+}
+
+public abstract interface class com/dreamdisplays/api/media/player/PlaybackEnvironment {
+	public abstract fun getCacheInvalidator ()Lcom/dreamdisplays/api/media/player/CacheInvalidator;
+	public abstract fun getConfig ()Lcom/dreamdisplays/api/media/player/PlaybackConfig;
+	public abstract fun getRenderExecutor ()Lcom/dreamdisplays/api/media/player/RenderExecutor;
+	public abstract fun getUploaderFactory ()Lcom/dreamdisplays/api/media/player/FrameUploaderFactory;
+	public abstract fun resolverChain ()Lcom/dreamdisplays/api/media/source/MediaResolverRegistry;
+	public abstract fun streamSelector ()Lcom/dreamdisplays/api/media/stream/StreamSelector;
+}
+
+public abstract interface class com/dreamdisplays/api/media/player/PlaybackHost {
+	public abstract fun afterSeek ()V
+	public abstract fun beginQualityHandoff ()V
+	public abstract fun cancelQualityHandoff ()V
+	public abstract fun getEffectiveMode ()Lcom/dreamdisplays/api/playback/model/PlaybackMode;
+	public abstract fun getMediaError ()Lcom/dreamdisplays/api/media/model/DreamMediaException;
+	public abstract fun getQuality ()Lcom/dreamdisplays/api/media/model/VideoQuality;
+	public abstract fun getShouldLoopOnEnd ()Z
+	public abstract fun getTextureHeight ()I
+	public abstract fun getTextureWidth ()I
+	public abstract fun getUuid ()Ljava/util/UUID;
+	public abstract fun getVideoContentAspect ()D
+	public abstract fun isPaused ()Z
+	public abstract fun onPlaybackEnded (J)V
+	public abstract fun reloadTexture ()V
+	public abstract fun setMediaError (Lcom/dreamdisplays/api/media/model/DreamMediaException;)V
+	public abstract fun setVideoContentAspect (D)V
+}
+
+public abstract interface class com/dreamdisplays/api/media/player/RenderExecutor {
+	public abstract fun execute (Lkotlin/jvm/functions/Function0;)V
+}
+
+public final class com/dreamdisplays/api/media/search/MediaChapter {
+	public fun <init> (Ljava/lang/String;J)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun copy (Ljava/lang/String;J)Lcom/dreamdisplays/api/media/search/MediaChapter;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/search/MediaChapter;Ljava/lang/String;JILjava/lang/Object;)Lcom/dreamdisplays/api/media/search/MediaChapter;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStartSeconds ()J
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/search/MediaSearchPage {
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/List;Ljava/lang/String;)Lcom/dreamdisplays/api/media/search/MediaSearchPage;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/search/MediaSearchPage;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/search/MediaSearchPage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContinuationToken ()Ljava/lang/String;
+	public final fun getResults ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/search/MediaSearchResult {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ZZLcom/dreamdisplays/api/media/source/MediaPlatform;Ljava/lang/String;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ZZLcom/dreamdisplays/api/media/source/MediaPlatform;Ljava/lang/String;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Z
+	public final fun component12 ()Z
+	public final fun component13 ()Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component15 ()Z
+	public final fun component16 ()Z
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun component5 ()Ljava/lang/Long;
+	public final fun component6 ()Ljava/lang/Long;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/Integer;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ZZLcom/dreamdisplays/api/media/source/MediaPlatform;Ljava/lang/String;ZZ)Lcom/dreamdisplays/api/media/search/MediaSearchResult;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/search/MediaSearchResult;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ZZLcom/dreamdisplays/api/media/source/MediaPlatform;Ljava/lang/String;ZZILjava/lang/Object;)Lcom/dreamdisplays/api/media/search/MediaSearchResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun formatDuration ()Ljava/lang/String;
+	public final fun formatLikes ()Ljava/lang/String;
+	public final fun formatViews ()Ljava/lang/String;
+	public final fun getChannelAvatarUrl ()Ljava/lang/String;
+	public final fun getDurationSec ()Ljava/lang/Long;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLikeCount ()Ljava/lang/Long;
+	public final fun getPlatform ()Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public final fun getPublishedDaysAgo ()Ljava/lang/Integer;
+	public final fun getPublishedText ()Ljava/lang/String;
+	public final fun getThumbnailUrl ()Ljava/lang/String;
+	public final fun getThumbnailUrlOverride ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUploader ()Ljava/lang/String;
+	public final fun getViewCount ()Ljava/lang/Long;
+	public final fun getWatchUrl ()Ljava/lang/String;
+	public final fun getWatchUrlOverride ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isCustom ()Z
+	public final fun isLive ()Z
+	public final fun isRecent (I)Z
+	public final fun isTwitch ()Z
+	public final fun isVerified ()Z
+	public final fun isYouTubeResult ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/dreamdisplays/api/media/search/MediaSearchService {
+	public abstract fun extractVideoId (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun metadata (Ljava/lang/String;)Lcom/dreamdisplays/api/media/search/MediaSearchResult;
+	public abstract fun related (Ljava/lang/String;I)Ljava/util/List;
+	public abstract fun relatedMore (Ljava/lang/String;I)Lcom/dreamdisplays/api/media/search/MediaSearchPage;
+	public abstract fun relatedPage (Ljava/lang/String;I)Lcom/dreamdisplays/api/media/search/MediaSearchPage;
+	public abstract fun search (Ljava/lang/String;I)Ljava/util/List;
+	public abstract fun searchMore (Ljava/lang/String;I)Lcom/dreamdisplays/api/media/search/MediaSearchPage;
+	public abstract fun searchPage (Ljava/lang/String;ILcom/dreamdisplays/api/media/search/SortOrder;)Lcom/dreamdisplays/api/media/search/MediaSearchPage;
+	public static synthetic fun searchPage$default (Lcom/dreamdisplays/api/media/search/MediaSearchService;Ljava/lang/String;ILcom/dreamdisplays/api/media/search/SortOrder;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/search/MediaSearchPage;
+}
+
+public final class com/dreamdisplays/api/media/search/MediaSearchService$DefaultImpls {
+	public static synthetic fun searchPage$default (Lcom/dreamdisplays/api/media/search/MediaSearchService;Ljava/lang/String;ILcom/dreamdisplays/api/media/search/SortOrder;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/search/MediaSearchPage;
+}
+
+public final class com/dreamdisplays/api/media/search/SortOrder : java/lang/Enum {
+	public static final field LIVE Lcom/dreamdisplays/api/media/search/SortOrder;
+	public static final field RELEVANCE Lcom/dreamdisplays/api/media/search/SortOrder;
+	public static final field UPLOAD_DATE Lcom/dreamdisplays/api/media/search/SortOrder;
+	public static final field VIEW_COUNT Lcom/dreamdisplays/api/media/search/SortOrder;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getSpParam ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/media/search/SortOrder;
+	public static fun values ()[Lcom/dreamdisplays/api/media/search/SortOrder;
+}
+
+public final class com/dreamdisplays/api/media/search/YouTubeVideoId {
+	public static final field Companion Lcom/dreamdisplays/api/media/search/YouTubeVideoId$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/dreamdisplays/api/media/search/YouTubeVideoId;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/search/YouTubeVideoId;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/search/YouTubeVideoId;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/search/YouTubeVideoId$Companion {
+	public final fun isValid (Ljava/lang/String;)Z
+	public final fun parse (Ljava/lang/String;)Lcom/dreamdisplays/api/media/search/YouTubeVideoId;
+	public final fun require (Ljava/lang/String;)Lcom/dreamdisplays/api/media/search/YouTubeVideoId;
+}
+
+public abstract interface class com/dreamdisplays/api/media/sink/AudioSink : java/lang/AutoCloseable {
+	public abstract fun flush ()V
+	public abstract fun isAvailable ()Z
+	public abstract fun onAudioData ([BJ)V
+	public abstract fun setVolume (F)V
+}
+
+public final class com/dreamdisplays/api/media/sink/DecodedVideoFrame {
+	public fun <init> ([BIIJZ)V
+	public final fun component1 ()[B
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()J
+	public final fun component5 ()Z
+	public final fun copy ([BIIJZ)Lcom/dreamdisplays/api/media/sink/DecodedVideoFrame;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/sink/DecodedVideoFrame;[BIIJZILjava/lang/Object;)Lcom/dreamdisplays/api/media/sink/DecodedVideoFrame;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getData ()[B
+	public final fun getHeight ()I
+	public final fun getTimestampUs ()J
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public final fun isKeyFrame ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/dreamdisplays/api/media/sink/VideoFrameSink {
+	public static final field Companion Lcom/dreamdisplays/api/media/sink/VideoFrameSink$Companion;
+	public abstract fun onFrame (Lcom/dreamdisplays/api/media/sink/DecodedVideoFrame;)V
+}
+
+public final class com/dreamdisplays/api/media/sink/VideoFrameSink$Companion {
+	public final fun getDISCARD ()Lcom/dreamdisplays/api/media/sink/VideoFrameSink;
+}
+
+public final class com/dreamdisplays/api/media/source/BilibiliUrls {
+	public static final field INSTANCE Lcom/dreamdisplays/api/media/source/BilibiliUrls;
+	public final fun isBilibili (Ljava/lang/String;)Z
+	public final fun parse (Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/MediaSource$Bilibili;
+}
+
+public final class com/dreamdisplays/api/media/source/CustomMediaKind : java/lang/Enum {
+	public static final field AUDIO_ONLY Lcom/dreamdisplays/api/media/source/CustomMediaKind;
+	public static final field DASH Lcom/dreamdisplays/api/media/source/CustomMediaKind;
+	public static final field HLS Lcom/dreamdisplays/api/media/source/CustomMediaKind;
+	public static final field PROGRESSIVE Lcom/dreamdisplays/api/media/source/CustomMediaKind;
+	public static final field UNKNOWN Lcom/dreamdisplays/api/media/source/CustomMediaKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isDirect ()Z
+	public final fun isManifest ()Z
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/CustomMediaKind;
+	public static fun values ()[Lcom/dreamdisplays/api/media/source/CustomMediaKind;
+}
+
+public final class com/dreamdisplays/api/media/source/CustomMediaUrls {
+	public static final field INSTANCE Lcom/dreamdisplays/api/media/source/CustomMediaUrls;
+	public final fun classify (Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/CustomMediaKind;
+	public final fun cleanFileName (Ljava/lang/String;)Ljava/lang/String;
+	public final fun displayName (Ljava/lang/String;)Ljava/lang/String;
+	public final fun extensionOf (Ljava/lang/String;)Ljava/lang/String;
+	public final fun hostOf (Ljava/lang/String;)Ljava/lang/String;
+	public final fun isDirect (Ljava/lang/String;)Z
+	public final fun normalize (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/CustomVideoRecord {
+	public static final field Companion Lcom/dreamdisplays/api/media/source/CustomVideoRecord$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;J)Lcom/dreamdisplays/api/media/source/CustomVideoRecord;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/source/CustomVideoRecord;Ljava/lang/String;Ljava/lang/String;JILjava/lang/Object;)Lcom/dreamdisplays/api/media/source/CustomVideoRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLastUsedAtMs ()J
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/dreamdisplays/api/media/source/CustomVideoRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/dreamdisplays/api/media/source/CustomVideoRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/dreamdisplays/api/media/source/CustomVideoRecord;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/dreamdisplays/api/media/source/CustomVideoRecord;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/dreamdisplays/api/media/source/CustomVideoRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/dreamdisplays/api/media/source/KickUrls {
+	public static final field INSTANCE Lcom/dreamdisplays/api/media/source/KickUrls;
+	public final fun channelSlugCandidate (Ljava/lang/String;)Ljava/lang/String;
+	public final fun isKick (Ljava/lang/String;)Z
+	public final fun parse (Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/MediaSource$Kick;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaHttpUrl {
+	public static final field Companion Lcom/dreamdisplays/api/media/source/MediaHttpUrl$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/MediaHttpUrl;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/source/MediaHttpUrl;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/source/MediaHttpUrl;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUri ()Ljava/net/URI;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaHttpUrl$Companion {
+	public final fun isValid (Ljava/lang/String;I)Z
+	public static synthetic fun isValid$default (Lcom/dreamdisplays/api/media/source/MediaHttpUrl$Companion;Ljava/lang/String;IILjava/lang/Object;)Z
+	public final fun parse (Ljava/lang/String;I)Lcom/dreamdisplays/api/media/source/MediaHttpUrl;
+	public static synthetic fun parse$default (Lcom/dreamdisplays/api/media/source/MediaHttpUrl$Companion;Ljava/lang/String;IILjava/lang/Object;)Lcom/dreamdisplays/api/media/source/MediaHttpUrl;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaMetadata {
+	public static final field Companion Lcom/dreamdisplays/api/media/source/MediaMetadata$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Long;
+	public final fun component6 ()Ljava/lang/Long;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/MediaMetadata;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/source/MediaMetadata;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/source/MediaMetadata;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDurationMs ()Ljava/lang/Long;
+	public final fun getLikeCount ()Ljava/lang/Long;
+	public final fun getThumbnailUrl ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUploadDate ()Ljava/lang/String;
+	public final fun getUploader ()Ljava/lang/String;
+	public final fun getViewCount ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaMetadata$Companion {
+	public final fun getUNKNOWN ()Lcom/dreamdisplays/api/media/source/MediaMetadata;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaPlatform : java/lang/Enum {
+	public static final field BILIBILI Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public static final field DIRECT Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public static final field KICK Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public static final field OTHER Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public static final field TWITCH Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public static final field VIMEO Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public static final field YOUTUBE Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public static fun values ()[Lcom/dreamdisplays/api/media/source/MediaPlatform;
+}
+
+public abstract interface class com/dreamdisplays/api/media/source/MediaResolverProvider {
+	public abstract fun resolvers ()Ljava/util/List;
+}
+
+public abstract interface class com/dreamdisplays/api/media/source/MediaResolverRegistry {
+	public abstract fun getResolvers ()Ljava/util/List;
+	public abstract fun prefetch (Lcom/dreamdisplays/api/media/source/MediaSource;)V
+	public abstract fun register (Lcom/dreamdisplays/api/media/source/MediaResolverService;)V
+	public abstract fun resolve (Lcom/dreamdisplays/api/media/source/MediaSource;)Lcom/dreamdisplays/api/media/source/ResolvedMedia;
+	public abstract fun unregister (Lcom/dreamdisplays/api/media/source/MediaResolverService;)V
+}
+
+public abstract interface class com/dreamdisplays/api/media/source/MediaResolverService {
+	public abstract fun canResolve (Lcom/dreamdisplays/api/media/source/MediaSource;)Z
+	public fun getPriority ()I
+	public fun prefetch (Lcom/dreamdisplays/api/media/source/MediaSource;)Z
+	public abstract fun resolve (Lcom/dreamdisplays/api/media/source/MediaSource;)Lcom/dreamdisplays/api/media/source/ResolvedMedia;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaResolverService$DefaultImpls {
+	public static fun getPriority (Lcom/dreamdisplays/api/media/source/MediaResolverService;)I
+	public static fun prefetch (Lcom/dreamdisplays/api/media/source/MediaResolverService;Lcom/dreamdisplays/api/media/source/MediaSource;)Z
+}
+
+public abstract interface class com/dreamdisplays/api/media/source/MediaSource {
+	public static final field Companion Lcom/dreamdisplays/api/media/source/MediaSource$Companion;
+	public fun getPlatform ()Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public fun toResolvableUrl ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaSource$Bilibili : com/dreamdisplays/api/media/source/MediaSource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Integer;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Integer;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun component4 ()Ljava/lang/Integer;
+	public final fun component5 ()Ljava/lang/Long;
+	public final fun component6 ()Ljava/lang/Long;
+	public final fun component7 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Integer;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;)Lcom/dreamdisplays/api/media/source/MediaSource$Bilibili;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/source/MediaSource$Bilibili;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Integer;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Long;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/source/MediaSource$Bilibili;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAvid ()Ljava/lang/Long;
+	public final fun getBvid ()Ljava/lang/String;
+	public final fun getEpId ()Ljava/lang/Long;
+	public final fun getPart ()Ljava/lang/Integer;
+	public fun getPlatform ()Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public final fun getRoomId ()Ljava/lang/Long;
+	public final fun getSeasonId ()Ljava/lang/Long;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toResolvableUrl ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaSource$Companion {
+	public final fun from (Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/MediaSource;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaSource$DefaultImpls {
+	public static fun getPlatform (Lcom/dreamdisplays/api/media/source/MediaSource;)Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public static fun toResolvableUrl (Lcom/dreamdisplays/api/media/source/MediaSource;)Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaSource$DirectStream : com/dreamdisplays/api/media/source/MediaSource {
+	public fun <init> (Ljava/lang/String;Lcom/dreamdisplays/api/media/source/CustomMediaKind;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/dreamdisplays/api/media/source/CustomMediaKind;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/dreamdisplays/api/media/source/CustomMediaKind;
+	public final fun copy (Ljava/lang/String;Lcom/dreamdisplays/api/media/source/CustomMediaKind;)Lcom/dreamdisplays/api/media/source/MediaSource$DirectStream;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/source/MediaSource$DirectStream;Ljava/lang/String;Lcom/dreamdisplays/api/media/source/CustomMediaKind;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/source/MediaSource$DirectStream;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()Lcom/dreamdisplays/api/media/source/CustomMediaKind;
+	public fun getPlatform ()Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public final fun getStreamUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toResolvableUrl ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaSource$Kick : com/dreamdisplays/api/media/source/MediaSource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/MediaSource$Kick;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/source/MediaSource$Kick;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/source/MediaSource$Kick;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannel ()Ljava/lang/String;
+	public fun getPlatform ()Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getVideoUuid ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toResolvableUrl ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaSource$Remote : com/dreamdisplays/api/media/source/MediaSource {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/MediaSource$Remote;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/source/MediaSource$Remote;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/source/MediaSource$Remote;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getPlatform ()Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toResolvableUrl ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaSource$Twitch : com/dreamdisplays/api/media/source/MediaSource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/MediaSource$Twitch;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/source/MediaSource$Twitch;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/source/MediaSource$Twitch;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChannel ()Ljava/lang/String;
+	public final fun getClipSlug ()Ljava/lang/String;
+	public fun getPlatform ()Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getVideoId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toResolvableUrl ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaSource$Vimeo : com/dreamdisplays/api/media/source/MediaSource {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/MediaSource$Vimeo;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/source/MediaSource$Vimeo;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/source/MediaSource$Vimeo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHash ()Ljava/lang/String;
+	public fun getPlatform ()Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getVideoId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toResolvableUrl ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/MediaSource$YouTube : com/dreamdisplays/api/media/source/MediaSource {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/MediaSource$YouTube;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/source/MediaSource$YouTube;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/source/MediaSource$YouTube;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getPlatform ()Lcom/dreamdisplays/api/media/source/MediaPlatform;
+	public final fun getVideoId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toResolvableUrl ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/ResolvedMedia {
+	public fun <init> (Ljava/util/List;Lcom/dreamdisplays/api/media/source/MediaMetadata;ZZLjava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;Lcom/dreamdisplays/api/media/source/MediaMetadata;ZZLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Lcom/dreamdisplays/api/media/source/MediaMetadata;
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;Lcom/dreamdisplays/api/media/source/MediaMetadata;ZZLjava/util/List;)Lcom/dreamdisplays/api/media/source/ResolvedMedia;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/source/ResolvedMedia;Ljava/util/List;Lcom/dreamdisplays/api/media/source/MediaMetadata;ZZLjava/util/List;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/source/ResolvedMedia;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAudioStreams ()Ljava/util/List;
+	public final fun getHasAudio ()Z
+	public final fun getHasVideo ()Z
+	public final fun getMetadata ()Lcom/dreamdisplays/api/media/source/MediaMetadata;
+	public final fun getStreams ()Ljava/util/List;
+	public final fun getSubtitles ()Ljava/util/List;
+	public final fun getVideoStreams ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isLive ()Z
+	public final fun isSeekable ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/source/VimeoUrls {
+	public static final field INSTANCE Lcom/dreamdisplays/api/media/source/VimeoUrls;
+	public final fun isVimeo (Ljava/lang/String;)Z
+	public final fun parse (Ljava/lang/String;)Lcom/dreamdisplays/api/media/source/MediaSource$Vimeo;
+}
+
+public final class com/dreamdisplays/api/media/source/YouTubeUrls {
+	public static final field INSTANCE Lcom/dreamdisplays/api/media/source/YouTubeUrls;
+	public final fun extractVideoId (Ljava/lang/String;)Ljava/lang/String;
+	public final fun extractVideoIdTyped (Ljava/lang/String;)Lcom/dreamdisplays/api/media/search/YouTubeVideoId;
+	public final fun maxResThumbnailUrl (Lcom/dreamdisplays/api/media/search/YouTubeVideoId;)Ljava/lang/String;
+	public final fun maxResThumbnailUrl (Ljava/lang/String;)Ljava/lang/String;
+	public final fun mqThumbnailUrl (Lcom/dreamdisplays/api/media/search/YouTubeVideoId;)Ljava/lang/String;
+	public final fun mqThumbnailUrl (Ljava/lang/String;)Ljava/lang/String;
+	public final fun thumbnailUrl (Lcom/dreamdisplays/api/media/search/YouTubeVideoId;)Ljava/lang/String;
+	public final fun thumbnailUrl (Ljava/lang/String;)Ljava/lang/String;
+	public final fun watchUrl (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/stream/MediaStream {
+	public fun <init> (Ljava/lang/String;Lcom/dreamdisplays/api/media/stream/MediaStreamType;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/dreamdisplays/api/media/stream/MediaStreamType;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Z
+	public final fun component11 ()Z
+	public final fun component2 ()Lcom/dreamdisplays/api/media/stream/MediaStreamType;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/Integer;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun component6 ()Ljava/lang/Double;
+	public final fun component7 ()Ljava/lang/Integer;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lcom/dreamdisplays/api/media/stream/MediaStreamType;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ZZ)Lcom/dreamdisplays/api/media/stream/MediaStream;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/stream/MediaStream;Ljava/lang/String;Lcom/dreamdisplays/api/media/stream/MediaStreamType;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;ZZILjava/lang/Object;)Lcom/dreamdisplays/api/media/stream/MediaStream;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAudioIdentity ()Ljava/lang/String;
+	public final fun getAudioTrackLang ()Ljava/lang/String;
+	public final fun getAudioTrackName ()Ljava/lang/String;
+	public final fun getBitrate ()Ljava/lang/Integer;
+	public final fun getCodec ()Ljava/lang/String;
+	public final fun getFps ()Ljava/lang/Double;
+	public final fun getHeight ()Ljava/lang/Integer;
+	public final fun getSeekByDecoding ()Z
+	public final fun getType ()Lcom/dreamdisplays/api/media/stream/MediaStreamType;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getWidth ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public final fun isDefault ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/stream/MediaStreamType : java/lang/Enum {
+	public static final field AUDIO Lcom/dreamdisplays/api/media/stream/MediaStreamType;
+	public static final field VIDEO Lcom/dreamdisplays/api/media/stream/MediaStreamType;
+	public static final field VIDEO_AUDIO Lcom/dreamdisplays/api/media/stream/MediaStreamType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getHasAudio ()Z
+	public final fun getHasVideo ()Z
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/media/stream/MediaStreamType;
+	public static fun values ()[Lcom/dreamdisplays/api/media/stream/MediaStreamType;
+}
+
+public final class com/dreamdisplays/api/media/stream/StreamPreferences {
+	public static final field Companion Lcom/dreamdisplays/api/media/stream/StreamPreferences$Companion;
+	public fun <init> (Ljava/lang/Integer;ZLjava/lang/String;Ljava/lang/String;Z)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Z
+	public final fun copy (Ljava/lang/Integer;ZLjava/lang/String;Ljava/lang/String;Z)Lcom/dreamdisplays/api/media/stream/StreamPreferences;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/stream/StreamPreferences;Ljava/lang/Integer;ZLjava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lcom/dreamdisplays/api/media/stream/StreamPreferences;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllowHdr ()Z
+	public final fun getMaxHeight ()Ljava/lang/Integer;
+	public final fun getPreferFps60 ()Z
+	public final fun getPreferredAudioLanguage ()Ljava/lang/String;
+	public final fun getPreferredAudioTrack ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/stream/StreamPreferences$Companion {
+	public final fun getDEFAULT ()Lcom/dreamdisplays/api/media/stream/StreamPreferences;
+}
+
+public abstract interface class com/dreamdisplays/api/media/stream/StreamSelector {
+	public abstract fun select (Ljava/util/List;Lcom/dreamdisplays/api/media/stream/StreamPreferences;)Lcom/dreamdisplays/api/media/stream/StreamSet;
+}
+
+public final class com/dreamdisplays/api/media/stream/StreamSet {
+	public fun <init> (Lcom/dreamdisplays/api/media/stream/MediaStream;Lcom/dreamdisplays/api/media/stream/MediaStream;Ljava/util/List;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/media/stream/MediaStream;
+	public final fun component2 ()Lcom/dreamdisplays/api/media/stream/MediaStream;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Lcom/dreamdisplays/api/media/stream/MediaStream;Lcom/dreamdisplays/api/media/stream/MediaStream;Ljava/util/List;)Lcom/dreamdisplays/api/media/stream/StreamSet;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/stream/StreamSet;Lcom/dreamdisplays/api/media/stream/MediaStream;Lcom/dreamdisplays/api/media/stream/MediaStream;Ljava/util/List;ILjava/lang/Object;)Lcom/dreamdisplays/api/media/stream/StreamSet;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllStreams ()Ljava/util/List;
+	public final fun getAudioStream ()Lcom/dreamdisplays/api/media/stream/MediaStream;
+	public final fun getHasAudio ()Z
+	public final fun getHasVideo ()Z
+	public final fun getVideoStream ()Lcom/dreamdisplays/api/media/stream/MediaStream;
+	public fun hashCode ()I
+	public final fun isMuxed ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/stream/SubtitleTrack {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Lcom/dreamdisplays/api/media/stream/SubtitleTrack;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/media/stream/SubtitleTrack;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lcom/dreamdisplays/api/media/stream/SubtitleTrack;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDisplayName ()Ljava/lang/String;
+	public final fun getLang ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isAutoGenerated ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/media/stream/SupportedCodec : java/lang/Enum, com/dreamdisplays/api/util/WireEnum {
+	public static final field AV1 Lcom/dreamdisplays/api/media/stream/SupportedCodec;
+	public static final field Companion Lcom/dreamdisplays/api/media/stream/SupportedCodec$Companion;
+	public static final field H264 Lcom/dreamdisplays/api/media/stream/SupportedCodec;
+	public static final field HEVC Lcom/dreamdisplays/api/media/stream/SupportedCodec;
+	public static final field UNKNOWN Lcom/dreamdisplays/api/media/stream/SupportedCodec;
+	public static final field VP9 Lcom/dreamdisplays/api/media/stream/SupportedCodec;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/media/stream/SupportedCodec;
+	public static fun values ()[Lcom/dreamdisplays/api/media/stream/SupportedCodec;
+}
+
+public final class com/dreamdisplays/api/media/stream/SupportedCodec$Companion {
+	public final fun fromCodecName (Ljava/lang/String;)Lcom/dreamdisplays/api/media/stream/SupportedCodec;
+	public final fun fromWire (Ljava/lang/String;)Lcom/dreamdisplays/api/media/stream/SupportedCodec;
+	public final fun getAdvertised ()Ljava/util/List;
+}
+
+public abstract interface class com/dreamdisplays/api/platform/capability/PlatformLogger {
+	public abstract fun child (Ljava/lang/String;)Lcom/dreamdisplays/api/platform/capability/PlatformLogger;
+	public abstract fun debug (Ljava/lang/String;)V
+	public abstract fun error (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public static synthetic fun error$default (Lcom/dreamdisplays/api/platform/capability/PlatformLogger;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)V
+	public abstract fun info (Ljava/lang/String;)V
+	public abstract fun warn (Ljava/lang/String;)V
+}
+
+public final class com/dreamdisplays/api/platform/capability/PlatformLogger$DefaultImpls {
+	public static synthetic fun error$default (Lcom/dreamdisplays/api/platform/capability/PlatformLogger;Ljava/lang/String;Ljava/lang/Throwable;ILjava/lang/Object;)V
+}
+
+public abstract interface class com/dreamdisplays/api/platform/capability/PlatformPaths {
+	public abstract fun getCacheDir ()Ljava/nio/file/Path;
+	public abstract fun getConfigDir ()Ljava/nio/file/Path;
+	public abstract fun getDataDir ()Ljava/nio/file/Path;
+	public abstract fun getModDir ()Ljava/nio/file/Path;
+}
+
+public abstract interface class com/dreamdisplays/api/platform/capability/PlatformScheduler {
+	public abstract fun isOnMainThread ()Z
+	public abstract fun runAsync (Lkotlin/jvm/functions/Function0;)Lcom/dreamdisplays/api/platform/capability/TaskHandle;
+	public abstract fun runDelayed (JLkotlin/jvm/functions/Function0;)Lcom/dreamdisplays/api/platform/capability/TaskHandle;
+	public abstract fun runOnMainThread (Lkotlin/jvm/functions/Function0;)V
+	public abstract fun runRepeating (JLkotlin/jvm/functions/Function0;)Lcom/dreamdisplays/api/platform/capability/TaskHandle;
+}
+
+public abstract interface class com/dreamdisplays/api/platform/capability/TaskHandle {
+	public abstract fun cancel ()V
+}
+
+public abstract interface class com/dreamdisplays/api/platform/identity/Platform {
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun getLogger ()Lcom/dreamdisplays/api/platform/capability/PlatformLogger;
+	public abstract fun getMinecraftVersion ()Ljava/lang/String;
+	public abstract fun getModVersion ()Ljava/lang/String;
+	public abstract fun getPaths ()Lcom/dreamdisplays/api/platform/capability/PlatformPaths;
+	public fun getPlatformId ()Lcom/dreamdisplays/api/platform/identity/PlatformId;
+	public abstract fun getScheduler ()Lcom/dreamdisplays/api/platform/capability/PlatformScheduler;
+	public abstract fun getSide ()Lcom/dreamdisplays/api/platform/identity/PlatformSide;
+	public abstract fun isDevEnvironment ()Z
+}
+
+public final class com/dreamdisplays/api/platform/identity/Platform$DefaultImpls {
+	public static fun getPlatformId (Lcom/dreamdisplays/api/platform/identity/Platform;)Lcom/dreamdisplays/api/platform/identity/PlatformId;
+}
+
+public final class com/dreamdisplays/api/platform/identity/PlatformId : java/lang/Enum, com/dreamdisplays/api/util/WireEnum {
+	public static final field Companion Lcom/dreamdisplays/api/platform/identity/PlatformId$Companion;
+	public static final field FABRIC Lcom/dreamdisplays/api/platform/identity/PlatformId;
+	public static final field FORGE Lcom/dreamdisplays/api/platform/identity/PlatformId;
+	public static final field NEOFORGE Lcom/dreamdisplays/api/platform/identity/PlatformId;
+	public static final field PAPER Lcom/dreamdisplays/api/platform/identity/PlatformId;
+	public static final field UNKNOWN Lcom/dreamdisplays/api/platform/identity/PlatformId;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public fun getWire ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/platform/identity/PlatformId;
+	public static fun values ()[Lcom/dreamdisplays/api/platform/identity/PlatformId;
+}
+
+public final class com/dreamdisplays/api/platform/identity/PlatformId$Companion {
+	public final fun fromWire (Ljava/lang/String;)Lcom/dreamdisplays/api/platform/identity/PlatformId;
+}
+
+public final class com/dreamdisplays/api/platform/identity/PlatformSide : java/lang/Enum {
+	public static final field BOTH Lcom/dreamdisplays/api/platform/identity/PlatformSide;
+	public static final field CLIENT Lcom/dreamdisplays/api/platform/identity/PlatformSide;
+	public static final field SERVER Lcom/dreamdisplays/api/platform/identity/PlatformSide;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isClient ()Z
+	public final fun isServer ()Z
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/platform/identity/PlatformSide;
+	public static fun values ()[Lcom/dreamdisplays/api/platform/identity/PlatformSide;
+}
+
+public final class com/dreamdisplays/api/playback/model/DisplayAccess : java/lang/Enum {
+	public static final field Companion Lcom/dreamdisplays/api/playback/model/DisplayAccess$Companion;
+	public static final field EVERYONE Lcom/dreamdisplays/api/playback/model/DisplayAccess;
+	public static final field LOCKED Lcom/dreamdisplays/api/playback/model/DisplayAccess;
+	public static final field REGION Lcom/dreamdisplays/api/playback/model/DisplayAccess;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/playback/model/DisplayAccess;
+	public static fun values ()[Lcom/dreamdisplays/api/playback/model/DisplayAccess;
+}
+
+public final class com/dreamdisplays/api/playback/model/DisplayAccess$Companion {
+	public final fun fromLegacyLocked (Z)Lcom/dreamdisplays/api/playback/model/DisplayAccess;
+	public final fun fromWire (I)Lcom/dreamdisplays/api/playback/model/DisplayAccess;
+	public final fun getDEFAULT ()Lcom/dreamdisplays/api/playback/model/DisplayAccess;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/dreamdisplays/api/playback/model/PlaybackAction : java/lang/Enum {
+	public static final field Companion Lcom/dreamdisplays/api/playback/model/PlaybackAction$Companion;
+	public static final field PAUSE Lcom/dreamdisplays/api/playback/model/PlaybackAction;
+	public static final field PLAY Lcom/dreamdisplays/api/playback/model/PlaybackAction;
+	public static final field RESTART Lcom/dreamdisplays/api/playback/model/PlaybackAction;
+	public static final field SEEK Lcom/dreamdisplays/api/playback/model/PlaybackAction;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/playback/model/PlaybackAction;
+	public static fun values ()[Lcom/dreamdisplays/api/playback/model/PlaybackAction;
+}
+
+public final class com/dreamdisplays/api/playback/model/PlaybackAction$Companion {
+	public final fun fromWire (I)Lcom/dreamdisplays/api/playback/model/PlaybackAction;
+}
+
+public final class com/dreamdisplays/api/playback/model/PlaybackMode : java/lang/Enum {
+	public static final field BROADCAST Lcom/dreamdisplays/api/playback/model/PlaybackMode;
+	public static final field Companion Lcom/dreamdisplays/api/playback/model/PlaybackMode$Companion;
+	public static final field LOCAL Lcom/dreamdisplays/api/playback/model/PlaybackMode;
+	public static final field SYNCED Lcom/dreamdisplays/api/playback/model/PlaybackMode;
+	public static final field WATCH_PARTY Lcom/dreamdisplays/api/playback/model/PlaybackMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()I
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/playback/model/PlaybackMode;
+	public static fun values ()[Lcom/dreamdisplays/api/playback/model/PlaybackMode;
+}
+
+public final class com/dreamdisplays/api/playback/model/PlaybackMode$Companion {
+	public final fun fromWire (I)Lcom/dreamdisplays/api/playback/model/PlaybackMode;
+	public final fun getBaseModes ()Ljava/util/List;
+	public final fun isBaseMode (Lcom/dreamdisplays/api/playback/model/PlaybackMode;)Z
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/dreamdisplays/api/playback/model/Timeline {
+	public static final field Companion Lcom/dreamdisplays/api/playback/model/Timeline$Companion;
+	public fun <init> (JJZJZ)V
+	public synthetic fun <init> (JJZJZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun anchoredAt (J)Lcom/dreamdisplays/api/playback/model/Timeline;
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun component3 ()Z
+	public final fun component4 ()J
+	public final fun component5 ()Z
+	public final fun copy (JJZJZ)Lcom/dreamdisplays/api/playback/model/Timeline;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/playback/model/Timeline;JJZJZILjava/lang/Object;)Lcom/dreamdisplays/api/playback/model/Timeline;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDurationMs ()J
+	public final fun getLoop ()Z
+	public final fun getPaused ()Z
+	public final fun getPositionMs ()J
+	public final fun getServerTimeMs ()J
+	public fun hashCode ()I
+	public final fun positionAt (J)J
+	public final fun seekedTo (JJ)Lcom/dreamdisplays/api/playback/model/Timeline;
+	public fun toString ()Ljava/lang/String;
+	public final fun withPaused (ZJ)Lcom/dreamdisplays/api/playback/model/Timeline;
+}
+
+public final class com/dreamdisplays/api/playback/model/Timeline$Companion {
+	public final fun start (JZJZ)Lcom/dreamdisplays/api/playback/model/Timeline;
+	public static synthetic fun start$default (Lcom/dreamdisplays/api/playback/model/Timeline$Companion;JZJZILjava/lang/Object;)Lcom/dreamdisplays/api/playback/model/Timeline;
+}
+
+public final class com/dreamdisplays/api/playback/model/WatchPartyAction : java/lang/Enum {
+	public static final field BEGIN Lcom/dreamdisplays/api/playback/model/WatchPartyAction;
+	public static final field CLOSE Lcom/dreamdisplays/api/playback/model/WatchPartyAction;
+	public static final field Companion Lcom/dreamdisplays/api/playback/model/WatchPartyAction$Companion;
+	public static final field END Lcom/dreamdisplays/api/playback/model/WatchPartyAction;
+	public static final field PAUSE Lcom/dreamdisplays/api/playback/model/WatchPartyAction;
+	public static final field READY Lcom/dreamdisplays/api/playback/model/WatchPartyAction;
+	public static final field RESTART Lcom/dreamdisplays/api/playback/model/WatchPartyAction;
+	public static final field RESUME Lcom/dreamdisplays/api/playback/model/WatchPartyAction;
+	public static final field SEEK Lcom/dreamdisplays/api/playback/model/WatchPartyAction;
+	public static final field UNREADY Lcom/dreamdisplays/api/playback/model/WatchPartyAction;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()I
+	public final fun isParticipantAction ()Z
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/playback/model/WatchPartyAction;
+	public static fun values ()[Lcom/dreamdisplays/api/playback/model/WatchPartyAction;
+}
+
+public final class com/dreamdisplays/api/playback/model/WatchPartyAction$Companion {
+	public final fun fromWire (I)Lcom/dreamdisplays/api/playback/model/WatchPartyAction;
+}
+
+public final class com/dreamdisplays/api/playback/model/WatchPartySessionState : java/lang/Enum {
+	public static final field COUNTDOWN Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;
+	public static final field CREATED Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;
+	public static final field Companion Lcom/dreamdisplays/api/playback/model/WatchPartySessionState$Companion;
+	public static final field ENDED Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;
+	public static final field PAUSED Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;
+	public static final field PLAYING Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;
+	public static final field PREPARING Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;
+	public static final field WAITING Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getWire ()I
+	public final fun isEnded ()Z
+	public static fun valueOf (Ljava/lang/String;)Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;
+	public static fun values ()[Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;
+}
+
+public final class com/dreamdisplays/api/playback/model/WatchPartySessionState$Companion {
+	public final fun fromWire (I)Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;
+}
+
+public abstract class com/dreamdisplays/api/server/DisplayVeto {
+	public final fun deny (Ljava/lang/String;)V
+	public static synthetic fun deny$default (Lcom/dreamdisplays/api/server/DisplayVeto;Ljava/lang/String;ILjava/lang/Object;)V
+	public abstract fun getActor ()Ljava/util/UUID;
+	public final fun getDenial ()Ljava/lang/String;
+	public final fun isDenied ()Z
+}
+
+public final class com/dreamdisplays/api/server/DisplayVeto$Cleanup : com/dreamdisplays/api/server/DisplayVeto {
+	public fun <init> (Lcom/dreamdisplays/api/server/ServerDisplay;)V
+	public fun getActor ()Ljava/util/UUID;
+	public final fun getDisplay ()Lcom/dreamdisplays/api/server/ServerDisplay;
+}
+
+public final class com/dreamdisplays/api/server/DisplayVeto$Create : com/dreamdisplays/api/server/DisplayVeto {
+	public fun <init> (Lcom/dreamdisplays/api/server/ServerDisplay;Ljava/util/UUID;)V
+	public fun getActor ()Ljava/util/UUID;
+	public final fun getDisplay ()Lcom/dreamdisplays/api/server/ServerDisplay;
+}
+
+public final class com/dreamdisplays/api/server/DisplayVeto$Delete : com/dreamdisplays/api/server/DisplayVeto {
+	public fun <init> (Lcom/dreamdisplays/api/server/ServerDisplay;Ljava/util/UUID;)V
+	public fun getActor ()Ljava/util/UUID;
+	public final fun getDisplay ()Lcom/dreamdisplays/api/server/ServerDisplay;
+}
+
+public final class com/dreamdisplays/api/server/DisplayVeto$SetUrl : com/dreamdisplays/api/server/DisplayVeto {
+	public fun <init> (Lcom/dreamdisplays/api/server/ServerDisplay;Ljava/lang/String;Ljava/lang/String;Ljava/util/UUID;)V
+	public fun getActor ()Ljava/util/UUID;
+	public final fun getDisplay ()Lcom/dreamdisplays/api/server/ServerDisplay;
+	public final fun getLang ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+}
+
+public abstract interface class com/dreamdisplays/api/server/DisplayVetoes {
+	public abstract fun on (Ljava/lang/Class;Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+}
+
+public final class com/dreamdisplays/api/server/DreamDisplaysServer {
+	public static final field INSTANCE Lcom/dreamdisplays/api/server/DreamDisplaysServer;
+	public static final fun display (Ljava/util/UUID;)Lcom/dreamdisplays/api/server/ServerDisplay;
+	public static final fun getDisplays ()Lcom/dreamdisplays/api/server/ServerDisplays;
+	public static final fun getEvents ()Lcom/dreamdisplays/api/server/ServerEvents;
+	public static final fun getTransforms ()Lcom/dreamdisplays/api/display/transform/DisplayTransforms;
+	public static final fun getVetoes ()Lcom/dreamdisplays/api/server/DisplayVetoes;
+	public static final fun isAvailable ()Z
+	public static final fun on (Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+	public static final fun onReady (Ljava/lang/Runnable;)V
+	public static final fun register (Ljava/lang/Object;)V
+}
+
+public abstract interface class com/dreamdisplays/api/server/ServerDisplay {
+	public abstract fun delete ()Lcom/dreamdisplays/api/CommandResult;
+	public fun distanceTo (DDD)D
+	public abstract fun getAccess ()Lcom/dreamdisplays/api/playback/model/DisplayAccess;
+	public abstract fun getBox ()Lcom/dreamdisplays/api/display/geometry/DisplayBox;
+	public abstract fun getCustomData ()Lcom/dreamdisplays/api/display/data/MutableDisplayCustomData;
+	public abstract fun getEvents ()Lcom/dreamdisplays/api/server/ServerEvents;
+	public abstract fun getHeight ()I
+	public abstract fun getId ()Ljava/util/UUID;
+	public abstract fun getLang ()Ljava/lang/String;
+	public abstract fun getMode ()Lcom/dreamdisplays/api/playback/model/PlaybackMode;
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun getOwnerId ()Ljava/util/UUID;
+	public fun getPose ()Lcom/dreamdisplays/api/display/geometry/DisplayPose;
+	public abstract fun getTransform ()Lcom/dreamdisplays/api/display/geometry/DisplayTransform;
+	public abstract fun getUrl ()Ljava/lang/String;
+	public abstract fun getWidth ()I
+	public abstract fun getWorld ()Ljava/lang/String;
+	public fun getX ()D
+	public fun getY ()D
+	public fun getZ ()D
+	public abstract fun isAlive ()Z
+	public fun moveTo (IIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)Lcom/dreamdisplays/api/CommandResult;
+	public fun moveTo (Lcom/dreamdisplays/api/display/geometry/DisplayBox;)Lcom/dreamdisplays/api/CommandResult;
+	public fun moveTo (Ljava/lang/String;IIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun moveTo (Ljava/lang/String;Lcom/dreamdisplays/api/display/geometry/DisplayBox;)Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun setAccess (Lcom/dreamdisplays/api/playback/model/DisplayAccess;)Lcom/dreamdisplays/api/CommandResult;
+	public abstract fun setUrl (Ljava/lang/String;Ljava/lang/String;)Lcom/dreamdisplays/api/CommandResult;
+	public static synthetic fun setUrl$default (Lcom/dreamdisplays/api/server/ServerDisplay;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/CommandResult;
+}
+
+public final class com/dreamdisplays/api/server/ServerDisplay$DefaultImpls {
+	public static fun distanceTo (Lcom/dreamdisplays/api/server/ServerDisplay;DDD)D
+	public static fun getPose (Lcom/dreamdisplays/api/server/ServerDisplay;)Lcom/dreamdisplays/api/display/geometry/DisplayPose;
+	public static fun getX (Lcom/dreamdisplays/api/server/ServerDisplay;)D
+	public static fun getY (Lcom/dreamdisplays/api/server/ServerDisplay;)D
+	public static fun getZ (Lcom/dreamdisplays/api/server/ServerDisplay;)D
+	public static fun moveTo (Lcom/dreamdisplays/api/server/ServerDisplay;IIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)Lcom/dreamdisplays/api/CommandResult;
+	public static fun moveTo (Lcom/dreamdisplays/api/server/ServerDisplay;Lcom/dreamdisplays/api/display/geometry/DisplayBox;)Lcom/dreamdisplays/api/CommandResult;
+	public static fun moveTo (Lcom/dreamdisplays/api/server/ServerDisplay;Ljava/lang/String;IIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)Lcom/dreamdisplays/api/CommandResult;
+	public static synthetic fun setUrl$default (Lcom/dreamdisplays/api/server/ServerDisplay;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/CommandResult;
+}
+
+public abstract interface class com/dreamdisplays/api/server/ServerDisplayEvent {
+	public abstract fun getDisplay ()Lcom/dreamdisplays/api/server/ServerDisplay;
+}
+
+public final class com/dreamdisplays/api/server/ServerDisplayEvent$Created : com/dreamdisplays/api/server/ServerDisplayEvent {
+	public fun <init> (Lcom/dreamdisplays/api/server/ServerDisplay;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/server/ServerDisplay;
+	public final fun copy (Lcom/dreamdisplays/api/server/ServerDisplay;)Lcom/dreamdisplays/api/server/ServerDisplayEvent$Created;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/server/ServerDisplayEvent$Created;Lcom/dreamdisplays/api/server/ServerDisplay;ILjava/lang/Object;)Lcom/dreamdisplays/api/server/ServerDisplayEvent$Created;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDisplay ()Lcom/dreamdisplays/api/server/ServerDisplay;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/server/ServerDisplayEvent$DataChanged : com/dreamdisplays/api/server/ServerDisplayEvent {
+	public fun <init> (Lcom/dreamdisplays/api/server/ServerDisplay;Ljava/util/Set;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/server/ServerDisplay;
+	public final fun component2 ()Ljava/util/Set;
+	public final fun copy (Lcom/dreamdisplays/api/server/ServerDisplay;Ljava/util/Set;)Lcom/dreamdisplays/api/server/ServerDisplayEvent$DataChanged;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/server/ServerDisplayEvent$DataChanged;Lcom/dreamdisplays/api/server/ServerDisplay;Ljava/util/Set;ILjava/lang/Object;)Lcom/dreamdisplays/api/server/ServerDisplayEvent$DataChanged;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDisplay ()Lcom/dreamdisplays/api/server/ServerDisplay;
+	public final fun getKeys ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/server/ServerDisplayEvent$Moved : com/dreamdisplays/api/server/ServerDisplayEvent {
+	public fun <init> (Lcom/dreamdisplays/api/server/ServerDisplay;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/server/ServerDisplay;
+	public final fun copy (Lcom/dreamdisplays/api/server/ServerDisplay;)Lcom/dreamdisplays/api/server/ServerDisplayEvent$Moved;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/server/ServerDisplayEvent$Moved;Lcom/dreamdisplays/api/server/ServerDisplay;ILjava/lang/Object;)Lcom/dreamdisplays/api/server/ServerDisplayEvent$Moved;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDisplay ()Lcom/dreamdisplays/api/server/ServerDisplay;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/server/ServerDisplayEvent$Removed : com/dreamdisplays/api/server/ServerDisplayEvent {
+	public fun <init> (Lcom/dreamdisplays/api/server/ServerDisplay;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/server/ServerDisplay;
+	public final fun copy (Lcom/dreamdisplays/api/server/ServerDisplay;)Lcom/dreamdisplays/api/server/ServerDisplayEvent$Removed;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/server/ServerDisplayEvent$Removed;Lcom/dreamdisplays/api/server/ServerDisplay;ILjava/lang/Object;)Lcom/dreamdisplays/api/server/ServerDisplayEvent$Removed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDisplay ()Lcom/dreamdisplays/api/server/ServerDisplay;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/server/ServerDisplayEvent$UrlChanged : com/dreamdisplays/api/server/ServerDisplayEvent {
+	public fun <init> (Lcom/dreamdisplays/api/server/ServerDisplay;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/dreamdisplays/api/server/ServerDisplay;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/dreamdisplays/api/server/ServerDisplay;Ljava/lang/String;)Lcom/dreamdisplays/api/server/ServerDisplayEvent$UrlChanged;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/server/ServerDisplayEvent$UrlChanged;Lcom/dreamdisplays/api/server/ServerDisplay;Ljava/lang/String;ILjava/lang/Object;)Lcom/dreamdisplays/api/server/ServerDisplayEvent$UrlChanged;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDisplay ()Lcom/dreamdisplays/api/server/ServerDisplay;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/dreamdisplays/api/server/ServerDisplays : java/lang/Iterable, kotlin/jvm/internal/markers/KMappedMarker {
+	public abstract fun byName (Ljava/lang/String;)Lcom/dreamdisplays/api/server/ServerDisplay;
+	public fun create (Ljava/util/UUID;Ljava/lang/String;IIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)Lcom/dreamdisplays/api/server/ServerDisplay;
+	public abstract fun create (Ljava/util/UUID;Ljava/lang/String;Lcom/dreamdisplays/api/display/geometry/DisplayBox;)Lcom/dreamdisplays/api/server/ServerDisplay;
+	public abstract fun filter (Ljava/util/function/Predicate;)Lcom/dreamdisplays/api/server/ServerDisplays;
+	public abstract fun get (Ljava/util/UUID;)Lcom/dreamdisplays/api/server/ServerDisplay;
+	public abstract fun getSize ()I
+	public abstract fun near (Ljava/lang/String;DDDD)Lcom/dreamdisplays/api/server/ServerDisplays;
+	public abstract fun ownedBy (Ljava/util/UUID;)Lcom/dreamdisplays/api/server/ServerDisplays;
+}
+
+public final class com/dreamdisplays/api/server/ServerDisplays$DefaultImpls {
+	public static fun create (Lcom/dreamdisplays/api/server/ServerDisplays;Ljava/util/UUID;Ljava/lang/String;IIIIIILcom/dreamdisplays/api/display/model/property/DisplayFacing;)Lcom/dreamdisplays/api/server/ServerDisplay;
+}
+
+public abstract interface class com/dreamdisplays/api/server/ServerEvents {
+	public abstract fun on (Ljava/lang/Class;Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+}
+
+public abstract interface class com/dreamdisplays/api/util/WireEnum {
+	public abstract fun getWire ()Ljava/lang/String;
+}
+
+public final class com/dreamdisplays/api/util/WireEnumKt {
+	public static final fun wireEnumValueOf (Ljava/lang/String;Ljava/lang/Enum;Ljava/util/Collection;)Ljava/lang/Enum;
+	public static final fun wireEnumValueOfOrNull (Ljava/lang/String;Ljava/util/Collection;)Ljava/lang/Enum;
+}
+
+public abstract interface class com/dreamdisplays/api/watchparty/WatchPartyService {
+	public abstract fun begin (Lcom/dreamdisplays/api/display/model/property/DisplayId;)V
+	public abstract fun close (Lcom/dreamdisplays/api/display/model/property/DisplayId;)V
+	public abstract fun end (Lcom/dreamdisplays/api/display/model/property/DisplayId;)V
+	public abstract fun getSession (Lcom/dreamdisplays/api/display/model/property/DisplayId;)Lcom/dreamdisplays/api/watchparty/WatchPartySession;
+	public abstract fun restart (Lcom/dreamdisplays/api/display/model/property/DisplayId;)V
+	public abstract fun setReady (Lcom/dreamdisplays/api/display/model/property/DisplayId;Z)V
+	public abstract fun start (Lcom/dreamdisplays/api/display/model/property/DisplayId;Ljava/lang/String;)Z
+	public static synthetic fun start$default (Lcom/dreamdisplays/api/watchparty/WatchPartyService;Lcom/dreamdisplays/api/display/model/property/DisplayId;Ljava/lang/String;ILjava/lang/Object;)Z
+}
+
+public final class com/dreamdisplays/api/watchparty/WatchPartyService$DefaultImpls {
+	public static synthetic fun start$default (Lcom/dreamdisplays/api/watchparty/WatchPartyService;Lcom/dreamdisplays/api/display/model/property/DisplayId;Ljava/lang/String;ILjava/lang/Object;)Z
+}
+
+public final class com/dreamdisplays/api/watchparty/WatchPartySession {
+	public fun <init> (Ljava/lang/String;Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;ZLjava/lang/String;IIJLjava/lang/Long;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun component7 ()J
+	public final fun component8 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;ZLjava/lang/String;IIJLjava/lang/Long;)Lcom/dreamdisplays/api/watchparty/WatchPartySession;
+	public static synthetic fun copy$default (Lcom/dreamdisplays/api/watchparty/WatchPartySession;Ljava/lang/String;Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;ZLjava/lang/String;IIJLjava/lang/Long;ILjava/lang/Object;)Lcom/dreamdisplays/api/watchparty/WatchPartySession;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCountdownRemainingMs ()Ljava/lang/Long;
+	public final fun getHostName ()Ljava/lang/String;
+	public final fun getNearbyCount ()I
+	public final fun getPositionMs ()J
+	public final fun getReadyCount ()I
+	public final fun getSessionId ()Ljava/lang/String;
+	public final fun getState ()Lcom/dreamdisplays/api/playback/model/WatchPartySessionState;
+	public fun hashCode ()I
+	public final fun isCountingDown ()Z
+	public final fun isEnded ()Z
+	public final fun isHost ()Z
+	public fun toString ()Ljava/lang/String;
+}
+

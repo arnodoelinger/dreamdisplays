@@ -37,7 +37,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Generate the site
-        run: ./gradlew :api:dokkaGeneratePublicationHtml --no-daemon
+        run: ./gradlew :api:dokkaGeneratePublicationHtml --no-daemon --configure-on-demand
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v4

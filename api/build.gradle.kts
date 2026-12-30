@@ -1,11 +1,17 @@
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinJvm
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     id("dreamdisplays.kotlin-conventions")
     id("dreamdisplays.serialization-conventions")
     id("org.jetbrains.dokka")
     id("com.vanniktech.maven.publish")
+}
+
+kotlin {
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation()
 }
 
 dependencies {
@@ -17,7 +23,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 }
 
 dokka {
-    moduleName.set("Dream Displays API")
+    moduleName.set("dreamdisplays")
 
     dokkaSourceSets.configureEach {
         sourceLink {
